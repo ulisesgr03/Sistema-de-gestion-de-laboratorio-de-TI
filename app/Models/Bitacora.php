@@ -23,6 +23,11 @@ class Bitacora extends Model
         ];
     }
 
+    public function getIpAttribute(): string
+    {
+        return $this->direccion_ip ?? '127.0.0.1';
+    }
+
     public function usuario(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');

@@ -3,13 +3,16 @@
 namespace App\Support;
 
 use App\Models\Estacion;
+use App\Models\Horario;
 use App\Models\Incidencia;
+use App\Models\Laboratorio;
 use App\Models\Proceso;
 use App\Models\ReservaLaboratorio;
+use App\Models\User;
 use Illuminate\Support\Facades\Schema;
 
 /**
- * Catálogo central de la estructura MetalNet · Laboratorios de Ingeniería en Sistemas
+ * Catálogo central de la estructura Gestión de Laboratorios · Ingeniería en Sistemas
  * (10 Laboratorios: LAB 1 a LAB 10), estaciones interactivas PC-01 a PC-20, estado de cañón/proyector,
  * horarios detallados con modalidad (Clase, Práctica, Examen), catálogo de software con logotipos locales,
  * inventario físico de pañol y bandeja administrativa sincronizada con Base de Datos.
@@ -19,20 +22,277 @@ class CatalogoLaboratorios
     private static ?array $labsCache = null;
     private static ?array $totalesCache = null;
     private static ?array $jsCache = null;
+    private static ?array $resumenSalasCache = null;
     private static ?array $solicitudesCache = null;
     private static ?array $softwareCache = null;
     private static ?array $instrumentalCache = null;
+    private static ?array $horariosFijosCache = null;
+    private static ?array $reservasEventualesCache = null;
 
     public static function clearCache(): void
     {
         self::$labsCache = null;
         self::$totalesCache = null;
         self::$jsCache = null;
+        self::$resumenSalasCache = null;
         self::$solicitudesCache = null;
+        self::$softwareCache = null;
+        self::$horariosFijosCache = null;
+        self::$reservasEventualesCache = null;
         try {
             \Illuminate\Support\Facades\Cache::forget('metalnet.catalogo.live_state');
         } catch (\Throwable $e) {
             // Ignorar si el contenedor de caché no está inicializado
+        }
+    }
+
+    /**
+     * Bloques de hora escolares (07:00 a 20:00).
+     */
+    public static function bloquesHorarios(): array
+    {
+        return [
+            '07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00',
+            '14:00', '15:00', '16:00', '17:00', '18:00', '19:00', '20:00',
+        ];
+    }
+
+    /**
+     * Días escolares principales (Lunes a Viernes).
+     */
+    public static function diasEscolares(): array
+    {
+        return [
+            1 => 'Lunes',
+            2 => 'Martes',
+            3 => 'Miércoles',
+            4 => 'Jueves',
+            5 => 'Viernes',
+        ];
+    }
+
+    /**
+     * Semilla base de Horarios Fijos de Docentes para los 10 laboratorios (Lunes a Viernes).
+     */
+    public static function horariosFijosSemilla(): array
+    {
+        return [
+            // L-01 Redes Cisco
+            ['laboratorio_id' => 1, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Conmutación y Redes LAN', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-401', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 1, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Ruteo WAN y BGP Avanzado', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-801', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Seguridad Perimetral y Firewalls ASA', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-SEC-901', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 3, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Conmutación y Redes LAN', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-401', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Ruteo WAN y BGP Avanzado', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-801', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 5, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Telemetría y Redes Definidas por Software', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-RED-702', 'modalidad' => 'Clase Fija'],
+
+            // L-02 Sistemas Operativos y Virtualización
+            ['laboratorio_id' => 2, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Arquitectura x86-64 y Ensamblador', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-SYS-301', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 2, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Kernels y Contenedores Linux', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-502', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 3, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Síntesis Digital VHDL / FPGA', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-701', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 4, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Kernels y Contenedores Linux', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-502', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 5, 'hora_inicio' => '15:00', 'hora_fin' => '17:00', 'materia' => 'Administración de Hipervisores VMware', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-503', 'modalidad' => 'Clase Fija'],
+
+            // L-03 Ingeniería de Software y DevOps
+            ['laboratorio_id' => 3, 'dia_semana' => 1, 'hora_inicio' => '08:00', 'hora_fin' => '10:00', 'materia' => 'Arquitectura Limpia y Patrones POO', 'docente_nombre' => 'Mtra. Patricia Rivas', 'grupo' => 'MN-SW-202', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 3, 'dia_semana' => 2, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Microservicios y Contenedores Docker', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-SW-702', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 3, 'dia_semana' => 3, 'hora_inicio' => '08:00', 'hora_fin' => '10:00', 'materia' => 'Arquitectura Limpia y Patrones POO', 'docente_nombre' => 'Mtra. Patricia Rivas', 'grupo' => 'MN-SW-202', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 3, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Integración Continua y Pipelines CI/CD', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-SW-801', 'modalidad' => 'Clase Fija'],
+
+            // L-04 IA y Ciencia de Datos
+            ['laboratorio_id' => 4, 'dia_semana' => 1, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Deep Learning & Redes Convolucionales', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'MN-IA-902', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 4, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Minería de Datos y Pipelines LLM', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-IA-801', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 4, 'dia_semana' => 3, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Deep Learning & Redes Convolucionales', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'MN-IA-902', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 4, 'dia_semana' => 5, 'hora_inicio' => '16:00', 'hora_fin' => '18:00', 'materia' => 'Cómputo Paralelo CUDA y Tensor Cores', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-IA-904', 'modalidad' => 'Clase Fija'],
+
+            // L-05 IoT y Sistemas Embebidos
+            ['laboratorio_id' => 5, 'dia_semana' => 1, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Microcontroladores ARM Cortex-M (STM32)', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-601', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 5, 'dia_semana' => 3, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Redes de Sensores y Telemetría MQTT', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-EMB-703', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 5, 'dia_semana' => 4, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Instrumentación y Electrónica Digital', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-302', 'modalidad' => 'Clase Fija'],
+
+            // L-06 Cómputo General y Simulación
+            ['laboratorio_id' => 6, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Métodos Numéricos con MATLAB', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-MAT-402', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 6, 'dia_semana' => 4, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Métodos Numéricos con MATLAB', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-MAT-402', 'modalidad' => 'Clase Fija'],
+
+            // L-07 Ciberseguridad y Operaciones SOC
+            ['laboratorio_id' => 7, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Criptografía Aplicada y PKI', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-SEC-704', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 7, 'dia_semana' => 2, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Pentesting y Auditoría Forense', 'docente_nombre' => 'Mtro. Roberto Hernández', 'grupo' => 'MN-SEC-903', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 7, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Respuesta a Incidentes SOC', 'docente_nombre' => 'Mtro. Roberto Hernández', 'grupo' => 'MN-SEC-903', 'modalidad' => 'Clase Fija'],
+
+            // L-08 Bases de Datos y Cloud Computing
+            ['laboratorio_id' => 8, 'dia_semana' => 1, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Bases de Datos Distribuidas y NoSQL', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'MN-BD-602', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 8, 'dia_semana' => 3, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Orquestación en Kubernetes y Cloud', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-CLD-803', 'modalidad' => 'Clase Fija'],
+
+            // L-09 Multimedia, Motores 3D y VR
+            ['laboratorio_id' => 9, 'dia_semana' => 2, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Modelado Poligonal e Iluminación PBR', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-VR-504', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 9, 'dia_semana' => 4, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Graficación por Computadora y Shaders', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-VR-705', 'modalidad' => 'Clase Fija'],
+
+            // L-10 Robótica y Automatización Industrial
+            ['laboratorio_id' => 10, 'dia_semana' => 3, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Control PID y Dinámica de Manipuladores', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-ROB-803', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 10, 'dia_semana' => 5, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Automatización con PLC y Redes PROFINET', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-ROB-901', 'modalidad' => 'Clase Fija'],
+        ];
+    }
+
+    /**
+     * Obtiene todos los Horarios Fijos de Docentes desde la tabla `horarios` en MariaDB/SQLite.
+     * Si la tabla aún no tiene horarios fijos sembrados, los inicializa automáticamente.
+     */
+    public static function horariosFijos(): array
+    {
+        if (self::$horariosFijosCache !== null) {
+            return self::$horariosFijosCache;
+        }
+
+        try {
+            $colsHorario = ['id', 'laboratorio_id', 'user_id', 'docente_nombre', 'materia', 'grupo', 'modalidad', 'tipo', 'dia_semana', 'hora_inicio', 'hora_fin', 'activo'];
+            $rows = Horario::fijos()
+                ->select($colsHorario)
+                ->with(['docente:id,name,matricula,email'])
+                ->orderBy('laboratorio_id')
+                ->orderBy('dia_semana')
+                ->orderBy('hora_inicio')
+                ->get();
+
+            if ($rows->isEmpty() && !app()->runningUnitTests()) {
+                self::asegurarSemillaHorariosFijos();
+                $rows = Horario::fijos()
+                    ->select($colsHorario)
+                    ->with(['docente:id,name,matricula,email'])
+                    ->orderBy('laboratorio_id')
+                    ->orderBy('dia_semana')
+                    ->orderBy('hora_inicio')
+                    ->get();
+            }
+
+            $items = [];
+            foreach ($rows as $h) {
+                $labId = (int) $h->laboratorio_id;
+                $docClean = trim((string) preg_replace('/^[¿?\x{FFFD}\s·•\-]+/u', '', str_replace('¿', '', (string) $h->docente_label))) ?: 'Docente Titular';
+                $items[] = [
+                    'id' => (int) $h->id,
+                    'laboratorio_id' => $labId,
+                    'lab_codigo' => sprintf('L-%02d', $labId),
+                    'user_id' => $h->user_id ? (int) $h->user_id : null,
+                    'docente_nombre' => $docClean,
+                    'materia' => $h->materia,
+                    'grupo' => $h->grupo ?: 'MN-TI-801',
+                    'modalidad' => $h->modalidad ?: 'Clase Fija',
+                    'dia_semana' => (int) $h->dia_semana,
+                    'dia_nombre' => $h->dia_nombre,
+                    'hora_inicio' => $h->hora_inicio_corto,
+                    'hora_fin' => $h->hora_fin_corto,
+                    'rango' => $h->hora_inicio_corto . ' - ' . $h->hora_fin_corto,
+                ];
+            }
+
+            return self::$horariosFijosCache = $items;
+        } catch (\Throwable $e) {
+            return self::$horariosFijosCache = [];
+        }
+    }
+
+    /**
+     * Siembra los horarios fijos iniciales en la tabla `horarios` asegurándose de que existan los 10 laboratorios.
+     */
+    public static function asegurarSemillaHorariosFijos(): void
+    {
+        try {
+            if (Horario::fijos()->count() > 0) {
+                return;
+            }
+
+            for ($i = 1; $i <= 10; $i++) {
+                Laboratorio::firstOrCreate(
+                    ['id' => $i],
+                    [
+                        'nombre' => sprintf('LAB %d (L-%02d)', $i, $i),
+                        'ubicacion' => $i <= 5 ? 'Planta Baja' : 'Planta Alta',
+                        'capacidad' => 20,
+                        'activo' => true,
+                    ]
+                );
+            }
+
+            $docenteTitular = User::where('email', env('TEACHER_EMAIL', 'docente@metalnet.edu'))->first()
+                ?? User::whereHas('roles', fn ($q) => $q->whereRaw("LOWER(nombre) IN ('docente', 'maestro', 'profesor')"))->first();
+
+            foreach (self::horariosFijosSemilla() as $seed) {
+                $esDocenteTitular = $docenteTitular && str_contains(strtolower($seed['docente_nombre']), 'fernando morales');
+                Horario::create([
+                    'laboratorio_id' => $seed['laboratorio_id'],
+                    'user_id' => $esDocenteTitular ? $docenteTitular->id : null,
+                    'docente_nombre' => $esDocenteTitular ? $docenteTitular->name : $seed['docente_nombre'],
+                    'materia' => $seed['materia'],
+                    'grupo' => $seed['grupo'],
+                    'modalidad' => $seed['modalidad'],
+                    'tipo' => 'horario_fijo',
+                    'dia_semana' => $seed['dia_semana'],
+                    'hora_inicio' => $seed['hora_inicio'] . ':00',
+                    'hora_fin' => $seed['hora_fin'] . ':00',
+                    'activo' => true,
+                ]);
+            }
+        } catch (\Throwable $e) {
+            // Ignorar si la base de datos no está lista
+        }
+    }
+
+    /**
+     * Obtiene las reservas eventuales / prácticas agendadas desde `reservas_laboratorio`.
+     */
+    public static function reservasEventuales(): array
+    {
+        if (self::$reservasEventualesCache !== null) {
+            return self::$reservasEventualesCache;
+        }
+
+        try {
+            $rows = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo', 'created_at'])
+                ->with('usuario:id,name,matricula')
+                ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+                ->orderByDesc('inicio')
+                ->limit(150)
+                ->get();
+
+            $items = [];
+            foreach ($rows as $res) {
+                if (str_starts_with($res->materia ?? '', '[ESTACIÓN')) {
+                    continue;
+                }
+                $inicio = $res->inicio;
+                $fin = $res->fin;
+                if (!$inicio || !$fin) {
+                    continue;
+                }
+                $diaIso = (int) $inicio->dayOfWeekIso; // 1 (Lunes) .. 7 (Domingo)
+                $labId = (int) $res->laboratorio_id;
+                $rawDoc = $res->usuario?->name ?? 'Docente';
+                if (preg_match('/Docente:\s*(.+)$/iu', (string) ($res->motivo ?? ''), $mDoc)) {
+                    $rawDoc = trim($mDoc[1]);
+                }
+                $docClean = trim((string) preg_replace('/^[¿?\x{FFFD}\s·•\-]+/u', '', str_replace('¿', '', (string) $rawDoc))) ?: 'Docente';
+                $items[] = [
+                    'id' => (int) $res->id,
+                    'laboratorio_id' => $labId,
+                    'lab_codigo' => sprintf('L-%02d', $labId),
+                    'user_id' => $res->user_id ? (int) $res->user_id : null,
+                    'docente_nombre' => $docClean,
+                    'materia' => $res->materia,
+                    'grupo' => $res->grupo,
+                    'modalidad' => $res->modalidad ?: 'Práctica',
+                    'fecha' => $inicio->format('Y-m-d'),
+                    'fecha_label' => $inicio->format('d/m/Y'),
+                    'dia_semana' => $diaIso,
+                    'dia_nombre' => Horario::DIAS_SEMANA[$diaIso] ?? 'Lunes',
+                    'hora_inicio' => $inicio->format('H:i'),
+                    'hora_fin' => $fin->format('H:i'),
+                    'rango' => $inicio->format('H:i') . ' - ' . $fin->format('H:i'),
+                    'estado' => $res->estado,
+                ];
+            }
+
+            return self::$reservasEventualesCache = $items;
+        } catch (\Throwable $e) {
+            return self::$reservasEventualesCache = [];
         }
     }
 
@@ -69,7 +329,8 @@ class CatalogoLaboratorios
                 $hoyInicio = now()->startOfDay();
                 $hoyFin = now()->endOfDay();
                 $ahora = now();
-                $reservas = ReservaLaboratorio::with('usuario:id,name')
+                $reservas = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
+                    ->with('usuario:id,name')
                     ->whereIn('estado', ['confirmada', 'aprobada'])
                     ->where(function ($q) use ($hoyInicio, $hoyFin, $ahora) {
                         $q->whereBetween('inicio', [$hoyInicio, $hoyFin])
@@ -105,19 +366,9 @@ class CatalogoLaboratorios
             return ['states' => $states, 'reservas' => $reservasMap];
         };
 
-        try {
-            if (!app()->runningUnitTests()) {
-                $live = \Illuminate\Support\Facades\Cache::remember('metalnet.catalogo.live_state', 60, $fetchLiveState);
-            } else {
-                $live = $fetchLiveState();
-            }
-            $dbStates = $live['states'] ?? [];
-            $activeReservas = $live['reservas'] ?? [];
-        } catch (\Throwable $e) {
-            $live = $fetchLiveState();
-            $dbStates = $live['states'] ?? [];
-            $activeReservas = $live['reservas'] ?? [];
-        }
+        $live = $fetchLiveState();
+        $dbStates = $live['states'] ?? [];
+        $activeReservas = $live['reservas'] ?? [];
 
         $base = [
             [
@@ -239,7 +490,7 @@ class CatalogoLaboratorios
                     'almacenamiento' => '1 TB SSD NVMe Gen4 (Partición Dev + Docker Volumes)',
                     'monitor' => 'Doble Monitor 24" IPS Sin Bordes (Productividad Full-Stack)',
                     'perifericos' => 'Teclado Mecánico Keychron, Mouse Ergonómico, Hub USB-C',
-                    'red' => 'Ethernet Gigabit + Acceso a Registro Privado GitLab MetalNet',
+                    'red' => 'Ethernet Gigabit + Acceso a Registro Privado GitLab Gestión de Laboratorios',
                     'os' => 'Ubuntu 24.04 LTS / Windows 11 Pro con WSL2 Activo',
                 ],
                 'software' => 'VS Code, Docker Desktop, PostgreSQL 16, Node.js 22, Git, IntelliJ IDEA',
@@ -284,7 +535,7 @@ class CatalogoLaboratorios
                     'almacenamiento' => '2 TB SSD NVMe PCIe 4.0 Samsung 990 Pro',
                     'monitor' => 'Monitor 27" QHD (2560x1440) 100% sRGB Calibrado',
                     'perifericos' => 'Teclado Mecánico, Mouse de Precisión, Lector SmartCard',
-                    'red' => 'Enlace 10GbE al Servidor de Datasets MetalNet',
+                    'red' => 'Enlace 10GbE al Servidor de Datasets Gestión de Laboratorios',
                     'os' => 'Ubuntu 24.04 LTS con Driver NVIDIA 555 + CUDA 12.4',
                 ],
                 'software' => 'PyTorch + CUDA, MATLAB R2024b, VS Code, Docker Desktop',
@@ -359,7 +610,7 @@ class CatalogoLaboratorios
                 'estado_badge' => 'Disponible',
                 'asignatura' => 'Práctica Libre e Investigación',
                 'docente' => 'Encargado de Turno',
-                'grupo' => 'Comunidad MetalNet',
+                'grupo' => 'Comunidad Gestión de Laboratorios',
                 'canon' => true,
                 'canon_estado' => 'Cañón FHD Activo',
                 'aforo_max' => 20,
@@ -464,7 +715,7 @@ class CatalogoLaboratorios
                     'almacenamiento' => '1 TB SSD NVMe de alto IOPS para motores transaccionales',
                     'monitor' => 'Monitor 24" IPS Widescreen (1920x1080)',
                     'perifericos' => 'Teclado Mecánico Compacto, Mouse Óptico',
-                    'red' => 'Ethernet 2.5GbE conectada al Cluster Interno MetalNet',
+                    'red' => 'Ethernet 2.5GbE conectada al Cluster Interno Gestión de Laboratorios',
                     'os' => 'Ubuntu Server / Desktop 24.04 LTS',
                 ],
                 'software' => 'PostgreSQL 16, Docker Desktop, VS Code',
@@ -572,8 +823,52 @@ class CatalogoLaboratorios
             ],
         ];
 
+        $dbLabsMap = [];
+        try {
+            $dbLabsMap = Laboratorio::select([
+                'id',
+                'nombre',
+                'ubicacion',
+                'capacidad',
+                'activo',
+                'canon_activo',
+                'canon_estado',
+                'hardware_especificaciones',
+                'software_instalado',
+            ])
+                ->withCount([
+                    'estaciones',
+                    'estaciones as estaciones_disponibles_count' => fn ($q) => $q->where('estado', 'disponible'),
+                    'estaciones as estaciones_ocupadas_count' => fn ($q) => $q->where('estado', 'ocupado'),
+                    'estaciones as estaciones_mantenimiento_count' => fn ($q) => $q->where('estado', 'mantenimiento'),
+                ])
+                ->get()
+                ->keyBy('id')
+                ->all();
+        } catch (\Throwable $e) {
+            $dbLabsMap = [];
+        }
+
         $labs = [];
         foreach ($base as $lab) {
+            $dbLab = $dbLabsMap[$lab['id']] ?? null;
+            if ($dbLab) {
+                if ($dbLab->canon_activo !== null) {
+                    $lab['canon'] = (bool) $dbLab->canon_activo;
+                }
+                if (!empty($dbLab->canon_estado)) {
+                    $lab['canon_estado'] = $dbLab->canon_estado;
+                } else {
+                    $lab['canon_estado'] = $lab['canon'] ? 'Cañón 4K Activo' : 'Sin Cañón';
+                }
+                if (!empty($dbLab->hardware_especificaciones)) {
+                    $lab['hardware'] = $dbLab->hardware_especificaciones;
+                }
+                if (!empty($dbLab->software_instalado)) {
+                    $lab['software'] = $dbLab->software_instalado;
+                }
+            }
+
             $lab['nombre'] = "{$lab['etiqueta_mapa']} ({$lab['codigo']}) · {$lab['nombre_corto']}";
             $lab['especialidad'] = $lab['nombre_corto'];
             $lab['red'] = '192.168.' . $lab['id'] . '0.0/24';
@@ -622,9 +917,21 @@ class CatalogoLaboratorios
                 $conteo[$st]++;
             }
 
-            if ($tieneClaseOExamen) {
-                $conteo['disponible'] = 0;
-                $conteo['ocupado'] = count($lab['pcs']) - $conteo['mantenimiento'];
+            if ($dbLab && (int) $dbLab->estaciones_count > 0) {
+                $hasNamedStations = false;
+                for ($nIdx = 1; $nIdx <= 20; $nIdx++) {
+                    if (isset($dbStates[$lab['id'] . ':PC-' . str_pad((string) $nIdx, 2, '0', STR_PAD_LEFT)])) {
+                        $hasNamedStations = true;
+                        break;
+                    }
+                }
+                if (!$hasNamedStations) {
+                    $conteo = [
+                        'disponible' => (int) $dbLab->estaciones_disponibles_count,
+                        'ocupado' => (int) $dbLab->estaciones_ocupadas_count,
+                        'mantenimiento' => (int) $dbLab->estaciones_mantenimiento_count,
+                    ];
+                }
             }
 
             $lab['conteo'] = $conteo;
@@ -634,9 +941,9 @@ class CatalogoLaboratorios
             $lab['porcentaje'] = (int) round(($conteo['ocupado'] / max(1, count($lab['pcs']))) * 100);
 
             [$lab['badge_color'], $lab['dot_color']] = match ($lab['tipo']) {
-                'libre' => ['bg-[#DCFCE7] text-[#16512C] border border-[#316A42]/35', 'bg-[#16A34A]'],
-                'taller' => ['bg-[#FEF3C7] text-[#854D0E] border border-[#EAB308]/60', 'bg-[#EAB308]'],
-                default => ['bg-[#FEF3C7] text-[#854D0E] border border-[#EAB308]/60', 'bg-[#EAB308]'],
+                'libre' => ['bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]', 'bg-[#10B981]'],
+                'taller' => ['bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]', 'bg-[#F59E0B]'],
+                default => ['bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]', 'bg-[#F59E0B]'],
             };
 
             unset($lab['mantenimiento'], $lab['disponibles']);
@@ -711,6 +1018,179 @@ class CatalogoLaboratorios
             ? (int) round((($tot['total'] - $tot['mantenimiento']) / $tot['total']) * 100)
             : 100;
         return self::$totalesCache = $tot;
+    }
+
+    /**
+     * Payload ligero para carga inicial (solo resúmenes, conteos y códigos/estados de PC; Hardware/Software se consultan por AJAX).
+     */
+    public static function paraJsLigero(): array
+    {
+        return array_map(function ($lab) {
+            return [
+                'id' => $lab['id'],
+                'codigo' => $lab['codigo'],
+                'etiqueta' => $lab['etiqueta_mapa'],
+                'nombre' => $lab['nombre'],
+                'corto' => $lab['nombre_corto'],
+                'planta' => $lab['planta'],
+                'ubicacion' => $lab['ubicacion'],
+                'red' => $lab['red'],
+                'proximo_cambio' => $lab['proximo_cambio'],
+                'badge' => $lab['estado_badge'],
+                'badge_color' => $lab['badge_color'],
+                'asignatura' => $lab['asignatura'],
+                'docente' => $lab['docente'],
+                'grupo' => $lab['grupo'],
+                'tipo' => $lab['tipo'],
+                'canon' => $lab['canon'],
+                'canon_estado' => $lab['canon_estado'],
+                'horas_libres' => $lab['horas_libres'],
+                'horas_ocupadas' => $lab['horas_ocupadas'],
+                'hardware' => array_slice($lab['hardware_lista'] ?? [], 0, 4),
+                'software' => array_slice($lab['software_lista'] ?? [], 0, 6),
+                'conteo' => $lab['conteo'],
+                'libres' => $lab['libres'],
+                'ocupadas' => $lab['ocupadas'],
+                'mantenimiento' => $lab['mantenimiento'],
+                'en_sesion_docente' => $lab['en_sesion_docente'] ?? false,
+                'pcs' => array_map(fn ($pc) => [
+                    'id' => $pc['id'],
+                    'numero' => $pc['numero'],
+                    'codigo' => $pc['codigo'],
+                    'estado' => $pc['estado'],
+                ], $lab['pcs']),
+            ];
+        }, self::laboratorios());
+    }
+
+    /**
+     * Resumen ultraligero de los 10 laboratorios (sin las 200 PCs) para Horarios y Dashboards (~3 KB).
+     */
+    public static function resumenSalasLigero(): array
+    {
+        if (self::$resumenSalasCache !== null) {
+            return self::$resumenSalasCache;
+        }
+
+        return self::$resumenSalasCache = array_map(function ($lab) {
+            return [
+                'id' => $lab['id'],
+                'codigo' => $lab['codigo'],
+                'etiqueta' => $lab['etiqueta_mapa'],
+                'etiqueta_mapa' => $lab['etiqueta_mapa'],
+                'nombre' => $lab['nombre'],
+                'nombre_corto' => $lab['nombre_corto'],
+                'corto' => $lab['nombre_corto'],
+                'planta' => $lab['planta'],
+                'ubicacion' => $lab['ubicacion'],
+                'red' => $lab['red'],
+                'docente' => $lab['docente'],
+                'asignatura' => $lab['asignatura'],
+                'grupo' => $lab['grupo'],
+                'canon' => $lab['canon'],
+                'canon_estado' => $lab['canon_estado'],
+                'conteo' => $lab['conteo'],
+                'libres' => $lab['libres'],
+                'ocupadas' => $lab['ocupadas'],
+                'mantenimiento' => $lab['mantenimiento'],
+                'hw_detallado' => $lab['specs_detalladas'] ?? [],
+                'hardware_lista' => $lab['hardware_lista'] ?? [],
+                'software_lista' => $lab['software_lista'] ?? [],
+            ];
+        }, self::laboratorios());
+    }
+
+    /**
+     * Obtiene bajo demanda (Lazy Data) el detalle completo de Hardware y Software de una PC específica.
+     */
+    public static function detallePc(string $pcId): ?array
+    {
+        $needle = strtoupper(trim($pcId));
+        foreach (self::laboratorios() as $lab) {
+            foreach ($lab['pcs'] as $pc) {
+                if (strtoupper($pc['id']) === $needle || (strtoupper($lab['codigo'] . '-' . $pc['codigo']) === $needle)) {
+                    return [
+                        'id' => $pc['id'],
+                        'numero' => $pc['numero'],
+                        'codigo' => $pc['codigo'],
+                        'inventario' => $pc['inventario'],
+                        'estado' => $pc['estado'],
+                        'estado_label' => $pc['estado_label'],
+                        'ip' => $pc['ip'],
+                        'detalle' => $pc['usuario'],
+                        'averia_detalle' => $pc['averia_detalle'],
+                        'lab_id' => $lab['id'],
+                        'lab_codigo' => $lab['codigo'],
+                        'lab_nombre' => $lab['nombre'],
+                        'lab_ubicacion' => $lab['ubicacion'],
+                        'hw' => $lab['specs_detalladas'] ?? [],
+                        'hardware_lista' => $lab['hardware_lista'] ?? [],
+                        'software' => $lab['software_lista'] ?? [],
+                    ];
+                }
+            }
+        }
+        return null;
+    }
+
+    /**
+     * Obtiene bajo demanda (Lazy Data) la ficha técnica e incidencias activas del Proyector / Cañón de un laboratorio.
+     */
+    public static function detalleProyector(int|string $labClave): ?array
+    {
+        $lab = self::buscar($labClave);
+        if (!$lab) {
+            return null;
+        }
+
+        $labNum = (int) $lab['id'];
+        $hasCanon = (bool) $lab['canon'];
+        $usedHours = $hasCanon ? (820 + $labNum * 115) : (4150 + $labNum * 85);
+        $maxHours = $hasCanon ? 20000 : 10000;
+        $lifePct = $hasCanon ? max(74, 98 - $labNum * 2) : max(18, 42 - $labNum * 2);
+
+        $reportesActivos = 0;
+        try {
+            $reportesActivos = Incidencia::where('laboratorio_id', $labNum)
+                ->where('estado', '!=', 'resuelta')
+                ->where(function ($q) {
+                    $q->where('titulo', 'like', '%CAÑÓN%')
+                      ->orWhere('titulo', 'like', '%CANON%')
+                      ->orWhere('titulo', 'like', '%PROYECTOR%')
+                      ->orWhere('descripcion', 'like', '%proyector%')
+                      ->orWhere('descripcion', 'like', '%cañón%');
+                })
+                ->count();
+        } catch (\Throwable $e) {
+            $reportesActivos = $hasCanon ? 0 : 1;
+        }
+
+        if (!$hasCanon && $reportesActivos === 0) {
+            $reportesActivos = 1;
+        }
+
+        return [
+            'lab_id' => $labNum,
+            'lab_codigo' => $lab['codigo'],
+            'lab_etiqueta' => $lab['etiqueta_mapa'],
+            'lab_corto' => $lab['nombre_corto'],
+            'lab_nombre' => $lab['nombre'],
+            'activo' => $hasCanon,
+            'estado_label' => $hasCanon ? 'Activo · En línea' : 'Inactivo · Fuera de línea',
+            'canon_estado' => $lab['canon_estado'],
+            'modelo' => $hasCanon ? 'Epson PowerLite L530U Laser' : 'Epson PowerLite U50 WUXGA',
+            'resolucion' => $hasCanon ? '4K WUXGA (1920×1200) · 5,200 lm' : 'WUXGA (1920×1200) · 4,200 lm',
+            'horas_uso' => $usedHours,
+            'horas_max' => $maxHours,
+            'vida_pct' => $lifePct,
+            'conectividad' => $hasCanon
+                ? ('HDMI 2.0 · HDBaseT · VLAN ' . $lab['red'])
+                : ('HDMI 1.4 · Red en espera (' . $lab['codigo'] . ')'),
+            'reportes_count' => $reportesActivos,
+            'reportes_texto' => $reportesActivos === 0
+                ? '0 reportes activos · Lente y filtro calibrados'
+                : ($reportesActivos . ($reportesActivos === 1 ? ' reporte registrado' : ' reportes registrados') . ' · En revisión preventiva / diagnóstico'),
+        ];
     }
 
     /**
@@ -808,11 +1288,9 @@ class CatalogoLaboratorios
                 }
             }
 
-            // REGLA ESTRICTA: Si hay Clase, Práctica o Examen docente activo,
-            // todas las computadoras operativas pasan obligatoriamente a OCUPADO (#F59E0B).
-            // Si la PC está en avería técnica (mantenimiento), se mantiene en No disponible (#EF4444),
-            // pero NINGUNA PC puede aparecer como Disponible (Verde) durante la clase.
-            if ($esClaseOExamen && $estado !== 'mantenimiento') {
+            // Si hay Clase, Práctica o Examen docente activo y la estación no fue liberada explícitamente en BD,
+            // pasa a OCUPADO (#F59E0B), respetando las estaciones en mantenimiento o liberadas por Admin/Encargado.
+            if ($esClaseOExamen && $estado !== 'mantenimiento' && !isset($dbStates[$dbKey])) {
                 $estado = 'ocupado';
             }
 
@@ -848,12 +1326,6 @@ class CatalogoLaboratorios
                 'ip' => "10.24.{$lab['id']}0." . (100 + $i),
                 'usuario' => $usuario,
                 'averia_detalle' => $averiaDetalle,
-                'hardware' => $lab['hardware'],
-                'specs_detalladas' => $lab['specs_detalladas'],
-                'software' => $lab['software'],
-                'lab_nombre' => $lab['nombre'],
-                'lab_codigo' => $lab['codigo'],
-                'lab_ubicacion' => $lab['ubicacion'],
                 'lab_id' => $lab['id'],
             ];
         }
@@ -883,7 +1355,7 @@ class CatalogoLaboratorios
                     'db_id' => $proc->id,
                     'origen' => 'proceso',
                     'tipo' => $proc->tipo,
-                    'solicitante' => $proc->usuario->name ?? 'Usuario MetalNet',
+                    'solicitante' => $proc->usuario->name ?? 'Usuario Gestión de Laboratorios',
                     'matricula' => $proc->usuario->matricula ?? ($proc->usuario->email ?? 'MN-USR'),
                     'lab' => $proc->laboratorio ? ('L-' . str_pad((string) $proc->laboratorio->id, 2, '0', STR_PAD_LEFT)) : 'L-01',
                     'equipo' => $proc->tipo,
@@ -925,10 +1397,76 @@ class CatalogoLaboratorios
     }
 
     /**
-     * Catálogo de software homologado con logotipos vectoriales oficiales locales,
-     * comparativa de versión instalada vs versión oficial más reciente y requisitos técnicos.
+     * Catálogo de software sincronizado con la tabla `software` y sus licencias en Base de Datos.
      */
     public static function software(): array
+    {
+        if (self::$softwareCache !== null) {
+            return self::$softwareCache;
+        }
+
+        $baseList = self::softwareBase();
+        $baseByName = [];
+        foreach ($baseList as $b) {
+            $baseByName[strtolower(trim($b['nombre']))] = $b;
+        }
+
+        try {
+            $dbRows = \App\Models\Software::select(['id', 'nombre', 'version', 'fabricante', 'categoria', 'licencia_tipo', 'laboratorios_asignados', 'estado_version', 'descripcion'])
+                ->with('licencias:id,software_id,tipo,cantidad_licencias,fecha_vencimiento,estado')
+                ->orderBy('id')
+                ->get();
+            if ($dbRows->isEmpty()) {
+                return self::$softwareCache = $baseList;
+            }
+
+            $result = [];
+            foreach ($dbRows as $row) {
+                $key = strtolower(trim($row->nombre));
+                $seed = $baseByName[$key] ?? null;
+                $lic = $row->licencias->first();
+                $labsRaw = $row->laboratorios_asignados ?? ($seed ? implode(', ', $seed['labs']) : 'L-01');
+                $labsArr = array_values(array_filter(array_map('trim', explode(',', (string) $labsRaw))));
+                if (empty($labsArr)) {
+                    $labsArr = ['L-01'];
+                }
+
+                $result[] = [
+                    'id' => $seed['id'] ?? ('sw-db-' . $row->id),
+                    'db_id' => $row->id,
+                    'nombre' => $row->nombre,
+                    'version' => $row->version ?: ($seed['version'] ?? '1.0'),
+                    'version_oficial' => $seed['version_oficial'] ?? $row->version ?? '1.0',
+                    'estado_version' => $row->estado_version ?: ($seed['estado_version'] ?? 'Actualizado'),
+                    'fabricante' => $row->fabricante ?: ($seed['fabricante'] ?? 'Institucional'),
+                    'categoria' => $row->categoria ?: ($seed['categoria'] ?? 'Desarrollo'),
+                    'logo' => $seed['logo'] ?? '/images/software/vscode.svg',
+                    'licencia' => $row->licencia_tipo ?: ($lic?->tipo ?? ($seed['licencia'] ?? 'Académica Institucional')),
+                    'puestos' => $lic ? ($lic->cantidad_licencias . ' Estaciones') : ($seed['puestos'] ?? 'Ilimitada (200 PCs)'),
+                    'cantidad_licencias' => $lic?->cantidad_licencias ?? 200,
+                    'vigencia' => $lic && $lic->fecha_vencimiento ? $lic->fecha_vencimiento->format('m/Y') : ($seed['vigencia'] ?? 'Permanente'),
+                    'descripcion' => $row->descripcion ?: ($seed['descripcion'] ?? 'Paquete técnico homologado en laboratorios.'),
+                    'requisitos' => $seed['requisitos'] ?? [
+                        'cpu' => 'Intel Core i5 / AMD Ryzen 5 (64-bit)',
+                        'ram' => '16 GB DDR4/DDR5 RAM',
+                        'gpu' => 'Aceleración OpenGL / DirectX',
+                        'disco' => '10 GB SSD NVMe',
+                    ],
+                    'modulos' => $seed['modulos'] ?? ['Entorno Homologado de Laboratorio'],
+                    'labs' => $labsArr,
+                ];
+            }
+
+            return self::$softwareCache = $result;
+        } catch (\Throwable $e) {
+            return self::$softwareCache = $baseList;
+        }
+    }
+
+    /**
+     * Semilla estática base del catálogo de software con logotipos locales.
+     */
+    public static function softwareBase(): array
     {
         return [
             [

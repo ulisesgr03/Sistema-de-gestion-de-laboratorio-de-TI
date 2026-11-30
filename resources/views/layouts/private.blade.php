@@ -4,34 +4,13 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <meta name="shell-type" content="web_standard">
+    <meta name="shell-type" content="private_dashboard">
 
-    <title>@yield('title', 'Panel Privado') · {{ $institutionName ?? config('app.institution_name', 'MetalNet') }}</title>
+    <title>@yield('title', 'Dashboard Privado') · {{ $institutionName ?? config('app.institution_name', 'Gestión de Laboratorios') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-    <script type="speculationrules">
-    {
-        "prefetch": [
-            {
-                "source": "document",
-                "where": { "and": [
-                    { "href_matches": "/*" },
-                    { "not": { "href_matches": "/logout" } }
-                ]},
-                "eagerness": "eager"
-            }
-        ],
-        "prerender": [
-            {
-                "source": "document",
-                "where": { "href_matches": ["/", "/salas", "/horarios", "/software", "/panel/*"] },
-                "eagerness": "moderate"
-            }
-        ]
-    }
-    </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -39,53 +18,52 @@
             theme: {
                 extend: {
                     colors: {
-                        "surface": "#fbf9f2",
-                        "surface-dim": "#dbdad3",
-                        "surface-bright": "#fbf9f2",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container-low": "#f5f4ec",
-                        "surface-container": "#efeee7",
-                        "surface-container-high": "#eae8e1",
-                        "surface-container-highest": "#e4e3db",
-                        "outline": "#707973",
-                        "outline-variant": "#c0c9c2",
-                        "primary": "#2f664f",
-                        "primary-container": "#497f67",
-                        "on-primary": "#ffffff",
-                        "secondary": "#316a42",
-                        "secondary-container": "#b3f1be",
-                        "on-secondary-container": "#377047",
-                        "tertiary": "#675a4e",
-                        "error": "#ba1a1a",
-                        "error-container": "#ffdad6",
-                        "on-surface": "#1b1c18",
-                        "on-surface-variant": "#404944",
+                        "surface": "#F2F8F6",
+                        "surface-dim": "#DCEAE5",
+                        "surface-bright": "#FFFFFF",
+                        "surface-container-lowest": "#FFFFFF",
+                        "surface-container-low": "#F8FBFA",
+                        "surface-container": "#EFF7F4",
+                        "surface-container-high": "#E5F2ED",
+                        "surface-container-highest": "#DCEAE5",
+                        "outline": "#526E68",
+                        "outline-variant": "#DCEAE5",
+                        "primary": "#0D4A3E",
+                        "primary-container": "#09352C",
+                        "on-primary": "#FFFFFF",
+                        "secondary": "#047857",
+                        "secondary-container": "#ECFDF5",
+                        "on-secondary-container": "#047857",
+                        "tertiary": "#526E68",
+                        "error": "#BE123C",
+                        "error-container": "#FFF1F2",
+                        "on-surface": "#0C3B32",
+                        "on-surface-variant": "#526E68",
 
-                        "status-available": "#2f664f",
-                        "status-occupied": "#f59e0b",
-                        "status-unavailable": "#ef4444",
+                        "status-available": "#047857",
+                        "status-occupied": "#B45309",
+                        "status-unavailable": "#BE123C",
 
-                        "text-main": "#1b1c18",
-                        "text-sub": "#404944",
-                        "text-muted": "#707973",
+                        "text-main": "#0C3B32",
+                        "text-sub": "#526E68",
+                        "text-muted": "#526E68",
 
-                        // Semántica y compatibilidad
-                        "dark-spruce": "#ffffff",
-                        "sea-green": "#f5f4ec",
-                        "muted-teal": "#e4e3db",
-                        "icy-blue": "#2f664f",
-                        "tea-green": "#e8f5ec",
-                        "dark-slate-grey": "#ffffff",
-                        "fern": "#f5f4ec",
-                        "sage-green": "#e4e3db",
-                        "willow-green": "#2f664f",
-                        "pearl-aqua": "#2f664f",
-                        "carbon-black": "#ffffff",
-                        "black-forest": "#f5f4ec",
-                        "hunter-green": "#e4e3db",
-                        "aquamarine": "#2f664f",
-                        "text-primary": "#1b1c18",
-                        "text-secondary": "#404944"
+                        "dark-spruce": "#FFFFFF",
+                        "sea-green": "#F8FBFA",
+                        "muted-teal": "#DCEAE5",
+                        "icy-blue": "#0D4A3E",
+                        "tea-green": "#ECFDF5",
+                        "dark-slate-grey": "#FFFFFF",
+                        "fern": "#F8FBFA",
+                        "sage-green": "#DCEAE5",
+                        "willow-green": "#0D4A3E",
+                        "pearl-aqua": "#0D4A3E",
+                        "carbon-black": "#FFFFFF",
+                        "black-forest": "#F8FBFA",
+                        "hunter-green": "#DCEAE5",
+                        "aquamarine": "#0D4A3E",
+                        "text-primary": "#0C3B32",
+                        "text-secondary": "#526E68"
                     },
                     fontFamily: {
                         sans: ['Alegreya Sans', 'Work Sans', 'sans-serif'],
@@ -102,87 +80,69 @@
 
     <style>
         :root {
-            /* Paleta Oficial Stitch */
-            --surface: #fbf9f2;
-            --surface-canvas: #fbf9f2;
-            --surface-dim: #dbdad3;
-            --surface-bright: #fbf9f2;
-            --surface-container-lowest: #ffffff;
-            --surface-container-low: #f5f4ec;
-            --surface-container: #efeee7;
-            --surface-container-high: #eae8e1;
-            --surface-container-highest: #e4e3db;
-            --on-surface: #1b1c18;
-            --on-surface-variant: #404944;
-            --inverse-surface: #30312c;
-            --inverse-on-surface: #f2f1e9;
-            --outline: #707973;
-            --outline-variant: #c0c9c2;
-            --surface-tint: #326852;
-            --primary: #2f664f;
-            --on-primary: #ffffff;
-            --primary-container: #497f67;
-            --on-primary-container: #f5fff7;
-            --inverse-primary: #9ad3b7;
-            --secondary: #316a42;
-            --on-secondary: #ffffff;
-            --secondary-container: #b3f1be;
-            --on-secondary-container: #377047;
-            --tertiary: #675a4e;
-            --on-tertiary: #ffffff;
-            --tertiary-container: #807265;
-            --on-tertiary-container: #fffbff;
-            --error: #ba1a1a;
-            --on-error: #ffffff;
-            --error-container: #ffdad6;
-            --on-error-container: #93000a;
-            --background: #fbf9f2;
-            --on-background: #1b1c18;
-            --surface-variant: #e4e3db;
+            --surface: #F2F8F6;
+            --surface-canvas: #F2F8F6;
+            --surface-dim: #DCEAE5;
+            --surface-bright: #FFFFFF;
+            --surface-container-lowest: #FFFFFF;
+            --surface-container-low: #F8FBFA;
+            --surface-container: #EFF7F4;
+            --surface-container-high: #E5F2ED;
+            --surface-container-highest: #DCEAE5;
+            --on-surface: #0C3B32;
+            --on-surface-variant: #526E68;
+            --inverse-surface: #0C3B32;
+            --inverse-on-surface: #F2F8F6;
+            --outline: #526E68;
+            --outline-variant: #DCEAE5;
+            --surface-tint: #0D4A3E;
+            --primary: #0D4A3E;
+            --on-primary: #FFFFFF;
+            --primary-container: #09352C;
+            --on-primary-container: #ECFDF5;
+            --inverse-primary: #A7F3D0;
+            --secondary: #047857;
+            --on-secondary: #FFFFFF;
+            --secondary-container: #ECFDF5;
+            --on-secondary-container: #047857;
+            --tertiary: #526E68;
+            --on-tertiary: #FFFFFF;
+            --tertiary-container: #526E68;
+            --on-tertiary-container: #FFFFFF;
+            --error: #BE123C;
+            --on-error: #FFFFFF;
+            --error-container: #FFF1F2;
+            --on-error-container: #BE123C;
+            --background: #F2F8F6;
+            --on-background: #0C3B32;
+            --surface-variant: #DCEAE5;
 
-            /* Colores Semánticos de Estado (3 únicos colores) */
-            --status-available:   #2f664f;
-            --status-occupied:    #f59e0b;
-            --status-unavailable: #ef4444;
+            --status-available:   #10B981;
+            --status-occupied:    #F59E0B;
+            --status-unavailable: #F43F5E;
 
-            /* Jerarquía de Texto para Alto Contraste */
-            --text-main:    #1b1c18;
-            --text-sub:     #404944;
-            --text-muted:   #707973;
+            --text-main:    #0C3B32;
+            --text-sub:     #526E68;
+            --text-muted:   #526E68;
 
-            /* Variables de compatibilidad */
-            --dark-spruce: var(--surface-container-lowest);
-            --sea-green:   var(--surface-container-low);
-            --muted-teal:  var(--surface-container-highest);
-            --icy-blue:    var(--primary);
-            --tea-green:   var(--secondary-container);
+            --state-free: #047857;
+            --state-free-bg: #ECFDF5;
+            --state-free-border: #A7F3D0;
+            --state-free-text: #047857;
 
-            --dark-slate-grey: var(--surface-container-lowest);
-            --fern:            var(--surface-container-low);
-            --sage-green:      var(--surface-container-highest);
-            --willow-green:    var(--primary);
-            --pearl-aqua:      var(--primary);
-            --carbon-black:    var(--surface-container-lowest);
-            --black-forest:    var(--surface-container-low);
-            --hunter-green:    var(--surface-container-highest);
-            --aquamarine:      var(--primary);
-            --text-primary:    var(--text-main);
-            --text-secondary:  var(--text-sub);
+            --state-busy: #B45309;
+            --state-busy-bg: #FFFBEB;
+            --state-busy-border: #FDE68A;
+            --state-busy-text: #B45309;
 
-            --state-free: var(--status-available);
-            --state-free-bg: #e8f5ec;
-            --state-free-border: #b3f1be;
-            --state-free-text: #16512c;
+            --state-down: #BE123C;
+            --state-down-bg: #FFF1F2;
+            --state-down-border: #FECDD3;
+            --state-down-text: #BE123C;
+        }
 
-            --state-busy: var(--status-occupied);
-            --state-busy-bg: #fef3c7;
-            --state-busy-border: #fde68a;
-            --state-busy-text: #92400e;
-
-            --state-down: var(--status-unavailable);
-            --state-down-bg: #ffdad6;
-            --state-down-border: #fca5a5;
-            --state-down-text: #991b1b;
+        html {
+            scroll-behavior: smooth;
         }
 
         html, body {
@@ -198,32 +158,24 @@
         ::-webkit-scrollbar-thumb { background: var(--surface-container-highest); border-radius: 4px; }
         ::-webkit-scrollbar-thumb:hover { background: var(--outline-variant); }
 
-        .mn-pill-navbar {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(14px);
-            border: 1px solid var(--surface-container-highest);
-            box-shadow: 0 4px 20px -2px rgba(27, 28, 24, 0.08), 0 2px 6px -1px rgba(27, 28, 24, 0.04);
-        }
-
         .mn-legend-capsule {
             display: inline-flex;
             flex-wrap: wrap;
             align-items: center;
-            gap: 0.75rem;
-            padding: 0.35rem 0.85rem;
+            gap: 0.85rem;
+            padding: 0.45rem 1rem;
             border-radius: 9999px;
-            background: #ffffff;
-            border: 1px solid var(--surface-container-highest);
-            font-size: 11px;
+            background: #FFFFFF;
+            border: 1px solid #DCEAE5;
+            font-size: 11.5px;
             font-weight: 700;
-            color: var(--on-surface-variant);
-            box-shadow: 0 1px 3px rgba(27, 28, 24, 0.05);
+            color: #526E68;
         }
 
         .mn-legend-item {
             display: inline-flex;
             align-items: center;
-            gap: 0.375rem;
+            gap: 0.4rem;
             white-space: nowrap;
         }
 
@@ -235,11 +187,13 @@
             flex-shrink: 0;
         }
 
-        .mn-legend-dot--free { background: var(--status-available); box-shadow: 0 0 4px rgba(47, 102, 79, 0.4); }
-        .mn-legend-dot--busy { background: var(--status-occupied); box-shadow: 0 0 4px rgba(245, 158, 11, 0.4); }
-        .mn-legend-dot--down { background: var(--status-unavailable); box-shadow: 0 0 4px rgba(239, 68, 68, 0.4); }
+        .mn-legend-dot--free { background: #10B981; }
+        .mn-legend-dot--busy { background: #F59E0B; }
+        .mn-legend-dot--down { background: #F43F5E; }
+        .mn-legend-dot--sky  { background: #0284C7; }
     </style>
 
+    @include('partials.theme-toggle-head')
     @stack('styles')
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col bg-surface text-on-surface selection:bg-secondary-container selection:text-on-secondary-container">
@@ -248,115 +202,285 @@
         $user = Auth::user();
         $roleSlug = $user ? $user->primaryRoleSlug() : 'alumno';
         $roleLabel = $user ? $user->primaryRoleLabel() : 'Usuario';
+        $dashboardUrl = $user ? $user->dashboardRoute() : route('panel.operativo');
+
+        // Reutilizar colecciones ya cargadas por el controlador para evitar consultas N+1 o duplicadas en el layout
+        $notifItems = [];
+        $notifTotal = 0;
+
+        if ($user) {
+            if ($roleSlug === 'admin') {
+                $cPend = isset($cuentasPendientes) ? (is_countable($cuentasPendientes) ? count($cuentasPendientes) : 0) : 0;
+                $cHor  = isset($horariosFijos) ? (is_countable($horariosFijos) ? count($horariosFijos) : 0) : 0;
+
+                if ($cPend > 0) {
+                    $notifItems[] = [
+                        'titulo' => $cPend . ' cuenta(s) pendiente(s) de aprobación',
+                        'sub'    => 'Solicitudes de acceso institucional (Alumno, Docente, Encargado)',
+                        'color'  => '#F59E0B',
+                        'url'    => '#mod-admin-accesos',
+                    ];
+                }
+                if ($cHor > 0) {
+                    $notifItems[] = [
+                        'titulo' => $cHor . ' horario(s) fijo(s) activo(s)',
+                        'sub'    => 'Sincronizados en tiempo real con portal y calendario',
+                        'color'  => '#10B981',
+                        'url'    => '#mod-admin-horarios',
+                    ];
+                }
+                $notifTotal = $cPend;
+            } elseif ($roleSlug === 'encargado') {
+                $cInc  = $incidenciasAbiertasCount ?? (isset($incidencias) ? $incidencias->whereIn('estado', ['abierta', 'en_revision'])->count() : 0);
+                $cProc = $solicitudesPendientesCount ?? 0;
+
+                if ($cInc > 0) {
+                    $notifItems[] = [
+                        'titulo' => $cInc . ' incidencia(s) técnica(s) activa(s)',
+                        'sub'    => 'Centro de incidencias y mantenimiento',
+                        'color'  => '#F43F5E',
+                        'url'    => '#mod-enc-incidencias',
+                    ];
+                }
+                if ($cProc > 0) {
+                    $notifItems[] = [
+                        'titulo' => $cProc . ' solicitud(es) operativa(s) pendiente(s)',
+                        'sub'    => 'Requerimientos de software e infraestructura',
+                        'color'  => '#0284C7',
+                        'url'    => '#mod-enc-inventario',
+                    ];
+                }
+                $notifTotal = $cInc + $cProc;
+            } elseif ($roleSlug === 'docente') {
+                $cRes = isset($misReservasSala) ? (method_exists($misReservasSala, 'total') ? $misReservasSala->total() : $misReservasSala->count()) : 0;
+                $cSol = isset($misSolicitudes) ? (method_exists($misSolicitudes, 'total') ? $misSolicitudes->total() : $misSolicitudes->count()) : 0;
+                $notifItems[] = [
+                    'titulo' => $cRes . ' reserva(s) de sala programada(s)',
+                    'sub'    => 'Sesiones académicas y prácticas en tu calendario',
+                    'color'  => '#10B981',
+                    'url'    => '#mod-docente-agenda',
+                ];
+                if ($cSol > 0) {
+                    $notifItems[] = [
+                        'titulo' => $cSol . ' solicitud(es) técnica(s) enviada(s)',
+                        'sub'    => 'Seguimiento en tu panel docente',
+                        'color'  => '#0284C7',
+                        'url'    => '#mod-docente-solicitudes',
+                    ];
+                }
+                $notifTotal = $cSol > 0 ? $cSol : ($cRes > 0 ? 1 : 0);
+            } else {
+                $cAsig = isset($misReservas) ? (method_exists($misReservas, 'total') ? $misReservas->total() : $misReservas->count()) : 0;
+                $cRep  = isset($misSolicitudes) ? (method_exists($misSolicitudes, 'total') ? $misSolicitudes->total() : $misSolicitudes->count()) : 0;
+                $notifItems[] = [
+                    'titulo' => $cAsig . ' estación(es) apartada(s)',
+                    'sub'    => 'Prácticas individuales en laboratorio',
+                    'color'  => '#10B981',
+                    'url'    => '#mod-alumno-mapa',
+                ];
+                if ($cRep > 0) {
+                    $notifItems[] = [
+                        'titulo' => $cRep . ' solicitud(es) registrada(s)',
+                        'sub'    => 'Historial en tu dashboard de alumno',
+                        'color'  => '#F59E0B',
+                        'url'    => '#mod-alumno-estado',
+                    ];
+                }
+                $notifTotal = $cAsig + $cRep;
+            }
+        }
     @endphp
 
-    <!-- BARRA DE NAVEGACIÓN CÁPSULA FLOTANTE DE PANEL PRIVADO · METALNET -->
-    <header class="fixed top-3.5 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
-        <div class="max-w-[1180px] mx-auto flex items-center justify-center">
-            <nav aria-label="Navegación Panel Privado"
-                 class="mn-pill-navbar pointer-events-auto w-full text-on-surface rounded-full p-2 flex items-center justify-between gap-2">
-
-                <!-- Brand + Role Badge -->
-                <div class="flex items-center gap-2.5 pl-2 shrink-0">
-                    <a href="{{ url('/') }}"
-                       title="Volver al Mapa 3D"
-                       class="flex items-center gap-2 hover:opacity-90 transition-opacity">
-                        <img src="{{ asset('images/brand/metalnet-logo.svg') }}" alt="MetalNet" class="w-10 h-10 rounded-full border border-surface-container-highest shadow-sm">
-                        <div class="hidden md:block leading-tight">
-                            <span class="text-sm font-extrabold text-on-surface block">{{ $institutionName ?? 'MetalNet' }}</span>
-                            <span class="text-[10px] font-mono font-bold text-primary uppercase block">Consola · {{ $roleLabel }}</span>
-                        </div>
-                    </a>
+    <!-- ======================================================================= -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR PRIVADA (EXCLUSIVA DEL DASHBOARD POR ROL)   -->
+    <!-- ======================================================================= -->
+    <header class="sticky top-0 left-0 right-0 z-50 mn-pill-navbar">
+        <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- 1. ZONA IZQUIERDA (Identidad Institucional -> Dashboard Privado) -->
+            <a href="{{ $dashboardUrl }}"
+               data-no-instant="1"
+               title="Mi Dashboard Privado · {{ $roleLabel }}"
+               class="flex items-center gap-3 hover:opacity-95 transition-opacity shrink-0">
+                <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                        <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
+                        <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="3" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="9.5" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="16" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                    </svg>
                 </div>
-
-                <!-- Navegación Central (Panel Privado + Vistas del Sistema) -->
-                <div class="flex items-center justify-center gap-1 overflow-x-auto px-2">
-                    <a href="{{ $user ? $user->dashboardRoute() : url('/panel-operativo') }}"
-                       class="px-3.5 py-2 rounded-full text-xs font-bold transition-all whitespace-nowrap bg-primary text-white shadow-sm">
-                        Mi Panel ({{ $roleLabel }})
-                    </a>
-
-                    @if($user && $user->isAdmin())
-                        <a href="{{ route('panel.admin') }}"
-                           class="px-3 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap {{ request()->routeIs('panel.admin') ? 'bg-surface-container text-primary font-bold border border-surface-container-highest' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container' }}">
-                            Admin Central
-                        </a>
-                        <a href="{{ route('panel.docente') }}"
-                           class="px-3 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap {{ request()->routeIs('panel.docente') ? 'bg-surface-container text-primary font-bold border border-surface-container-highest' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container' }}">
-                            Vista Docente
-                        </a>
-                        <a href="{{ route('panel.alumno') }}"
-                           class="px-3 py-2 rounded-full text-xs font-semibold transition-all whitespace-nowrap {{ request()->routeIs('panel.alumno') ? 'bg-surface-container text-primary font-bold border border-surface-container-highest' : 'text-on-surface-variant hover:text-on-surface hover:bg-surface-container' }}">
-                            Vista Alumno
-                        </a>
-                    @endif
-
-                    <a href="{{ url('/') }}"
-                       class="px-3 py-2 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all whitespace-nowrap inline-flex items-center gap-1">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M2 13l10 5 10-5"/><path d="M2 18l10 5 10-5"/></svg>
-                        <span>Mapa 3D</span>
-                    </a>
-                    <a href="{{ url('/salas') }}"
-                       class="px-3 py-2 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all whitespace-nowrap">
-                        Laboratorios
-                    </a>
-                    <a href="{{ url('/horarios') }}"
-                       class="px-3 py-2 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all whitespace-nowrap">
-                        Horarios
-                    </a>
-                    <a href="{{ url('/software') }}"
-                       class="px-3 py-2 rounded-full text-xs font-semibold text-on-surface-variant hover:text-on-surface hover:bg-surface-container transition-all whitespace-nowrap">
-                        Software
-                    </a>
+                <div class="leading-tight">
+                    <span class="text-base font-extrabold tracking-tight text-[#0C3B32] block">Gestión de Laboratorios</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#047857] block">DASHBOARD PRIVADO · {{ strtoupper($roleLabel) }}</span>
                 </div>
+            </a>
 
-                <!-- Usuario y Cierre de Sesión -->
-                <div class="flex items-center gap-1.5 shrink-0 pr-1">
-                    <span class="hidden sm:inline-flex items-center gap-1.5 px-3 py-1.5 rounded-full bg-surface-container-low border border-surface-container-highest text-[11px] font-mono text-on-surface">
-                        <span class="w-2 h-2 rounded-full bg-primary"></span>
-                        <span class="truncate max-w-[120px]">{{ $user ? $user->name : 'Usuario' }}</span>
-                    </span>
-
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit"
-                                title="Cerrar sesión"
-                                class="w-9 h-9 rounded-full bg-surface-container-lowest hover:bg-error hover:text-white text-on-surface-variant border border-surface-container-highest flex items-center justify-center transition-colors cursor-pointer shadow-sm">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                        </button>
-                    </form>
-                </div>
+            <!-- 2. ZONA CENTRO (Módulos Exclusivos del Dashboard según el Rol · Sin Enlaces Públicos) -->
+            <nav aria-label="Módulos del Dashboard" class="hidden md:flex items-center justify-center gap-2">
+                @if($roleSlug === 'admin')
+                    <a href="#mod-admin-accesos" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                        <span>Solicitudes de Acceso</span>
+                        @if(isset($cuentasPendientes) && $cuentasPendientes->count() > 0)
+                            <span id="nav-badge-pendientes" class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] font-mono text-[10.5px] font-black">{{ $cuentasPendientes->count() }}</span>
+                        @endif
+                    </a>
+                    <a href="#mod-admin-cuentas" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
+                        <span>Cuentas Institucionales</span>
+                    </a>
+                    <a href="#mod-admin-horarios" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Horarios Fijos Docentes</span>
+                    </a>
+                    <a href="#mod-admin-bitacora" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#526E68]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
+                        <span>Bitácora y Resumen</span>
+                    </a>
+                @elseif($roleSlug === 'encargado')
+                    <a href="#mod-enc-incidencias" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                        <span>Incidencias y Mantenimiento</span>
+                        @if(($incidenciasAbiertasCount ?? 0) > 0)
+                            <span id="nav-badge-incidencias" class="px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3] font-mono text-[10.5px] font-black">{{ $incidenciasAbiertasCount }}</span>
+                        @endif
+                    </a>
+                    <a href="#mod-enc-control" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                        <span>Control 10 Labs / 200 PCs</span>
+                    </a>
+                    <a href="#mod-enc-inventario" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        <span>Inventario HW y Software</span>
+                    </a>
+                    <a href="#mod-enc-reservas" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Supervisión de Reservas</span>
+                    </a>
+                @elseif($roleSlug === 'docente')
+                    <a href="#mod-docente-calendario" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Calendario Interactivo</span>
+                    </a>
+                    <a href="#mod-docente-agenda" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Mis Clases y Reservas</span>
+                    </a>
+                    <a href="#mod-docente-solicitudes" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                        <span>Requerimientos de Sala</span>
+                    </a>
+                @else
+                    <a href="#mod-alumno-mapa" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                        <span>Apartar Computadora</span>
+                    </a>
+                    <a href="#mod-alumno-horarios" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <span>Horarios Semanales</span>
+                    </a>
+                    <a href="#mod-alumno-estado" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
+                        <svg class="w-3.5 h-3.5 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                        <span>Mis Solicitudes y Reportes</span>
+                    </a>
+                @endif
             </nav>
+
+            <!-- 3. ZONA DERECHA (Herramientas Operativas y Botón Directo de Cerrar Sesión) -->
+            <div class="flex items-center gap-2.5 shrink-0">
+                <!-- Botón Ícono con Tooltip para "Plano 200 Estaciones" (Modal Interno) -->
+                <button type="button"
+                        data-open-map="1"
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
+                        title="Inspeccionar Plano de 200 Estaciones">
+                    <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                </button>
+
+                <!-- Campana de Notificaciones -->
+                <div class="relative">
+                    <button type="button"
+                            data-nav-dropdown-trigger="1"
+                            onclick="window.toggleNavDropdown('nav-notif-dropdown', event)"
+                            class="relative w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center transition-colors cursor-pointer"
+                            title="Notificaciones de mi Dashboard">
+                        <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                        @if($notifTotal > 0)
+                            <span id="nav-notif-counter" class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#F59E0B] text-white font-mono text-[10px] font-black flex items-center justify-center border-2 border-white">
+                                {{ $notifTotal > 9 ? '9+' : $notifTotal }}
+                            </span>
+                        @endif
+                    </button>
+
+                    <!-- Menú Desplegable de Notificaciones -->
+                    <div id="nav-notif-dropdown"
+                         data-nav-dropdown="1"
+                         class="hidden gl-dropdown-panel absolute right-0 mt-2 w-80 rounded-2xl p-4 z-50">
+                        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#DCEAE5]">
+                            <span class="text-xs font-extrabold text-[#0C3B32]">Avisos Operativos</span>
+                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                                {{ $roleLabel }}
+                            </span>
+                        </div>
+                        @if(count($notifItems) > 0)
+                            <div class="space-y-2">
+                                @foreach($notifItems as $item)
+                                    <a href="{{ $item['url'] }}"
+                                       data-no-instant="1"
+                                       class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] transition">
+                                        <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $item['color'] }};"></span>
+                                        <div class="min-w-0 flex-1">
+                                            <p class="text-xs font-extrabold text-[#0C3B32] leading-snug">{{ $item['titulo'] }}</p>
+                                            <p class="text-[11px] text-[#526E68] truncate mt-0.5">{{ $item['sub'] }}</p>
+                                        </div>
+                                    </a>
+                                @endforeach
+                            </div>
+                        @else
+                            <p class="text-xs text-[#526E68] py-3 text-center">No hay avisos pendientes en este momento.</p>
+                        @endif
+                    </div>
+                </div>
+
+                <!-- Botón Compacto de Ícono para Cambiar entre Modo Claro y Oscuro -->
+                @include('partials.theme-toggle-btn')
+
+                <!-- Identificador de Perfil y Rol Fijo -->
+                <div class="hidden sm:flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-xs font-extrabold"
+                     title="Rol institucional fijo: {{ $roleLabel }}">
+                    <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                    <span id="nav-pill-user-label" class="truncate max-w-[165px]">{{ $roleLabel }} · {{ $user ? $user->name : 'Usuario' }}</span>
+                </div>
+
+                <!-- Botón Directo de Cerrar Sesión (Redirige a la vista pública al salir) -->
+                <form method="POST" action="{{ route('logout') }}" class="inline-flex">
+                    @csrf
+                    <button type="submit"
+                            class="h-9 px-3.5 rounded-full bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                            title="Cerrar sesión y volver al portal público">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                        <span>Cerrar sesión</span>
+                    </button>
+                </form>
+            </div>
         </div>
     </header>
 
-    <!-- ÁREA PRINCIPAL -->
-    <main class="w-full pt-[84px] flex-1">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4">
-
-            {{-- Botón rápido para volver al Mapa 3D --}}
-            <div class="mb-4 flex items-center justify-between">
-                <a href="{{ url('/') }}"
-                   class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-surface-container-lowest hover:bg-surface-container text-primary text-xs font-bold border border-surface-container-highest transition-all shadow-sm">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
-                    <span>Volver al Inicio (Mapa 3D)</span>
-                </a>
-                <span class="text-xs font-mono text-outline">
-                    Sesión activa · {{ $roleLabel }}
-                </span>
-            </div>
+    <!-- ÁREA PRINCIPAL AMPLIA Y DESCONGESTIONADA (max-w-[1720px]) -->
+    <main class="w-full pt-6 pb-12 flex-1">
+        <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8">
 
             @if(session('success') || session('status'))
-                <div class="mb-4 p-3.5 rounded-xl bg-[#e8f5ec] border border-[#b3f1be] text-[#16512c] flex items-center gap-2.5 text-xs font-bold" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#16512c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <div class="mb-6 p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <svg class="w-4 h-4 shrink-0 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     <span>{{ session('success') ?? session('status') }}</span>
                 </div>
             @endif
 
-            @if(session('error'))
-                <div class="mb-4 p-3.5 rounded-xl bg-[#ffdad6] border border-[#fca5a5] text-[#991b1b] flex items-center gap-2.5 text-xs font-bold" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#991b1b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    <span>{{ session('error') }}</span>
+            @if(session('error') || $errors->any())
+                <div class="mb-6 p-4 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span>{{ session('error') ?? $errors->first() }}</span>
                 </div>
             @endif
 
@@ -364,18 +488,23 @@
         </div>
     </main>
 
-    <footer class="w-full bg-surface-container-lowest border-t border-surface-container-highest mt-auto">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3.5 flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-variant">
-            <div class="flex items-center gap-2 font-bold text-on-surface">
-                <img src="{{ asset('images/brand/metalnet-logo.svg') }}" alt="MetalNet" class="w-4 h-4 rounded-full">
-                <span>{{ $institutionFull ?? 'MetalNet · Laboratorios de Ingeniería en Sistemas' }}</span>
+    <!-- Pie de página privado (Sin enlaces a páginas públicas) -->
+    <footer class="w-full bg-white border-t border-[#DCEAE5] mt-auto">
+        <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+            <div class="flex items-center gap-2.5 font-bold text-[#0C3B32]">
+                <div class="w-6 h-6 rounded-md bg-[#0D4A3E] flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                        <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="2"/>
+                        <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="3" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.8"/>
+                        <rect x="9.5" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.8"/>
+                        <rect x="16" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.8"/>
+                    </svg>
+                </div>
+                <span>Gestión de Laboratorios · ENTORNO PRIVADO ({{ strtoupper($roleLabel) }})</span>
             </div>
             <div class="flex items-center gap-3">
-                <a href="{{ url('/') }}" class="text-primary hover:underline font-semibold">Ir al Inicio</a>
-                <span class="text-outline-variant">|</span>
-                <a href="{{ url('/salas') }}" class="text-on-surface-variant hover:text-primary">Laboratorios</a>
-                <span class="text-outline-variant">|</span>
-                <a href="{{ url('/horarios') }}" class="text-on-surface-variant hover:text-primary">Horarios</a>
+                <span class="font-mono text-[11px] text-[#047857] font-bold">Sesión verificada · Rol Fijo: {{ $roleLabel }}</span>
             </div>
         </div>
     </footer>

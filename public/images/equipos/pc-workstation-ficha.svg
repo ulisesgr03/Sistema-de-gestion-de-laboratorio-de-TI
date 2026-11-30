@@ -9,7 +9,7 @@
   <rect x="48" y="36" width="118" height="12" rx="2" fill="#3E885B"/>
   <circle cx="54" cy="42" r="2.2" fill="#BEDCFE"/>
   <circle cx="61" cy="42" r="2.2" fill="#F59E0B"/>
-  <text x="70" y="45" fill="#F4F9F4" font-family="monospace" font-size="7" font-weight="bold">METALNET NODE TELEMETRY</text>
+  <text x="70" y="45" fill="#F4F9F4" font-family="monospace" font-size="7" font-weight="bold">GESTIÓN LABS TELEMETRY</text>
   <rect x="48" y="53" width="54" height="46" rx="3" fill="#1C2E17" stroke="#3E885B"/>
   <rect x="53" y="59" width="38" height="4" rx="2" fill="#85BDA6"/>
   <rect x="53" y="67" width="44" height="4" rx="2" fill="#C0D7BB"/>
@@ -30,7 +30,7 @@
   <!-- Workstation Tower Chassis -->
   <rect x="206" y="20" width="78" height="142" rx="8" fill="#1C2E17" stroke="#BEDCFE" stroke-width="2.5"/>
   <rect x="215" y="30" width="60" height="14" rx="3" fill="#3E885B"/>
-  <text x="223" y="40" fill="#F4F9F4" font-family="monospace" font-size="8" font-weight="bold">METALNET</text>
+  <text x="219" y="40" fill="#F4F9F4" font-family="monospace" font-size="7" font-weight="bold">GESTIÓN LABS</text>
   <!-- Front Mesh & Cooling Fans -->
   <rect x="215" y="50" width="60" height="78" rx="4" fill="#2F4B26" stroke="#85BDA6"/>
   <circle cx="245" cy="72" r="16" stroke="#C0D7BB" stroke-width="2" stroke-dasharray="5 3"/>

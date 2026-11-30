@@ -12,9 +12,21 @@ class Laboratorio extends Model
         'nombre',
         'ubicacion',
         'descripcion',
+        'hardware_especificaciones',
+        'software_instalado',
         'capacidad',
         'activo',
+        'canon_activo',
+        'canon_estado',
     ];
+
+    protected function casts(): array
+    {
+        return [
+            'activo' => 'boolean',
+            'canon_activo' => 'boolean',
+        ];
+    }
 
     public function horarios(): HasMany
     {

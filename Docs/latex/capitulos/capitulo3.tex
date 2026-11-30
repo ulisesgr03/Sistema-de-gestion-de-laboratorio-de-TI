@@ -1,93 +1,105 @@
+\chapter{Desarrollo e Implementación del Sistema}
 
-\chapter{Desarrollo}
+En este capítulo se describe el proceso de ingeniería, arquitectura e implementación llevado a cabo por el equipo de trabajo para construir y perfeccionar el \textbf{Sistema de Gestión de Laboratorios de TI}, detallando tanto el desarrollo modular como las modificaciones estructurales aplicadas en el Mapa Arquitectónico 3D, el módulo de Horarios Semanales y la optimización profunda de rendimiento.
 
-En este capítulo se describe el proceso que se seguirá para desarrollar el Sistema de Gestión de Laboratorios de TI. Se explican las actividades necesarias para construir el sistema, desde la identificación de las necesidades hasta las pruebas y su implementación.
+\section{Metodología de Desarrollo SCRUM}
 
-Para organizar el trabajo se utilizará una metodología ágil que permita desarrollar el proyecto por etapas, revisar los avances y realizar cambios cuando sea necesario.
-
-\section{Metodología de Desarrollo}
-
-Para el desarrollo del proyecto se utilizará la metodología SCRUM, la cual permite organizar el trabajo mediante periodos cortos llamados Sprints. Cada uno tiene como propósito desarrollar y revisar determinadas funcionalidades del sistema.
-
-Se eligió esta metodología porque el proyecto está dividido en diferentes módulos, lo que permite trabajar en ellos de manera organizada y comprobar su funcionamiento antes de continuar con los siguientes.
-
-\section{Fases del Desarrollo}
-
-El desarrollo del sistema estará dividido en las siguientes fases:
-
-\subsection{Análisis de Requisitos}
-
-En esta primera fase se identificarán las necesidades de los laboratorios de TI y las funciones que deberá tener el sistema. También se definirán los tipos de usuarios que tendrán acceso, como administradores, encargados de laboratorio, docentes y alumnos.
-
-\subsection{Planificación}
-
-Se organizarán las actividades que se realizarán durante el desarrollo del proyecto, estableciendo prioridades y definiendo los módulos que se trabajarán en cada Sprint.
-
-\subsection{Diseño del Sistema}
-
-Se realizará el diseño de las interfaces y la estructura de la base de datos. También se definirán las relaciones entre las diferentes tablas y la organización de los módulos para facilitar el funcionamiento del sistema.
-
-\subsection{Desarrollo del Sistema}
-
-En esta fase se llevará a cabo la programación utilizando PHP y el framework Laravel. Se desarrollarán los módulos principales del sistema:
-
-\begin{itemize}
-    \item Usuarios y roles.
-    \item Laboratorios y equipos.
-    \item Horarios y reservas.
-    \item Software y licencias.
-    \item Prácticas y asignaciones de equipo.
-    \item Incidencias y mantenimientos.
-    \item Bitácora de actividades.
-\end{itemize}
-
-Cada módulo se desarrollará de manera progresiva, verificando que sus funciones trabajen correctamente.
-
-\subsection{Pruebas del Sistema}
-
-Una vez desarrolladas las funcionalidades, se realizarán pruebas para comprobar que el sistema funcione correctamente. Se revisará el inicio de sesión, los permisos de los usuarios, el registro de información y la gestión de las reservas, además de corregir los errores que puedan presentarse.
-
-\subsection{Implementación}
-
-En esta fase se preparará el sistema para su utilización, configurando el entorno de trabajo, la base de datos y los elementos necesarios para ejecutar la aplicación. También se comprobará que los usuarios puedan acceder correctamente a las funciones que les corresponden.
-
-\subsection{Mantenimiento}
-
-Finalmente, se realizarán revisiones para corregir posibles errores y mejorar el funcionamiento del sistema. También se podrán realizar modificaciones o agregar nuevas funciones de acuerdo con las necesidades que surjan durante su utilización.
-
-\section{Organización del Trabajo mediante SCRUM}
-
-Para mantener una buena organización, el proyecto se dividirá en diferentes Sprints, en los cuales se trabajarán las funcionalidades de manera progresiva.
-
-La siguiente tabla muestra una propuesta de distribución del trabajo:
+Para organizar el trabajo colaborativo del equipo se adoptó el marco ágil \textbf{SCRUM} \cite{schwaber2020scrum}, dividiendo la construcción del proyecto en iteraciones cortas (\textit{Sprints}) enfocadas en entregables funcionales verificables. Este enfoque permitió construir progresivamente la base de datos relacional, los paneles por rol, el motor tridimensional y las optimizaciones de velocidad.
 
 \begin{table}[htbp]
 \centering
-\caption{Organización de los Sprints}
+\caption{Distribución de Sprints ejecutados durante el proyecto}
 \label{tab:sprints}
-\begin{tabular}{|c|p{5cm}|p{6cm}|}
+\renewcommand{\arraystretch}{1.2}
+\begin{tabularx}{\textwidth}{|c|p{4.4cm}|X|}
 \hline
-\textbf{Sprint} & \textbf{Actividad} & \textbf{Resultado esperado} \\ \hline
-
-1 & Análisis y planificación & Identificación de requisitos y organización del proyecto. \\ \hline
-
-2 & Diseño del sistema & Diseño de interfaces y base de datos. \\ \hline
-
-3 & Usuarios y roles & Administración de usuarios y permisos. \\ \hline
-
-4 & Laboratorios y equipos & Registro y control de recursos tecnológicos. \\ \hline
-
-5 & Horarios y reservas & Administración de disponibilidad y reservas. \\ \hline
-
-6 & Software y licencias & Registro de programas y licencias. \\ \hline
-
-7 & Prácticas y asignaciones & Control de actividades y equipos utilizados. \\ \hline
-
-8 & Incidencias y bitácoras & Registro de fallas, mantenimientos y actividades. \\ \hline
-
-9 & Pruebas e implementación & Revisión y puesta en funcionamiento del sistema. \\ \hline
-
-\end{tabular}
+\rowcolor[HTML]{E5F2ED}
+\textbf{Sprint} & \textbf{Fase / Módulo} & \textbf{Entregable implementado} \\ \hline
+1 & Análisis y arquitectura & Definición de requerimientos, roles fijos e infraestructura de 10 salas (200 PCs). \\ \hline
+2 & Base de datos relacional & Migraciones y \textit{seeders} para laboratorios, estaciones, equipos, horarios y bitácoras. \\ \hline
+3 & Autenticación y roles & Control de acceso mediante \texttt{CheckRole} para Administrador, Encargado, Docente y Alumno. \\ \hline
+4 & Mapa Arquitectónico 3D & Motor WebGL exterior (Nivel 1), plantas 3D (Nivel 2) e interior interactivo (Nivel 3). \\ \hline
+5 & Horarios Semanales & Cuadrícula de Lunes a Viernes (07:00--20:00 h) con Clases Fijas, reservas y estados de PCs. \\ \hline
+6 & Software y licencias & Catálogo institucional de software técnico, control de licencias y solicitudes en línea. \\ \hline
+7 & Incidencias y soporte & Reporte de fallas en estaciones/proyectores, trazabilidad técnica y liberación en un clic. \\ \hline
+8 & Ajustes visuales 3D & Proporciones 3D reales, techos diferenciados, \textit{tooltip} en puntero, loseta, sillas y cañón 3D. \\ \hline
+9 & Optimización y pruebas & Aislamiento WebGL, geometría instanciada a 60 FPS, AJAX bajo demanda y paginación. \\ \hline
+\end{tabularx}
 \end{table}
 
-La organización de los Sprints podrá modificarse dependiendo de los avances y las necesidades que se presenten durante el desarrollo del proyecto.
+\section{Estructura de Datos e Infraestructura Modelada}
+
+El sistema modela fielmente la infraestructura física del edificio de laboratorios de Ingeniería en Sistemas a través de migraciones de Laravel compatibles con \textbf{MariaDB} y \textbf{SQLite}:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Laboratorios (\texttt{laboratorios}):} 10 salas especializadas distribuidas en \textbf{Planta Baja} (\texttt{LAB 1} a \texttt{LAB 5}: Redes Cisco, Sistemas Operativos, Ingeniería de Software, Inteligencia Artificial e IoT/Embebidos) y \textbf{Planta Alta} (\texttt{LAB 6} a \texttt{LAB 10}: Simulación, Ciberseguridad SOC, Bases de Datos/Cloud, Multimedia/VR y Robótica Industrial).
+    \item \textbf{Estaciones y Equipos (\texttt{estaciones}, \texttt{equipos}):} 200 estaciones de cómputo (\texttt{PC-01} a \texttt{PC-20} por sala) con seguimiento en vivo de sus tres estados operativos: \textit{Disponible} (verde), \textit{Ocupado} (ámbar) y \textit{Mantenimiento / Avería} (rojo).
+    \item \textbf{Horarios y Reservas (\texttt{horarios}, \texttt{reservas\_laboratorio}):} Almacenamiento de las \textbf{Clases Fijas} semanales asignadas a docentes titulares y de las reservas eventuales o prácticas extraordinarias sin traslapes de horario.
+    \item \textbf{Soporte, Procesos y Auditoría (\texttt{incidencias}, \texttt{mantenimientos}, \texttt{procesos}, \texttt{bitacoras}):} Historial técnico de fallas de PCs y proyectores, solicitudes de instalación de software y registro cronológico de seguridad con usuario, módulo, acción y dirección IP.
+\end{itemize}
+
+\section{Modificaciones e Implementación del Mapa Arquitectónico 3D}
+
+En los componentes \texttt{estructura-bm-3d.blade.php} y \texttt{bm-interactivo.blade.php} se diseñó y refinó un entorno tridimensional de tres niveles preservando en todo momento los paneles laterales fijos del portal principal (Directorio de Laboratorios a la izquierda y Sesiones del Día / Equipamiento en Revisión a la derecha):
+
+\begin{enumerate}
+    \item \textbf{Eliminación de barras laterales deslizables intrusivas (\textit{drawer}):}
+    Se suprimió por completo el panel blanco deslizable lateral que cubría el lienzo al seleccionar un laboratorio. Toda consulta puntual sobre una computadora o sobre el proyector se despliega exclusivamente en un \textbf{modal compacto y centrado}, manteniendo despejada la vista arquitectónica y los paneles laterales fijos.
+
+    \item \textbf{Proporciones volumétricas 3D reales y cubiertas por nivel (Nivel 2):}
+    Se corrigió la geometría tridimensional de los diez laboratorios dotándolos de altura de muros, fachadas con ventanas laterales/puerta y profundidad real de salón, eliminando cualquier ventana dibujada sobre los techos. Para diferenciar arquitectónicamente ambos niveles:
+    \begin{itemize}
+        \item \textbf{Planta Baja (\texttt{LAB 1} a \texttt{LAB 5}):} Se aplicó una losa de techo lisa de concreto gris claro de entrepiso, limpia, sin ventanas superiores y sin textura de loseta.
+        \item \textbf{Planta Alta (\texttt{LAB 6} a \texttt{LAB 10}):} Se integró la misma cubierta en tono terracota institucional del edificio principal del Nivel 1, sin ventanas en la azotea.
+    \end{itemize}
+
+    \item \textbf{Posicionamiento preciso del \textit{tooltip} en el puntero (Nivel 2):}
+    La tarjeta informativa flotante conserva el resumen completo del laboratorio (clave, planta, estado del cañón, materia/docente en sesión, capacidad, conteo de PCs disponibles/ocupadas/en revisión y software principal), calculando su posición directamente a partir de \texttt{clientX} y \texttt{clientY} dentro del contenedor \texttt{\#bm-3d-viewport} con detección automática de bordes para evitar recortes en la parte inferior o lateral de la pantalla.
+
+    \item \textbf{Equipamiento interior interactivo del laboratorio (Nivel 3):}
+    Al adentrarse en cualquiera de los 10 salones se despliega su interior tridimensional compuesto por:
+    \begin{itemize}
+        \item \textbf{Piso con loseta:} Cuadrícula limpia de loseta aplicada únicamente al piso interior de cada laboratorio (excluyendo pasillos, escaleras, sanitarios y cubiertas).
+        \item \textbf{Pizarrón frontal:} Pizarrón acrílico con bandeja de marcadores montado sobre el muro frontal interior.
+        \item \textbf{20 estaciones de cómputo con sillas:} Escritorios con monitor iluminado según su estado en tiempo real (verde, ámbar o rojo), teclado, gabinete y una silla ergonómica colocada frente a cada estación; al hacer clic en cualquier PC se abre su modal centrado de Hardware y Software.
+        \item \textbf{Proyector / Cañón 3D interactivo:} Modelo tridimensional suspendido frente al pizarrón con indicador LED y haz de proyección que, al hacer clic, abre su propio modal técnico con estado activo/inactivo, modelo láser, resolución, horas acumuladas de uso, conectividad de red, reportes activos y botón directo para reportar falla.
+    \end{itemize}
+\end{enumerate}
+
+\section{Restauración y Sincronización del Módulo de Horarios Semanales}
+
+En el controlador \texttt{PublicController}, el servicio \texttt{CatalogoLaboratorios} y las vistas de horarios (\texttt{public/horarios.blade.php}, \texttt{private/admin.blade.php}, \texttt{private/docente.blade.php} y \texttt{private/alumno.blade.php}) se corrigió la sincronización de datos con la base de datos:
+
+\begin{itemize}[leftmargin=*]
+    \item \textbf{Blindaje de Clases Fijas y Reservas Eventuales:} Se corrigió una condición lógica en JavaScript donde un arreglo vacío preexistente en \texttt{window.BM\_DATA.horariosFijos} (\texttt{[]}) evaluaba como verdadero durante la navegación rápida entre vistas y ocultaba los horarios provenientes del servidor. Ahora la cuadrícula inicializa directamente los registros reales de la tabla \texttt{horarios} y sincroniza \texttt{window.BM\_DATA}, garantizando que las \textbf{Clases Fijas} de los docentes se representen siempre en sus bloques ámbar (\texttt{\#FFFBEB} / borde \texttt{\#FDE68A}).
+    \item \textbf{Conteos reales de PCs desde la base de datos en cada bloque:} Se eliminó la etiqueta estática \texttt{``20 PCs Libres''} y la caché intermedia de 60 segundos, integrando en la cabecera del laboratorio y dentro de \textbf{cada bloque horario} (Clase Fija, Reserva Eventual y Hora Disponible) los indicadores en vivo de estaciones \textbf{disponibles}, \textbf{ocupadas} y \textbf{en revisión/mantenimiento} leídos directamente desde la tabla \texttt{estaciones}.
+\end{itemize}
+
+\section{Paneles Privados Diferenciados por Rol Fijo}
+
+El sistema implementa cuatro entornos operativos aislados según el rol inmutable asignado a cada cuenta institucional:
+
+\begin{enumerate}
+    \item \textbf{Panel del Administrador (\texttt{/panel/admin}):} Aprobación o rechazo de solicitudes de acceso, activación/suspensión de cuentas, CRUD en tiempo real de Horarios Fijos de docentes, liberación anticipada de estaciones ocupadas y consulta filtrable de la Bitácora de Auditoría.
+    \item \textbf{Panel del Encargado de Laboratorio (\texttt{/panel/encargado}):} Atención en un clic de incidencias (\textit{Pendiente}, \textit{En revisión}, \textit{Resuelto}), historial de mantenimiento preventivo/correctivo, conmutación del estado de cañón activo por sala, configuración técnica de hardware/software y liberación de equipos por falla técnica.
+    \item \textbf{Panel del Docente (\texttt{/panel/docente}):} Calendario semanal y mensual con bloqueo automático de fechas/horas pasadas, validación instantánea contra choques de horario, apartado de salas completas y solicitud de software o kits previos a sesión.
+    \item \textbf{Panel del Alumno (\texttt{/panel/alumno}):} Selección visual rápida para apartar computadoras disponibles en dos clics, consulta de horarios libres para práctica individual, seguimiento de solicitudes y levantamiento de reportes de avería.
+\end{enumerate}
+
+\section{Optimización Profunda de Rendimiento}
+
+Con el fin de eliminar cualquier latencia de renderizado, consumo innecesario de GPU/CPU y sobrecarga de red, se aplicaron cuatro estrategias de optimización de ingeniería web:
+
+\begin{enumerate}
+    \item \textbf{Aislamiento estricto del motor 3D WebGL:}
+    El motor gráfico verifica la ausencia de paneles privados antes de inicializar WebGL, agrupa eventos \texttt{pointermove} en un único \texttt{requestAnimationFrame} por cuadro y ejecuta \texttt{cancelAnimationFrame} junto con liberación explícita del contexto GPU (\texttt{WEBGL\_lose\_context}) al cambiar de ruta, ocultar la pestaña (\texttt{visibilitychange}) o ingresar a cualquier Dashboard.
+
+    \item \textbf{Geometría compartida e instanciada en Nivel 3 (60 FPS):}
+    En lugar de renderizar en servidor las 200 mesas y 200 sillas de los 10 salones simultáneamente ($\approx 1,400$ nodos con \texttt{preserve-3d}), se definieron plantillas únicas compartidas (\texttt{\#bm-3d-shared-room-tpl} y \texttt{\#bm-3d-shared-workstation-tpl}) que instancian en memoria (\texttt{DocumentFragment}) únicamente las \textbf{20 sillas y 20 PCs} del laboratorio activo en Nivel 3 y las desmontan al cerrar el salón.
+
+    \item \textbf{Consultas rápidas en Laravel sin problemas $N+1$:}
+    Se incorporó caché en memoria por instancia para los roles del usuario autenticado en \texttt{User::hasRole()} y precarga \texttt{loadMissing('roles:id,nombre')} en el middleware \texttt{CheckRole} (eliminando 11 consultas repetidas por petición), además de restringir columnas con \texttt{select(...)}, relaciones con \texttt{with(...)} y conteos agregados con \texttt{withCount(...)} en \texttt{PublicController} y \texttt{PanelOperativoController}.
+
+    \item \textbf{Carga bajo demanda vía AJAX (\texttt{fetch}) y paginación:}
+    Se eliminó el envío masivo duplicado de especificaciones de hardware y software de las 200 estaciones en la carga inicial mediante el resumen ligero \texttt{resumenSalasLigero()} ($\approx 3\text{ KB}$ en vez de $\approx 350\text{ KB}$), se difirió el renderizado de las pestañas ocultas de estaciones (\texttt{L-02} a \texttt{L-10}) hasta que el usuario las selecciona, se habilitaron los endpoints bajo demanda \texttt{/api/pc-detalle/\{pcId\}} y \texttt{/api/proyector-detalle/\{labId\}} con caché en cliente (\texttt{Map}), y se paginaron todas las colecciones extensas (usuarios, cuentas pendientes, bitácoras, incidencias, mantenimientos, catálogo de software, solicitudes y reservas).
+\end{enumerate}

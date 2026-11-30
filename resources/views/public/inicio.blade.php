@@ -1,69 +1,388 @@
 @extends('layouts.public')
 
-@section('title', 'Mapa 3D Arquitectónico · ' . config('app.institution_name', 'MetalNet'))
+@section('title', 'Mapa 3D Arquitectónico · ' . config('app.institution_name', 'Gestión de Laboratorios'))
 
 @section('content')
 @php
     $labs = $laboratoriosDetallados ?? $bmLabs ?? [];
     $totales = $totales ?? $bmTotales ?? ['total' => 200, 'disponible' => 88, 'ocupado' => 96, 'mantenimiento' => 16, 'labs' => 10, 'sin_canon' => 4];
+
+    $plantaBajaList = array_values(array_filter($labs, fn($l) => ($l['planta'] ?? 'Planta Baja') === 'Planta Baja'));
+    $plantaAltaList = array_values(array_filter($labs, fn($l) => ($l['planta'] ?? '') === 'Planta Alta'));
+
+    $totalPcsEdificio = max(1, (int)($totales['total'] ?? 200));
+    $ocupadasEdificio = (int)($totales['ocupado'] ?? 96);
+    $libresEdificio   = (int)($totales['disponible'] ?? 88);
+    $mantEdificio     = (int)($totales['mantenimiento'] ?? 16);
+    $pctOcupacionGlobal = round(($ocupadasEdificio / $totalPcsEdificio) * 100);
+    $pctLibresGlobal    = round(($libresEdificio / $totalPcsEdificio) * 100);
+    $pctMantGlobal      = max(0, 100 - $pctOcupacionGlobal - $pctLibresGlobal);
+
+    $totalLabsCount = count($labs) ?: (int)($totales['labs'] ?? 10);
+    $conCanonCount = count(array_filter($labs, fn($l) => !empty($l['canon'])));
+    if ($conCanonCount === 0 && isset($totales['sin_canon'])) {
+        $conCanonCount = max(0, $totalLabsCount - (int)$totales['sin_canon']);
+    }
+
+    // Extraer 4 sesiones activas o próximas del día para el Bloque 1 de Actividad en Tiempo Real
+    $sesionesDia = [];
+    $horariosEjemplo = ['09:00 - 11:00', '11:00 - 13:00', '13:00 - 15:00', '15:00 - 17:00'];
+    foreach ($labs as $i => $l) {
+        $enClaseLab = ($l['en_sesion_docente'] ?? false) || in_array($l['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($l['estado_badge'] ?? ''), 'clase');
+        $slotOcupado = collect($l['horarios_horas'] ?? $l['horarios'] ?? [])->first(fn($s) => ($s['estado'] ?? '') !== 'libre');
+        if ($enClaseLab || $slotOcupado) {
+            $materiaStr = $l['asignatura'] ?? ($slotOcupado['titulo'] ?? $l['nombre_corto'] ?? $l['nombre']);
+            $rangoStr   = $slotOcupado['rango'] ?? ($slotOcupado['hora'] ?? $horariosEjemplo[count($sesionesDia) % 4]);
+            $docenteStr = $l['docente'] ?? ($slotOcupado['docente'] ?? 'Coordinación de Sistemas');
+            $sesionesDia[] = [
+                'id'        => $l['id'],
+                'codigo'    => $l['codigo'],
+                'materia'   => $materiaStr,
+                'docente'   => $docenteStr,
+                'horario'   => $rangoStr,
+                'modalidad' => $enClaseLab ? ($l['estado_badge'] ?? 'En Clase') : 'Próxima',
+                'activa'    => $enClaseLab,
+            ];
+        }
+        if (count($sesionesDia) >= 4) {
+            break;
+        }
+    }
+
+    // Laboratorios con equipos en revisión / mantenimiento para el Bloque 2
+    $labsConFallas = array_values(array_filter($labs, fn($l) => ((int)($l['mantenimiento'] ?? $l['conteo']['mantenimiento'] ?? 0)) > 0));
 @endphp
 
-{{-- ── RESUMEN EJECUTIVO DE TELEMETRÍA EN VIVO (PALETA OFICIAL STITCH / METALNET) ── --}}
-<section class="max-w-[1440px] mx-auto px-3 sm:px-6 lg:px-8 pt-3 pb-2">
-    <div class="grid grid-cols-2 lg:grid-cols-4 gap-3">
-        {{-- 10 Laboratorios --}}
-        <div class="px-4 py-3.5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider block text-outline">
-                    {{ config('app.institution_full', 'MetalNet · Laboratorios de Ingeniería en Sistemas') }}
-                </span>
-                <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1 block text-on-surface">
-                    {{ $totales['labs'] ?? 10 }} Labs
+<style>
+    .gl-dir-row {
+        transition: all 0.16s ease;
+    }
+    .gl-dir-row:hover {
+        border-color: #A7F3D0;
+        background-color: #F2F8F6;
+        transform: translateX(2px);
+    }
+    .gl-dir-row.is-dir-active {
+        background-color: #ECFDF5 !important;
+        border-color: #10B981 !important;
+        box-shadow: 0 2px 8px -2px rgba(13, 74, 62, 0.15);
+    }
+    html[data-theme="dark"] .gl-dir-row:hover {
+        background-color: #1A312A !important;
+        border-color: #234239 !important;
+    }
+    html[data-theme="dark"] .gl-dir-row.is-dir-active {
+        background-color: rgba(6, 78, 59, 0.55) !important;
+        border-color: rgba(16, 185, 129, 0.55) !important;
+    }
+</style>
+
+{{-- ── LAYOUT ANCHO DE 3 COLUMNAS EN ESCRITORIOS GRANDES (Grid 12 Columnas en xl:) ── --}}
+<div class="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
+
+    {{-- ===================================================================== --}}
+    {{-- 1. COLUMNA IZQUIERDA (xl:col-span-2) — PANEL "LABORATORIOS"           --}}
+    {{-- ===================================================================== --}}
+    <aside class="order-2 xl:order-1 xl:col-span-2 w-full" aria-label="Directorio por Planta">
+        <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs space-y-6">
+            {{-- Encabezado del Directorio --}}
+            <div class="pb-3 border-b border-[#DCEAE5] flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold text-[#0C3B32] tracking-tight">
+                    Laboratorios
+                </h2>
+                <span class="px-2.5 py-0.5 rounded-full text-[10px] font-mono font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                    {{ $totalLabsCount }}
                 </span>
             </div>
-            <span class="w-11 h-11 rounded-xl border border-surface-container-highest bg-surface-container text-primary flex items-center justify-center shrink-0 shadow-xs">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
-            </span>
+
+            {{-- Planta Baja (LAB 1 a LAB 5) --}}
+            <div>
+                <div class="flex items-center justify-between mb-2.5 px-0.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
+                        Planta Baja
+                    </span>
+                    <span class="text-[10px] font-mono font-bold text-[#047857]">
+                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaBajaList)) }} libres
+                    </span>
+                </div>
+                <div class="space-y-2">
+                    @foreach($plantaBajaList as $lab)
+                        @php
+                            $libresLab = (int)($lab['libres'] ?? $lab['conteo']['disponible'] ?? 0);
+                            $totalLab  = (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20);
+                            $enClase   = ($lab['en_sesion_docente'] ?? false) || in_array($lab['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($lab['estado_badge'] ?? ''), 'clase');
+                            $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
+
+                            if ($enClase || $enPract) {
+                                $dotCol = '#F59E0B';
+                                $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+                            } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
+                                $dotCol = '#F43F5E';
+                                $pillCls = 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
+                            } else {
+                                $dotCol = '#10B981';
+                                $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
+                            }
+
+                            $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
+                        @endphp
+                        <button type="button"
+                                data-dir-lab-row="{{ $lab['id'] }}"
+                                onclick="window.MetalNet3D.openLabCard('{{ $lab['id'] }}')"
+                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
+                                <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight">{{ $labShortLabel }}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-extrabold border {{ $pillCls }}">
+                                {{ $libresLab }}/{{ $totalLab }}
+                            </span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Planta Alta (LAB 6 a LAB 10) --}}
+            <div class="pt-4 border-t border-[#DCEAE5]">
+                <div class="flex items-center justify-between mb-2.5 px-0.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
+                        Planta Alta
+                    </span>
+                    <span class="text-[10px] font-mono font-bold text-[#047857]">
+                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaAltaList)) }} libres
+                    </span>
+                </div>
+                <div class="space-y-2">
+                    @foreach($plantaAltaList as $lab)
+                        @php
+                            $libresLab = (int)($lab['libres'] ?? $lab['conteo']['disponible'] ?? 0);
+                            $totalLab  = (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20);
+                            $enClase   = ($lab['en_sesion_docente'] ?? false) || in_array($lab['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($lab['estado_badge'] ?? ''), 'clase');
+                            $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
+
+                            if ($enClase || $enPract) {
+                                $dotCol = '#F59E0B';
+                                $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+                            } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
+                                $dotCol = '#F43F5E';
+                                $pillCls = 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
+                            } else {
+                                $dotCol = '#10B981';
+                                $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
+                            }
+
+                            $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
+                        @endphp
+                        <button type="button"
+                                data-dir-lab-row="{{ $lab['id'] }}"
+                                onclick="window.MetalNet3D.openLabCard('{{ $lab['id'] }}')"
+                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
+                            <div class="flex items-center gap-2.5 min-w-0">
+                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
+                                <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight">{{ $labShortLabel }}</span>
+                            </div>
+                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-extrabold border {{ $pillCls }}">
+                                {{ $libresLab }}/{{ $totalLab }}
+                            </span>
+                        </button>
+                    @endforeach
+                </div>
+            </div>
+
+            {{-- Mini Barra de Ocupación Global del Edificio --}}
+            <div class="pt-4 border-t border-[#DCEAE5]">
+                <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA]">
+                    <div class="flex items-center justify-between text-xs mb-1.5">
+                        <span class="font-extrabold text-[#0C3B32]">Ocupación: {{ $pctOcupacionGlobal }}%</span>
+                        <span class="font-mono text-[11px] font-bold text-[#526E68]">{{ $ocupadasEdificio }}/{{ $totalPcsEdificio }}</span>
+                    </div>
+                    <div class="w-full h-2 rounded-full bg-[#DCEAE5]/70 overflow-hidden flex"
+                         role="progressbar"
+                         aria-label="Ocupación total del edificio: {{ $pctOcupacionGlobal }}%">
+                        <div class="h-full bg-[#F59E0B]" style="width: {{ $pctOcupacionGlobal }}%;" title="{{ $ocupadasEdificio }} en uso"></div>
+                        <div class="h-full bg-[#10B981]" style="width: {{ $pctLibresGlobal }}%;" title="{{ $libresEdificio }} disponibles"></div>
+                        <div class="h-full bg-[#F43F5E]" style="width: {{ $pctMantGlobal }}%;" title="{{ $mantEdificio }} no disponibles"></div>
+                    </div>
+                </div>
+            </div>
+        </div>
+    </aside>
+
+    {{-- ===================================================================== --}}
+    {{-- 2. COLUMNA CENTRAL (xl:col-span-7) — PROTAGONISTA (KPIs + MAPA 3D)    --}}
+    {{-- ===================================================================== --}}
+    <div class="order-1 xl:order-2 xl:col-span-7 w-full space-y-6">
+        {{-- 4 Tarjetas KPI Superiores --}}
+        <section>
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
+                {{-- 10 Laboratorios (Neutro / Totales) --}}
+                <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#526E68] truncate">
+                            Salas Activas
+                        </span>
+                        <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#1E293B]">
+                            {{ $totales['labs'] ?? 10 }} Labs
+                        </span>
+                    </div>
+                    <span class="w-11 h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0D4A3E] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
+                    </span>
+                </div>
+
+                {{-- Estaciones Disponibles (Verde Menta) --}}
+                <a href="{{ route('public.salas') }}"
+                   class="p-6 rounded-2xl border border-[#A7F3D0] bg-white text-left transition hover:border-[#047857] shadow-xs flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#047857]">Disponibles</span>
+                        <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#047857]" data-total-count="disponible">{{ $totales['disponible'] }}</span>
+                    </div>
+                    <span class="w-11 h-11 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    </span>
+                </a>
+
+                {{-- Estaciones Ocupadas / En Uso (Ámbar) --}}
+                <a href="{{ route('public.salas') }}"
+                   class="p-6 rounded-2xl border border-[#FDE68A] bg-white text-left transition hover:border-[#B45309] shadow-xs flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#B45309]">En Uso</span>
+                        <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#B45309]" data-total-count="ocupado">{{ $totales['ocupado'] }}</span>
+                    </div>
+                    <span class="w-11 h-11 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+                    </span>
+                </a>
+
+                {{-- No Disponibles (Rosa-Rojo suave) --}}
+                <a href="{{ route('public.salas') }}"
+                   class="p-6 rounded-2xl border border-[#FECDD3] bg-white text-left transition hover:border-[#BE123C] shadow-xs flex items-center justify-between">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#BE123C]">Revisión</span>
+                        <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#BE123C]" data-total-count="mantenimiento">{{ $totales['mantenimiento'] }}</span>
+                    </div>
+                    <span class="w-11 h-11 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
+                    </span>
+                </a>
+            </div>
+        </section>
+
+        {{-- Lienzo Interactivo del Mapa 3D --}}
+        @include('partials.estructura-bm-3d', ['labs' => $labs])
+    </div>
+
+    {{-- ===================================================================== --}}
+    {{-- 3. COLUMNA DERECHA (xl:col-span-3) — PANEL "ACTIVIDAD EN TIEMPO REAL" --}}
+    {{-- ===================================================================== --}}
+    <aside class="order-3 xl:col-span-3 w-full space-y-6" aria-label="Actividad en Tiempo Real">
+        {{-- BLOQUE 1: Clases y Próximas Sesiones --}}
+        <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs">
+            <div class="flex items-center justify-between gap-2 pb-3 mb-4 border-b border-[#DCEAE5]">
+                <h2 class="text-sm font-extrabold text-[#0C3B32] tracking-tight">
+                    Sesiones del Día
+                </h2>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                    <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+                    En vivo
+                </span>
+            </div>
+
+            <div class="space-y-2.5">
+                @foreach($sesionesDia as $ses)
+                    <button type="button"
+                            onclick="window.MetalNet3D.openLabCard('{{ $ses['id'] }}')"
+                            class="w-full p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] hover:border-[#A7F3D0] text-left transition cursor-pointer block">
+                        <div class="flex items-center justify-between gap-2 mb-1">
+                            <div class="flex items-center gap-1.5">
+                                <span class="px-2 py-0.5 rounded-md font-mono text-[10.5px] font-extrabold bg-white border border-[#DCEAE5] text-[#0D4A3E]">
+                                    {{ $ses['codigo'] }}
+                                </span>
+                                <span class="font-mono text-[10.5px] font-bold text-[#526E68]">
+                                    {{ $ses['horario'] }}
+                                </span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-extrabold border {{ $ses['activa'] ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' }}">
+                                {{ $ses['modalidad'] }}
+                            </span>
+                        </div>
+                        <p class="text-xs font-extrabold text-[#0C3B32] truncate">
+                            {{ $ses['materia'] }}
+                        </p>
+                    </button>
+                @endforeach
+            </div>
         </div>
 
-        {{-- Estaciones Disponibles (Verde Stitch) --}}
-        <a href="{{ route('public.salas') }}"
-           class="px-4 py-3.5 rounded-2xl border border-[#b3f1be] bg-surface-container-lowest text-left transition hover:border-primary shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#16512c]">Disponible / Libre</span>
-                <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1 block text-primary" data-total-count="disponible">{{ $totales['disponible'] }}</span>
+        {{-- BLOQUE 2: Estado de Equipamiento e Incidencias --}}
+        <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs space-y-4">
+            <div class="pb-3 border-b border-[#DCEAE5] flex items-center justify-between gap-2">
+                <h2 class="text-sm font-extrabold text-[#0C3B32] tracking-tight">
+                    Estado Técnico
+                </h2>
+                <span class="w-8 h-8 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5] flex items-center justify-center text-[#0D4A3E]">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </span>
             </div>
-            <span class="w-11 h-11 rounded-xl border border-[#b3f1be] bg-[#e8f5ec] text-primary flex items-center justify-center shrink-0 shadow-xs">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-            </span>
-        </a>
 
-        {{-- Estaciones Ocupadas / En Uso (Amarillo / Ámbar) --}}
-        <a href="{{ route('public.salas') }}"
-           class="px-4 py-3.5 rounded-2xl border border-[#fde68a] bg-surface-container-lowest text-left transition hover:border-status-occupied shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#92400e]">Ocupado / En Uso</span>
-                <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1 block text-status-occupied" data-total-count="ocupado">{{ $totales['ocupado'] }}</span>
+            {{-- Resumen de Estaciones en Revisión --}}
+            <div class="p-3.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2]">
+                <div class="flex items-center justify-between gap-2">
+                    <span class="text-xs font-extrabold text-[#BE123C]">
+                        <strong class="font-mono text-sm" data-total-count="mantenimiento">{{ $mantEdificio }}</strong> PCs en revisión
+                    </span>
+                    <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-white/80 text-[#BE123C] border border-[#FECDD3]">
+                        {{ count($labsConFallas) }} salas
+                    </span>
+                </div>
+                @if(count($labsConFallas) > 0)
+                    <div class="flex flex-wrap gap-1.5 mt-2.5">
+                        @foreach(array_slice($labsConFallas, 0, 5) as $lf)
+                            @php
+                                $mCount = (int)($lf['mantenimiento'] ?? $lf['conteo']['mantenimiento'] ?? 0);
+                            @endphp
+                            <button type="button"
+                                    onclick="window.MetalNet3D.openLabCard('{{ $lf['id'] }}')"
+                                    class="px-2 py-0.5 rounded-md bg-white hover:bg-[#FFE4E6] text-[#BE123C] border border-[#FECDD3] font-mono text-[10.5px] font-extrabold transition cursor-pointer">
+                                {{ $lf['codigo'] }} ({{ $mCount }})
+                            </button>
+                        @endforeach
+                    </div>
+                @endif
             </div>
-            <span class="w-11 h-11 rounded-xl border border-[#fde68a] bg-[#fef3c7] text-status-occupied flex items-center justify-center shrink-0 shadow-xs">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
-            </span>
-        </a>
 
-        {{-- No Disponibles (Rojo) --}}
-        <a href="{{ route('public.salas') }}"
-           class="px-4 py-3.5 rounded-2xl border border-[#fca5a5] bg-surface-container-lowest text-left transition hover:border-status-unavailable shadow-sm flex items-center justify-between">
-            <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#991b1b]">No Disponible</span>
-                <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1 block text-status-unavailable" data-total-count="mantenimiento">{{ $totales['mantenimiento'] }}</span>
+            {{-- Indicador Rápido de Cañones Activos --}}
+            <div class="p-3.5 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] flex items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-9 h-9 rounded-lg bg-white border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <svg class="w-4 h-4" fill="none" stroke="currentColor" stroke-width="2" viewBox="0 0 24 24">
+                            <path stroke-linecap="round" stroke-linejoin="round" d="M15 10l4.553-2.276A1 1 0 0121 8.618v6.764a1 1 0 01-1.447.894L15 14M5 18h8a2 2 0 002-2V8a2 2 0 00-2-2H5a2 2 0 00-2 2v8a2 2 0 002 2z"/>
+                        </svg>
+                    </span>
+                    <p class="text-xs font-extrabold text-[#0C3B32]">Cañones 4K</p>
+                </div>
+                <span class="font-mono text-base font-black text-[#0284C7]">
+                    {{ $conCanonCount }}/{{ $totalLabsCount }}
+                </span>
             </div>
-            <span class="w-11 h-11 rounded-xl border border-[#fca5a5] bg-[#ffdad6] text-status-unavailable flex items-center justify-center shrink-0 shadow-xs">
-                <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
-            </span>
-        </a>
-    </div>
-</section>
+        </div>
 
-{{-- ── PLANO ARQUITECTÓNICO 3D INTERACTIVO (PLANTA BAJA Y PLANTA ALTA) ────── --}}
-@include('partials.estructura-bm-3d', ['labs' => $labs])
+        {{-- BLOQUE 3: Acceso Rápido --}}
+        <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs">
+            <div class="grid grid-cols-2 gap-3">
+                <a href="{{ url('/horarios') }}"
+                   class="py-2.5 px-3 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
+                    <svg class="w-3.5 h-3.5 text-[#6EE7B7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span class="truncate">Horarios</span>
+                </a>
+                <a href="{{ url('/software') }}"
+                   class="py-2.5 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
+                    <svg class="w-3.5 h-3.5 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    <span class="truncate">Software</span>
+                </a>
+            </div>
+        </div>
+    </aside>
+
+</div>
 @endsection

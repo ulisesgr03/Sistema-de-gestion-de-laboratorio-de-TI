@@ -1,6 +1,6 @@
 @extends('layouts.private')
 
-@section('title', 'Panel de Docente · ' . config('app.institution_name', 'MetalNet'))
+@section('title', 'Dashboard de Docente · ' . config('app.institution_name', 'Gestión de Laboratorios'))
 
 @section('content')
 @php
@@ -8,249 +8,1386 @@
     $misClasesList = $misClases ?? collect();
     $misReservasSalaList = $misReservasSala ?? collect();
     $misSolicitudesList = $misSolicitudes ?? collect();
+    $fijos = $horariosFijos ?? $bmHorariosFijosJs ?? [];
+    $eventuales = $reservasEventuales ?? $bmReservasEventualesJs ?? [];
+    $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
+    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
+    $hasFixed = $tieneHorarioFijo ?? $misClasesList->isNotEmpty();
 @endphp
 
-<div class="space-y-6">
-    {{-- Cabecera del Docente · Paleta Oficial Stitch --}}
-    <div class="p-5 rounded-2xl border border-surface-container-highest flex flex-wrap items-center justify-between gap-4 bg-surface-container-lowest shadow-sm">
-        <div class="flex items-center gap-3.5">
-            <div class="w-12 h-12 rounded-2xl border border-[#b3f1be] flex items-center justify-center bg-[#e8f5ec] text-primary">
-                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+<div class="space-y-8">
+    {{-- ── CABECERA DEL DOCENTE CON ILUSTRACIÓN VECTORIAL SVG ── --}}
+    <div class="relative overflow-hidden p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-6 bg-white shadow-xs">
+        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-72 h-52 opacity-20 text-[#10B981]" viewBox="0 0 280 200" fill="none" aria-hidden="true">
+            <rect x="130" y="28" width="120" height="82" rx="10" stroke="#0D4A3E" stroke-width="2.4" fill="#A7F3D0" fill-opacity="0.35"/>
+            <line x1="166" y1="110" x2="214" y2="110" stroke="#0D4A3E" stroke-width="3" stroke-linecap="round"/>
+            <circle cx="80" cy="64" r="6" fill="#10B981"/>
+            <circle cx="96" cy="134" r="5" fill="#0D4A3E"/>
+            <path d="M80 64 L130 68 M96 134 L146 110" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4"/>
+        </svg>
+
+        <div class="relative z-10 flex items-center gap-4">
+            <div class="w-14 h-14 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
+                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             </div>
             <div>
-                <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-md border border-[#b3f1be] text-[10px] font-extrabold uppercase bg-[#e8f5ec] text-[#16512c]">
-                        Rol: Docente Titular
+                <div class="flex flex-wrap items-center gap-2.5">
+                    <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
+                        Rol Fijo: Docente
                     </span>
-                    <span class="text-xs font-mono text-outline">{{ $usuario->matricula ?? $usuario->email }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? $usuario->email }}</span>
+                    @if($hasFixed)
+                        <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-[10.5px] font-extrabold">
+                            {{ $misClasesList->count() }} Horario(s) Fijo(s) Asignado(s)
+                        </span>
+                    @else
+                        <span class="px-2.5 py-0.5 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] text-[#0284C7] text-[10.5px] font-extrabold">
+                            Modalidad: Reserva Dinámica por Fecha
+                        </span>
+                    @endif
                 </div>
-                <h1 class="text-xl font-black mt-0.5 text-on-surface">
-                    Consola Académica MetalNet · {{ $usuario->name }}
+                <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
+                    Consola Académica y Calendario de Laboratorios · {{ $usuario->name }}
                 </h1>
             </div>
         </div>
 
-        <div class="flex flex-wrap items-center gap-2">
-            <a href="{{ route('software.index') }}"
-               class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 transition hover:bg-surface-container border border-surface-container-highest bg-surface-container-low text-on-surface">
-                <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                Catálogo de Software
-            </a>
+        <div class="relative z-10 flex flex-wrap items-center gap-3">
             <button type="button"
-                    data-open-map="0"
-                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition hover:bg-primary-container bg-primary text-white">
+                    onclick="window.MetalNetUI && window.MetalNetUI.abrirSolicitudSoftware('')"
+                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#EFF7F4] border border-[#DCEAE5] bg-[#F8FBFA] text-[#0C3B32]">
+                <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                <span>Solicitar Software / Recurso</span>
+            </button>
+            <button type="button"
+                    data-open-map="1"
+                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#09352C] bg-[#0D4A3E] text-white shadow-xs">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
-                Inspeccionar Estaciones (200 PCs)
+                <span>Inspeccionar Estaciones (200 PCs)</span>
             </button>
         </div>
     </div>
 
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-6">
-        {{-- Columna Izquierda (6 cols): Reservar Laboratorio Completo por Bloque Horario --}}
-        <div class="lg:col-span-6 space-y-5">
-            <div class="p-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest shadow-sm">
-                <div class="pb-3 mb-4 border-b border-surface-container-highest flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-primary">Programación Académica</span>
-                        <h2 class="text-base font-extrabold text-on-surface">Reservar Laboratorio Completo por Bloque o Fecha</h2>
+    {{-- ── BANNER INTELIGENTE SEGÚN SI EL DOCENTE TIENE O NO HORARIOS FIJOS ── --}}
+    @if($hasFixed)
+        <div class="p-6 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/75 shadow-2xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div class="flex items-center gap-2.5">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+                    <h2 class="text-sm sm:text-base font-black text-[#0C3B32]">
+                        Tus Horarios Fijos Semanales ({{ $misClasesList->count() }})
+                    </h2>
+                </div>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
+                @foreach($misClasesList as $cl)
+                    @php
+                        $labCod = sprintf('L-%02d', (int)($cl->laboratorio_id ?? 1));
+                    @endphp
+                    <div class="p-4 rounded-xl bg-white border border-[#A7F3D0] shadow-2xs flex flex-col justify-between gap-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-xs font-extrabold">{{ $labCod }}</span>
+                            <span class="font-mono text-xs font-extrabold text-[#047857]">{{ $cl->dia_nombre }} · {{ $cl->hora_inicio_corto }} - {{ $cl->hora_fin_corto }}</span>
+                        </div>
+                        <div>
+                            <p class="text-xs font-black text-[#0C3B32] leading-snug">{{ $cl->materia }}</p>
+                            <span class="text-[11px] font-mono font-bold text-[#526E68]">Grupo {{ $cl->grupo }} · Clase Fija</span>
+                        </div>
                     </div>
-                    <span class="px-2.5 py-1 rounded border border-surface-container-highest font-mono text-[11px] font-bold bg-surface-container-low text-primary">
-                        20 Estaciones / Sala
+                @endforeach
+            </div>
+        </div>
+    @else
+        <div class="p-6 rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
+            <div class="space-y-1">
+                <div class="flex items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#0284C7] text-white text-[10px] font-extrabold uppercase tracking-wider">
+                        Reservas por Fecha
                     </span>
                 </div>
+                <h2 class="text-base sm:text-lg font-black text-[#0C3B32]">
+                    Reserva cualquier laboratorio por fecha y bloque horario
+                </h2>
+            </div>
+            <a href="#mod-docente-calendario"
+               data-no-instant="1"
+               class="px-5 py-3 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black shrink-0 text-center shadow-xs transition">
+                Seleccionar Fecha y Apartar Sala &darr;
+            </a>
+        </div>
+    @endif
 
-                <div class="p-3 mb-4 rounded-xl text-xs border border-surface-container-highest bg-surface-container-low text-on-surface-variant">
-                    <strong class="text-[#16512c]">Regla de Aforo Total:</strong> Al reservar en modalidad <span class="text-[#92400e] font-bold">Clase</span> o <span class="text-[#92400e] font-bold">Examen</span>, las 20 computadoras del laboratorio quedan automáticamente asignadas en estado ocupado (amarillo), respetando equipos en mantenimiento.
+    {{-- ======================================================================= --}}
+    {{-- MÓDULO PRINCIPAL: CALENDARIO MENSUAL / SEMANAL INTERACTIVO DE DOCENTES  --}}
+    {{-- ======================================================================= --}}
+    <section id="mod-docente-calendario" class="rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-xs space-y-6">
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-5 pb-5 border-b border-[#DCEAE5]">
+            <div>
+                <div class="flex flex-wrap items-center gap-2 mb-1">
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-extrabold uppercase tracking-wider">
+                        Calendario Académico Interactivo
+                    </span>
+                    <span id="doc-cal-week-range" class="text-xs font-mono font-bold text-[#0D4A3E]">Semana Actual</span>
                 </div>
-
-                <form method="POST" action="{{ route('panel.reservar-sala') }}" class="space-y-4">
-                    @csrf
-                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1 text-on-surface-variant">Laboratorio (L-01 a L-10) *</label>
-                            <select name="laboratorio_id"
-                                    class="w-full h-10 px-3 rounded-xl border border-surface-container-highest text-xs font-bold focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                                @foreach($labsList as $l)
-                                    <option value="{{ $l['id'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }} ({{ $l['canon'] ? 'Con Cañón' : 'Sin Cañón' }})</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1 text-on-surface-variant">Modalidad de Sesión *</label>
-                            <select name="modalidad"
-                                    class="w-full h-10 px-3 rounded-xl border border-surface-container-highest text-xs font-bold focus:outline-none focus:border-primary bg-surface-container-lowest text-primary">
-                                <option value="Clase">Clase Regular (Ocupa 20 PCs)</option>
-                                <option value="Práctica" selected>Práctica de Laboratorio</option>
-                                <option value="Examen">Aplicación de Examen (Ocupa 20 PCs)</option>
-                            </select>
-                        </div>
-                    </div>
-
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1 text-on-surface-variant">Día / Fecha *</label>
-                            <select name="dia"
-                                    class="w-full h-10 px-3 rounded-xl border border-surface-container-highest text-xs font-bold focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                                @foreach(['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'] as $d)
-                                    <option value="{{ $d }}">{{ $d }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1 text-on-surface-variant">Bloque Horario *</label>
-                            <select name="bloque"
-                                    class="w-full h-10 px-3 rounded-xl border border-surface-container-highest text-xs font-mono font-bold focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                                <option value="07:00 - 09:00">07:00 - 09:00</option>
-                                <option value="09:00 - 11:00">09:00 - 11:00</option>
-                                <option value="11:00 - 13:00" selected>11:00 - 13:00</option>
-                                <option value="13:00 - 15:00">13:00 - 15:00</option>
-                                <option value="15:00 - 17:00">15:00 - 17:00</option>
-                                <option value="17:00 - 19:00">17:00 - 19:00</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-xs font-bold uppercase mb-1 text-on-surface-variant">Grupo *</label>
-                            <input type="text" name="grupo" required value="MN-TI-801"
-                                   class="w-full h-10 px-3 rounded-xl border border-surface-container-highest text-xs font-mono font-bold focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                        </div>
-                    </div>
-
-                    <div>
-                        <label class="block text-xs font-bold uppercase mb-1 text-on-surface-variant">Asignatura o Tema de Sesión *</label>
-                        <input type="text" name="materia" required placeholder="Ej. Redes Neuronales Profundas con PyTorch y CUDA"
-                               class="w-full h-10 px-3 rounded-xl border border-surface-container-highest text-xs focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                    </div>
-
-                    <button type="submit"
-                            class="w-full py-2.5 rounded-xl text-xs font-black cursor-pointer transition hover:bg-primary-container shadow-xs bg-primary text-white">
-                        Confirmar Reserva de Laboratorio Completo
-                    </button>
-                </form>
+                <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
+                    Calendario Mensual y Semanal de Disponibilidad por Fecha y Laboratorio
+                </h2>
+                <p class="text-xs text-[#526E68] mt-0.5">
+                    Elige una fecha específica y un laboratorio (L-01 a L-10). Haz clic directo sobre cualquier bloque libre (<strong class="text-[#047857]">Verde Menta</strong>) para apartar la sala en esa fecha y hora exacta.
+                </p>
             </div>
 
-            {{-- Solicitar Software, Configuración de Red o Equipamiento Grupal --}}
-            <div class="p-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest shadow-sm">
-                <h3 class="text-sm font-extrabold uppercase tracking-wider mb-3 text-primary">
-                    Requerimiento Grupal Pre-Sesión (Software / VLAN / Hardware)
-                </h3>
-                <form method="POST" action="{{ route('panel.solicitar-recurso') }}" class="space-y-3">
-                    @csrf
-                    <div class="grid grid-cols-2 gap-3">
-                        <select name="tipo"
-                                class="h-9 px-3 rounded-lg border border-surface-container-highest text-xs font-bold focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                            <option value="Software">Despliegue de Software Grupal</option>
-                            <option value="Hardware">Equipamiento / Kits para Grupo</option>
-                            <option value="Mesa">Configuración VLAN / Topología Red</option>
-                        </select>
-                        <select name="sala"
-                                class="h-9 px-3 rounded-lg border border-surface-container-highest text-xs font-bold focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                            @foreach($labsList as $l)
-                                <option value="{{ $l['codigo'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }}</option>
-                            @endforeach
-                        </select>
-                    </div>
-                    <input type="text" name="recurso" required placeholder="Ej. Imagen Docker PostgreSQL 17 + PostGIS en las 20 estaciones"
-                           class="w-full h-9 px-3 rounded-lg border border-surface-container-highest text-xs focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                    <input type="text" name="descripcion" required placeholder="Indica fecha de la práctica y requerimientos..."
-                           class="w-full h-9 px-3 rounded-lg border border-surface-container-highest text-xs focus:outline-none focus:border-primary bg-surface-container-lowest text-on-surface">
-                    <button type="submit"
-                            class="w-full py-2 rounded-lg text-xs font-bold cursor-pointer transition hover:bg-surface-container border border-surface-container-highest bg-surface-container-low text-on-surface">
-                        Enviar Requerimiento al Administrador
+            {{-- Controles de Fecha, Navegación de Semana y Selector de Vista (Semanal / Mensual) --}}
+            <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+                {{-- Selector de vista: Semanal vs Mensual --}}
+                <div class="inline-flex rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] p-1">
+                    <button type="button"
+                            id="btn-doc-view-week"
+                            onclick="window.DocenteCalendario.setViewMode('week')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-extrabold transition cursor-pointer bg-[#0D4A3E] text-white">
+                        Cuadrícula Semanal
                     </button>
-                </form>
+                    <button type="button"
+                            id="btn-doc-view-month"
+                            onclick="window.DocenteCalendario.setViewMode('month')"
+                            class="px-3.5 py-1.5 rounded-lg text-xs font-bold transition cursor-pointer text-[#526E68] hover:text-[#0C3B32]">
+                        Calendario Mensual
+                    </button>
+                </div>
+
+                {{-- Selector directo de fecha específica --}}
+                <div class="flex items-center gap-1.5 bg-[#F8FBFA] border border-[#DCEAE5] rounded-xl px-3 py-1.5">
+                    <label for="doc-cal-date-input" class="text-[10.5px] font-extrabold uppercase text-[#526E68]">Fecha:</label>
+                    <input type="date"
+                           id="doc-cal-date-input"
+                           min="{{ now()->format('Y-m-d') }}"
+                           value="{{ now()->format('Y-m-d') }}"
+                           onchange="window.DocenteCalendario.setDate(this.value)"
+                           class="text-xs font-mono font-extrabold text-[#0D4A3E] bg-transparent focus:outline-none cursor-pointer">
+                </div>
+
+                {{-- Botones de navegación temporal (Hoy, +1 Sem, +2 Sem, Ant/Sig con bloqueo de pasado) --}}
+                <div class="inline-flex flex-wrap items-center gap-1">
+                    <button type="button"
+                            id="btn-doc-prev-week"
+                            onclick="window.DocenteCalendario.shiftDays(-7)"
+                            title="Semana anterior"
+                            class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-xs font-extrabold text-[#0C3B32] cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">
+                        &larr; Ant.
+                    </button>
+                    <button type="button"
+                            onclick="window.DocenteCalendario.goToday()"
+                            class="h-9 px-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#D1FAE5] text-xs font-extrabold text-[#047857] cursor-pointer">
+                        Hoy
+                    </button>
+                    <button type="button"
+                            onclick="window.DocenteCalendario.jumpWeeks(1)"
+                            title="Ir a dentro de 1 semana"
+                            class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-xs font-extrabold text-[#0D4A3E] cursor-pointer">
+                        +1 Sem.
+                    </button>
+                    <button type="button"
+                            onclick="window.DocenteCalendario.jumpWeeks(2)"
+                            title="Ir a dentro de 2 semanas"
+                            class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-xs font-extrabold text-[#0D4A3E] cursor-pointer">
+                        +2 Sem.
+                    </button>
+                    <button type="button"
+                            onclick="window.DocenteCalendario.shiftDays(7)"
+                            title="Semana siguiente"
+                            class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-xs font-extrabold text-[#0C3B32] cursor-pointer">
+                        Sig. &rarr;
+                    </button>
+                </div>
             </div>
         </div>
 
-        {{-- Columna Derecha (6 cols): Calendario de Salas Reservadas y Lista Rápida de Asistencia --}}
-        <div class="lg:col-span-6 space-y-5">
-            <div class="p-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest shadow-sm">
-                <div class="flex items-center justify-between pb-3 mb-3.5 border-b border-surface-container-highest">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-primary">Agenda Docente</span>
-                        <h2 class="text-base font-extrabold text-on-surface">Calendario de Salas Reservadas</h2>
+        {{-- Selector Rápido de los 10 Laboratorios (L-01 a L-10) sin recargar la página --}}
+        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
+            <div class="flex flex-wrap items-center gap-2" id="doc-cal-lab-tabs">
+                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0D4A3E] mr-1">Laboratorio:</span>
+                @foreach($labsList as $idx => $l)
+                    <button type="button"
+                            data-doc-cal-lab="{{ $l['id'] }}"
+                            onclick="window.DocenteCalendario.selectLab({{ $l['id'] }})"
+                            class="px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer flex items-center gap-1.5 {{ $idx === 0 ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-xs' : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:border-[#A7F3D0]' }}">
+                        <span>{{ $l['codigo'] }}</span>
+                        <span class="text-[10px] font-sans font-bold opacity-80 hidden md:inline">· {{ Str::limit($l['nombre_corto'], 15) }}</span>
+                    </button>
+                @endforeach
+            </div>
+
+            {{-- Simbología de Bloques Pastel --}}
+            <div class="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+                    Libre (Clic para apartar fecha)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
+                    Horario Fijo Docente (Bloqueado)
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7]">
+                    <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+                    Reserva por Fecha
+                </span>
+            </div>
+        </div>
+
+        {{-- Resumen de Laboratorio Seleccionado --}}
+        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] flex flex-wrap items-center justify-between gap-3 text-xs">
+            <div class="flex flex-wrap items-center gap-2.5">
+                <span id="doc-cal-lab-code" class="px-3 py-1 rounded-lg bg-[#0D4A3E] text-white font-mono font-extrabold">L-01</span>
+                <strong id="doc-cal-lab-name" class="text-sm font-black text-[#0C3B32]">Redes Cisco y Telecomunicaciones</strong>
+                <span id="doc-cal-lab-canon" class="px-2.5 py-0.5 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] font-bold">Cañón 4K Activo</span>
+            </div>
+            <div class="flex items-center gap-3 font-mono text-xs">
+                <span class="text-[#047857] font-extrabold"><strong id="doc-cal-cnt-free">50</strong> bloques libres esta semana</span>
+                <span class="text-[#DCEAE5]">|</span>
+                <span class="text-[#B45309] font-extrabold"><strong id="doc-cal-cnt-fixed">10</strong> bloques fijos</span>
+                <span class="text-[#DCEAE5]">|</span>
+                <span class="text-[#0284C7] font-extrabold"><strong id="doc-cal-cnt-res">0</strong> reservas en fecha</span>
+            </div>
+        </div>
+
+        {{-- VISTA 1: CUADRÍCULA SEMANAL EN BLOQUES REDONDEADOS CON FECHAS EXACTAS --}}
+        <div id="doc-cal-week-container" class="overflow-x-auto pb-2">
+            <div class="min-w-[1020px] space-y-4">
+                {{-- Encabezados de Días con Fecha Exacta (Lunes a Viernes) --}}
+                <div id="doc-cal-week-headers" class="grid grid-cols-6 gap-4 items-stretch"></div>
+
+                {{-- Celdas de Bloques de Hora (07:00 a 20:00) --}}
+                <div id="doc-cal-week-body" class="space-y-4"></div>
+            </div>
+        </div>
+
+        {{-- VISTA 2: CALENDARIO MENSUAL INTERACTIVO + BLOQUES DEL DÍA SELECCIONADO --}}
+        <div id="doc-cal-month-container" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
+            {{-- Cuadrícula Mensual (7 cols) --}}
+            <div class="lg:col-span-7 p-5 rounded-2xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-4">
+                <div class="flex items-center justify-between">
+                    <h3 id="doc-month-title" class="text-base font-black text-[#0C3B32] capitalize">Noviembre 2026</h3>
+                    <div class="flex items-center gap-1.5">
+                        <button type="button" id="btn-doc-prev-month" onclick="window.DocenteCalendario.shiftMonth(-1)" class="px-3 py-1.5 rounded-lg border border-[#DCEAE5] bg-white hover:bg-[#EFF7F4] text-xs font-extrabold cursor-pointer disabled:opacity-40 disabled:cursor-not-allowed">&larr; Mes Ant.</button>
+                        <button type="button" onclick="window.DocenteCalendario.shiftMonth(1)" class="px-3 py-1.5 rounded-lg border border-[#DCEAE5] bg-white hover:bg-[#EFF7F4] text-xs font-extrabold cursor-pointer">Mes Sig. &rarr;</button>
                     </div>
-                    <span class="px-2.5 py-1 rounded border border-surface-container-highest font-mono text-xs font-bold bg-surface-container-low text-primary">
-                        {{ $misClasesList->count() + $misReservasSalaList->count() }} bloques
+                </div>
+                <div class="grid grid-cols-7 gap-2 text-center text-[11px] font-extrabold uppercase text-[#526E68]">
+                    <div class="py-1.5 rounded-lg bg-[#0D4A3E] text-white">Lun</div>
+                    <div class="py-1.5 rounded-lg bg-[#0D4A3E] text-white">Mar</div>
+                    <div class="py-1.5 rounded-lg bg-[#0D4A3E] text-white">Mié</div>
+                    <div class="py-1.5 rounded-lg bg-[#0D4A3E] text-white">Jue</div>
+                    <div class="py-1.5 rounded-lg bg-[#0D4A3E] text-white">Vie</div>
+                    <div class="py-1.5 rounded-lg bg-[#EFF7F4] text-[#526E68]">Sáb</div>
+                    <div class="py-1.5 rounded-lg bg-[#EFF7F4] text-[#526E68]">Dom</div>
+                </div>
+                <div id="doc-month-days-grid" class="grid grid-cols-7 gap-2"></div>
+            </div>
+
+            {{-- Bloques Horarios del Día Seleccionado en el Mes (5 cols) --}}
+            <div class="lg:col-span-5 p-5 rounded-2xl border border-[#DCEAE5] bg-white space-y-4">
+                <div class="pb-3 border-b border-[#DCEAE5] flex items-center justify-between gap-2">
+                    <div>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Disponibilidad por Hora</span>
+                        <h4 id="doc-month-selected-date-label" class="text-base font-black text-[#0C3B32]">Viernes 27/11/2026</h4>
+                    </div>
+                    <span class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono text-xs font-extrabold">
+                        07:00 – 20:00
+                    </span>
+                </div>
+                <div id="doc-month-day-slots" class="grid grid-cols-1 sm:grid-cols-2 gap-2.5 max-h-[520px] overflow-y-auto pr-1"></div>
+            </div>
+        </div>
+    </section>
+
+    {{-- ======================================================================= --}}
+    {{-- MÓDULO SECUNDARIO: MIS RESERVAS DE SALA Y REQUERIMIENTOS TÉCNICOS       --}}
+    {{-- ======================================================================= --}}
+    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
+
+        {{-- Columna Izquierda (6 cols): Agenda de Salas Reservadas y Clases Fijas --}}
+        <div id="mod-docente-agenda" class="lg:col-span-6 space-y-7">
+            <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
+                <div class="flex items-center justify-between pb-4 border-b border-[#DCEAE5]">
+                    <div>
+                        <span class="text-[10.5px] font-extrabold uppercase tracking-wider block text-[#0D4A3E]">Agenda Docente</span>
+                        <h2 class="text-lg font-black text-[#0C3B32]">Mis Reservas por Fecha y Sesiones Programadas</h2>
+                    </div>
+                    <span id="doc-total-reservas-badge" class="px-3 py-1 rounded-xl border border-[#DCEAE5] font-mono text-xs font-extrabold bg-[#F8FBFA] text-[#0D4A3E]">
+                        {{ $misClasesList->count() + (method_exists($misReservasSalaList, 'total') ? $misReservasSalaList->total() : $misReservasSalaList->count()) }} bloques
                     </span>
                 </div>
 
-                <div class="space-y-2.5 max-h-72 overflow-y-auto">
+                <div id="doc-mis-reservas-list" class="space-y-3 max-h-96 overflow-y-auto pr-1">
                     @foreach($misReservasSalaList as $res)
                         @php
                             $mod = $res->modalidad ?? 'Práctica';
-                            $badgeClass = $mod === 'Examen'
-                                ? 'bg-[#fef3c7] text-[#92400e] border-[#fde68a]'
-                                : 'bg-[#e8f5ec] text-[#16512c] border-[#b3f1be]';
+                            $labCod = sprintf('L-%02d', (int)($res->laboratorio_id ?? 1));
                         @endphp
-                        <div class="p-3.5 rounded-xl border border-surface-container-highest flex items-center justify-between gap-3 text-xs bg-surface-container-low">
+                        <div class="p-4 rounded-xl border border-[#BAE6FD] flex items-center justify-between gap-3 text-xs bg-[#F0F9FF]">
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded border border-surface-container-highest font-mono font-extrabold bg-surface-container-lowest text-primary">
-                                        {{ $res->laboratorio?->codigo ?? 'LAB' }}
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg font-mono font-extrabold bg-[#0D4A3E] text-white">
+                                        {{ $labCod }}
                                     </span>
-                                    <span class="px-2 py-0.5 rounded border text-[10px] font-extrabold uppercase {{ $badgeClass }}">
-                                        {{ $mod }}
+                                    <span class="px-2.5 py-0.5 rounded-lg border border-[#BAE6FD] text-[10px] font-extrabold uppercase bg-white text-[#0284C7]">
+                                        {{ $mod }} (Fecha Específica)
                                     </span>
-                                    <span class="font-mono text-outline">{{ optional($res->inicio_en)->format('d/m H:i') }} - {{ optional($res->fin_en)->format('H:i') }}</span>
+                                    <span class="font-mono font-bold text-[#0284C7]">{{ optional($res->inicio_en)->format('d/m/Y H:i') }} - {{ optional($res->fin_en)->format('H:i') }}</span>
                                 </div>
-                                <p class="font-bold mt-1 text-on-surface">{{ $res->materia }} · Grupo {{ $res->grupo }}</p>
+                                <p class="font-extrabold mt-1.5 text-[#0C3B32]">{{ $res->materia }} · Grupo {{ $res->grupo }}</p>
                             </div>
-                            <span class="px-2.5 py-1 rounded-md border border-[#b3f1be] font-mono text-[10px] font-bold uppercase bg-[#e8f5ec] text-[#16512c]">
+                            <span class="px-2.5 py-1 rounded-lg border border-[#A7F3D0] font-mono text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857] shrink-0">
                                 {{ $res->estado }}
                             </span>
                         </div>
                     @endforeach
 
                     @foreach($misClasesList as $cl)
-                        <div class="p-3.5 rounded-xl border border-surface-container-highest flex items-center justify-between gap-3 text-xs bg-surface-container-low">
+                        @php
+                            $labCod = sprintf('L-%02d', (int)($cl->laboratorio_id ?? 1));
+                        @endphp
+                        <div class="p-4 rounded-xl border border-[#FDE68A] flex items-center justify-between gap-3 text-xs bg-[#FFFBEB]">
                             <div>
-                                <div class="flex items-center gap-2">
-                                    <span class="px-2 py-0.5 rounded border border-surface-container-highest font-mono font-extrabold bg-surface-container-lowest text-primary">
-                                        {{ $cl->laboratorio?->codigo ?? 'L-01' }}
+                                <div class="flex flex-wrap items-center gap-2">
+                                    <span class="px-2.5 py-0.5 rounded-lg font-mono font-extrabold bg-[#0D4A3E] text-white">
+                                        {{ $labCod }}
                                     </span>
-                                    <span class="px-2 py-0.5 rounded border border-[#fde68a] text-[10px] font-extrabold uppercase bg-[#fef3c7] text-[#92400e]">
-                                        {{ $cl->tipo ?? 'Clase' }}
+                                    <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] text-[10px] font-extrabold uppercase bg-white text-[#B45309]">
+                                        Horario Fijo Semanal
                                     </span>
-                                    <span class="font-mono text-outline">{{ $cl->dia }} · {{ substr((string)$cl->hora_inicio, 0, 5) }} - {{ substr((string)$cl->hora_fin, 0, 5) }}</span>
+                                    <span class="font-mono font-bold text-[#B45309]">{{ $cl->dia_nombre }} · {{ $cl->hora_inicio_corto }} - {{ $cl->hora_fin_corto }}</span>
                                 </div>
-                                <p class="font-bold mt-1 text-on-surface">{{ $cl->materia }} · Grupo {{ $cl->grupo }}</p>
+                                <p class="font-extrabold mt-1.5 text-[#0C3B32]">{{ $cl->materia }} · Grupo {{ $cl->grupo }}</p>
                             </div>
                             <button type="button"
                                     data-open-map="{{ max(0, ((int)($cl->laboratorio_id ?? 1)) - 1) }}"
-                                    class="px-3 py-1 rounded-lg border border-surface-container-highest text-[11px] font-bold cursor-pointer transition hover:bg-surface-container bg-surface-container-lowest text-primary">
+                                    class="px-3 py-1.5 rounded-lg border border-[#DCEAE5] text-[11px] font-extrabold cursor-pointer transition hover:bg-[#EFF7F4] bg-white text-[#0D4A3E] shrink-0">
                                 Ver Sala
                             </button>
                         </div>
                     @endforeach
                 </div>
+
+                @if(method_exists($misReservasSalaList, 'hasPages') && $misReservasSalaList->hasPages())
+                    <div class="pt-3 border-t border-[#DCEAE5]">
+                        {{ $misReservasSalaList->links() }}
+                    </div>
+                @endif
+            </div>
+        </div>
+
+        {{-- Columna Derecha (6 cols): Requerimientos Técnicos Pre-Sesión y Control de Grupo --}}
+        <div id="mod-docente-solicitudes" class="lg:col-span-6 space-y-7">
+            <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
+                <div class="pb-3 border-b border-[#DCEAE5]">
+                    <span class="text-[10.5px] font-extrabold uppercase tracking-wider block text-[#0D4A3E]">Soporte a la Docencia</span>
+                    <h3 class="text-lg font-black text-[#0C3B32]">
+                        Requerimiento Grupal Pre-Sesión (Software / VLAN / Hardware)
+                    </h3>
+                </div>
+                <form id="form-docente-recurso" method="POST" action="{{ route('panel.solicitar-recurso') }}" class="space-y-4">
+                    @csrf
+                    <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                        <div>
+                            <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Categoría</label>
+                            <select name="tipo"
+                                    class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
+                                <option value="Software">Despliegue de Software Grupal</option>
+                                <option value="Hardware">Equipamiento / Kits para Grupo</option>
+                                <option value="Mesa">Configuración VLAN / Topología Red</option>
+                            </select>
+                        </div>
+                        <div>
+                            <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Laboratorio</label>
+                            <select name="sala"
+                                    class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
+                                @foreach($labsList as $l)
+                                    <option value="{{ $l['codigo'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }}</option>
+                                @endforeach
+                            </select>
+                        </div>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Recurso o Paquete Requerido *</label>
+                        <input type="text" name="recurso" required placeholder="Ej. Imagen Docker PostgreSQL 17 + PostGIS en las 20 estaciones"
+                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Fecha de Práctica y Detalles *</label>
+                        <input type="text" name="descripcion" required placeholder="Indica fecha de la práctica, grupo y requerimientos..."
+                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
+                    </div>
+                    <button type="submit"
+                            class="w-full py-2.5 rounded-xl text-xs font-black cursor-pointer transition hover:bg-[#09352C] bg-[#0D4A3E] text-white shadow-xs">
+                        Enviar Requerimiento al Administrador
+                    </button>
+                </form>
             </div>
 
             {{-- Lista Rápida de Asistencia y Equipos Asignados en Sesión --}}
-            <div class="p-5 rounded-2xl border border-surface-container-highest bg-surface-container-lowest shadow-sm">
-                <div class="flex items-center justify-between pb-3 mb-3 border-b border-surface-container-highest">
+            <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
+                <div class="flex items-center justify-between pb-3 border-b border-[#DCEAE5]">
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-primary">Control de Grupo en Vivo</span>
-                        <h3 class="text-sm font-extrabold text-on-surface">Lista Rápida de Asistencia y Estaciones Asignadas (L-01)</h3>
+                        <span class="text-[10.5px] font-extrabold uppercase tracking-wider block text-[#0D4A3E]">Control de Grupo en Vivo</span>
+                        <h3 class="text-base font-black text-[#0C3B32]">Inspección Rápida de Estaciones (L-01)</h3>
                     </div>
-                    <span class="text-xs font-mono font-bold text-[#16512c]">18 / 20 Presentes</span>
+                    <span class="text-xs font-mono font-extrabold text-[#047857]">20 Estaciones</span>
                 </div>
 
-                <div class="grid grid-cols-2 sm:grid-cols-4 gap-2 text-xs">
+                <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 text-xs">
                     @foreach(array_slice($labsList[0]['pcs'] ?? [], 0, 8) as $idxPc => $pcItem)
                         <button type="button"
                                 onclick="window.MetalNetPC && window.MetalNetPC.abrirFicha('{{ $pcItem['id'] }}')"
-                                class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:bg-surface-container bg-surface-container-low">
+                                class="p-3 rounded-xl border border-[#DCEAE5] text-left transition cursor-pointer hover:bg-[#EFF7F4] hover:border-[#A7F3D0] bg-[#F8FBFA]">
                             <div class="flex items-center justify-between">
-                                <span class="font-mono font-extrabold text-primary">{{ $pcItem['codigo'] }}</span>
-                                <span class="w-2.5 h-2.5 rounded-full {{ $pcItem['estado'] === 'mantenimiento' ? 'bg-[#EF4444]' : ($pcItem['estado'] === 'ocupado' || $pcItem['estado'] === 'ocupada' ? 'bg-[#F59E0B]' : 'bg-[#2F664F]') }}"></span>
+                                <span class="font-mono font-extrabold text-[#0D4A3E]">{{ $pcItem['codigo'] }}</span>
+                                <span class="w-2.5 h-2.5 rounded-full {{ $pcItem['estado'] === 'mantenimiento' ? 'bg-[#EF4444]' : ($pcItem['estado'] === 'ocupado' || $pcItem['estado'] === 'ocupada' ? 'bg-[#F59E0B]' : 'bg-[#10B981]') }}"></span>
                             </div>
-                            <span class="text-[10px] font-semibold block truncate mt-1 text-on-surface">Alu #{{ 101 + $idxPc }}</span>
-                            <span class="text-[9.5px] font-mono block text-outline">Asistencia OK</span>
+                            <span class="text-[10.5px] font-bold block truncate mt-1 text-[#0C3B32]">Estación #{{ $idxPc + 1 }}</span>
+                            <span class="text-[10px] font-mono block text-[#526E68]">Ver ficha &rarr;</span>
                         </button>
                     @endforeach
                 </div>
             </div>
         </div>
+
     </div>
 </div>
+
+{{-- ======================================================================= --}}
+{{-- MODAL RÁPIDO (2 CLICS): APARTAR LABORATORIO PARA FECHA Y HORA EXACTA    --}}
+{{-- ======================================================================= --}}
+<div id="modal-docente-reserva-fecha" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0C3B32]/60 backdrop-blur-xs">
+    <div class="w-full max-w-lg rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-2xl space-y-5">
+        <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
+            <div>
+                <span class="px-2.5 py-0.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10.5px] font-extrabold uppercase tracking-wider">
+                    Reserva Directa por Fecha y Hora
+                </span>
+                <h3 id="mdrf-title" class="text-lg font-black text-[#0C3B32] mt-1.5">
+                    Apartar L-01 · Viernes 27/11/2026
+                </h3>
+                <p id="mdrf-subtitle" class="text-xs text-[#526E68] mt-0.5">
+                    Validado en tiempo real sin choques con horarios fijos ni reservas existentes.
+                </p>
+            </div>
+            <button type="button" onclick="window.DocenteCalendario.closeModal()"
+                    class="w-8 h-8 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#526E68] flex items-center justify-center cursor-pointer">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+            </button>
+        </div>
+
+        <form id="form-docente-reserva-fecha" method="POST" action="{{ route('panel.reservar-sala') }}" class="space-y-4">
+            @csrf
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Laboratorio (L-01 a L-10) *</label>
+                    <select name="laboratorio_id" id="mdrf-lab-id" required
+                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                        @foreach($labsList as $l)
+                            <option value="{{ $l['id'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Fecha Específica *</label>
+                    <input type="date" name="fecha" id="mdrf-fecha" required min="{{ now()->format('Y-m-d') }}"
+                           onchange="window.DocenteCalendario && window.DocenteCalendario.syncModalHours(this.value)"
+                           class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-extrabold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3.5">
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Hora de Inicio *</label>
+                    <select name="hora_inicio" id="mdrf-hora-inicio" required
+                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-extrabold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
+                        @foreach($horas as $h)
+                            <option value="{{ $h }}">{{ $h }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Hora de Término *</label>
+                    <select name="hora_fin" id="mdrf-hora-fin" required
+                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-extrabold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
+                        @foreach(['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'] as $hFin)
+                            <option value="{{ $hFin }}">{{ $hFin }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Modalidad de Sesión *</label>
+                    <select name="modalidad" id="mdrf-modalidad" required
+                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
+                        <option value="Práctica" selected>Práctica de Laboratorio</option>
+                        <option value="Clase">Clase Extraordinaria (Ocupa 20 PCs)</option>
+                        <option value="Examen">Aplicación de Examen (Ocupa 20 PCs)</option>
+                    </select>
+                </div>
+                <div>
+                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Grupo Académico *</label>
+                    <input type="text" name="grupo" id="mdrf-grupo" required value="MN-TI-801"
+                           class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+            </div>
+
+            <div>
+                <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Asignatura o Tema de la Práctica *</label>
+                <input type="text" name="materia" id="mdrf-materia" required
+                       placeholder="Ej. Práctica de Enrutamiento Dinámico OSPF / Deep Learning"
+                       class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+            </div>
+
+            <div id="mdrf-conflict-alert" class="hidden p-3.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] text-xs font-bold"></div>
+
+            <div class="pt-3 border-t border-[#DCEAE5] flex items-center justify-end gap-2.5">
+                <button type="button" onclick="window.DocenteCalendario.closeModal()"
+                        class="px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-xs font-bold text-[#0C3B32] cursor-pointer">
+                    Cancelar
+                </button>
+                <button type="submit"
+                        class="px-5 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black cursor-pointer transition shadow-xs">
+                    Confirmar Apartado de Sala
+                </button>
+            </div>
+        </form>
+    </div>
+</div>
+
+<script>
+window.DocenteCalendario = (function () {
+    const LABS = @json($labsResumen ?? \App\Support\CatalogoLaboratorios::resumenSalasLigero());
+    let HORARIOS_FIJOS = @json($fijos);
+    let RESERVAS_EVENTUALES = @json($eventuales);
+    window.BM_DATA = Object.assign(window.BM_DATA || {}, {
+        horariosFijos: HORARIOS_FIJOS,
+        reservasEventuales: RESERVAS_EVENTUALES
+    });
+    const HORAS = @json($horas);
+    const CURRENT_USER_ID = Number(@json($usuario->id ?? 0));
+    const CURRENT_USER_NAME = String(@json($usuario->name ?? '')).toLowerCase();
+    const TODAY_YMD = @json(now()->format('Y-m-d'));
+    const SERVER_NOW_MINUTES = Number(@json((int) now()->hour * 60 + (int) now()->minute));
+    const DIAS_NOMBRES = { 1: 'Lunes', 2: 'Martes', 3: 'Miércoles', 4: 'Jueves', 5: 'Viernes', 6: 'Sábado', 7: 'Domingo' };
+    const MESES_NOMBRES = ['Enero', 'Febrero', 'Marzo', 'Abril', 'Mayo', 'Junio', 'Julio', 'Agosto', 'Septiembre', 'Octubre', 'Noviembre', 'Diciembre'];
+
+    let activeLabId = 1;
+    let selectedDateStr = TODAY_YMD;
+    let viewMode = 'week'; // 'week' | 'month'
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function parseYmd(ymd) {
+        const [y, m, d] = String(ymd).split('-').map(Number);
+        return new Date(y, (m || 1) - 1, d || 1, 12, 0, 0);
+    }
+
+    function formatYmd(dateObj) {
+        const y = dateObj.getFullYear();
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        return `${y}-${m}-${d}`;
+    }
+
+    function formatDmy(dateObj) {
+        const d = String(dateObj.getDate()).padStart(2, '0');
+        const m = String(dateObj.getMonth() + 1).padStart(2, '0');
+        const y = dateObj.getFullYear();
+        return `${d}/${m}/${y}`;
+    }
+
+    function getIsoDay(dateObj) {
+        const day = dateObj.getDay();
+        return day === 0 ? 7 : day;
+    }
+
+    function getMondayOfWeek(dateObj) {
+        const iso = getIsoDay(dateObj);
+        const copy = new Date(dateObj.getTime());
+        const diff = 1 - iso;
+        copy.setDate(copy.getDate() + diff);
+        return copy;
+    }
+
+    function timeToMinutes(t) {
+        const parts = String(t || '00:00').split(':');
+        return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
+    }
+
+    function nextHourLabel(hStr, addHours = 1) {
+        const m = timeToMinutes(hStr) + (60 * addHours);
+        const hh = String(Math.floor(m / 60)).padStart(2, '0');
+        const mm = String(m % 60).padStart(2, '0');
+        return `${hh}:${mm}`;
+    }
+
+    function getNowMinutes() {
+        const now = new Date();
+        const localYmd = formatYmd(now);
+        if (localYmd === TODAY_YMD) {
+            return now.getHours() * 60 + now.getMinutes();
+        }
+        return SERVER_NOW_MINUTES;
+    }
+
+    function isPastDate(ymdStr) {
+        return String(ymdStr) < String(TODAY_YMD);
+    }
+
+    function isPastSlot(ymdStr, horaIniStr, horaFinStr = null) {
+        if (isPastDate(ymdStr)) return true;
+        if (String(ymdStr) === String(TODAY_YMD)) {
+            const endStr = horaFinStr || nextHourLabel(horaIniStr, 1);
+            return timeToMinutes(endStr) <= getNowMinutes();
+        }
+        return false;
+    }
+
+    function isOwnFixedClass(fijo) {
+        if (!fijo) return false;
+        if (fijo.user_id && Number(fijo.user_id) === CURRENT_USER_ID) return true;
+        const baseName = CURRENT_USER_NAME.split('·')[0].trim();
+        return baseName.length > 3 && String(fijo.docente_nombre || '').toLowerCase().includes(baseName);
+    }
+
+    function findFixedForDayHour(labId, diaIso, hourStr) {
+        const slotStart = timeToMinutes(hourStr);
+        const slotEnd = slotStart + 60;
+        return HORARIOS_FIJOS.find(h => {
+            if (Number(h.laboratorio_id) !== Number(labId) || Number(h.dia_semana) !== Number(diaIso)) return false;
+            return timeToMinutes(h.hora_inicio) < slotEnd && timeToMinutes(h.hora_fin) > slotStart;
+        });
+    }
+
+    function findReservationForDateHour(labId, ymdStr, hourStr) {
+        const slotStart = timeToMinutes(hourStr);
+        const slotEnd = slotStart + 60;
+        return RESERVAS_EVENTUALES.find(r => {
+            if (Number(r.laboratorio_id) !== Number(labId)) return false;
+            if (String(r.fecha) !== String(ymdStr)) return false;
+            return timeToMinutes(r.hora_inicio) < slotEnd && timeToMinutes(r.hora_fin) > slotStart;
+        });
+    }
+
+    function checkConflictRange(labId, ymdStr, hIniStr, hFinStr) {
+        if (isPastDate(ymdStr)) {
+            return 'No está permitido apartar laboratorios en fechas anteriores a hoy.';
+        }
+        const dObj = parseYmd(ymdStr);
+        const diaIso = getIsoDay(dObj);
+        const startMin = timeToMinutes(hIniStr);
+        const endMin = timeToMinutes(hFinStr);
+
+        if (endMin <= startMin) {
+            return 'La hora de término debe ser posterior a la hora de inicio.';
+        }
+
+        if (isPastSlot(ymdStr, hIniStr, hFinStr)) {
+            return 'No es posible apartar un bloque horario que ya transcurrió en el día de hoy.';
+        }
+
+        const fixedConflict = HORARIOS_FIJOS.find(h => {
+            if (Number(h.laboratorio_id) !== Number(labId) || Number(h.dia_semana) !== Number(diaIso)) return false;
+            return timeToMinutes(h.hora_inicio) < endMin && timeToMinutes(h.hora_fin) > startMin;
+        });
+        if (fixedConflict) {
+            return `Choque con Horario Fijo: "${fixedConflict.materia}" (${fixedConflict.docente_nombre}) de ${fixedConflict.hora_inicio} a ${fixedConflict.hora_fin}.`;
+        }
+
+        const resConflict = RESERVAS_EVENTUALES.find(r => {
+            if (Number(r.laboratorio_id) !== Number(labId) || String(r.fecha) !== String(ymdStr)) return false;
+            return timeToMinutes(r.hora_inicio) < endMin && timeToMinutes(r.hora_fin) > startMin;
+        });
+        if (resConflict) {
+            return `Choque con Reserva existente el ${resConflict.fecha_label}: "${resConflict.materia}" (${resConflict.hora_inicio} - ${resConflict.hora_fin}).`;
+        }
+
+        return null;
+    }
+
+    function syncNavButtons() {
+        const selDate = parseYmd(selectedDateStr);
+        const todayDate = parseYmd(TODAY_YMD);
+        const curMonday = getMondayOfWeek(selDate);
+        const todayMonday = getMondayOfWeek(todayDate);
+
+        const prevWeekBtn = document.getElementById('btn-doc-prev-week');
+        if (prevWeekBtn) {
+            prevWeekBtn.disabled = formatYmd(curMonday) <= formatYmd(todayMonday);
+        }
+
+        const prevMonthBtn = document.getElementById('btn-doc-prev-month');
+        if (prevMonthBtn) {
+            const isCurrentOrPastMonth = (selDate.getFullYear() < todayDate.getFullYear()) ||
+                (selDate.getFullYear() === todayDate.getFullYear() && selDate.getMonth() <= todayDate.getMonth());
+            prevMonthBtn.disabled = isCurrentOrPastMonth;
+        }
+    }
+
+    function syncModalHours(ymdStr) {
+        const selIni = document.getElementById('mdrf-hora-inicio');
+        const selFin = document.getElementById('mdrf-hora-fin');
+        if (!selIni || !selFin) return;
+        const isTodaySel = String(ymdStr) === String(TODAY_YMD);
+        const nowMin = getNowMinutes();
+
+        Array.from(selIni.options).forEach(opt => {
+            const endSlotMin = timeToMinutes(opt.value) + 60;
+            const past = isPastDate(ymdStr) || (isTodaySel && endSlotMin <= nowMin);
+            opt.disabled = past;
+        });
+        Array.from(selFin.options).forEach(opt => {
+            const past = isPastDate(ymdStr) || (isTodaySel && timeToMinutes(opt.value) <= nowMin);
+            opt.disabled = past;
+        });
+    }
+
+    function renderAll() {
+        const lab = LABS.find(l => Number(l.id) === Number(activeLabId)) || LABS[0];
+        if (!lab) return;
+
+        if (isPastDate(selectedDateStr)) {
+            selectedDateStr = TODAY_YMD;
+        }
+
+        syncNavButtons();
+
+        // Actualizar selector de laboratorio
+        document.querySelectorAll('#doc-cal-lab-tabs [data-doc-cal-lab]').forEach(btn => {
+            const isAct = Number(btn.getAttribute('data-doc-cal-lab')) === Number(activeLabId);
+            btn.className = 'px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer flex items-center gap-1.5 ' +
+                (isAct
+                    ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-xs'
+                    : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:border-[#A7F3D0]');
+        });
+
+        // Actualizar info del laboratorio
+        const codeEl = document.getElementById('doc-cal-lab-code');
+        const nameEl = document.getElementById('doc-cal-lab-name');
+        const canonEl = document.getElementById('doc-cal-lab-canon');
+        if (codeEl) codeEl.textContent = lab.codigo;
+        if (nameEl) nameEl.textContent = lab.nombre || lab.corto;
+        if (canonEl) {
+            canonEl.textContent = lab.canon ? (lab.canon_estado || 'Cañón 4K Activo') : 'Sin Cañón Fijo';
+            canonEl.className = 'px-2.5 py-0.5 rounded-md border font-bold ' +
+                (lab.canon ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#DCEAE5] bg-white text-[#526E68]');
+        }
+
+        const dateInput = document.getElementById('doc-cal-date-input');
+        if (dateInput && dateInput.value !== selectedDateStr) {
+            dateInput.value = selectedDateStr;
+        }
+
+        renderWeekView(lab);
+        renderMonthView(lab);
+    }
+
+    function renderWeekView(lab) {
+        const selDate = parseYmd(selectedDateStr);
+        const monday = getMondayOfWeek(selDate);
+        const weekDays = [];
+        for (let i = 0; i < 5; i++) {
+            const d = new Date(monday.getTime());
+            d.setDate(monday.getDate() + i);
+            const ymd = formatYmd(d);
+            weekDays.push({
+                iso: i + 1,
+                nombre: DIAS_NOMBRES[i + 1],
+                ymd: ymd,
+                dmy: formatDmy(d),
+                shortDate: `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`,
+                isSelected: ymd === selectedDateStr,
+                isPast: isPastDate(ymd)
+            });
+        }
+
+        const rangeLabel = document.getElementById('doc-cal-week-range');
+        if (rangeLabel && weekDays.length === 5) {
+            rangeLabel.textContent = `Semana del ${weekDays[0].dmy} al ${weekDays[4].dmy}`;
+        }
+
+        // Renderizar encabezados redondeados de Lunes a Viernes con bloqueo visual de días pasados
+        const headersEl = document.getElementById('doc-cal-week-headers');
+        if (headersEl) {
+            headersEl.innerHTML = `
+                <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
+                    <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <div class="text-left">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block leading-none">HORA</span>
+                        <span class="text-xs font-black font-mono text-[#0D4A3E] mt-0.5 block leading-none">07–20h</span>
+                    </div>
+                </div>
+            ` + weekDays.map(wd => {
+                if (wd.isPast) {
+                    return `
+                        <button type="button"
+                                disabled
+                                data-tip="Día pasado bloqueado (${wd.dmy})"
+                                class="rounded-2xl px-4 py-3.5 flex items-center justify-between text-left bg-slate-200 text-slate-500 border border-slate-300 opacity-65 cursor-not-allowed select-none">
+                            <div class="min-w-0">
+                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 block">BLOQUEADO</span>
+                                <span class="text-sm font-black truncate block">${esc(wd.nombre)}</span>
+                            </div>
+                            <span class="px-2.5 py-1 rounded-lg bg-slate-300/70 text-slate-600 font-mono text-xs font-extrabold shrink-0">${esc(wd.shortDate)}</span>
+                        </button>
+                    `;
+                }
+                return `
+                    <button type="button"
+                            onclick="window.DocenteCalendario.setDate('${wd.ymd}')"
+                            class="rounded-2xl px-4 py-3.5 flex items-center justify-between text-left transition cursor-pointer shadow-2xs ${wd.isSelected ? 'bg-[#0D4A3E] text-white ring-2 ring-[#10B981]' : 'bg-[#0D4A3E]/90 hover:bg-[#0D4A3E] text-white'}">
+                        <div class="min-w-0">
+                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">${wd.isSelected ? 'FECHA ACTIVA' : 'DÍA ' + wd.iso}</span>
+                            <span class="text-sm font-black truncate block">${esc(wd.nombre)}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-xs font-extrabold shrink-0">${esc(wd.shortDate)}</span>
+                    </button>
+                `;
+            }).join('');
+        }
+
+        const bodyEl = document.getElementById('doc-cal-week-body');
+        if (!bodyEl) return;
+        bodyEl.innerHTML = '';
+
+        let cntFree = 0, cntFixed = 0, cntRes = 0;
+        const cleanDocente = s => String(s ?? '').replace(/^[¿?\uFFFD\s·•\-]+/g, '').replace(/¿+/g, '').trim() || 'Docente Titular';
+        const dispPcs = Number((lab.conteo && lab.conteo.disponible) ?? lab.libres ?? 0);
+        const ocupPcs = Number((lab.conteo && lab.conteo.ocupado) ?? lab.ocupadas ?? 0);
+        const mantPcs = Number((lab.conteo && lab.conteo.mantenimiento) ?? lab.mantenimiento ?? 0);
+        const pcCountsBadgesHtml = `
+            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white/80 border border-black/5 font-mono text-[9.5px] font-extrabold leading-none">
+                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} disp</span>
+                <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
+                <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
+            </div>
+        `;
+        const BASE_CARD_CLASSES = 'h-[148px] min-h-[148px] max-h-[148px] p-3.5 rounded-2xl flex flex-col justify-between overflow-hidden transition-all duration-200';
+
+        HORAS.forEach(horaStr => {
+            const finStr = nextHourLabel(horaStr, 1);
+            const row = document.createElement('div');
+            row.className = 'grid grid-cols-6 gap-4 items-stretch';
+
+            const timePill = document.createElement('div');
+            timePill.className = `${BASE_CARD_CLASSES} bg-[#F2F8F6] border border-[#DCEAE5] text-center shadow-2xs`;
+            timePill.innerHTML = `
+                <div class="flex items-center justify-center gap-1.5 text-[#0D4A3E]">
+                    <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] truncate">HORARIO</span>
+                </div>
+                <div class="flex flex-col items-center justify-center">
+                    <span class="font-mono text-base font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
+                    <span class="font-mono text-[11px] font-bold text-[#526E68] mt-1">a ${esc(finStr)}</span>
+                </div>
+                <span class="px-2 py-0.5 rounded-md bg-white/80 border border-[#DCEAE5] font-mono text-[10px] font-extrabold text-[#0D4A3E] mx-auto">
+                    60 min
+                </span>
+            `;
+            row.appendChild(timePill);
+
+            weekDays.forEach(wd => {
+                const fijo = findFixedForDayHour(activeLabId, wd.iso, horaStr);
+                const reserva = !fijo ? findReservationForDateHour(activeLabId, wd.ymd, horaStr) : null;
+                const pastSlot = isPastSlot(wd.ymd, horaStr, finStr);
+                const cell = document.createElement('div');
+
+                if (fijo) {
+                    cntFixed++;
+                    const esMia = isOwnFixedClass(fijo);
+                    const docenteLimpio = cleanDocente(fijo.docente_nombre);
+                    const rangoTxt = fijo.rango || `${horaStr} - ${finStr}`;
+                    cell.className = `${BASE_CARD_CLASSES} bg-[#FFFBEB] border hover:-translate-y-1 hover:shadow-md cursor-pointer ` +
+                        (esMia ? 'border-[#0D4A3E] ring-1 ring-[#0D4A3E]/30' : 'border-[#FDE68A] hover:border-amber-400');
+                    cell.setAttribute('data-tip', `${esMia ? 'Tu Clase Fija' : 'CLASE FIJA'}: ${fijo.materia} · ${docenteLimpio}`);
+                    cell.innerHTML = `
+                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase shrink-0 ${esMia ? 'bg-[#0D4A3E] text-white' : 'bg-white/85 border border-[#FDE68A] text-[#B45309]'}">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <span>CLASE FIJA</span>
+                            </span>
+                            <span class="font-mono text-[10px] font-bold text-[#B45309] truncate">${esc(rangoTxt)}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(fijo.materia)}">${esc(fijo.materia)}</p>
+                        </div>
+                        ${pcCountsBadgesHtml}
+                        <div class="pt-1.5 border-t border-[#FDE68A]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
+                            <div class="flex items-center gap-1 text-[#B45309] min-w-0 flex-1">
+                                <svg class="w-3.5 h-3.5 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <span class="font-bold text-[#B45309] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
+                            </div>
+                            <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#B45309] shrink-0">${esc(fijo.grupo)}</span>
+                        </div>
+                    `;
+                    cell.onclick = () => {
+                        if (window.MetalNetUI && window.MetalNetUI.openClassDrawer) {
+                            window.MetalNetUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
+                        }
+                    };
+                } else if (reserva) {
+                    cntRes++;
+                    const esMiReserva = Number(reserva.user_id) === CURRENT_USER_ID;
+                    const docenteLimpio = cleanDocente(reserva.docente_nombre);
+                    const rangoTxt = reserva.rango || `${horaStr} - ${finStr}`;
+                    cell.className = `${BASE_CARD_CLASSES} bg-[#F0F9FF] border border-[#BAE6FD] hover:-translate-y-1 hover:shadow-md hover:border-sky-400 cursor-pointer`;
+                    cell.setAttribute('data-tip', `Reservado el ${wd.dmy}: ${reserva.materia} (${docenteLimpio})`);
+                    cell.innerHTML = `
+                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-[#BAE6FD] text-[#0284C7] text-[10px] font-extrabold uppercase shrink-0">
+                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                                <span>${esMiReserva ? 'Mi Reserva' : esc(reserva.modalidad || 'Reservado')}</span>
+                            </span>
+                            <span class="font-mono text-[10px] font-bold text-[#0284C7] truncate">${esc(rangoTxt)}</span>
+                        </div>
+                        <div class="min-w-0">
+                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(reserva.materia)}">${esc(reserva.materia)}</p>
+                        </div>
+                        ${pcCountsBadgesHtml}
+                        <div class="pt-1.5 border-t border-[#BAE6FD]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
+                            <div class="flex items-center gap-1 text-[#0284C7] min-w-0 flex-1">
+                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
+                                <span class="font-bold text-[#0284C7] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
+                            </div>
+                            <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/75 text-[#0284C7] shrink-0">${esc(wd.shortDate)}</span>
+                        </div>
+                    `;
+                    cell.onclick = () => {
+                        if (window.MetalNetUI && window.MetalNetUI.openClassDrawer) {
+                            window.MetalNetUI.openClassDrawer({ ...reserva, docente_nombre: docenteLimpio, tipo: 'eventual' });
+                        }
+                    };
+                } else if (pastSlot) {
+                    // Bloqueado estrictamente por fecha u hora pasada
+                    const motivoPasado = wd.isPast ? 'Fecha pasada' : 'Hora pasada';
+                    cell.className = `${BASE_CARD_CLASSES} bg-slate-100 border border-slate-200 text-slate-400 opacity-60 cursor-not-allowed select-none`;
+                    cell.setAttribute('aria-disabled', 'true');
+                    cell.setAttribute('data-tip', `Bloque cerrado (${motivoPasado} · ${wd.dmy} ${horaStr})`);
+                    cell.innerHTML = `
+                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-slate-500 shrink-0">
+                                <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                                <span>${esc(motivoPasado)}</span>
+                            </span>
+                            <span class="font-mono text-[10px] font-bold text-slate-400 truncate">${esc(horaStr)}-${esc(finStr)}</span>
+                        </div>
+                        ${pcCountsBadgesHtml}
+                        <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between gap-1.5 min-w-0">
+                            <span class="font-mono text-[10px] font-bold text-slate-400 truncate">${esc(wd.shortDate)}</span>
+                            <span class="text-[10.5px] font-bold text-slate-400 shrink-0">Cerrado</span>
+                        </div>
+                    `;
+                } else {
+                    cntFree++;
+                    cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer`;
+                    cell.setAttribute('data-tip', `Clic para apartar ${lab.codigo} el ${wd.nombre} ${wd.dmy} a las ${horaStr}`);
+                    cell.innerHTML = `
+                        <div class="flex items-center justify-between gap-1.5 min-w-0">
+                            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#047857] shrink-0">
+                                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                                <span>Disponible</span>
+                            </span>
+                            <span class="font-mono text-[10px] font-bold text-[#047857]/85 truncate">${esc(horaStr)}-${esc(finStr)}</span>
+                        </div>
+                        ${pcCountsBadgesHtml}
+                        <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
+                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(wd.shortDate)} · ${dispPcs} Libres</span>
+                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
+                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
+                                <span class="group-hover:underline">Reservar &rarr;</span>
+                            </span>
+                        </div>
+                    `;
+                    cell.onclick = () => openReservaModal(activeLabId, wd.ymd, horaStr);
+                }
+
+                row.appendChild(cell);
+            });
+
+            bodyEl.appendChild(row);
+        });
+
+        const elFree = document.getElementById('doc-cal-cnt-free');
+        const elFixed = document.getElementById('doc-cal-cnt-fixed');
+        const elRes = document.getElementById('doc-cal-cnt-res');
+        if (elFree) elFree.textContent = cntFree;
+        if (elFixed) elFixed.textContent = cntFixed;
+        if (elRes) elRes.textContent = cntRes;
+    }
+
+    function renderMonthView(lab) {
+        const selDate = parseYmd(selectedDateStr);
+        const year = selDate.getFullYear();
+        const month = selDate.getMonth();
+
+        const monthTitle = document.getElementById('doc-month-title');
+        if (monthTitle) monthTitle.textContent = `${MESES_NOMBRES[month]} ${year} · ${lab.codigo}`;
+
+        const firstDay = new Date(year, month, 1, 12, 0, 0);
+        const lastDay = new Date(year, month + 1, 0, 12, 0, 0);
+        const startOffset = getIsoDay(firstDay) - 1;
+
+        const daysGrid = document.getElementById('doc-month-days-grid');
+        if (daysGrid) {
+            daysGrid.innerHTML = '';
+            for (let b = 0; b < startOffset; b++) {
+                const empty = document.createElement('div');
+                empty.className = 'h-20 rounded-xl bg-white/40 border border-dashed border-[#DCEAE5]';
+                daysGrid.appendChild(empty);
+            }
+
+            for (let dayNum = 1; dayNum <= lastDay.getDate(); dayNum++) {
+                const dObj = new Date(year, month, dayNum, 12, 0, 0);
+                const ymd = formatYmd(dObj);
+                const iso = getIsoDay(dObj);
+                const isSelected = ymd === selectedDateStr;
+                const isWeekend = iso >= 6;
+                const pastDay = isPastDate(ymd);
+
+                const fixedCount = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId) && Number(h.dia_semana) === iso).length;
+                const resCount = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId) && String(r.fecha) === ymd).length;
+
+                const btn = document.createElement('button');
+                btn.type = 'button';
+
+                if (pastDay) {
+                    btn.disabled = true;
+                    btn.className = 'h-20 p-2.5 rounded-xl border border-slate-200 bg-slate-100 text-slate-400 opacity-55 cursor-not-allowed flex flex-col justify-between text-left select-none';
+                    btn.setAttribute('data-tip', `Fecha pasada bloqueada (${formatDmy(dObj)})`);
+                    btn.innerHTML = `
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-mono text-xs font-black line-through">${dayNum}</span>
+                            <svg class="w-3 h-3 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                        </div>
+                        <span class="block text-[9.5px] font-bold text-slate-400">Pasado</span>
+                    `;
+                } else {
+                    btn.className = 'h-20 p-2.5 rounded-xl border text-left flex flex-col justify-between transition cursor-pointer ' +
+                        (isSelected
+                            ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-sm scale-[1.02]'
+                            : (isWeekend ? 'bg-[#F8FBFA] text-[#526E68] border-[#DCEAE5]' : 'bg-white hover:bg-[#ECFDF5] text-[#0C3B32] border-[#DCEAE5] hover:border-[#A7F3D0]'));
+
+                    btn.innerHTML = `
+                        <div class="flex items-center justify-between w-full">
+                            <span class="font-mono text-xs font-black">${dayNum}</span>
+                            ${!isWeekend ? `<span class="w-2 h-2 rounded-full ${isSelected ? 'bg-[#6EE7B7]' : 'bg-[#10B981]'}"></span>` : ''}
+                        </div>
+                        <div class="space-y-0.5 w-full">
+                            ${fixedCount > 0 ? `<span class="block text-[9.5px] font-extrabold px-1.5 py-0.5 rounded truncate ${isSelected ? 'bg-white/20 text-[#FDE68A]' : 'bg-[#FFFBEB] text-[#B45309]'}">${fixedCount} fija(s)</span>` : ''}
+                            ${resCount > 0 ? `<span class="block text-[9.5px] font-extrabold px-1.5 py-0.5 rounded truncate ${isSelected ? 'bg-white/20 text-[#BAE6FD]' : 'bg-[#F0F9FF] text-[#0284C7]'}">${resCount} res.</span>` : ''}
+                            ${(!isWeekend && fixedCount === 0 && resCount === 0) ? `<span class="block text-[9.5px] font-bold ${isSelected ? 'text-[#A7F3D0]' : 'text-[#047857]'}">Libre</span>` : ''}
+                        </div>
+                    `;
+                    btn.onclick = () => setDate(ymd);
+                }
+                daysGrid.appendChild(btn);
+            }
+        }
+
+        // Renderizar bloques horarios del día seleccionado en el panel derecho de la vista mensual
+        const selIso = getIsoDay(selDate);
+        const selLabel = document.getElementById('doc-month-selected-date-label');
+        if (selLabel) {
+            selLabel.textContent = `${DIAS_NOMBRES[selIso]} ${formatDmy(selDate)} · ${lab.codigo}`;
+        }
+
+        const slotsWrap = document.getElementById('doc-month-day-slots');
+        if (slotsWrap) {
+            slotsWrap.innerHTML = '';
+            HORAS.forEach(horaStr => {
+                const finStr = nextHourLabel(horaStr, 1);
+                const fijo = findFixedForDayHour(activeLabId, selIso, horaStr);
+                const reserva = !fijo ? findReservationForDateHour(activeLabId, selectedDateStr, horaStr) : null;
+                const pastSlot = isPastSlot(selectedDateStr, horaStr, finStr);
+                const card = document.createElement('div');
+
+                if (fijo) {
+                    const esMia = isOwnFixedClass(fijo);
+                    card.className = 'p-3.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] flex flex-col justify-between gap-1.5';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-black text-[#B45309]">${esc(horaStr)} - ${esc(finStr)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-extrabold uppercase ${esMia ? 'bg-[#0D4A3E] text-white' : 'bg-white text-[#B45309] border border-[#FDE68A]'}">${esMia ? 'Mi Clase Fija' : 'Bloqueado'}</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-[#0C3B32] truncate">${esc(fijo.materia)}</p>
+                        <span class="text-[11px] font-bold text-[#B45309] truncate">${esc(fijo.docente_nombre)}</span>
+                    `;
+                } else if (reserva) {
+                    card.className = 'p-3.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] flex flex-col justify-between gap-1.5';
+                    card.innerHTML = `
+                        <div class="flex items-center justify-between">
+                            <span class="font-mono text-xs font-black text-[#0284C7]">${esc(horaStr)} - ${esc(finStr)}</span>
+                            <span class="px-2 py-0.5 rounded text-[9.5px] font-extrabold uppercase bg-white text-[#0284C7] border border-[#BAE6FD]">Reservado</span>
+                        </div>
+                        <p class="text-xs font-extrabold text-[#0C3B32] truncate">${esc(reserva.materia)}</p>
+                        <span class="text-[11px] font-bold text-[#0284C7] truncate">${esc(reserva.docente_nombre)}</span>
+                    `;
+                } else if (pastSlot) {
+                    card.className = 'p-3.5 rounded-xl bg-slate-100 border border-slate-200 text-slate-400 opacity-65 cursor-not-allowed flex items-center justify-between gap-2 select-none';
+                    card.innerHTML = `
+                        <div>
+                            <span class="font-mono text-xs font-black text-slate-400 block">${esc(horaStr)} - ${esc(finStr)}</span>
+                            <span class="text-[11px] font-bold text-slate-400">${isPastDate(selectedDateStr) ? 'Fecha pasada' : 'Hora pasada'}</span>
+                        </div>
+                        <span class="px-2.5 py-1 rounded-lg bg-slate-200 text-slate-500 text-[10.5px] font-extrabold shrink-0">Cerrado</span>
+                    `;
+                } else {
+                    card.className = 'p-3.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] flex items-center justify-between gap-2 cursor-pointer transition';
+                    card.innerHTML = `
+                        <div>
+                            <span class="font-mono text-xs font-black text-[#047857] block">${esc(horaStr)} - ${esc(finStr)}</span>
+                            <span class="text-[11px] font-bold text-[#0C3B32]">20 PCs Disponibles</span>
+                        </div>
+                        <span class="px-3 py-1.5 rounded-lg bg-[#0D4A3E] text-white text-[11px] font-extrabold shrink-0">Apartar</span>
+                    `;
+                    card.onclick = () => openReservaModal(activeLabId, selectedDateStr, horaStr);
+                }
+
+                slotsWrap.appendChild(card);
+            });
+        }
+    }
+
+    function setViewMode(mode) {
+        viewMode = mode === 'month' ? 'month' : 'week';
+        const weekEl = document.getElementById('doc-cal-week-container');
+        const monthEl = document.getElementById('doc-cal-month-container');
+        const btnWeek = document.getElementById('btn-doc-view-week');
+        const btnMonth = document.getElementById('btn-doc-view-month');
+
+        if (weekEl) weekEl.classList.toggle('hidden', viewMode !== 'week');
+        if (monthEl) monthEl.classList.toggle('hidden', viewMode !== 'month');
+        if (btnWeek) {
+            btnWeek.className = 'px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer ' +
+                (viewMode === 'week' ? 'font-extrabold bg-[#0D4A3E] text-white' : 'font-bold text-[#526E68] hover:text-[#0C3B32]');
+        }
+        if (btnMonth) {
+            btnMonth.className = 'px-3.5 py-1.5 rounded-lg text-xs transition cursor-pointer ' +
+                (viewMode === 'month' ? 'font-extrabold bg-[#0D4A3E] text-white' : 'font-bold text-[#526E68] hover:text-[#0C3B32]');
+        }
+        renderAll();
+    }
+
+    function selectLab(labId) {
+        activeLabId = Number(labId);
+        renderAll();
+    }
+
+    function setDate(ymdStr) {
+        if (!ymdStr) return;
+        if (isPastDate(ymdStr)) {
+            const dateInput = document.getElementById('doc-cal-date-input');
+            if (dateInput) dateInput.value = selectedDateStr;
+            if (window.MetalNetUI) {
+                window.MetalNetUI.toast('No está permitido seleccionar fechas pasadas. Elige hoy o una fecha futura.', 'error');
+            }
+            return;
+        }
+        selectedDateStr = ymdStr;
+        renderAll();
+    }
+
+    function shiftDays(delta) {
+        const d = parseYmd(selectedDateStr);
+        d.setDate(d.getDate() + delta);
+        const candidateYmd = formatYmd(d);
+        selectedDateStr = isPastDate(candidateYmd) ? TODAY_YMD : candidateYmd;
+        renderAll();
+    }
+
+    function jumpWeeks(weeksAhead) {
+        const d = parseYmd(TODAY_YMD);
+        d.setDate(d.getDate() + (Number(weeksAhead || 1) * 7));
+        selectedDateStr = formatYmd(d);
+        renderAll();
+    }
+
+    function shiftMonth(delta) {
+        const d = parseYmd(selectedDateStr);
+        d.setMonth(d.getMonth() + delta);
+        const candidateYmd = formatYmd(d);
+        selectedDateStr = isPastDate(candidateYmd) ? TODAY_YMD : candidateYmd;
+        renderAll();
+    }
+
+    function goToday() {
+        selectedDateStr = TODAY_YMD;
+        renderAll();
+    }
+
+    function openReservaModal(labId, ymdStr, horaIni) {
+        if (isPastSlot(ymdStr, horaIni, nextHourLabel(horaIni, 1))) {
+            if (window.MetalNetUI) {
+                window.MetalNetUI.toast('No se pueden realizar reservas en fechas u horas que ya pasaron.', 'error');
+            }
+            return;
+        }
+        const lab = LABS.find(l => Number(l.id) === Number(labId)) || LABS[0];
+        const dObj = parseYmd(ymdStr);
+        const diaNom = DIAS_NOMBRES[getIsoDay(dObj)] || 'Lunes';
+
+        const oneHourEnd = nextHourLabel(horaIni, 1);
+        const twoHourEnd = nextHourLabel(horaIni, 2);
+        const canTwoHours = !checkConflictRange(labId, ymdStr, horaIni, twoHourEnd);
+        const suggestedEnd = canTwoHours ? twoHourEnd : oneHourEnd;
+
+        document.getElementById('mdrf-lab-id').value = lab.id;
+        document.getElementById('mdrf-fecha').value = ymdStr;
+        syncModalHours(ymdStr);
+        document.getElementById('mdrf-hora-inicio').value = horaIni;
+        document.getElementById('mdrf-hora-fin').value = suggestedEnd;
+        document.getElementById('mdrf-title').textContent = `Apartar ${lab.codigo} · ${diaNom} ${formatDmy(dObj)}`;
+        document.getElementById('mdrf-subtitle').textContent = `${lab.nombre} (${horaIni} a ${suggestedEnd})`;
+
+        const alertEl = document.getElementById('mdrf-conflict-alert');
+        if (alertEl) alertEl.classList.add('hidden');
+
+        const modal = document.getElementById('modal-docente-reserva-fecha');
+        modal.classList.remove('hidden');
+        modal.classList.add('flex');
+    }
+
+    function closeModal() {
+        const modal = document.getElementById('modal-docente-reserva-fecha');
+        if (!modal) return;
+        modal.classList.add('hidden');
+        modal.classList.remove('flex');
+    }
+
+    function initDocenteView() {
+        renderAll();
+
+        const formReserva = document.getElementById('form-docente-reserva-fecha');
+        if (formReserva && formReserva.dataset.ajaxBound !== '1') {
+            formReserva.dataset.ajaxBound = '1';
+            formReserva.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const labId = document.getElementById('mdrf-lab-id').value;
+                const fecha = document.getElementById('mdrf-fecha').value;
+                const hIni = document.getElementById('mdrf-hora-inicio').value;
+                const hFin = document.getElementById('mdrf-hora-fin').value;
+                const alertEl = document.getElementById('mdrf-conflict-alert');
+
+                const conflictMsg = checkConflictRange(labId, fecha, hIni, hFin);
+                if (conflictMsg) {
+                    if (alertEl) {
+                        alertEl.textContent = conflictMsg;
+                        alertEl.classList.remove('hidden');
+                    }
+                    if (window.MetalNetUI) window.MetalNetUI.toast(conflictMsg, 'error');
+                    return;
+                }
+
+                const fd = new FormData(this);
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
+                try {
+                    const res = await fetch(this.action, {
+                        method: 'POST',
+                        body: fd,
+                        headers: {
+                            'X-CSRF-TOKEN': token,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        RESERVAS_EVENTUALES = data.reservasEventuales || RESERVAS_EVENTUALES;
+                        if (window.BM_DATA) window.BM_DATA.reservasEventuales = RESERVAS_EVENTUALES;
+                        activeLabId = Number(labId);
+                        selectedDateStr = fecha;
+                        closeModal();
+                        renderAll();
+
+                        if (data.reserva) {
+                            const list = document.getElementById('doc-mis-reservas-list');
+                            if (list) {
+                                const card = document.createElement('div');
+                                card.className = 'p-4 rounded-xl border border-[#BAE6FD] flex items-center justify-between gap-3 text-xs bg-[#F0F9FF] bm-reveal';
+                                card.innerHTML = `
+                                    <div>
+                                        <div class="flex flex-wrap items-center gap-2">
+                                            <span class="px-2.5 py-0.5 rounded-lg font-mono font-extrabold bg-[#0D4A3E] text-white">${esc(data.reserva.lab_codigo)}</span>
+                                            <span class="px-2.5 py-0.5 rounded-lg border border-[#BAE6FD] text-[10px] font-extrabold uppercase bg-white text-[#0284C7]">${esc(data.reserva.modalidad)} (Fecha Específica)</span>
+                                            <span class="font-mono font-bold text-[#0284C7]">${esc(data.reserva.fecha_label)} ${esc(data.reserva.rango)}</span>
+                                        </div>
+                                        <p class="font-extrabold mt-1.5 text-[#0C3B32]">${esc(data.reserva.materia)} · Grupo ${esc(data.reserva.grupo)}</p>
+                                    </div>
+                                    <span class="px-2.5 py-1 rounded-lg border border-[#A7F3D0] font-mono text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857] shrink-0">confirmada</span>
+                                `;
+                                list.prepend(card);
+                            }
+                        }
+
+                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Sala apartada exitosamente.', 'ok');
+                    } else {
+                        if (alertEl) {
+                            alertEl.textContent = (data && data.message) || 'Conflicto de horario detectado.';
+                            alertEl.classList.remove('hidden');
+                        }
+                        if (window.MetalNetUI) window.MetalNetUI.toast((data && data.message) || 'No fue posible apartar el laboratorio.', 'error');
+                    }
+                } catch (err) {
+                    if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al procesar la reserva.', 'error');
+                }
+            });
+        }
+
+        const formRec = document.getElementById('form-docente-recurso');
+        if (formRec && formRec.dataset.ajaxBound !== '1') {
+            formRec.dataset.ajaxBound = '1';
+            formRec.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const fd = new FormData(this);
+                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
+                try {
+                    const res = await fetch(this.action, {
+                        method: 'POST',
+                        body: fd,
+                        headers: {
+                            'X-CSRF-TOKEN': token,
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
+                    });
+                    const data = await res.json();
+                    if (res.ok && data.success) {
+                        this.reset();
+                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Requerimiento enviado al Administrador.', 'ok');
+                    } else if (window.MetalNetUI) {
+                        window.MetalNetUI.toast((data && data.message) || 'No fue posible enviar el requerimiento.', 'error');
+                    }
+                } catch (err) {
+                    if (window.MetalNetUI) window.MetalNetUI.toast('Error de red al enviar el requerimiento.', 'error');
+                }
+            });
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', initDocenteView, { once: true });
+    } else {
+        initDocenteView();
+    }
+
+    return {
+        selectLab,
+        setDate,
+        shiftDays,
+        jumpWeeks,
+        shiftMonth,
+        goToday,
+        setViewMode,
+        openReservaModal,
+        closeModal,
+        syncModalHours,
+        renderAll
+    };
+})();
+</script>
 @endsection

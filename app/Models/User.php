@@ -29,6 +29,11 @@ class User extends Authenticatable
         'remember_token',
     ];
 
+    /**
+     * Caché en memoria por instancia para evitar consultas repetidas a roles (N+1).
+     */
+    protected ?array $cachedRoleNames = null;
+
     protected function casts(): array
     {
         return [
@@ -124,6 +129,11 @@ class User extends Authenticatable
         return $this->hasMany(Mantenimiento::class);
     }
 
+    public function horariosFijos(): HasMany
+    {
+        return $this->hasMany(Horario::class, 'user_id');
+    }
+
     public function scopeActivos($query)
     {
         return $query->where('activo', true);
@@ -134,18 +144,25 @@ class User extends Authenticatable
         $roleList = is_array($roles) ? $roles : func_get_args();
 
         $aliases = [
-            'admin' => ['admin', 'administrador', 'encargado', 'encargado de laboratorio', 'lab_manager'],
-            'administrador' => ['admin', 'administrador', 'encargado', 'encargado de laboratorio', 'lab_manager'],
-            'encargado' => ['admin', 'administrador', 'encargado', 'encargado de laboratorio', 'lab_manager'],
+            'admin' => ['admin', 'administrador'],
+            'administrador' => ['admin', 'administrador'],
+            'encargado' => ['encargado', 'encargado de laboratorio', 'lab_manager', 'tecnico'],
+            'encargado de laboratorio' => ['encargado', 'encargado de laboratorio', 'lab_manager', 'tecnico'],
             'docente' => ['docente', 'maestro', 'profesor', 'teacher'],
             'maestro' => ['docente', 'maestro', 'profesor', 'teacher'],
             'alumno' => ['alumno', 'estudiante', 'student'],
             'estudiante' => ['alumno', 'estudiante', 'student'],
         ];
 
-        $userRoles = $this->relationLoaded('roles')
-            ? $this->roles->map(fn ($r) => strtolower(trim($r->nombre)))->all()
-            : $this->roles()->pluck('nombre')->map(fn ($n) => strtolower(trim($n)))->all();
+        if ($this->cachedRoleNames === null) {
+            if (!$this->relationLoaded('roles')) {
+                $this->load('roles:id,nombre');
+            }
+            $this->cachedRoleNames = $this->roles
+                ->map(fn ($r) => strtolower(trim((string) $r->nombre)))
+                ->all();
+        }
+        $userRoles = $this->cachedRoleNames;
 
         foreach ($roleList as $role) {
             foreach (explode(',', (string) $role) as $part) {
@@ -166,22 +183,36 @@ class User extends Authenticatable
     {
         if (is_string($role)) {
             $normalized = strtolower(trim($role));
-            if ($normalized === 'encargado' || $normalized === 'encargado de laboratorio') {
-                $normalized = 'admin';
+            if ($normalized === 'encargado de laboratorio' || $normalized === 'lab_manager') {
+                $normalized = 'encargado';
             }
             $map = [
                 'admin' => ['admin', 'administrador'],
                 'administrador' => ['admin', 'administrador'],
-                'docente' => ['docente'],
-                'alumno' => ['alumno'],
+                'encargado' => ['encargado', 'encargado de laboratorio'],
+                'docente' => ['docente', 'maestro', 'profesor'],
+                'alumno' => ['alumno', 'estudiante'],
             ];
             $candidates = $map[$normalized] ?? [$normalized];
-            $roleModel = Rol::all()->first(fn (Rol $r) => in_array(strtolower(trim($r->nombre)), $candidates, true));
+            $placeholders = implode(',', array_fill(0, count($candidates), '?'));
+            $roleModel = Rol::select(['id', 'nombre'])
+                ->whereRaw("LOWER(TRIM(nombre)) IN ({$placeholders})", $candidates)
+                ->first();
+            if (!$roleModel && in_array($normalized, ['admin', 'encargado', 'docente', 'alumno'], true)) {
+                $roleModel = Rol::firstOrCreate(
+                    ['nombre' => $normalized],
+                    ['descripcion' => 'Rol institucional ' . $normalized]
+                );
+            }
             if ($roleModel) {
                 $this->roles()->syncWithoutDetaching([$roleModel->id]);
+                $this->unsetRelation('roles');
+                $this->cachedRoleNames = null;
             }
         } elseif ($role instanceof Rol) {
             $this->roles()->syncWithoutDetaching([$role->id]);
+            $this->unsetRelation('roles');
+            $this->cachedRoleNames = null;
         }
     }
 
@@ -195,6 +226,8 @@ class User extends Authenticatable
         } elseif ($role instanceof Rol) {
             $this->roles()->detach($role->id);
         }
+        $this->unsetRelation('roles');
+        $this->cachedRoleNames = null;
     }
 
     public function isAdmin(): bool
@@ -204,7 +237,7 @@ class User extends Authenticatable
 
     public function isEncargado(): bool
     {
-        return $this->isAdmin();
+        return $this->hasRole('encargado');
     }
 
     public function isDocente(): bool
@@ -222,6 +255,9 @@ class User extends Authenticatable
         if ($this->isAdmin()) {
             return 'admin';
         }
+        if ($this->isEncargado()) {
+            return 'encargado';
+        }
         if ($this->isDocente()) {
             return 'docente';
         }
@@ -232,6 +268,7 @@ class User extends Authenticatable
     {
         return match ($this->primaryRoleSlug()) {
             'admin' => 'Administrador de Laboratorios',
+            'encargado' => 'Encargado de Laboratorio',
             'docente' => 'Docente',
             default => 'Alumno',
         };
@@ -241,6 +278,7 @@ class User extends Authenticatable
     {
         return match ($this->primaryRoleSlug()) {
             'admin' => route('panel.admin'),
+            'encargado' => route('panel.encargado'),
             'docente' => route('panel.docente'),
             default => route('panel.alumno'),
         };

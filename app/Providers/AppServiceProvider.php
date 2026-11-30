@@ -22,13 +22,17 @@ class AppServiceProvider extends ServiceProvider
     public function boot(): void
     {
         View::composer(['layouts.*', 'public.*', 'private.*', 'partials.estructura-bm-3d', 'partials.bm-interactivo'], function ($view) {
-            $view->with('institutionName', config('app.institution_name', 'MetalNet'));
-            $view->with('institutionFull', config('app.institution_full', 'MetalNet · Laboratorios de Ingeniería en Sistemas'));
-            $view->with('bmLabs', CatalogoLaboratorios::laboratorios());
-            $view->with('bmTotales', CatalogoLaboratorios::totales());
-            $view->with('bmLabsJs', CatalogoLaboratorios::paraJs());
-            $view->with('bmSoftwareJs', CatalogoLaboratorios::software());
-            $view->with('bmInstrumentalJs', CatalogoLaboratorios::instrumental());
+            $data = $view->getData();
+            if (!isset($data['institutionName'])) {
+                $view->with('institutionName', config('app.institution_name', 'Gestión de Laboratorios'));
+                $view->with('institutionFull', config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas'));
+                $view->with('bmLabs', CatalogoLaboratorios::laboratorios());
+                $view->with('bmTotales', CatalogoLaboratorios::totales());
+                $view->with('bmLabsJs', CatalogoLaboratorios::paraJsLigero());
+                $view->with('bmSoftwareJs', []);
+                $view->with('bmBloquesHoraJs', CatalogoLaboratorios::bloquesHorarios());
+                $view->with('bmDiasEscolaresJs', CatalogoLaboratorios::diasEscolares());
+            }
         });
     }
 }

@@ -13,7 +13,7 @@ use Illuminate\View\View;
 class AuthController extends Controller
 {
     /**
-     * Muestra la vista de inicio de sesión institucional de MetalNet.
+     * Muestra la vista de inicio de sesión institucional de Gestión de Laboratorios.
      */
     public function showLoginForm(Request $request): View|RedirectResponse
     {
@@ -61,7 +61,7 @@ class AuthController extends Controller
             'password' => ['required', 'string'],
             'remember' => ['nullable'],
         ], [
-            'identifier.required' => 'Ingrese su correo institucional (@metalnet.edu) o matrícula.',
+            'identifier.required' => 'Ingrese su correo institucional o matrícula.',
             'password.required' => 'Ingrese su contraseña de acceso.',
         ]);
 
@@ -114,27 +114,39 @@ class AuthController extends Controller
                 return back()
                     ->withInput($request->only('identifier'))
                     ->withErrors([
-                        'identifier' => 'Su cuenta institucional se encuentra inactiva. Contacte al Administrador de MetalNet.',
+                        'identifier' => 'Su cuenta institucional se encuentra inactiva. Contacte al Administrador de Gestión de Laboratorios.',
                     ]);
             }
 
             $request->session()->regenerate();
 
+            try {
+                \App\Models\Bitacora::create([
+                    'user_id' => $user->id,
+                    'modulo' => 'Autenticación',
+                    'accion' => 'Inicio de sesión institucional (' . $user->primaryRoleLabel() . ')',
+                    'detalle' => "Acceso verificado para {$user->name} ({$user->matricula})",
+                    'direccion_ip' => $request->ip() ?: '127.0.0.1',
+                    'fecha' => now(),
+                ]);
+            } catch (\Throwable $e) {
+            }
+
             return redirect()->to($user->dashboardRoute())->with(
                 'success',
-                "Sesión autenticada en MetalNet. Bienvenido, {$user->name} ({$user->primaryRoleLabel()})."
+                "Sesión autenticada en Gestión de Laboratorios. Bienvenido, {$user->name} ({$user->primaryRoleLabel()})."
             );
         }
 
         return back()
             ->withInput($request->only('identifier', 'remember'))
             ->withErrors([
-                'identifier' => 'Las credenciales ingresadas no coinciden con los registros de MetalNet.',
+                'identifier' => 'Las credenciales ingresadas no coinciden con los registros de Gestión de Laboratorios.',
             ]);
     }
 
     /**
-     * Registra un nuevo usuario institucional (Alumno o Docente) con estado pendiente de aprobación.
+     * Registra un nuevo usuario institucional (Alumno, Docente o Encargado de Laboratorio) con estado pendiente de aprobación.
      */
     public function register(Request $request): RedirectResponse
     {
@@ -142,12 +154,13 @@ class AuthController extends Controller
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
             'matricula' => ['required', 'string', 'max:50', 'unique:users,matricula'],
-            'rol' => ['required', 'in:alumno,docente'],
+            'rol' => ['required', 'in:alumno,docente,encargado'],
             'telefono' => ['nullable', 'string', 'max:25'],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'email.unique' => 'Este correo institucional ya se encuentra registrado.',
             'matricula.unique' => 'Esta matrícula o clave institucional ya está registrada.',
+            'rol.in' => 'Seleccione un perfil institucional válido (Alumno, Docente o Encargado de Laboratorio).',
             'password.confirmed' => 'La confirmación de contraseña no coincide.',
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
         ]);
@@ -163,6 +176,18 @@ class AuthController extends Controller
         ]);
 
         $user->assignRole($validated['rol']);
+
+        try {
+            \App\Models\Bitacora::create([
+                'user_id' => $user->id,
+                'modulo' => 'Solicitudes de Acceso',
+                'accion' => 'Nueva solicitud de cuenta (' . ucfirst($validated['rol']) . ')',
+                'detalle' => "Registro pendiente de aprobación: {$user->name} ({$user->matricula} · {$user->email})",
+                'direccion_ip' => $request->ip() ?: '127.0.0.1',
+                'fecha' => now(),
+            ]);
+        } catch (\Throwable $e) {
+        }
 
         return redirect()->route('login')->with(
             'status',
@@ -180,6 +205,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('success', 'Ha cerrado su sesión en MetalNet.');
+        return redirect('/')->with('success', 'Ha cerrado su sesión en Gestión de Laboratorios.');
     }
 }

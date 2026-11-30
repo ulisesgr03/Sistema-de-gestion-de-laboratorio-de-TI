@@ -6,32 +6,11 @@
     <meta name="csrf-token" content="{{ csrf_token() }}">
     <meta name="shell-type" content="web_standard">
 
-    <title>@yield('title', 'Laboratorios de TI') · {{ $institutionName ?? config('app.institution_name', 'MetalNet') }}</title>
+    <title>@yield('title', 'Laboratorios de TI') · {{ $institutionName ?? config('app.institution_name', 'Gestión de Laboratorios') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
     <link href="https://fonts.googleapis.com/css2?family=Alegreya+Sans:wght@400;600;700;800;900&family=JetBrains+Mono:wght@600;700;800&display=swap" rel="stylesheet">
-    <script type="speculationrules">
-    {
-        "prefetch": [
-            {
-                "source": "document",
-                "where": { "and": [
-                    { "href_matches": "/*" },
-                    { "not": { "href_matches": "/logout" } }
-                ]},
-                "eagerness": "eager"
-            }
-        ],
-        "prerender": [
-            {
-                "source": "document",
-                "where": { "href_matches": ["/", "/inicio", "/salas", "/horarios", "/software", "/reportar-averia", "/login"] },
-                "eagerness": "moderate"
-            }
-        ]
-    }
-    </script>
 
     <script src="https://cdn.tailwindcss.com"></script>
     <script>
@@ -39,53 +18,53 @@
             theme: {
                 extend: {
                     colors: {
-                        "surface": "#fbf9f2",
-                        "surface-dim": "#dbdad3",
-                        "surface-bright": "#fbf9f2",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container-low": "#f5f4ec",
-                        "surface-container": "#efeee7",
-                        "surface-container-high": "#eae8e1",
-                        "surface-container-highest": "#e4e3db",
-                        "outline": "#707973",
-                        "outline-variant": "#c0c9c2",
-                        "primary": "#2f664f",
-                        "primary-container": "#497f67",
-                        "on-primary": "#ffffff",
-                        "secondary": "#316a42",
-                        "secondary-container": "#b3f1be",
-                        "on-secondary-container": "#377047",
-                        "tertiary": "#675a4e",
-                        "error": "#ba1a1a",
-                        "error-container": "#ffdad6",
-                        "on-surface": "#1b1c18",
-                        "on-surface-variant": "#404944",
+                        "surface": "#F2F8F6",
+                        "surface-dim": "#DCEAE5",
+                        "surface-bright": "#FFFFFF",
+                        "surface-container-lowest": "#FFFFFF",
+                        "surface-container-low": "#F8FBFA",
+                        "surface-container": "#EFF7F4",
+                        "surface-container-high": "#E5F2ED",
+                        "surface-container-highest": "#DCEAE5",
+                        "outline": "#526E68",
+                        "outline-variant": "#DCEAE5",
+                        "primary": "#0D4A3E",
+                        "primary-container": "#09352C",
+                        "on-primary": "#FFFFFF",
+                        "secondary": "#047857",
+                        "secondary-container": "#ECFDF5",
+                        "on-secondary-container": "#047857",
+                        "tertiary": "#526E68",
+                        "error": "#BE123C",
+                        "error-container": "#FFF1F2",
+                        "on-surface": "#0C3B32",
+                        "on-surface-variant": "#526E68",
 
-                        "status-available": "#2f664f",
-                        "status-occupied": "#f59e0b",
-                        "status-unavailable": "#ef4444",
+                        "status-available": "#047857",
+                        "status-occupied": "#B45309",
+                        "status-unavailable": "#BE123C",
 
-                        "text-main": "#1b1c18",
-                        "text-sub": "#404944",
-                        "text-muted": "#707973",
+                        "text-main": "#0C3B32",
+                        "text-sub": "#526E68",
+                        "text-muted": "#526E68",
 
                         // Aliases para compatibilidad total
-                        "dark-spruce": "#ffffff",
-                        "sea-green": "#f5f4ec",
-                        "muted-teal": "#e4e3db",
-                        "icy-blue": "#2f664f",
-                        "tea-green": "#e8f5ec",
-                        "dark-slate-grey": "#ffffff",
-                        "fern": "#f5f4ec",
-                        "sage-green": "#e4e3db",
-                        "willow-green": "#2f664f",
-                        "pearl-aqua": "#2f664f",
-                        "carbon-black": "#ffffff",
-                        "black-forest": "#f5f4ec",
-                        "hunter-green": "#e4e3db",
-                        "aquamarine": "#2f664f",
-                        "text-primary": "#1b1c18",
-                        "text-secondary": "#404944"
+                        "dark-spruce": "#FFFFFF",
+                        "sea-green": "#F8FBFA",
+                        "muted-teal": "#DCEAE5",
+                        "icy-blue": "#0D4A3E",
+                        "tea-green": "#ECFDF5",
+                        "dark-slate-grey": "#FFFFFF",
+                        "fern": "#F8FBFA",
+                        "sage-green": "#DCEAE5",
+                        "willow-green": "#0D4A3E",
+                        "pearl-aqua": "#0D4A3E",
+                        "carbon-black": "#FFFFFF",
+                        "black-forest": "#F8FBFA",
+                        "hunter-green": "#DCEAE5",
+                        "aquamarine": "#0D4A3E",
+                        "text-primary": "#0C3B32",
+                        "text-secondary": "#526E68"
                     },
                     fontFamily: {
                         sans: ['Alegreya Sans', 'Work Sans', 'sans-serif'],
@@ -102,53 +81,53 @@
 
     <style>
         :root {
-            /* Paleta Oficial Stitch (UPTex TI / MetalNet Academic Operations) */
-            --surface: #fbf9f2;
-            --surface-canvas: #fbf9f2;
-            --surface-dim: #dbdad3;
-            --surface-bright: #fbf9f2;
-            --surface-container-lowest: #ffffff;
-            --surface-container-low: #f5f4ec;
-            --surface-container: #efeee7;
-            --surface-container-high: #eae8e1;
-            --surface-container-highest: #e4e3db;
-            --on-surface: #1b1c18;
-            --on-surface-variant: #404944;
-            --inverse-surface: #30312c;
-            --inverse-on-surface: #f2f1e9;
-            --outline: #707973;
-            --outline-variant: #c0c9c2;
-            --surface-tint: #326852;
-            --primary: #2f664f;
-            --on-primary: #ffffff;
-            --primary-container: #497f67;
-            --on-primary-container: #f5fff7;
-            --inverse-primary: #9ad3b7;
-            --secondary: #316a42;
-            --on-secondary: #ffffff;
-            --secondary-container: #b3f1be;
-            --on-secondary-container: #377047;
-            --tertiary: #675a4e;
-            --on-tertiary: #ffffff;
-            --tertiary-container: #807265;
-            --on-tertiary-container: #fffbff;
-            --error: #ba1a1a;
-            --on-error: #ffffff;
-            --error-container: #ffdad6;
-            --on-error-container: #93000a;
-            --background: #fbf9f2;
-            --on-background: #1b1c18;
-            --surface-variant: #e4e3db;
+            /* Tema Global Menta y Verde Institucional */
+            --surface: #F2F8F6;
+            --surface-canvas: #F2F8F6;
+            --surface-dim: #DCEAE5;
+            --surface-bright: #FFFFFF;
+            --surface-container-lowest: #FFFFFF;
+            --surface-container-low: #F8FBFA;
+            --surface-container: #EFF7F4;
+            --surface-container-high: #E5F2ED;
+            --surface-container-highest: #DCEAE5;
+            --on-surface: #0C3B32;
+            --on-surface-variant: #526E68;
+            --inverse-surface: #0C3B32;
+            --inverse-on-surface: #F2F8F6;
+            --outline: #526E68;
+            --outline-variant: #DCEAE5;
+            --surface-tint: #0D4A3E;
+            --primary: #0D4A3E;
+            --on-primary: #FFFFFF;
+            --primary-container: #09352C;
+            --on-primary-container: #ECFDF5;
+            --inverse-primary: #A7F3D0;
+            --secondary: #047857;
+            --on-secondary: #FFFFFF;
+            --secondary-container: #ECFDF5;
+            --on-secondary-container: #047857;
+            --tertiary: #526E68;
+            --on-tertiary: #FFFFFF;
+            --tertiary-container: #526E68;
+            --on-tertiary-container: #FFFFFF;
+            --error: #BE123C;
+            --on-error: #FFFFFF;
+            --error-container: #FFF1F2;
+            --on-error-container: #BE123C;
+            --background: #F2F8F6;
+            --on-background: #0C3B32;
+            --surface-variant: #DCEAE5;
 
-            /* 3 Únicos Colores Semánticos de Estado (Verde / Amarillo / Rojo) */
-            --status-available:   #2f664f;
-            --status-occupied:    #f59e0b;
-            --status-unavailable: #ef4444;
+            /* Colores Semánticos de Estado */
+            --status-available:   #10B981;
+            --status-occupied:    #F59E0B;
+            --status-unavailable: #F43F5E;
 
-            /* Jerarquía de Texto para Alto Contraste */
-            --text-main:    #1b1c18;
-            --text-sub:     #404944;
-            --text-muted:   #707973;
+            /* Jerarquía de Texto */
+            --text-main:    #0C3B32;
+            --text-sub:     #526E68;
+            --text-muted:   #526E68;
 
             /* Aliases de compatibilidad */
             --dark-spruce: var(--surface-container-lowest);
@@ -169,21 +148,21 @@
             --text-primary:    var(--text-main);
             --text-secondary:  var(--text-sub);
 
-            /* 3 Únicos Colores Semánticos */
-            --state-free: var(--status-available);
-            --state-free-bg: #e8f5ec;
-            --state-free-border: #b3f1be;
-            --state-free-text: #16512c;
+            /* Colores Semánticos Pastel */
+            --state-free: #047857;
+            --state-free-bg: #ECFDF5;
+            --state-free-border: #A7F3D0;
+            --state-free-text: #047857;
 
-            --state-busy: var(--status-occupied);
-            --state-busy-bg: #fef3c7;
-            --state-busy-border: #fde68a;
-            --state-busy-text: #92400e;
+            --state-busy: #B45309;
+            --state-busy-bg: #FFFBEB;
+            --state-busy-border: #FDE68A;
+            --state-busy-text: #B45309;
 
-            --state-down: var(--status-unavailable);
-            --state-down-bg: #ffdad6;
-            --state-down-border: #fca5a5;
-            --state-down-text: #991b1b;
+            --state-down: #BE123C;
+            --state-down-bg: #FFF1F2;
+            --state-down-border: #FECDD3;
+            --state-down-text: #BE123C;
         }
 
         body {
@@ -206,40 +185,7 @@
             top: 0;
         }
 
-        /* Cápsula de navegación flotante estilo Stitch institucional */
-        .mn-pill-navbar {
-            background: rgba(255, 255, 255, 0.95);
-            backdrop-filter: blur(14px);
-            -webkit-backdrop-filter: blur(14px);
-            border-radius: 9999px;
-            padding: 6px 12px;
-            border: 1px solid var(--surface-container-highest);
-            box-shadow: 0 4px 20px -2px rgba(27, 28, 24, 0.08), 0 2px 6px -1px rgba(27, 28, 24, 0.04);
-        }
-
-        .mn-pill-link {
-            color: var(--on-surface-variant);
-            font-weight: 600;
-            font-size: 13px;
-            padding: 7px 15px;
-            border-radius: 9999px;
-            transition: all 0.16s ease;
-            white-space: nowrap;
-        }
-
-        .mn-pill-link:hover {
-            color: var(--on-surface);
-            background: var(--surface-container);
-        }
-
-        .mn-pill-link.is-active {
-            color: #FFFFFF;
-            background: var(--primary);
-            font-weight: 700;
-            box-shadow: 0 2px 8px rgba(47, 102, 79, 0.25);
-        }
-
-        /* Cápsula compacta de simbología de 3 estados (Verde / Amarillo / Rojo) */
+        /* Cápsula compacta de simbología de 3 estados (Verde / Ámbar / Rosa-Rojo) */
         .mn-legend-capsule {
             display: inline-flex;
             flex-wrap: wrap;
@@ -247,12 +193,11 @@
             gap: 0.75rem;
             padding: 0.35rem 0.85rem;
             border-radius: 9999px;
-            background: #ffffff;
-            border: 1px solid var(--surface-container-highest);
+            background: #FFFFFF;
+            border: 1px solid #DCEAE5;
             font-size: 11px;
             font-weight: 700;
-            color: var(--on-surface-variant);
-            box-shadow: 0 1px 3px rgba(27, 28, 24, 0.05);
+            color: #526E68;
         }
 
         .mn-legend-item {
@@ -263,26 +208,27 @@
         }
 
         .mn-legend-dot {
-            width: 0.6rem;
-            height: 0.6rem;
+            width: 0.55rem;
+            height: 0.55rem;
             border-radius: 9999px;
             display: inline-block;
             flex-shrink: 0;
         }
 
-        .mn-legend-dot--free { background: var(--status-available); box-shadow: 0 0 4px rgba(47, 102, 79, 0.4); }
-        .mn-legend-dot--busy { background: var(--status-occupied); box-shadow: 0 0 4px rgba(245, 158, 11, 0.4); }
-        .mn-legend-dot--down { background: var(--status-unavailable); box-shadow: 0 0 4px rgba(239, 68, 68, 0.4); }
+        .mn-legend-dot--free { background: #10B981; }
+        .mn-legend-dot--busy { background: #F59E0B; }
+        .mn-legend-dot--down { background: #F43F5E; }
     </style>
 
+    @include('partials.theme-toggle-head')
     @stack('styles')
 </head>
 <body class="font-sans antialiased min-h-screen flex flex-col bg-surface text-on-surface selection:bg-secondary-container selection:text-on-secondary-container">
 
     <!-- ======================================================================= -->
-    <!-- NAVEGACIÓN SUPERIOR EN CÁPSULA · METALNET                               -->
+    <!-- BARRA DE NAVEGACIÓN SUPERIOR CONSOLIDADA (TOP NAVBAR · 3 ZONAS)         -->
     <!-- ======================================================================= -->
-    <header class="fixed top-3.5 left-0 right-0 z-50 px-3 sm:px-6 pointer-events-none">
+    <header class="sticky top-0 left-0 right-0 z-50 mn-pill-navbar">
         @php
             $isRoute = fn($pattern) => request()->is($pattern) || request()->routeIs($pattern);
             $onInicio = $isRoute('/') || $isRoute('inicio*');
@@ -290,97 +236,243 @@
             $onHorarios = $isRoute('horarios*');
             $onSoftware = $isRoute('software*');
             $totalesNav = $bmTotales ?? ['disponible' => 88];
+
+            $authUser = Auth::user();
+            $authRoleSlug = $authUser ? $authUser->primaryRoleSlug() : null;
+            $authRoleLabel = $authUser ? $authUser->primaryRoleLabel() : null;
+            $notifItems = [];
+            $notifTotal = 0;
         @endphp
 
-        <div class="max-w-[1080px] mx-auto mn-pill-navbar flex items-center justify-between gap-2 pointer-events-auto">
-            <!-- Identidad Institucional MetalNet -->
-            <a href="{{ url('/') }}"
-               class="flex items-center gap-2.5 pr-2 rounded-full hover:opacity-95 transition-all shrink-0"
-               title="{{ $institutionFull ?? 'MetalNet · Laboratorios de Ingeniería en Sistemas' }}">
-                <img src="{{ asset('images/brand/metalnet-logo.svg') }}"
-                     alt="MetalNet Logo"
-                     class="w-10 h-10 rounded-full shrink-0 border border-surface-container-highest shadow-sm">
-                <div class="hidden md:block leading-tight">
-                    <span class="text-sm font-extrabold tracking-tight text-on-surface block">
-                        {{ $institutionName ?? config('app.institution_name', 'MetalNet') }}
+        <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+            <!-- 1. ZONA IZQUIERDA (Identidad Institucional) -->
+            <a href="{{ $authUser ? $authUser->dashboardRoute() : url('/') }}"
+               class="flex items-center gap-3 hover:opacity-95 transition-all shrink-0"
+               title="Gestión de Laboratorios">
+                <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                        <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
+                        <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="3" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="9.5" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="16" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                    </svg>
+                </div>
+                <div class="leading-tight">
+                    <span class="text-base font-extrabold tracking-tight text-[#0C3B32] block">
+                        Gestión de Laboratorios
                     </span>
-                    <span class="text-[10px] font-semibold uppercase tracking-wider text-outline block">
-                        Laboratorios de Ingeniería
+                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#526E68] block">
+                        LABORATORIOS DE INGENIERÍA
                     </span>
                 </div>
             </a>
 
-            <!-- Estructura de Navegación Principal (Mapa 3D, Laboratorios, Horarios, Software) -->
-            <nav class="flex items-center gap-1 overflow-x-auto px-1" aria-label="Navegación Principal">
+            <!-- 2. ZONA CENTRO (Navegación Principal Tipo Píldora · Solo Visitantes sin sesión iniciada) -->
+            @guest
+            <nav class="hidden md:flex items-center justify-center gap-2" aria-label="Navegación Principal">
                 <a href="{{ url('/') }}" class="mn-pill-link {{ $onInicio ? 'is-active' : '' }} inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M2 13l10 5 10-5"/><path d="M2 18l10 5 10-5"/></svg>
+                    <svg class="w-3.5 h-3.5 {{ $onInicio ? 'text-white' : 'text-[#0284C7]' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                     <span>Mapa 3D</span>
                 </a>
                 <a href="{{ url('/salas') }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    <svg class="w-3.5 h-3.5 {{ $onSalas ? 'text-[#6EE7B7]' : 'text-[#526E68]' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
                     <span>Laboratorios</span>
-                    <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-white/20 text-white' : 'bg-surface-container text-primary font-bold border border-surface-container-highest' }} font-mono text-[11px] font-bold" data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span>
+                    <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[11px] font-extrabold" data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span>
                 </a>
                 <a href="{{ url('/horarios') }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <span>Horarios</span>
                 </a>
                 <a href="{{ url('/software') }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                     <span>Software</span>
                 </a>
             </nav>
+            @endguest
 
-            <!-- Cápsula Derecha de Acceso / Panel Privado por Rol -->
-            <div class="flex items-center gap-1.5 shrink-0">
+            <!-- 3. ZONA DERECHA (Utilidades Clave Compactas) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <!-- Botón Ícono con Tooltip para "Plano 200 Estaciones" -->
                 <button type="button"
                         data-open-map="1"
-                        class="hidden sm:inline-flex items-center justify-center w-10 h-10 rounded-full bg-surface-container hover:bg-surface-container-high text-on-surface border border-surface-container-highest transition-colors cursor-pointer shadow-sm"
-                        title="Inspección de las 200 estaciones">
-                    <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
+                        title="Plano 200 Estaciones">
+                    <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                 </button>
 
+                <!-- Campana de Notificaciones (Solo visible al iniciar sesión) -->
                 @auth
-                    <a href="{{ Auth::user()->dashboardRoute() }}"
-                       class="h-10 px-4 rounded-full bg-surface-container-lowest hover:bg-surface-container text-on-surface font-bold text-xs inline-flex items-center gap-2 transition-all border border-surface-container-highest shadow-sm">
-                        <span class="w-2 h-2 rounded-full bg-primary"></span>
-                        <span id="nav-pill-user-label" class="truncate max-w-[140px]">{{ Auth::user()->primaryRoleLabel() }} · {{ Auth::user()->name }}</span>
-                    </a>
-                    <form method="POST" action="{{ route('logout') }}" class="inline">
-                        @csrf
-                        <button type="submit"
-                                title="Cerrar sesión"
-                                class="w-10 h-10 rounded-full bg-surface-container-lowest hover:bg-error hover:text-white text-on-surface-variant border border-surface-container-highest flex items-center justify-center transition-colors cursor-pointer shadow-sm">
-                            <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                    <div class="relative">
+                        <button type="button"
+                                data-nav-dropdown-trigger="1"
+                                onclick="window.toggleNavDropdown('nav-notif-dropdown', event)"
+                                class="relative w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center transition-colors cursor-pointer"
+                                title="Notificaciones y Avisos">
+                            <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            @if($notifTotal > 0)
+                                <span class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#F59E0B] text-white font-mono text-[10px] font-black flex items-center justify-center border-2 border-white">
+                                    {{ $notifTotal > 9 ? '9+' : $notifTotal }}
+                                </span>
+                            @endif
                         </button>
-                    </form>
+
+                        <!-- Menú Desplegable de Notificaciones -->
+                        <div id="nav-notif-dropdown"
+                             data-nav-dropdown="1"
+                             class="hidden gl-dropdown-panel absolute right-0 mt-2 w-80 rounded-2xl p-3.5 z-50">
+                            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#DCEAE5]">
+                                <span class="text-xs font-extrabold text-[#0C3B32]">Avisos Operativos</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                                    {{ $authRoleLabel }}
+                                </span>
+                            </div>
+                            @if(count($notifItems) > 0)
+                                <div class="space-y-2">
+                                    @foreach($notifItems as $item)
+                                        <a href="{{ $item['url'] }}"
+                                           class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] transition">
+                                            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $item['color'] }};"></span>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-xs font-extrabold text-[#0C3B32] leading-snug">{{ $item['titulo'] }}</p>
+                                                <p class="text-[11px] text-[#526E68] truncate mt-0.5">{{ $item['sub'] }}</p>
+                                            </div>
+                                        </a>
+                                    @endforeach
+                                </div>
+                            @else
+                                <p class="text-xs text-[#526E68] py-3 text-center">No hay avisos pendientes en este momento.</p>
+                            @endif
+                            <div class="mt-2.5 pt-2 border-t border-[#DCEAE5] text-right">
+                                <a href="{{ $authUser->dashboardRoute() }}" class="text-[11px] font-extrabold text-[#0D4A3E] hover:underline">
+                                    Abrir mi panel operativo &rarr;
+                                </a>
+                            </div>
+                        </div>
+                    </div>
+                @endauth
+
+                <!-- Botón Compacto de Ícono para Cambiar entre Modo Claro y Oscuro -->
+                @include('partials.theme-toggle-btn')
+
+                <!-- Botón de "Acceso" (Vista Pública) o Menú Desplegable Compacto de Perfil (Autenticado) -->
+                @auth
+                    <div class="relative">
+                        <button type="button"
+                                data-nav-dropdown-trigger="1"
+                                onclick="window.toggleNavDropdown('nav-profile-dropdown', event)"
+                                class="h-9 pl-2.5 pr-3 rounded-full bg-[#ECFDF5] hover:bg-[#D1FAE5] text-[#047857] font-extrabold text-xs inline-flex items-center gap-2 transition-all border border-[#A7F3D0] cursor-pointer"
+                                title="Menú de Perfil ({{ $authUser->name }})">
+                            <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                            <span id="nav-pill-user-label" class="truncate max-w-[135px]">{{ $authRoleLabel }} · {{ $authUser->name }}</span>
+                            <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><polyline points="6 9 12 15 18 9"/></svg>
+                        </button>
+
+                        <!-- Menú Desplegable de Perfil -->
+                        <div id="nav-profile-dropdown"
+                             data-nav-dropdown="1"
+                             class="hidden gl-dropdown-panel absolute right-0 mt-2 w-64 rounded-2xl p-3.5 z-50">
+                            <div class="pb-3 mb-2.5 border-b border-[#DCEAE5]">
+                                <div class="flex items-center justify-between gap-2">
+                                    <p class="text-xs font-extrabold text-[#0C3B32] truncate">{{ $authUser->name }}</p>
+                                    <span class="px-2 py-0.5 rounded-full text-[10px] font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] shrink-0">
+                                        {{ $authRoleLabel }}
+                                    </span>
+                                </div>
+                                <p class="text-[11px] text-[#526E68] truncate mt-0.5">{{ $authUser->email }}</p>
+                            </div>
+
+                            <div class="space-y-1">
+                                <a href="{{ $authUser->dashboardRoute() }}"
+                                   class="flex items-center gap-2 px-3 py-2 rounded-xl text-xs font-extrabold text-[#0C3B32] hover:bg-[#F2F8F6] transition">
+                                    <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                                    <span>Mi Panel ({{ $authRoleLabel }})</span>
+                                </a>
+
+                                @if($authUser->isAdmin())
+                                    <a href="{{ route('panel.docente') }}"
+                                       class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold text-[#526E68] hover:text-[#0C3B32] hover:bg-[#F2F8F6] transition">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                                        <span>Vista Docente</span>
+                                    </a>
+                                    <a href="{{ route('panel.alumno') }}"
+                                       class="flex items-center gap-2 px-3 py-1.5 rounded-xl text-xs font-bold text-[#526E68] hover:text-[#0C3B32] hover:bg-[#F2F8F6] transition">
+                                        <span class="w-1.5 h-1.5 rounded-full bg-[#0284C7]"></span>
+                                        <span>Vista Alumno</span>
+                                    </a>
+                                @endif
+                            </div>
+
+                            <div class="mt-2.5 pt-2.5 border-t border-[#DCEAE5]">
+                                <form method="POST" action="{{ route('logout') }}">
+                                    @csrf
+                                    <button type="submit"
+                                            class="w-full flex items-center justify-center gap-2 px-3 py-2 rounded-xl bg-[#FFF1F2] hover:bg-[#BE123C] hover:text-white text-[#BE123C] border border-[#FECDD3] text-xs font-extrabold transition-colors cursor-pointer">
+                                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                        <span>Cerrar sesión</span>
+                                    </button>
+                                </form>
+                            </div>
+                        </div>
+                    </div>
                 @else
                     <a href="{{ url('/login') }}"
-                       class="h-10 px-4 rounded-full bg-primary hover:bg-primary-container text-white font-bold text-xs inline-flex items-center gap-2 transition-all shadow-sm">
-                        <svg class="w-3.5 h-3.5 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                       class="h-9 px-4 rounded-full bg-[#0D4A3E] hover:bg-[#09352C] text-white font-bold text-xs inline-flex items-center gap-2 transition-all shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-[#FDE68A]" viewBox="0 0 24 24" fill="currentColor"><path d="M12 2a5 5 0 0 0-5 5v3H6a2 2 0 0 0-2 2v8a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2v-8a2 2 0 0 0-2-2h-1V7a5 5 0 0 0-5-5zm-3 5a3 3 0 0 1 6 0v3H9V7z"/></svg>
                         <span id="nav-pill-user-label">Acceso</span>
                     </a>
                 @endauth
+
+                <!-- Botón Menú Hamburguesa Desplegable (Solo en Móvil / Pantallas Pequeñas · Visitantes) -->
+                @guest
+                <div class="relative md:hidden">
+                    <button type="button"
+                            data-nav-dropdown-trigger="1"
+                            onclick="window.toggleNavDropdown('nav-mobile-dropdown', event)"
+                            class="w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center cursor-pointer"
+                            title="Menú de navegación">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                    </button>
+
+                    <div id="nav-mobile-dropdown"
+                         data-nav-dropdown="1"
+                         class="hidden gl-dropdown-panel absolute right-0 mt-2 w-64 rounded-2xl p-3 z-50 space-y-1.5">
+                        <a href="{{ url('/') }}" class="mn-pill-link {{ $onInicio ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                            <span>Mapa 3D</span>
+                        </a>
+                        <a href="{{ url('/salas') }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} flex items-center justify-between w-full">
+                            <span>Laboratorios</span>
+                            <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[11px] font-extrabold" data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span>
+                        </a>
+                        <a href="{{ url('/horarios') }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                            <span>Horarios</span>
+                        </a>
+                        <a href="{{ url('/software') }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                            <span>Software</span>
+                        </a>
+                    </div>
+                </div>
+                @endguest
             </div>
         </div>
     </header>
 
-    <!-- ========================================== -->
-    <!-- ÁREA DE CONTENIDO PRINCIPAL                -->
-    <!-- ========================================== -->
-    <main class="w-full pt-[84px] flex-1">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-3">
+    <!-- ======================================================================= -->
+    <!-- ÁREA DE CONTENIDO PRINCIPAL AMPLIA Y PROPORCIONADA (max-w-[1720px])     -->
+    <!-- ======================================================================= -->
+    <main class="w-full pt-6 pb-12 flex-1">
+        <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8">
 
             @if(session('success') || session('status'))
-                <div class="mb-4 p-3.5 rounded-xl bg-[#e8f5ec] border border-[#b3f1be] text-[#16512c] flex items-center gap-2.5 text-xs font-bold" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#16512c]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                <div class="mb-6 p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <svg class="w-4 h-4 shrink-0 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     <span>{{ session('success') ?? session('status') }}</span>
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="mb-4 p-3.5 rounded-xl bg-[#ffdad6] border border-[#fca5a5] text-[#991b1b] flex items-center gap-2.5 text-xs font-bold" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#991b1b]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                <div class="mb-6 p-4 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     <span>{{ session('error') }}</span>
                 </div>
             @endif
@@ -389,21 +481,29 @@
         </div>
     </main>
 
-    <!-- Pie de página institucional MetalNet -->
-    <footer class="w-full bg-surface-container-lowest border-t border-surface-container-highest mt-auto">
-        <div class="max-w-[1440px] mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-on-surface-variant">
-            <div class="flex items-center gap-2.5 font-bold text-on-surface">
-                <img src="{{ asset('images/brand/metalnet-logo.svg') }}" alt="MetalNet" class="w-5 h-5 rounded-full border border-surface-container-highest shadow-sm">
-                <span>{{ $institutionFull ?? 'MetalNet · Laboratorios de Ingeniería en Sistemas' }}</span>
+    <!-- Pie de página institucional -->
+    <footer class="w-full bg-white border-t border-[#DCEAE5] mt-auto">
+        <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 py-4 flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+            <div class="flex items-center gap-2.5 font-bold text-[#0C3B32]">
+                <div class="w-6 h-6 rounded-md bg-[#0D4A3E] flex items-center justify-center shrink-0">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none">
+                        <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="2"/>
+                        <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round"/>
+                        <rect x="3" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.8"/>
+                        <rect x="9.5" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.8"/>
+                        <rect x="16" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.8"/>
+                    </svg>
+                </div>
+                <span>Gestión de Laboratorios · LABORATORIOS DE INGENIERÍA</span>
             </div>
             <div class="flex items-center gap-3">
-                <a href="{{ url('/') }}" class="text-primary font-semibold hover:underline">Volver al Inicio (Mapa 3D)</a>
-                <span class="text-outline-variant">|</span>
-                <button type="button" data-open-map="1" class="text-on-surface-variant font-semibold hover:text-primary cursor-pointer">200 Estaciones</button>
-                <span class="text-outline-variant">|</span>
                 @auth
-                    <a href="{{ Auth::user()->dashboardRoute() }}" class="text-primary font-bold hover:underline">Ir a mi Panel ({{ Auth::user()->primaryRoleLabel() }})</a>
+                    <a href="{{ Auth::user()->dashboardRoute() }}" class="text-primary font-bold hover:underline">Ir a mi Dashboard ({{ Auth::user()->primaryRoleLabel() }})</a>
                 @else
+                    <a href="{{ url('/') }}" class="text-primary font-semibold hover:underline">Volver al Inicio (Mapa 3D)</a>
+                    <span class="text-outline-variant">|</span>
+                    <button type="button" data-open-map="1" class="text-on-surface-variant font-semibold hover:text-primary cursor-pointer">200 Estaciones</button>
+                    <span class="text-outline-variant">|</span>
                     <a href="{{ url('/login') }}" class="text-on-surface-variant font-semibold hover:text-primary">Iniciar Sesión</a>
                     <span class="text-outline-variant">|</span>
                     <a href="{{ url('/register') }}" class="text-on-surface-variant font-semibold hover:text-primary">Registro</a>

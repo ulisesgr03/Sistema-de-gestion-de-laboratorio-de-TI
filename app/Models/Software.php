@@ -13,6 +13,10 @@ class Software extends Model
         'nombre',
         'version',
         'fabricante',
+        'categoria',
+        'licencia_tipo',
+        'laboratorios_asignados',
+        'estado_version',
         'descripcion',
     ];
 

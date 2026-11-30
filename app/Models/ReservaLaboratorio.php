@@ -52,7 +52,7 @@ class ReservaLaboratorio extends Model
         if (!empty($this->attributes['materia'])) {
             return $this->attributes['materia'];
         }
-        if (preg_match('/\]\s*(.*?)\s*·/i', (string) ($this->attributes['motivo'] ?? ''), $matches)) {
+        if (preg_match('/\]\s*(.*?)\s*·/iu', (string) ($this->attributes['motivo'] ?? ''), $matches)) {
             return trim($matches[1]);
         }
         return $this->attributes['motivo'] ?: 'Sesión de Ingeniería';
@@ -63,7 +63,7 @@ class ReservaLaboratorio extends Model
         if (!empty($this->attributes['grupo'])) {
             return $this->attributes['grupo'];
         }
-        if (preg_match('/Grupo\s+([A-Z0-9\-]+)/i', (string) ($this->attributes['motivo'] ?? ''), $matches)) {
+        if (preg_match('/Grupo\s+([A-Z0-9\-]+)/iu', (string) ($this->attributes['motivo'] ?? ''), $matches)) {
             return $matches[1];
         }
         return 'MN-TI-801';

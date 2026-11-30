@@ -29,6 +29,7 @@ class CheckRole
         }
 
         $user = Auth::user();
+        $user?->loadMissing('roles:id,nombre');
 
         // Verificar si la cuenta de usuario se encuentra activa
         if (isset($user->activo) && !$user->activo) {

@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Catálogo de Software e Instrumental · ' . config('app.institution_name', 'MetalNet'))
+@section('title', 'Catálogo de Software e Instrumental · ' . config('app.institution_name', 'Gestión de Laboratorios'))
 
 @section('content')
 @php
@@ -8,86 +8,127 @@
     $categoriasList = $categorias ?? [];
 @endphp
 
-{{-- ── ENCABEZADO EDITORIAL METALNET (PALETA OFICIAL STITCH) ─────────────────── --}}
-<div class="border border-surface-container-highest bg-surface-container-lowest rounded-2xl mb-6 shadow-sm">
-    <div class="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-6">
-        <div class="flex flex-wrap items-center justify-between gap-4">
-            <div>
-                <div class="flex items-center gap-2 mb-2">
-                    <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded text-[10px] font-bold uppercase tracking-widest border border-[#b3f1be] bg-[#e8f5ec] text-[#16512c]">
-                        Homologación de Entornos Técnicos
-                    </span>
-                    <span class="text-[11px] font-semibold uppercase tracking-widest text-outline">
-                        {{ config('app.institution_full', 'MetalNet · Laboratorios de Ingeniería en Sistemas') }}
-                    </span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-on-surface">
-                    Catálogo de Software Licenciado y Open Source
-                </h1>
-                <p class="text-xs sm:text-sm mt-1 max-w-2xl text-on-surface-variant">
-                    Consulta las suites de desarrollo, redes, simulación y análisis instaladas en los 10 laboratorios o solicita despliegues adicionales al administrador.
-                </p>
-            </div>
+{{-- ── ENCABEZADO HERO CON ILUSTRACIÓN VECTORIAL SVG ── --}}
+<div class="gl-hero-banner relative overflow-hidden rounded-2xl mb-6 p-6 sm:p-7">
+    {{-- Ilustración SVG decorativa sutil en la esquina derecha (capas de código y nodos tecnológicos) --}}
+    <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-80 h-56 opacity-20 text-[#A7F3D0]" viewBox="0 0 320 200" fill="none" aria-hidden="true">
+        <rect x="130" y="26" width="152" height="96" rx="12" stroke="#10B981" stroke-width="2.2" fill="#0D4A3E" fill-opacity="0.35"/>
+        <circle cx="148" cy="42" r="4" fill="#10B981"/>
+        <circle cx="162" cy="42" r="4" fill="#A7F3D0"/>
+        <circle cx="176" cy="42" r="4" fill="#DCEAE5"/>
+        <path d="M168 72 L154 84 L168 96 M212 72 L226 84 L212 96 M196 66 L184 102" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="72" cy="52" r="6" fill="#10B981"/>
+        <circle cx="94" cy="136" r="7" fill="#A7F3D0"/>
+        <path d="M72 52 L130 62 M94 136 L142 122" stroke="#A7F3D0" stroke-width="1.5" stroke-dasharray="4 4"/>
+    </svg>
 
-            <button type="button"
-                    onclick="window.SoftwareCatalogo.abrirModalSolicitud('')"
-                    class="px-4 py-2.5 rounded-xl text-white font-black text-xs inline-flex items-center gap-2 cursor-pointer transition hover:bg-primary-container shadow-xs bg-primary">
-                <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
-                Solicitar Software / Actualización
-            </button>
+    <div class="relative z-10 flex flex-wrap items-center justify-between gap-5">
+        <div class="max-w-2xl">
+            <div class="flex flex-wrap items-center gap-2 mb-2">
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-white/25 bg-white/15 text-[#A7F3D0] backdrop-blur-xs">
+                    <span class="w-2 h-2 rounded-full bg-[#34D399]"></span>
+                    Homologación de Entornos Técnicos
+                </span>
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#A7F3D0]/90">
+                    {{ config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas') }}
+                </span>
+            </div>
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+                Catálogo de Software Licenciado y Open Source
+            </h1>
         </div>
+
+        <button type="button"
+                onclick="window.SoftwareCatalogo.abrirModalSolicitud('')"
+                class="gl-hero-kpi px-4 py-3 rounded-xl text-white font-black text-xs inline-flex items-center gap-2 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
+            <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+            <span>Solicitar Software / Actualización</span>
+        </button>
     </div>
 </div>
 
-<section class="max-w-7xl mx-auto pb-12">
+<section class="pb-12">
 
-    {{-- ── BARRA DE FILTROS Y BUSCADOR ────────────────────────────────────── --}}
-    <div class="rounded-2xl border border-surface-container-highest p-4 sm:p-5 mb-6 bg-surface-container-lowest shadow-sm">
+    {{-- ── BARRA DE FILTROS Y BUSCADOR INSTANTÁNEO EN VIVO ──────────────────── --}}
+    <div class="rounded-2xl border border-surface-container-highest p-6 mb-6 bg-surface-container-lowest shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3">
-            {{-- Filtros por Categoría --}}
-            <div class="flex flex-wrap items-center gap-1.5">
-                <a href="{{ route('software.index', ['q' => $busqueda]) }}"
-                   class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border transition {{ empty($categoria) ? 'bg-primary text-white border-primary shadow-xs' : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface' }}">
+            {{-- Filtros por Categoría en vivo --}}
+            <div class="flex flex-wrap items-center gap-1.5" id="sw-filtros-cat">
+                <button type="button"
+                        data-sw-cat="todos"
+                        onclick="filtrarSoftwareCat('todos', true)"
+                        class="sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-primary text-white border-primary shadow-xs">
                     Todos ({{ count($catalogoList) }})
-                </a>
+                </button>
                 @foreach($categoriasList as $cat)
-                    <a href="{{ route('software.index', ['categoria' => $cat, 'q' => $busqueda]) }}"
-                       class="px-3.5 py-1.5 rounded-xl text-xs font-bold border transition {{ strcasecmp($categoria ?? '', $cat) === 0 ? 'bg-primary text-white border-primary shadow-xs' : 'bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface' }}">
+                    <button type="button"
+                            data-sw-cat="{{ strtolower($cat) }}"
+                            onclick="filtrarSoftwareCat('{{ strtolower($cat) }}', true)"
+                            class="sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface">
                         {{ $cat }}
-                    </a>
+                    </button>
                 @endforeach
+                <span id="sw-contador-resultados" class="px-3 py-1 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono text-[11px] font-extrabold">
+                    {{ count($catalogoList) }} de {{ count($catalogoList) }} paquetes
+                </span>
             </div>
 
-            {{-- Buscador --}}
-            <form method="GET" action="{{ route('software.index') }}" class="flex items-center gap-2 w-full sm:w-auto">
-                @if(!empty($categoria))
-                    <input type="hidden" name="categoria" value="{{ $categoria }}">
-                @endif
-                <input type="text"
-                       name="q"
+            {{-- Buscador en vivo --}}
+            <div class="flex items-center gap-2 w-full sm:w-auto">
+                <input type="search"
+                       id="input-buscar-sw"
                        value="{{ $busqueda ?? '' }}"
-                       placeholder="Buscar aplicación, módulo o sala..."
+                       oninput="aplicarFiltrosSoftware()"
+                       placeholder="Buscar aplicación, fabricante o sala..."
                        class="h-9 flex-1 sm:w-64 px-3.5 rounded-xl border border-outline-variant bg-surface-container-low text-xs font-semibold text-on-surface focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors">
-                <button type="submit"
-                        class="h-9 px-4 text-white font-black rounded-xl text-xs cursor-pointer transition hover:bg-primary-container bg-primary shadow-xs">
-                    Buscar
+                <button type="button"
+                        onclick="limpiarFiltrosSoftware()"
+                        class="h-9 px-3.5 text-[#0D4A3E] bg-[#ECFDF5] border border-[#A7F3D0] font-black rounded-xl text-xs cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150">
+                    Limpiar
                 </button>
-            </form>
+            </div>
         </div>
     </div>
 
+    {{-- Estado vacío (Empty State) con ilustración SVG w-28 h-28 --}}
+    <div id="software-sin-resultados" class="hidden rounded-2xl border border-[#DCEAE5] bg-white p-8 text-center mb-6 shadow-xs flex-col items-center justify-center">
+        <svg class="w-28 h-28 mx-auto mb-3" viewBox="0 0 120 120" fill="none" aria-hidden="true">
+            <circle cx="60" cy="60" r="50" fill="#ECFDF5" stroke="#DCEAE5" stroke-width="2"/>
+            <rect x="26" y="32" width="62" height="44" rx="8" fill="#FFFFFF" stroke="#0D4A3E" stroke-width="2.5"/>
+            <path d="M46 48 L38 54 L46 60 M64 48 L72 54 L64 60" stroke="#10B981" stroke-width="2.5" stroke-linecap="round" stroke-linejoin="round"/>
+            <circle cx="80" cy="72" r="15" fill="#A7F3D0" fill-opacity="0.45" stroke="#10B981" stroke-width="2.8"/>
+            <line x1="91" y1="83" x2="102" y2="94" stroke="#0D4A3E" stroke-width="3.5" stroke-linecap="round"/>
+        </svg>
+        <p class="text-base font-extrabold text-[#0C3B32]">No se encontraron paquetes de software con ese criterio</p>
+        <button type="button"
+                onclick="limpiarFiltrosSoftware()"
+                class="mt-3 px-4 py-2 rounded-full bg-[#0D4A3E] text-white text-xs font-extrabold hover:bg-[#09352C] hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer inline-flex items-center gap-1.5">
+            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M3 12a9 9 0 1 0 9-9 9.75 9.75 0 0 0-6.74 2.74L3 8"/><path d="M3 3v5h5"/></svg>
+            <span>Limpiar filtros</span>
+        </button>
+    </div>
+
     {{-- ── CUADRÍCULA DE TARJETAS INTERACTIVAS DE SOFTWARE ────────────────── --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="grid-software-cards">
         @foreach($catalogoList as $idx => $sw)
             @php
                 $esActualizado = ($sw['estado_version'] ?? 'Actualizado') === 'Actualizado';
+                $swBlob = strtolower(implode(' ', [
+                    $sw['nombre'] ?? '',
+                    $sw['categoria'] ?? '',
+                    $sw['fabricante'] ?? '',
+                    implode(' ', $sw['labs'] ?? []),
+                ]));
             @endphp
             <article onclick="window.SoftwareCatalogo.abrirDetalle({{ $idx }})"
-                     class="group rounded-2xl border border-surface-container-highest p-5 flex flex-col justify-between transition cursor-pointer hover:border-primary bg-surface-container-lowest shadow-sm hover:shadow-md">
+                     data-sw-card="1"
+                     data-sw-categoria="{{ strtolower($sw['categoria'] ?? '') }}"
+                     data-sw-search="{{ $swBlob }}"
+                     class="group rounded-2xl border border-surface-container-highest p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer hover:border-primary bg-surface-container-lowest shadow-sm hover:shadow-md">
                 <div>
-                    <div class="flex items-start justify-between gap-3 mb-3">
+                    <div class="flex items-start justify-between gap-3 mb-4">
                         <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-12 h-12 rounded-xl border border-surface-container-highest p-2 flex items-center justify-center shrink-0 bg-surface-container-low">
+                            <div class="w-11 h-11 rounded-xl flex items-center justify-center border border-[#A7F3D0] p-2 shrink-0 bg-[#ECFDF5]">
                                 <img src="{{ $sw['logo'] ?? asset('images/software/vscode.svg') }}"
                                      alt="{{ $sw['nombre'] }}"
                                      class="w-full h-full object-contain select-none">
@@ -101,40 +142,36 @@
                         </div>
 
                         @if($esActualizado)
-                            <span class="px-2.5 py-0.5 rounded-md border border-[#b3f1be] text-[10px] font-extrabold shrink-0 bg-[#e8f5ec] text-[#16512c]">
+                            <span class="px-2.5 py-0.5 rounded-md border border-[#A7F3D0] text-[10px] font-extrabold shrink-0 bg-[#ECFDF5] text-[#047857]">
                                 Actualizado
                             </span>
                         @else
-                            <span class="px-2.5 py-0.5 rounded-md border border-[#fde68a] text-[10px] font-extrabold shrink-0 bg-[#fef3c7] text-[#92400e]">
+                            <span class="px-2.5 py-0.5 rounded-md border border-[#fde68a] text-[10px] font-extrabold shrink-0 bg-[#FFFBEB] text-[#B45309]">
                                 Update disp.
                             </span>
                         @endif
                     </div>
 
-                    <div class="grid grid-cols-2 gap-2 my-3 p-2.5 rounded-xl border border-surface-container-highest text-xs bg-surface-container-low">
+                    <div class="grid grid-cols-2 gap-3 p-3 rounded-xl border border-surface-container-highest text-xs bg-surface-container-low">
                         <div>
                             <span class="text-[10px] font-bold uppercase block text-outline">En Labs</span>
                             <span class="font-mono font-extrabold text-on-surface">v{{ $sw['version'] }}</span>
                         </div>
                         <div>
                             <span class="text-[10px] font-bold uppercase block text-outline">Oficial Reciente</span>
-                            <span class="font-mono font-extrabold {{ $esActualizado ? 'text-[#16512c]' : 'text-status-occupied' }}">v{{ $sw['version_oficial'] ?? $sw['version'] }}</span>
+                            <span class="font-mono font-extrabold {{ $esActualizado ? 'text-[#047857]' : 'text-status-occupied' }}">v{{ $sw['version_oficial'] ?? $sw['version'] }}</span>
                         </div>
                     </div>
-
-                    <p class="text-xs line-clamp-2 mb-3 text-on-surface-variant">
-                        {{ $sw['descripcion'] }}
-                    </p>
                 </div>
 
                 <div class="pt-3 border-t border-surface-container-highest flex items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1" onclick="event.stopPropagation();">
-                        <span class="text-[10px] font-bold uppercase mr-1 text-outline">Salas:</span>
                         @foreach($sw['labs'] as $labCode)
-                            <a href="{{ route('public.salas') }}"
-                               class="px-2 py-0.5 rounded border border-surface-container-highest text-[10.5px] font-mono font-bold transition hover:bg-surface-container bg-surface-container-low text-primary">
+                            <button type="button"
+                                    data-open-map="{{ $labCode }}"
+                                    class="px-2 py-0.5 rounded border border-surface-container-highest text-[10.5px] font-mono font-bold hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-surface-container bg-surface-container-low text-primary cursor-pointer">
                                 {{ $labCode }}
-                            </a>
+                            </button>
                         @endforeach
                     </div>
 
@@ -148,8 +185,57 @@
     </div>
 </section>
 
+<script>
+window.__swCatActual = 'todos';
+function filtrarSoftwareCat(cat, notify = false) {
+    window.__swCatActual = cat || 'todos';
+    document.querySelectorAll('.sw-cat-btn').forEach(btn => {
+        const active = btn.dataset.swCat === window.__swCatActual;
+        btn.className = active
+            ? 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-primary text-white border-primary shadow-xs'
+            : 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface';
+    });
+    const count = aplicarFiltrosSoftware();
+    if (notify && window.MetalNetUI && window.MetalNetUI.toast) {
+        window.MetalNetUI.toast('Filtro de software: ' + count + ' paquetes visibles.', 'ok', 2200);
+    }
+}
+function aplicarFiltrosSoftware() {
+    const cat = window.__swCatActual || 'todos';
+    const input = document.getElementById('input-buscar-sw');
+    const q = (input ? input.value : '').trim().toLowerCase();
+    const cards = document.querySelectorAll('[data-sw-card]');
+    let visibles = 0;
+    cards.forEach(card => {
+        const okCat = cat === 'todos' || card.dataset.swCategoria === cat;
+        const okQ = !q || (card.dataset.swSearch || '').includes(q);
+        const show = okCat && okQ;
+        card.style.display = show ? '' : 'none';
+        if (show) {
+            card.classList.remove('bm-reveal');
+            void card.offsetWidth;
+            card.classList.add('bm-reveal');
+            visibles++;
+        }
+    });
+    const cnt = document.getElementById('sw-contador-resultados');
+    if (cnt) cnt.textContent = visibles + ' de ' + cards.length + ' paquetes';
+    const emptyEl = document.getElementById('software-sin-resultados');
+    if (emptyEl) {
+        emptyEl.classList.toggle('hidden', visibles > 0);
+        emptyEl.classList.toggle('flex', visibles === 0);
+    }
+    return visibles;
+}
+function limpiarFiltrosSoftware() {
+    const input = document.getElementById('input-buscar-sw');
+    if (input) input.value = '';
+    filtrarSoftwareCat('todos', true);
+}
+</script>
+
 {{-- ── MODAL INTERACTIVO DE VERSIÓN MÁS RECIENTE Y DETALLES TÉCNICOS ──────── --}}
-<div id="modal-detalle-software" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1b1c18]/60 backdrop-blur-sm">
+<div id="modal-detalle-software" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0C3B32]/60 backdrop-blur-sm">
     <div class="w-full max-w-2xl rounded-2xl border border-surface-container-highest overflow-hidden shadow-2xl bg-surface-container-lowest text-on-surface">
         <div class="px-6 py-4 border-b border-surface-container-highest flex items-center justify-between gap-3 bg-surface-container-low">
             <div class="flex items-center gap-3.5 min-w-0">
@@ -159,7 +245,7 @@
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
                         <h3 class="text-lg font-extrabold text-on-surface" id="md-sw-nombre">Visual Studio Code</h3>
-                        <span id="md-sw-badge" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border border-[#b3f1be] bg-[#e8f5ec] text-[#16512c]">Actualizado</span>
+                        <span id="md-sw-badge" class="px-2.5 py-0.5 rounded-md text-xs font-extrabold border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]">Actualizado</span>
                     </div>
                     <span class="text-xs block mt-0.5 text-outline" id="md-sw-meta">Desarrollo · Microsoft · Open Source MIT</span>
                 </div>
@@ -223,11 +309,11 @@
 </div>
 
 {{-- ── MODAL DE SOLICITUD DE SOFTWARE / ACTUALIZACIÓN ────────────────────── --}}
-<div id="modal-solicitar-sw" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#1b1c18]/60 backdrop-blur-sm">
+<div id="modal-solicitar-sw" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0C3B32]/60 backdrop-blur-sm">
     <div class="w-full max-w-lg rounded-2xl border border-surface-container-highest p-6 shadow-2xl bg-surface-container-lowest text-on-surface">
         <div class="flex items-center justify-between pb-3 border-b border-surface-container-highest">
             <div>
-                <span class="text-[10px] font-extrabold uppercase tracking-wider block text-primary">Mesa de Ingeniería · MetalNet</span>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider block text-primary">Mesa de Ingeniería · Gestión de Laboratorios</span>
                 <h3 class="text-lg font-extrabold text-on-surface">Solicitar Instalación o Actualización de Software</h3>
             </div>
             <button type="button" onclick="window.SoftwareCatalogo.closeModal('modal-solicitar-sw')"
@@ -323,8 +409,8 @@
             const badge = document.getElementById('md-sw-badge');
             badge.textContent = isUp ? 'Actualizado' : 'Update disponible';
             badge.className = isUp
-                ? 'px-2.5 py-0.5 rounded-md text-xs font-extrabold border border-[#b3f1be] bg-[#e8f5ec] text-[#16512c]'
-                : 'px-2.5 py-0.5 rounded-md text-xs font-extrabold border border-[#fde68a] bg-[#fef3c7] text-[#92400e]';
+                ? 'px-2.5 py-0.5 rounded-md text-xs font-extrabold border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]'
+                : 'px-2.5 py-0.5 rounded-md text-xs font-extrabold border border-[#fde68a] bg-[#FFFBEB] text-[#B45309]';
 
             const req = sw.requisitos || { cpu: 'Multi-Core 64-bit', ram: '16 GB RAM', gpu: 'Integrada / Dedicada', disco: '10 GB SSD' };
             document.getElementById('md-sw-req-grid').innerHTML = [

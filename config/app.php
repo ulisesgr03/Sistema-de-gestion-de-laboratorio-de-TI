@@ -13,11 +13,11 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'MetalNet'),
+    'name' => env('APP_NAME', 'Gestión de Laboratorios'),
 
-    'institution_name' => env('APP_INSTITUTION_NAME', 'MetalNet'),
+    'institution_name' => env('APP_INSTITUTION_NAME', 'Gestión de Laboratorios'),
 
-    'institution_full' => env('APP_INSTITUTION_FULL', 'MetalNet · Laboratorios de Ingeniería en Sistemas'),
+    'institution_full' => env('APP_INSTITUTION_FULL', 'Gestión de Laboratorios · Ingeniería en Sistemas'),
 
     /*
     |--------------------------------------------------------------------------

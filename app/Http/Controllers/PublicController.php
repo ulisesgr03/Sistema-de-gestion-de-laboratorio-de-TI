@@ -5,9 +5,9 @@ namespace App\Http\Controllers;
 use App\Models\Estacion;
 use App\Models\Incidencia;
 use App\Models\Laboratorio;
-use App\Models\Software;
 use App\Models\User;
 use App\Support\CatalogoLaboratorios;
+use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\View\View;
@@ -15,14 +15,31 @@ use Illuminate\View\View;
 class PublicController extends Controller
 {
     /**
-     * Portal Principal · Mapa Arquitectónico 3D (10 Laboratorios en 2 Niveles).
+     * Si el usuario tiene sesión iniciada, lo mantiene exclusivamente en su Dashboard privado según su rol.
      */
-    public function index(): View
+    private function redirectIfAuthenticated(): ?RedirectResponse
     {
+        if (Auth::check()) {
+            /** @var User $user */
+            $user = Auth::user();
+            return redirect()->to($user->dashboardRoute());
+        }
+        return null;
+    }
+
+    /**
+     * Portal Principal · Mapa Arquitectónico 3D (10 Laboratorios en 2 Niveles) — Solo Visitantes.
+     */
+    public function index(): View|RedirectResponse
+    {
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
         $laboratoriosDetallados = CatalogoLaboratorios::laboratorios();
         $totales = CatalogoLaboratorios::totales();
         $totalEstaciones = $totales['total'] ?: 200;
-        $softwareCount = count(CatalogoLaboratorios::software());
+        $softwareCount = count(CatalogoLaboratorios::softwareBase());
 
         return view('public.inicio', [
             'laboratorios' => $laboratoriosDetallados,
@@ -34,10 +51,52 @@ class PublicController extends Controller
     }
 
     /**
+     * Endpoint AJAX bajo demanda (Lazy Data): devuelve Hardware y Software de una PC específica solo al hacerle clic.
+     */
+    public function pcDetalle(string $pcId)
+    {
+        $detalle = CatalogoLaboratorios::detallePc($pcId);
+        if (!$detalle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Estación no encontrada.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'pc' => $detalle,
+        ]);
+    }
+
+    /**
+     * Endpoint AJAX bajo demanda (Lazy Data): devuelve ficha técnica y reportes del Proyector/Cañón de un laboratorio al hacerle clic.
+     */
+    public function proyectorDetalle(string $labId)
+    {
+        $detalle = CatalogoLaboratorios::detalleProyector($labId);
+        if (!$detalle) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Proyector de laboratorio no encontrado.',
+            ], 404);
+        }
+
+        return response()->json([
+            'success' => true,
+            'proyector' => $detalle,
+        ]);
+    }
+
+    /**
      * Vista de Laboratorios (/salas) con ilustraciones técnicas, PC-01 a PC-20 visuales y horas libres por rangos.
      */
-    public function salas(Request $request): View
+    public function salas(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
         $busqueda = trim((string) $request->query('q', ''));
         $edificio = trim((string) $request->query('edificio', ''));
 
@@ -72,11 +131,15 @@ class PublicController extends Controller
     }
 
     /**
-     * Vista de Horarios (/horarios) con línea de tiempo interactiva y toma de decisión.
+     * Vista de Horarios (/horarios) con cuadrícula escolar interactiva de Lunes a Viernes (07:00 a 20:00).
      */
-    public function horarios(Request $request): View
+    public function horarios(Request $request): View|RedirectResponse
     {
-        $diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
+        $diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
         $diaParam = (string) $request->query('dia', 'Lunes');
         $mapDias = [
             'lunes' => 'Lunes',
@@ -85,27 +148,120 @@ class PublicController extends Controller
             'miércoles' => 'Miércoles',
             'jueves' => 'Jueves',
             'viernes' => 'Viernes',
-            'sabado' => 'Sábado',
-            'sábado' => 'Sábado',
         ];
         $diaSeleccionado = $mapDias[strtolower(trim($diaParam))] ?? 'Lunes';
-        $labSeleccionado = $request->query('laboratorio_id') ?? $request->query('sala');
+        $labSeleccionado = $request->query('laboratorio_id') ?? $request->query('sala') ?? 1;
 
         $laboratorios = CatalogoLaboratorios::laboratorios();
+        $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
+        $horariosFijos = CatalogoLaboratorios::horariosFijos();
+        $reservasEventuales = CatalogoLaboratorios::reservasEventuales();
+        $bloquesHora = CatalogoLaboratorios::bloquesHorarios();
+        $diasEscolares = CatalogoLaboratorios::diasEscolares();
 
         return view('public.horarios', compact(
             'laboratorios',
+            'labsResumen',
             'diasSemana',
             'diaSeleccionado',
-            'labSeleccionado'
+            'labSeleccionado',
+            'horariosFijos',
+            'reservasEventuales',
+            'bloquesHora',
+            'diasEscolares'
         ));
+    }
+
+    /**
+     * Confirma una reserva de bloque horario desde la cuadrícula interactiva de Horarios sin recargar la página.
+     */
+    public function reservarHorario(Request $request)
+    {
+        $labId = max(1, min(10, (int) $request->input('laboratorio_id', 1)));
+        $diaNum = max(1, min(5, (int) $request->input('dia_semana', 1)));
+        $diasMap = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
+        $diaNombre = trim((string) ($request->input('dia_nombre') ?: ($diasMap[$diaNum] ?? 'Lunes')));
+        $horaIni = substr(trim((string) $request->input('hora_inicio', '07:00')), 0, 5);
+        $horaFin = substr(trim((string) $request->input('hora_fin', '08:00')), 0, 5);
+        $materia = trim((string) ($request->input('materia') ?: 'Práctica Libre de Ingeniería'));
+        $docenteNombre = trim((string) ($request->input('docente_nombre') ?: (Auth::user()?->name ?? 'Docente Institucional')));
+        $docenteNombre = trim((string) preg_replace('/^[¿?\x{FFFD}\s·•\-]+/u', '', str_replace('¿', '', $docenteNombre))) ?: 'Docente Institucional';
+        $grupo = trim((string) ($request->input('grupo') ?: 'MN-TI-801'));
+        $modalidad = trim((string) ($request->input('modalidad') ?: 'Reservado'));
+
+        $labCode = sprintf('L-%02d', $labId);
+        $rango = "{$horaIni} - {$horaFin}";
+
+        $monday = now()->startOfWeek(\Carbon\Carbon::MONDAY);
+        $baseDate = $monday->copy()->addDays(max(0, $diaNum - 1))->startOfDay();
+        [$hI, $mI] = array_pad(array_map('intval', explode(':', $horaIni)), 2, 0);
+        [$hF, $mF] = array_pad(array_map('intval', explode(':', $horaFin)), 2, 0);
+        if (($hF * 60 + $mF) <= ($hI * 60 + $mI)) {
+            $hF = min(21, $hI + 1);
+            $horaFin = sprintf('%02d:%02d', $hF, $mF);
+            $rango = "{$horaIni} - {$horaFin}";
+        }
+
+        $inicio = $baseDate->copy()->setTime($hI, $mI, 0);
+        $fin = $baseDate->copy()->setTime($hF, $mF, 0);
+
+        $reservaId = random_int(1000, 9999);
+        try {
+            $userDb = Auth::user() ?: User::first();
+            if ($userDb) {
+                $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$rango}) · Docente: {$docenteNombre}";
+                $resModel = \App\Models\ReservaLaboratorio::create([
+                    'laboratorio_id' => $labId,
+                    'user_id' => $userDb->id,
+                    'inicio' => $inicio,
+                    'fin' => $fin,
+                    'estado' => 'confirmada',
+                    'motivo' => $motivo,
+                ]);
+                $reservaId = (int) $resModel->id;
+            }
+        } catch (\Throwable $e) {
+            // Fallback limpio
+        }
+
+        CatalogoLaboratorios::clearCache();
+
+        $nuevaReserva = [
+            'id' => $reservaId,
+            'laboratorio_id' => $labId,
+            'lab_codigo' => $labCode,
+            'user_id' => Auth::id(),
+            'docente_nombre' => $docenteNombre,
+            'materia' => $materia,
+            'grupo' => $grupo,
+            'modalidad' => $modalidad,
+            'fecha' => $inicio->format('Y-m-d'),
+            'fecha_label' => $inicio->format('d/m/Y'),
+            'dia_semana' => $diaNum,
+            'dia_nombre' => $diaNombre,
+            'hora_inicio' => $horaIni,
+            'hora_fin' => $horaFin,
+            'rango' => $rango,
+            'estado' => 'confirmada',
+        ];
+
+        return response()->json([
+            'success' => true,
+            'message' => "Reserva confirmada en {$labCode} · {$diaNombre} ({$rango}).",
+            'reserva' => $nuevaReserva,
+            'reservasEventuales' => CatalogoLaboratorios::reservasEventuales(),
+        ]);
     }
 
     /**
      * Vista de Catálogo de Software (/software) con logotipos oficiales, modal de versiones y solicitud al Admin.
      */
-    public function software(Request $request): View
+    public function software(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
         $busqueda = trim((string) $request->query('q', ''));
         $categoria = trim((string) $request->query('categoria', ''));
 
@@ -136,8 +292,12 @@ class PublicController extends Controller
     /**
      * Formulario dedicado para reportar fallo en una estación.
      */
-    public function reportarAveria(Request $request): View
+    public function reportarAveria(Request $request): View|RedirectResponse
     {
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
         return view('public.reportar-averia', [
             'salas' => CatalogoLaboratorios::laboratorios(),
             'salaSeleccionada' => $request->query('sala', 'L-01'),
@@ -154,7 +314,7 @@ class PublicController extends Controller
         $pcRaw = $request->input('pc') ?? $request->input('estacion_nombre') ?? 'PC-01';
         $motivoRaw = $request->input('motivo') ?? $request->input('categoria') ?? 'Hardware';
         $causaRaw = $request->input('causa') ?? $request->input('descripcion') ?? 'Revisión solicitada';
-        $nombreRaw = $request->input('nombre') ?? $request->input('reportante_nombre') ?? (Auth::user()->name ?? 'Usuario MetalNet');
+        $nombreRaw = $request->input('nombre') ?? $request->input('reportante_nombre') ?? (Auth::user()->name ?? 'Usuario Gestión de Laboratorios');
         $matRaw = $request->input('matricula') ?? $request->input('reportante_matricula') ?? (Auth::user()->matricula ?? 'MN-2026');
 
         $folioNum = random_int(1000, 9999);

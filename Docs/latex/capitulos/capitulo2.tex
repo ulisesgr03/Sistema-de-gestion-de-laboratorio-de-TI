@@ -214,67 +214,70 @@ La auditoría consiste en revisar y analizar estos registros para verificar las 
 
 En el proyecto, la implementación de una bitácora permitirá registrar los accesos y las operaciones importantes realizadas dentro del sistema, proporcionando un mecanismo de seguimiento y supervisión.
 
-\section{Tecnologías para el Desarrollo del Sistema}
+\section{Programas, Lenguajes y Tecnologías Utilizados en el Sistema}
 
-Para desarrollar el Sistema de Gestión de Laboratorios de TI se utilizarán diferentes tecnologías orientadas a la creación de aplicaciones web y la administración de información mediante bases de datos.
+Para el diseño, programación, renderizado tridimensional, almacenamiento de datos, pruebas y documentación del \textbf{Sistema de Gestión de Laboratorios de TI} se empleó un ecosistema tecnológico moderno orientado al alto rendimiento y la mantenibilidad \cite{sommerville2016software}.
 
-\subsection{PHP}
+\subsection{PHP 8.3 y Composer}
 
-PHP es un lenguaje de programación utilizado principalmente para el desarrollo de aplicaciones web del lado del servidor. Permite procesar solicitudes, ejecutar operaciones, administrar sesiones y establecer comunicación con bases de datos.
+\textbf{PHP 8.3} \cite{php2026manual} se utilizó como lenguaje de programación principal del lado del servidor para ejecutar la lógica de negocio, validaciones de seguridad, control de sesiones, serialización ligera de catálogos y endpoints JSON asíncronos. Para la gestión de dependencias de servidor y autocarga de clases bajo el estándar \texttt{PSR-4} se empleó \textbf{Composer 2}.
 
-Su utilización facilita la creación de aplicaciones dinámicas capaces de generar contenido de acuerdo con las solicitudes realizadas por los usuarios.
+\subsection{Framework Laravel 13 y Motor Blade}
 
-En este proyecto, PHP será el lenguaje de programación principal para desarrollar la lógica y el funcionamiento del sistema.
+\textbf{Laravel 13.x} \cite{laravel2026docs} fungió como el framework principal de la aplicación web. Se aprovecharon sus subsistemas de enrutamiento protegido (\texttt{routes/web.php}), \textit{middlewares} personalizados de autorización por rol (\texttt{CheckRole}), migraciones y \textit{seeders} de estructura relacional, acceso optimizado mediante \textbf{Eloquent ORM} (con carga ansiosa selectiva \texttt{with}, conteos agregados \texttt{withCount} y proyecciones \texttt{select}), y el motor de plantillas \textbf{Blade} para estructurar vistas públicas, paneles privados y componentes modulares.
 
-\subsection{Laravel}
+\subsection{Patrón Modelo-Vista-Controlador (MVC)}
 
-Laravel es un framework de código abierto desarrollado para el lenguaje PHP, diseñado para facilitar la creación de aplicaciones web mediante una estructura organizada y herramientas que simplifican tareas comunes del desarrollo.
-
-Entre sus principales características se encuentran el enrutamiento, la administración de solicitudes HTTP, el sistema de autenticación, las migraciones de bases de datos, el acceso a datos mediante Eloquent ORM y la organización del código mediante el patrón Modelo-Vista-Controlador (MVC).
-
-En el proyecto, Laravel será utilizado como framework principal para desarrollar los diferentes módulos del sistema, organizar las operaciones y establecer la comunicación entre la interfaz de usuario y la base de datos.
-
-\subsection{Modelo Vista Controlador (MVC)}
-
-El patrón Modelo-Vista-Controlador (MVC) es una arquitectura de software que organiza una aplicación en tres componentes principales, permitiendo separar las responsabilidades y facilitar el mantenimiento del código.
-
-Sus componentes son:
+La arquitectura del proyecto se estructuró bajo el patrón \textbf{Modelo-Vista-Controlador (MVC)}:
 
 \begin{itemize}
-
-    \item \textbf{Modelo:} Se encarga de representar y administrar los datos, así como las operaciones relacionadas con la información almacenada en la base de datos.
-
-    \item \textbf{Vista:} Representa la interfaz gráfica mediante la cual los usuarios interactúan con el sistema.
-
-    \item \textbf{Controlador:} Recibe las solicitudes de los usuarios, procesa las operaciones correspondientes y coordina la comunicación entre los modelos y las vistas.
-
+    \item \textbf{Modelos (\texttt{app/Models}):} Representan las entidades persistentes del dominio (\texttt{User}, \texttt{Role}, \texttt{Laboratorio}, \texttt{Estacion}, \texttt{Equipo}, \texttt{Horario}, \texttt{ReservaLaboratorio}, \texttt{Software}, \texttt{Licencia}, \texttt{Proceso}, \texttt{AsignacionEquipo}, \texttt{Incidencia}, \texttt{Mantenimiento} y \texttt{Bitacora}).
+    \item \textbf{Vistas (\texttt{resources/views}):} Interfaces responsivas construidas con Blade, Tailwind CSS, WebGL y CSS3D para el portal público (\texttt{inicio}, \texttt{salas}, \texttt{horarios}, \texttt{software}) y los cuatro paneles privados (\texttt{admin}, \texttt{encargado}, \texttt{docente}, \texttt{alumno}).
+    \item \textbf{Controladores (\texttt{app/Http/Controllers}):} Coordinan las peticiones HTTP y respuestas AJAX en tiempo real (\texttt{PublicController}, \texttt{AuthController} y \texttt{PanelOperativoController}), apoyados por el servicio centralizado \texttt{CatalogoLaboratorios}.
 \end{itemize}
 
-La utilización de MVC permite mantener una estructura organizada, separar las funciones de cada componente y facilitar futuras modificaciones o ampliaciones del sistema.
+\subsection{Motores de Base de Datos Relacionales: MariaDB y SQLite}
 
-\subsection{Base de Datos Relacional}
+Para la persistencia transaccional y relacional se empleó \textbf{MariaDB} \cite{mariadb2026docs} como sistema gestor de bases de datos principal en producción/red institucional y \textbf{SQLite 3} \cite{sqlite2026docs} para ejecución ágil local y pruebas automatizadas, manteniendo compatibilidad total mediante consultas SQL estándar a través de Eloquent ORM.
 
-Una base de datos relacional es un sistema de almacenamiento de información que organiza los datos mediante tablas compuestas por filas y columnas.
+\subsection{Node.js, npm, Vite 7 y Tailwind CSS 4}
 
-Las tablas pueden relacionarse entre sí mediante claves primarias y claves foráneas, lo que permite establecer conexiones entre diferentes conjuntos de información.
+En el entorno de construcción \textit{frontend} se utilizaron \textbf{Node.js} y \textbf{npm} junto con el empaquetador de última generación \textbf{Vite 7.3} (\texttt{laravel-vite-plugin 2.0}) \cite{vite2026docs} para generar paquetes minificados de producción (\texttt{npm run build}). El diseño visual institucional (paleta verde esmeralda \texttt{\#0D4A3E}, superficies menta suaves e indicadores semánticos verde/ámbar/rojo) se implementó con \textbf{Tailwind CSS 4.0} \cite{tailwind2026docs}, tipografías técnicas (\textit{Alegreya Sans} y \textit{JetBrains Mono}) e iconografía vectorial \textbf{SVG}.
 
-En el Sistema de Gestión de Laboratorios de TI, la base de datos permitirá almacenar información relacionada con usuarios, roles, laboratorios, equipos, reservas, software, licencias, prácticas, incidencias y mantenimientos.
+\subsection{WebGL (Shaders GLSL), CSS3D y JavaScript Asíncrono (ES6+ / Fetch API)}
 
-La utilización de una base de datos relacional facilitará la consulta, actualización y organización de la información, manteniendo relaciones entre los diferentes módulos del sistema.
+Para el \textbf{Mapa Arquitectónico 3D} y la interactividad sin recargas de página se integraron:
 
-\subsection{Sistema Gestor de Bases de Datos}
+\begin{itemize}
+    \item \textbf{WebGL 1.0 y GLSL} \cite{webgl2026khronos}: Renderizado sólido con \textit{Z-Buffer}, iluminación ambiental/direccional y detección geométrica de clics (\textit{raycasting AABB}) sobre el edificio exterior del campus en el Nivel 1.
+    \item \textbf{Motor CSS3D Acelerado por GPU e Instanciación con \texttt{<template>}:} Representación volumétrica de los salones en Planta Baja y Planta Alta (Nivel 2) e instanciación ligera bajo demanda de pizarrón, proyector, 20 sillas y 20 computadoras por salón a 60 FPS constantes (Nivel 3).
+    \item \textbf{JavaScript ES6+, Fetch API y Axios:} Peticiones AJAX asíncronas para consultar fichas de hardware/software bajo demanda, reservar estaciones o bloques horarios en tiempo real, liberar equipos en un clic y gestionar navegación rápida con cancelación segura de ciclos gráficos (\texttt{AbortController} y \texttt{cancelAnimationFrame}).
+\end{itemize}
 
-Un Sistema Gestor de Bases de Datos (SGBD) es un software que permite crear, administrar, consultar y modificar bases de datos.
+\subsection{Herramientas de Desarrollo, Calidad y Documentación}
 
-Su función principal consiste en proporcionar mecanismos para almacenar información de manera organizada y controlar las operaciones realizadas sobre ella.
+El flujo de ingeniería de software se complementó con \textbf{Visual Studio Code} como entorno integrado de desarrollo (IDE), \textbf{Git} para el control de versiones distribuido, \textbf{PHPUnit 12} para pruebas automatizadas, \textbf{Laravel Pint} para estandarización de código PHP, \textbf{Concurrently} para orquestar servicios de desarrollo y \textbf{MiKTeX (LaTeX / \texttt{pdflatex} / \texttt{biber})} para la composición tipográfica de la presente memoria técnica.
 
-Para el desarrollo del proyecto se utilizará un SGBD relacional compatible con Laravel, encargado de almacenar y administrar la información generada por los diferentes módulos del sistema.
-
-\subsection{SQL}
-
-SQL (Structured Query Language) es un lenguaje utilizado para administrar y consultar información almacenada en bases de datos relacionales.
-
-Permite realizar operaciones para crear tablas, insertar registros, consultar información, actualizar datos y eliminar registros.
-
-Dentro del proyecto, SQL será utilizado mediante las herramientas de acceso a datos proporcionadas por Laravel y el sistema gestor de bases de datos seleccionado.
+\begin{table}[htbp]
+\centering
+\caption{Programas, lenguajes y herramientas utilizados en el proyecto}
+\label{tab:programas_utilizados}
+\renewcommand{\arraystretch}{1.22}
+\begin{tabularx}{\textwidth}{|p{4.2cm}|p{2.6cm}|X|}
+\hline
+\rowcolor[HTML]{E5F2ED}
+\textbf{Programa / Tecnología} & \textbf{Versión / Tipo} & \textbf{Uso específico dentro del sistema} \\ \hline
+PHP & 8.3+ (Backend) & Procesamiento en servidor, autenticación, reglas de negocio y respuestas JSON. \\ \hline
+Laravel Framework & 13.x (MVC) & Enrutamiento, Eloquent ORM, Blade, migraciones, \textit{seeders} y seguridad CSRF/roles. \\ \hline
+Composer & 2.x (Gestor) & Administración de paquetes PHP y autocarga de clases \texttt{PSR-4}. \\ \hline
+MariaDB / SQLite & 10.x / 3.x (BD) & Almacenamiento relacional de 10 salas, 200 estaciones, horarios, reservas y bitácoras. \\ \hline
+Node.js + npm + Vite & Vite 7.3 (Build) & Compilación, empaquetado y minificación de recursos CSS y JavaScript (\texttt{npm run build}). \\ \hline
+Tailwind CSS & 4.0 (Estilos UI) & Diseño responsivo, tarjetas pastel semánticas, paneles fijos, modales y \textit{glassmorphism}. \\ \hline
+WebGL 1.0 + CSS3D & HTML5 GPU & Edificio exterior 3D con \textit{shaders} GLSL (Nivel 1), plantas 3D (Nivel 2) e interior (Nivel 3). \\ \hline
+JavaScript ES6+ / Fetch & Estándar Web & Carga bajo demanda AJAX de PCs y proyectores, cuadrícula interactiva de horarios y modales. \\ \hline
+Visual Studio Code + Git & IDE / VCS & Edición de código fuente, depuración e historial de control de versiones. \\ \hline
+PHPUnit + Laravel Pint & 12.x / 1.24 & Validación funcional automatizada y formateo estandarizado del código PHP. \\ \hline
+MiKTeX (\texttt{pdflatex}, \texttt{biber}) & TeX / LaTeX & Elaboración y compilación tipográfica de la memoria técnica y bibliografía IEEE. \\ \hline
+\end{tabularx}
+\end{table}
 

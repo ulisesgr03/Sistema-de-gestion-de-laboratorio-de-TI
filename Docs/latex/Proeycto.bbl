@@ -1,0 +1,272 @@
+% $ biblatex auxiliary file $
+% $ biblatex bbl format version 3.3 $
+% Do not modify the above lines!
+%
+% This is an auxiliary file used by the 'biblatex' package.
+% This file may safely be deleted. It will be recreated by
+% biber as required.
+%
+\begingroup
+\makeatletter
+\@ifundefined{ver@biblatex.sty}
+  {\@latex@error
+     {Missing 'biblatex' package}
+     {The bibliography requires the 'biblatex' package.}
+      \aftergroup\endinput}
+  {}
+\endgroup
+
+
+\refsection{0}
+  \datalist[entry]{none/global//global/global/global}
+    \entry{laravel2026docs}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=527da525ffd877319e0fd9fbd5345a86}{%
+           family={{Laravel Holdings Inc.}},
+           familyi={L\bibinitperiod}}}%
+      }
+      \strng{namehash}{527da525ffd877319e0fd9fbd5345a86}
+      \strng{fullhash}{527da525ffd877319e0fd9fbd5345a86}
+      \strng{fullhashraw}{527da525ffd877319e0fd9fbd5345a86}
+      \strng{bibnamehash}{527da525ffd877319e0fd9fbd5345a86}
+      \strng{authorbibnamehash}{527da525ffd877319e0fd9fbd5345a86}
+      \strng{authornamehash}{527da525ffd877319e0fd9fbd5345a86}
+      \strng{authorfullhash}{527da525ffd877319e0fd9fbd5345a86}
+      \strng{authorfullhashraw}{527da525ffd877319e0fd9fbd5345a86}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://laravel.com/docs}}
+      \field{title}{Laravel 13.x Documentation: The PHP Framework for Web Artisans}
+      \field{year}{2026}
+    \endentry
+    \entry{pressman2021ingenieria}{book}{}{}
+      \name{author}{2}{}{%
+        {{hash=4d3f81788d99cf425c4b6e0a454baab0}{%
+           family={Pressman},
+           familyi={P\bibinitperiod},
+           given={Roger\bibnamedelima S.},
+           giveni={R\bibinitperiod\bibinitdelim S\bibinitperiod}}}%
+        {{hash=13b3d71ce7fd3614b4e2e9ce804597f3}{%
+           family={Maxim},
+           familyi={M\bibinitperiod},
+           given={Bruce\bibnamedelima R.},
+           giveni={B\bibinitperiod\bibinitdelim R\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {McGraw-Hill Interamericana}%
+      }
+      \strng{namehash}{da6ec91488daec8c3c9eddf18c78dad8}
+      \strng{fullhash}{da6ec91488daec8c3c9eddf18c78dad8}
+      \strng{fullhashraw}{da6ec91488daec8c3c9eddf18c78dad8}
+      \strng{bibnamehash}{da6ec91488daec8c3c9eddf18c78dad8}
+      \strng{authorbibnamehash}{da6ec91488daec8c3c9eddf18c78dad8}
+      \strng{authornamehash}{da6ec91488daec8c3c9eddf18c78dad8}
+      \strng{authorfullhash}{da6ec91488daec8c3c9eddf18c78dad8}
+      \strng{authorfullhashraw}{da6ec91488daec8c3c9eddf18c78dad8}
+      \field{sortinit}{2}
+      \field{sortinithash}{8b555b3791beccb63322c22f3320aa9a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{9}
+      \field{title}{Ingeniería del software: Un enfoque práctico}
+      \field{year}{2021}
+    \endentry
+    \entry{sommerville2016software}{book}{}{}
+      \name{author}{1}{}{%
+        {{hash=70341b3bfcce7026902f4eb1e4111b58}{%
+           family={Sommerville},
+           familyi={S\bibinitperiod},
+           given={Ian},
+           giveni={I\bibinitperiod}}}%
+      }
+      \list{publisher}{1}{%
+        {Pearson Education}%
+      }
+      \strng{namehash}{70341b3bfcce7026902f4eb1e4111b58}
+      \strng{fullhash}{70341b3bfcce7026902f4eb1e4111b58}
+      \strng{fullhashraw}{70341b3bfcce7026902f4eb1e4111b58}
+      \strng{bibnamehash}{70341b3bfcce7026902f4eb1e4111b58}
+      \strng{authorbibnamehash}{70341b3bfcce7026902f4eb1e4111b58}
+      \strng{authornamehash}{70341b3bfcce7026902f4eb1e4111b58}
+      \strng{authorfullhash}{70341b3bfcce7026902f4eb1e4111b58}
+      \strng{authorfullhashraw}{70341b3bfcce7026902f4eb1e4111b58}
+      \field{sortinit}{3}
+      \field{sortinithash}{ad6fe7482ffbd7b9f99c9e8b5dccd3d7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{edition}{10}
+      \field{title}{Software Engineering}
+      \field{year}{2016}
+    \endentry
+    \entry{php2026manual}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=8891c29d42d5f739b253244425090885}{%
+           family={{The PHP Group}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{8891c29d42d5f739b253244425090885}
+      \strng{fullhash}{8891c29d42d5f739b253244425090885}
+      \strng{fullhashraw}{8891c29d42d5f739b253244425090885}
+      \strng{bibnamehash}{8891c29d42d5f739b253244425090885}
+      \strng{authorbibnamehash}{8891c29d42d5f739b253244425090885}
+      \strng{authornamehash}{8891c29d42d5f739b253244425090885}
+      \strng{authorfullhash}{8891c29d42d5f739b253244425090885}
+      \strng{authorfullhashraw}{8891c29d42d5f739b253244425090885}
+      \field{sortinit}{4}
+      \field{sortinithash}{9381316451d1b9788675a07e972a12a7}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://www.php.net/manual/es/}}
+      \field{title}{PHP 8.3 Official Documentation and Language Reference}
+      \field{year}{2026}
+    \endentry
+    \entry{mariadb2026docs}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=1dc102a68b76700cdc02f1d7a578b433}{%
+           family={{MariaDB Foundation}},
+           familyi={M\bibinitperiod}}}%
+      }
+      \strng{namehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{fullhash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{fullhashraw}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{bibnamehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authorbibnamehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authornamehash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authorfullhash}{1dc102a68b76700cdc02f1d7a578b433}
+      \strng{authorfullhashraw}{1dc102a68b76700cdc02f1d7a578b433}
+      \field{sortinit}{6}
+      \field{sortinithash}{b33bc299efb3c36abec520a4c896a66d}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://mariadb.com/kb/en/documentation/}}
+      \field{title}{MariaDB Server Documentation: Relational Database Management System}
+      \field{year}{2026}
+    \endentry
+    \entry{sqlite2026docs}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=dff733f23ac0303d52e5e06590877a49}{%
+           family={{SQLite Consortium}},
+           familyi={S\bibinitperiod}}}%
+      }
+      \strng{namehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{fullhash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{fullhashraw}{dff733f23ac0303d52e5e06590877a49}
+      \strng{bibnamehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authorbibnamehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authornamehash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authorfullhash}{dff733f23ac0303d52e5e06590877a49}
+      \strng{authorfullhashraw}{dff733f23ac0303d52e5e06590877a49}
+      \field{sortinit}{7}
+      \field{sortinithash}{108d0be1b1bee9773a1173443802c0a3}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://www.sqlite.org/docs.html}}
+      \field{title}{SQLite Transactional SQL Database Engine Documentation}
+      \field{year}{2026}
+    \endentry
+    \entry{vite2026docs}{manual}{}{}
+      \name{author}{2}{}{%
+        {{hash=c181205d8e6010f589e6c498afe0fe11}{%
+           family={You},
+           familyi={Y\bibinitperiod},
+           given={Evan},
+           giveni={E\bibinitperiod}}}%
+        {{hash=da8d88ece546832ef85a3e2a2d0fa09e}{%
+           family={{Vite Contributors}},
+           familyi={V\bibinitperiod}}}%
+      }
+      \strng{namehash}{36ce3903e54aec753443ad8d5d33d331}
+      \strng{fullhash}{36ce3903e54aec753443ad8d5d33d331}
+      \strng{fullhashraw}{36ce3903e54aec753443ad8d5d33d331}
+      \strng{bibnamehash}{36ce3903e54aec753443ad8d5d33d331}
+      \strng{authorbibnamehash}{36ce3903e54aec753443ad8d5d33d331}
+      \strng{authornamehash}{36ce3903e54aec753443ad8d5d33d331}
+      \strng{authorfullhash}{36ce3903e54aec753443ad8d5d33d331}
+      \strng{authorfullhashraw}{36ce3903e54aec753443ad8d5d33d331}
+      \field{sortinit}{8}
+      \field{sortinithash}{a231b008ebf0ecbe0b4d96dcc159445f}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://vite.dev/guide/}}
+      \field{title}{Vite Next Generation Frontend Tooling Documentation}
+      \field{year}{2026}
+    \endentry
+    \entry{tailwind2026docs}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=766d42c0267fcbdbbd0d67b32f6642ff}{%
+           family={{Tailwind Labs Inc.}},
+           familyi={T\bibinitperiod}}}%
+      }
+      \strng{namehash}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \strng{fullhash}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \strng{fullhashraw}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \strng{bibnamehash}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \strng{authorbibnamehash}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \strng{authornamehash}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \strng{authorfullhash}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \strng{authorfullhashraw}{766d42c0267fcbdbbd0d67b32f6642ff}
+      \field{sortinit}{9}
+      \field{sortinithash}{0a5ebc79d83c96b6579069544c73c7d4}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://tailwindcss.com/docs}}
+      \field{title}{Tailwind CSS v4.0 Documentation: Utility-First CSS Framework}
+      \field{year}{2026}
+    \endentry
+    \entry{webgl2026khronos}{manual}{}{}
+      \name{author}{1}{}{%
+        {{hash=364378d45b69f33fd50d5d62ae518626}{%
+           family={{Khronos Group}},
+           familyi={K\bibinitperiod}}}%
+      }
+      \strng{namehash}{364378d45b69f33fd50d5d62ae518626}
+      \strng{fullhash}{364378d45b69f33fd50d5d62ae518626}
+      \strng{fullhashraw}{364378d45b69f33fd50d5d62ae518626}
+      \strng{bibnamehash}{364378d45b69f33fd50d5d62ae518626}
+      \strng{authorbibnamehash}{364378d45b69f33fd50d5d62ae518626}
+      \strng{authornamehash}{364378d45b69f33fd50d5d62ae518626}
+      \strng{authorfullhash}{364378d45b69f33fd50d5d62ae518626}
+      \strng{authorfullhashraw}{364378d45b69f33fd50d5d62ae518626}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://registry.khronos.org/webgl/specs/latest/1.0/}}
+      \field{title}{WebGL Specification: Kronos 3D Graphics API for the Web}
+      \field{year}{2026}
+    \endentry
+    \entry{schwaber2020scrum}{manual}{}{}
+      \name{author}{2}{}{%
+        {{hash=ee6f08fcba839e09471a0bc69152b6a5}{%
+           family={Schwaber},
+           familyi={S\bibinitperiod},
+           given={Ken},
+           giveni={K\bibinitperiod}}}%
+        {{hash=6e3f26f6f816a26c6ab36bc7a899bcde}{%
+           family={Sutherland},
+           familyi={S\bibinitperiod},
+           given={Jeff},
+           giveni={J\bibinitperiod}}}%
+      }
+      \strng{namehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{fullhash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{fullhashraw}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{bibnamehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authorbibnamehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authornamehash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authorfullhash}{303ea1dc92fd8c772eac56316b2074ef}
+      \strng{authorfullhashraw}{303ea1dc92fd8c772eac56316b2074ef}
+      \field{sortinit}{1}
+      \field{sortinithash}{4f6aaa89bab872aa0999fec09ff8e98a}
+      \field{labelnamesource}{author}
+      \field{labeltitlesource}{title}
+      \field{note}{\url{https://scrumguides.org/}}
+      \field{title}{La Guía de Scrum: La Guía Definitiva de Scrum}
+      \field{year}{2020}
+    \endentry
+  \enddatalist
+\endrefsection
+\endinput
+

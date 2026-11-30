@@ -1,6 +1,6 @@
 @extends('layouts.public')
 
-@section('title', 'Reportar Fallo Técnico · ' . config('app.institution_name', 'MetalNet'))
+@section('title', 'Reportar Fallo Técnico · ' . config('app.institution_name', 'Gestión de Laboratorios'))
 
 @section('content')
 @php
@@ -11,12 +11,12 @@
     <div class="rounded-2xl border border-surface-container-highest p-6 bg-surface-container-lowest shadow-sm">
         <div class="flex items-center justify-between pb-4 border-b border-surface-container-highest">
             <div class="flex items-center gap-3">
-                <div class="w-11 h-11 rounded-xl border border-[#fca5a5] flex items-center justify-center shrink-0 bg-[#ffdad6] text-[#991b1b] shadow-xs">
+                <div class="w-11 h-11 rounded-xl border border-[#FECDD3] flex items-center justify-center shrink-0 bg-[#FFF1F2] text-[#BE123C] shadow-xs">
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
                 </div>
                 <div>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#991b1b]">
-                        Mesa de Soporte e Ingeniería · {{ config('app.institution_name', 'MetalNet') }}
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#BE123C]">
+                        Mesa de Soporte e Ingeniería · {{ config('app.institution_name', 'Gestión de Laboratorios') }}
                     </span>
                     <h1 class="text-xl font-extrabold text-on-surface">Levantar Reporte de Fallo en Estación de Cómputo</h1>
                 </div>

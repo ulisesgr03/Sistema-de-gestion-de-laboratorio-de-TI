@@ -11,13 +11,13 @@ class Mantenimiento extends Model
 
     protected $fillable = [
         'equipo_id',
-        'laboratorio_id',
         'user_id',
+        'incidencia_id',
+        'laboratorio_id',
         'tipo',
-        'titulo',
-        'actividades',
+        'descripcion',
+        'actividades_realizadas',
         'resultado',
-        'fecha_programada',
         'fecha_inicio',
         'fecha_fin',
         'estado',
@@ -27,11 +27,15 @@ class Mantenimiento extends Model
     protected function casts(): array
     {
         return [
-            'fecha_programada' => 'datetime',
             'fecha_inicio' => 'datetime',
             'fecha_fin' => 'datetime',
             'costo' => 'decimal:2',
         ];
+    }
+
+    public function getFechaAttribute()
+    {
+        return $this->fecha_inicio ?? $this->created_at;
     }
 
     public function equipo(): BelongsTo
@@ -45,6 +49,11 @@ class Mantenimiento extends Model
     }
 
     public function responsable(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'user_id');
+    }
+
+    public function tecnico(): BelongsTo
     {
         return $this->belongsTo(User::class, 'user_id');
     }

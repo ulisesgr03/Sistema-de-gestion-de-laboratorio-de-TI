@@ -73,6 +73,11 @@ class Incidencia extends Model
         return $this->belongsTo(User::class, 'reportado_por');
     }
 
+    public function usuario(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'reportado_por');
+    }
+
     public function encargado(): BelongsTo
     {
         return $this->belongsTo(User::class, 'asignado_a');

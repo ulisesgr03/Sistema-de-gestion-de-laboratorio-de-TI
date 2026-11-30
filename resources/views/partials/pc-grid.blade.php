@@ -27,18 +27,28 @@
                 default => 'Ocupado',
             };
         @endphp
+        @php
+            $tipDetalle = $pc['detalle'] ?? ('IP: ' . ($pc['ip'] ?? '192.168.10.101'));
+            $tipText = ($labData['codigo'] ?? 'LAB') . ' · ' . $pc['codigo'] . ' — ' . $estadoLabelUi . ' (' . $tipDetalle . ')';
+        @endphp
         <button type="button"
-                class="pc-tile pc-tile--{{ $variant }}"
+                class="pc-tile pc-tile--{{ $variant }} hover:-translate-y-0.5 active:scale-95 transition-all duration-150"
                 data-pc-id="{{ $pc['id'] }}"
                 data-estado="{{ $pc['estado'] }}"
+                data-tip="{{ $tipText }}"
                 aria-label="{{ $pc['codigo'] }} · {{ $estadoLabelUi }} · {{ $labData['codigo'] ?? 'LAB' }}">
             @if($variant === 'mini')
-                <img src="{{ $svgAsset }}"
-                     alt="{{ $pc['codigo'] }}"
-                     loading="lazy"
-                     decoding="async"
-                     class="w-7 h-5 object-contain pointer-events-none select-none pc-tile__img">
-                <span class="pc-tile__num">{{ $pc['numero'] }}</span>
+                @if($pc['estado'] === 'mantenimiento')
+                    <span class="font-mono text-[10px] font-black leading-tight text-[#BE123C] pointer-events-none">PC-</span>
+                    <span class="pc-tile__num text-[#BE123C]">{{ $pc['numero'] }}</span>
+                @else
+                    <img src="{{ $svgAsset }}"
+                         alt="{{ $pc['codigo'] }}"
+                         loading="lazy"
+                         decoding="async"
+                         class="w-5 h-4 object-contain pointer-events-none select-none pc-tile__img">
+                    <span class="pc-tile__num">{{ $pc['numero'] }}</span>
+                @endif
             @else
                 <span class="pc-tile__top">
                     <span class="pc-tile__code">{{ $pc['codigo'] }}</span>

@@ -7,7 +7,7 @@ Actualmente, los laboratorios de tecnologías de la información desempeñan un 
 
 Sin embargo, la administración de estos espacios implica mantener un control adecuado de los usuarios, equipos de cómputo, software, licencias, horarios y actividades académicas. Cuando esta información se gestiona mediante registros manuales, documentos independientes o herramientas que no se encuentran centralizadas, pueden surgir problemas de organización, duplicidad de información y dificultades para consultar la disponibilidad de los recursos.
 
-Ante esta situación, se propone desarrollar un Sistema de Gestión de Laboratorio de TI utilizando el framework Laravel y una base de datos relacional. El sistema permitirá centralizar la información y facilitar la administración de los recursos tecnológicos, así como el control de usuarios, roles, laboratorios, estaciones de trabajo, reservas, asignaciones, incidencias y mantenimientos.
+Ante esta situación, se desarrolló un \textbf{Sistema de Gestión de Laboratorios de TI} utilizando \textbf{PHP 8.3}, el framework \textbf{Laravel 13} \cite{laravel2026docs}, motores de bases de datos relacionales (\textbf{MariaDB} y \textbf{SQLite}), estilizado con \textbf{Tailwind CSS 4} y compilación con \textbf{Vite 7}, integrando además un \textbf{Mapa Arquitectónico Interactivo en 3D} impulsado por \textbf{WebGL} y \textbf{CSS3D}. El sistema centraliza la información y facilita la administración de diez laboratorios (\texttt{LAB 1} a \texttt{LAB 10}), 200 estaciones de cómputo (\texttt{PC-01} a \texttt{PC-20}), proyectores multimedia, usuarios con roles fijos, horarios académicos, reservas, software, licencias, incidencias, mantenimientos y bitácoras de auditoría \cite{pressman2021ingenieria}.
 
 Con esta solución se busca mejorar la organización de los laboratorios, optimizar el aprovechamiento de los recursos disponibles y proporcionar un entorno de administración más seguro, eficiente y accesible para los responsables de la institución.
 
@@ -74,11 +74,14 @@ El sistema incluirá los siguientes módulos:
     \item \textbf{Gestión de usuarios y roles:}
     Registro, consulta, modificación y administración de usuarios, así como la asignación de permisos de acuerdo con sus funciones.
 
-    \item \textbf{Gestión de laboratorios y equipos:}
-    Registro y actualización de la información de los laboratorios, estaciones de trabajo y equipos tecnológicos.
+    \item \textbf{Mapa arquitectónico 3D interactivo (3 niveles):}
+    Visualización tridimensional del edificio universitario en WebGL (Nivel 1), recorrido por Planta Baja y Planta Alta con tarjetas flotantes en el puntero (Nivel 2), e inspección interior de cada laboratorio con piso de loseta, pizarrón, sillas, proyector interactivo y las 20 estaciones de cómputo con carga bajo demanda (Nivel 3).
 
-    \item \textbf{Gestión de horarios y reservas:}
-    Consulta de disponibilidad y administración de solicitudes de reserva para evitar conflictos en la utilización de los espacios.
+    \item \textbf{Gestión de laboratorios y equipos:}
+    Registro y actualización en tiempo real de los 10 laboratorios, sus 200 estaciones de trabajo, proyectores/cañones 4K y especificaciones detalladas de hardware.
+
+    \item \textbf{Gestión de horarios semanales y reservas:}
+    Cuadrícula interactiva de Lunes a Viernes (07:00 a 20:00 h) con visualización de Clases Fijas de docentes, reservas eventuales y conteo real de PCs disponibles, ocupadas y en mantenimiento leído directamente desde la base de datos.
 
     \item \textbf{Administración de software y licencias:}
     Registro de los programas instalados en los equipos y control de la información correspondiente a sus licencias.
@@ -144,5 +147,4 @@ Desde el punto de vista administrativo, el sistema facilitará el seguimiento de
 
 En cuanto a la seguridad, la implementación de roles y permisos permitirá controlar las funciones disponibles para cada tipo de usuario, mientras que la bitácora proporcionará un registro de las operaciones importantes realizadas dentro de la aplicación.
 
-Finalmente, el uso de Laravel, PHP y una base de datos relacional permitirá desarrollar una aplicación web estructurada y organizada, que facilite la gestión de los procesos y contribuya al aprovechamiento de los recursos tecnológicos de la institución.
-</itemize>
+Finalmente, el uso combinado de Laravel 13, PHP 8.3, MariaDB/SQLite, Tailwind CSS 4, Vite 7 y WebGL permite ofrecer una aplicación web moderna, estructurada, veloz y escalable que optimiza el aprovechamiento de la infraestructura tecnológica institucional.

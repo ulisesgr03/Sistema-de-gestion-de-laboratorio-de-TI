@@ -4,7 +4,7 @@
     <meta charset="utf-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <meta name="csrf-token" content="{{ csrf_token() }}">
-    <title>Registro de Usuario · {{ config('app.institution_name', 'MetalNet') }}</title>
+    <title>Registro de Usuario · {{ config('app.institution_name', 'Gestión de Laboratorios') }}</title>
 
     <link rel="preconnect" href="https://fonts.googleapis.com">
     <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
@@ -15,52 +15,52 @@
             theme: {
                 extend: {
                     colors: {
-                        "surface": "#fbf9f2",
-                        "surface-dim": "#dbdad3",
-                        "surface-bright": "#fbf9f2",
-                        "surface-container-lowest": "#ffffff",
-                        "surface-container-low": "#f5f4ec",
-                        "surface-container": "#efeee7",
-                        "surface-container-high": "#eae8e1",
-                        "surface-container-highest": "#e4e3db",
-                        "outline": "#707973",
-                        "outline-variant": "#c0c9c2",
-                        "primary": "#2f664f",
-                        "primary-container": "#497f67",
-                        "on-primary": "#ffffff",
-                        "secondary": "#316a42",
-                        "secondary-container": "#b3f1be",
-                        "on-secondary-container": "#377047",
-                        "tertiary": "#675a4e",
-                        "error": "#ba1a1a",
-                        "error-container": "#ffdad6",
-                        "on-surface": "#1b1c18",
-                        "on-surface-variant": "#404944",
+                        "surface": "#F2F8F6",
+                        "surface-dim": "#DCEAE5",
+                        "surface-bright": "#FFFFFF",
+                        "surface-container-lowest": "#FFFFFF",
+                        "surface-container-low": "#F8FBFA",
+                        "surface-container": "#EFF7F4",
+                        "surface-container-high": "#E5F2ED",
+                        "surface-container-highest": "#DCEAE5",
+                        "outline": "#526E68",
+                        "outline-variant": "#DCEAE5",
+                        "primary": "#0D4A3E",
+                        "primary-container": "#09352C",
+                        "on-primary": "#FFFFFF",
+                        "secondary": "#047857",
+                        "secondary-container": "#ECFDF5",
+                        "on-secondary-container": "#047857",
+                        "tertiary": "#526E68",
+                        "error": "#BE123C",
+                        "error-container": "#FFF1F2",
+                        "on-surface": "#0C3B32",
+                        "on-surface-variant": "#526E68",
 
-                        "status-available": "#2f664f",
-                        "status-occupied": "#f59e0b",
-                        "status-unavailable": "#ef4444",
+                        "status-available": "#047857",
+                        "status-occupied": "#B45309",
+                        "status-unavailable": "#BE123C",
 
-                        "text-main": "#1b1c18",
-                        "text-sub": "#404944",
-                        "text-muted": "#707973",
+                        "text-main": "#0C3B32",
+                        "text-sub": "#526E68",
+                        "text-muted": "#526E68",
 
-                        "dark-spruce": "#ffffff",
-                        "sea-green": "#f5f4ec",
-                        "muted-teal": "#e4e3db",
-                        "icy-blue": "#2f664f",
-                        "tea-green": "#e8f5ec",
-                        "dark-slate-grey": "#ffffff",
-                        "fern": "#f5f4ec",
-                        "sage-green": "#e4e3db",
-                        "willow-green": "#2f664f",
-                        "pearl-aqua": "#2f664f",
-                        "carbon-black": "#ffffff",
-                        "black-forest": "#f5f4ec",
-                        "hunter-green": "#e4e3db",
-                        "aquamarine": "#2f664f",
-                        "text-primary": "#1b1c18",
-                        "text-secondary": "#404944"
+                        "dark-spruce": "#FFFFFF",
+                        "sea-green": "#F8FBFA",
+                        "muted-teal": "#DCEAE5",
+                        "icy-blue": "#0D4A3E",
+                        "tea-green": "#ECFDF5",
+                        "dark-slate-grey": "#FFFFFF",
+                        "fern": "#F8FBFA",
+                        "sage-green": "#DCEAE5",
+                        "willow-green": "#0D4A3E",
+                        "pearl-aqua": "#0D4A3E",
+                        "carbon-black": "#FFFFFF",
+                        "black-forest": "#F8FBFA",
+                        "hunter-green": "#DCEAE5",
+                        "aquamarine": "#0D4A3E",
+                        "text-primary": "#0C3B32",
+                        "text-secondary": "#526E68"
                     },
                     fontFamily: {
                         sans: ['Alegreya Sans', 'Work Sans', 'sans-serif'],
@@ -76,35 +76,35 @@
     </script>
     <style>
         :root {
-            --surface: #fbf9f2;
-            --surface-canvas: #fbf9f2;
-            --surface-dim: #dbdad3;
-            --surface-bright: #fbf9f2;
-            --surface-container-lowest: #ffffff;
-            --surface-container-low: #f5f4ec;
-            --surface-container: #efeee7;
-            --surface-container-high: #eae8e1;
-            --surface-container-highest: #e4e3db;
-            --on-surface: #1b1c18;
-            --on-surface-variant: #404944;
-            --outline: #707973;
-            --outline-variant: #c0c9c2;
-            --primary: #2f664f;
-            --on-primary: #ffffff;
-            --primary-container: #497f67;
-            --on-primary-container: #f5fff7;
-            --secondary: #316a42;
-            --secondary-container: #b3f1be;
-            --error: #ba1a1a;
-            --error-container: #ffdad6;
+            --surface: #F2F8F6;
+            --surface-canvas: #F2F8F6;
+            --surface-dim: #DCEAE5;
+            --surface-bright: #FFFFFF;
+            --surface-container-lowest: #FFFFFF;
+            --surface-container-low: #F8FBFA;
+            --surface-container: #EFF7F4;
+            --surface-container-high: #E5F2ED;
+            --surface-container-highest: #DCEAE5;
+            --on-surface: #0C3B32;
+            --on-surface-variant: #526E68;
+            --outline: #526E68;
+            --outline-variant: #DCEAE5;
+            --primary: #0D4A3E;
+            --on-primary: #FFFFFF;
+            --primary-container: #09352C;
+            --on-primary-container: #ECFDF5;
+            --secondary: #047857;
+            --secondary-container: #ECFDF5;
+            --error: #BE123C;
+            --error-container: #FFF1F2;
 
-            --status-available:   #2f664f;
-            --status-occupied:    #f59e0b;
-            --status-unavailable: #ef4444;
+            --status-available:   #10B981;
+            --status-occupied:    #F59E0B;
+            --status-unavailable: #F43F5E;
 
-            --text-main:    #1b1c18;
-            --text-sub:     #404944;
-            --text-muted:   #707973;
+            --text-main:    #0C3B32;
+            --text-sub:     #526E68;
+            --text-muted:   #526E68;
 
             --dark-spruce: var(--surface-container-lowest);
             --sea-green:   var(--surface-container-low);
@@ -118,51 +118,71 @@
             font-family: 'Alegreya Sans', 'Work Sans', sans-serif;
         }
     </style>
+    @include('partials.theme-toggle-head')
 </head>
 <body class="antialiased min-h-screen flex flex-col justify-between p-4 bg-surface text-on-surface">
 
-    <header class="w-full max-w-4xl mx-auto pt-2">
-        <div class="rounded-2xl border border-surface-container-highest p-2.5 flex items-center justify-between bg-surface-container-lowest shadow-sm">
-            <a href="{{ url('/') }}" class="flex items-center gap-2.5 pl-1 pr-3" title="Volver al Mapa 3D">
-                <img src="{{ asset('images/brand/metalnet-logo.svg') }}" alt="MetalNet" class="w-9 h-9 rounded-lg border border-surface-container-highest shadow-sm">
+    <header class="w-full max-w-5xl mx-auto pt-2">
+        <div class="rounded-2xl border border-[#DCEAE5] p-3 flex items-center justify-between bg-white shadow-xs">
+            <a href="{{ url('/') }}" class="flex items-center gap-3 pl-1 pr-3" title="Volver al Mapa 3D">
+                <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+                        <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
+                        <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="3" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="9.5" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="16" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                    </svg>
+                </div>
                 <div>
-                    <span class="text-sm font-black tracking-tight block leading-none text-on-surface">{{ config('app.institution_name', 'MetalNet') }}</span>
-                    <span class="text-[10px] font-semibold uppercase tracking-widest hidden sm:block mt-0.5 text-primary">Ingeniería en Sistemas</span>
+                    <span class="text-sm font-black tracking-tight block leading-none text-[#0C3B32]">Gestión de Laboratorios</span>
+                    <span class="text-[10px] font-bold uppercase tracking-widest hidden sm:block mt-0.5 text-[#526E68]">LABORATORIOS DE INGENIERÍA</span>
                 </div>
             </a>
-            <div class="flex items-center gap-1 sm:gap-2 text-xs font-semibold text-on-surface-variant">
-                <a href="{{ url('/') }}" class="px-3 py-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition inline-flex items-center gap-1">
-                    <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 3L2 8l10 5 10-5-10-5z"/><path d="M2 13l10 5 10-5"/><path d="M2 18l10 5 10-5"/></svg>
-                    <span>Inicio (3D)</span>
+            <div class="flex items-center gap-1 sm:gap-2 text-xs font-bold text-[#526E68]">
+                <a href="{{ url('/') }}" class="px-3.5 py-1.5 rounded-full border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] hover:text-[#0C3B32] transition inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    <span>Mapa 3D</span>
                 </a>
-                <a href="{{ url('/salas') }}" class="px-3 py-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition">Laboratorios</a>
-                <a href="{{ url('/horarios') }}" class="px-3 py-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition">Horarios</a>
-                <a href="{{ url('/software') }}" class="px-3 py-1.5 rounded-lg hover:bg-surface-container hover:text-on-surface transition">Software</a>
+                <a href="{{ url('/salas') }}" class="px-3.5 py-1.5 rounded-full hover:bg-[#EFF7F4] hover:text-[#0C3B32] transition">Laboratorios</a>
+                <a href="{{ url('/horarios') }}" class="px-3.5 py-1.5 rounded-full hover:bg-[#EFF7F4] hover:text-[#0C3B32] transition">Horarios</a>
+                <a href="{{ url('/software') }}" class="px-3.5 py-1.5 rounded-full hover:bg-[#EFF7F4] hover:text-[#0C3B32] transition">Software</a>
             </div>
-            <a href="{{ route('login') }}"
-               class="h-9 px-4 rounded-xl text-white font-extrabold text-xs flex items-center transition hover:bg-primary-container bg-primary shadow-sm">
-                Iniciar Sesión
-            </a>
+            <div class="flex items-center gap-2">
+                @include('partials.theme-toggle-btn')
+                <a href="{{ route('login') }}"
+                   class="h-9 px-4 rounded-full text-white font-extrabold text-xs flex items-center transition hover:bg-[#09352C] bg-[#0D4A3E] shadow-xs">
+                    Iniciar Sesión
+                </a>
+            </div>
         </div>
     </header>
 
     <main class="w-full max-w-[500px] mx-auto my-6">
-        <div class="rounded-3xl p-6 sm:p-8 border border-surface-container-highest space-y-5 bg-surface-container-lowest shadow-lg">
-            <div class="flex items-center gap-3.5 pb-4 border-b border-surface-container-highest">
-                <img src="{{ asset('images/brand/metalnet-logo.svg') }}" alt="MetalNet" class="w-12 h-12 rounded-xl shrink-0 border border-surface-container-highest shadow-sm">
+        <div class="rounded-2xl p-6 sm:p-8 border border-[#DCEAE5] space-y-5 bg-white shadow-sm">
+            <div class="flex items-center gap-3.5 pb-4 border-b border-[#DCEAE5]">
+                <div class="w-12 h-12 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none">
+                        <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
+                        <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
+                        <rect x="3" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="9.5" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                        <rect x="16" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
+                    </svg>
+                </div>
                 <div>
-                    <span class="px-2 py-0.5 rounded border border-surface-container-highest font-mono text-[10px] font-bold uppercase tracking-wider bg-surface-container text-primary">
+                    <span class="px-2.5 py-0.5 rounded-full border border-[#A7F3D0] font-mono text-[10px] font-extrabold uppercase tracking-wider bg-[#ECFDF5] text-[#047857]">
                         Alta de Cuenta Institucional
                     </span>
-                    <h1 class="text-xl font-black mt-1 leading-tight text-on-surface">Registro de Usuario</h1>
-                    <p class="text-xs text-on-surface-variant">
-                        {{ config('app.institution_full', 'MetalNet · Laboratorios de Ingeniería en Sistemas') }}
+                    <h1 class="text-xl font-black mt-1 leading-tight text-[#0C3B32]">Gestión de Laboratorios</h1>
+                    <p class="text-xs font-semibold uppercase tracking-wider text-[#526E68]">
+                        LABORATORIOS DE INGENIERÍA
                     </p>
                 </div>
             </div>
 
             @if ($errors->any())
-                <div class="p-3.5 rounded-xl border border-[#fca5a5] text-xs font-bold space-y-1 bg-[#ffdad6] text-[#991b1b]">
+                <div class="p-3.5 rounded-xl border border-[#FECDD3] text-xs font-bold space-y-1 bg-[#FFF1F2] text-[#BE123C]">
                     @foreach ($errors->all() as $error)
                         <p class="flex items-center gap-2">
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
@@ -211,6 +231,7 @@
                                 class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface cursor-pointer">
                             <option value="alumno" {{ old('rol') === 'alumno' ? 'selected' : '' }}>Alumno (Prácticas y Reserva PC)</option>
                             <option value="docente" {{ old('rol') === 'docente' ? 'selected' : '' }}>Docente (Salas y Bloques Académicos)</option>
+                            <option value="encargado" {{ old('rol') === 'encargado' ? 'selected' : '' }}>Encargado de Laboratorio (Operación e Inventario)</option>
                         </select>
                     </div>
                     <div>
@@ -259,7 +280,7 @@
     <footer class="text-center text-xs pb-2 text-outline">
         <a href="{{ url('/') }}" class="text-primary hover:underline font-semibold">Volver al Inicio (Mapa 3D)</a>
         <span class="mx-2 text-outline-variant">·</span>
-        <span>{{ config('app.institution_full', 'MetalNet · Laboratorios de Ingeniería en Sistemas') }}</span>
+        <span>{{ config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas') }}</span>
     </footer>
 </body>
 </html>

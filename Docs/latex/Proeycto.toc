@@ -1,0 +1,43 @@
+\babel@toc {spanish}{}\relax 
+\contentsline {chapter}{Resumen}{II}{section*.1}%
+\contentsline {chapter}{Abstract}{III}{section*.2}%
+\contentsline {chapter}{\numberline {1}Planteamiento del Proyecto}{1}{chapter.1}%
+\contentsline {section}{\numberline {1.1}Introducción}{1}{section.1.1}%
+\contentsline {section}{\numberline {1.2}Antecedentes}{2}{section.1.2}%
+\contentsline {section}{\numberline {1.3}Objetivo General}{3}{section.1.3}%
+\contentsline {section}{\numberline {1.4}Objetivos Específicos}{3}{section.1.4}%
+\contentsline {section}{\numberline {1.5}Alcance}{4}{section.1.5}%
+\contentsline {section}{\numberline {1.6}Limitaciones}{5}{section.1.6}%
+\contentsline {section}{\numberline {1.7}Problemática}{6}{section.1.7}%
+\contentsline {section}{\numberline {1.8}Justificación}{7}{section.1.8}%
+\contentsline {chapter}{\numberline {2}Marco Teórico}{8}{chapter.2}%
+\contentsline {section}{\numberline {2.1}Sistemas de Información}{8}{section.2.1}%
+\contentsline {section}{\numberline {2.2}Sistemas de Gestión}{9}{section.2.2}%
+\contentsline {section}{\numberline {2.3}Gestión de Laboratorios de TI}{9}{section.2.3}%
+\contentsline {section}{\numberline {2.4}Administración de Usuarios y Roles}{10}{section.2.4}%
+\contentsline {section}{\numberline {2.5}Gestión de Inventarios Tecnológicos}{11}{section.2.5}%
+\contentsline {section}{\numberline {2.6}Gestión de Horarios y Reservas}{11}{section.2.6}%
+\contentsline {section}{\numberline {2.7}Administración de Software y Licencias}{12}{section.2.7}%
+\contentsline {section}{\numberline {2.8}Gestión de Prácticas y Asignaciones de Equipo}{13}{section.2.8}%
+\contentsline {section}{\numberline {2.9}Gestión de Incidencias y Mantenimiento}{14}{section.2.9}%
+\contentsline {section}{\numberline {2.10}Seguridad Informática y Control de Acceso}{14}{section.2.10}%
+\contentsline {section}{\numberline {2.11}Bitácoras y Auditoría del Sistema}{15}{section.2.11}%
+\contentsline {section}{\numberline {2.12}Programas, Lenguajes y Tecnologías Utilizados en el Sistema}{16}{section.2.12}%
+\contentsline {subsection}{\numberline {2.12.1}PHP 8.3 y Composer}{16}{subsection.2.12.1}%
+\contentsline {subsection}{\numberline {2.12.2}Framework Laravel 13 y Motor Blade}{16}{subsection.2.12.2}%
+\contentsline {subsection}{\numberline {2.12.3}Patrón Modelo-Vista-Controlador (MVC)}{17}{subsection.2.12.3}%
+\contentsline {subsection}{\numberline {2.12.4}Motores de Base de Datos Relacionales: MariaDB y SQLite}{17}{subsection.2.12.4}%
+\contentsline {subsection}{\numberline {2.12.5}Node.js, npm, Vite 7 y Tailwind CSS 4}{17}{subsection.2.12.5}%
+\contentsline {subsection}{\numberline {2.12.6}WebGL (Shaders GLSL), CSS3D y JavaScript Asíncrono (ES6+ / Fetch API)}{18}{subsection.2.12.6}%
+\contentsline {subsection}{\numberline {2.12.7}Herramientas de Desarrollo, Calidad y Documentación}{18}{subsection.2.12.7}%
+\contentsline {chapter}{\numberline {3}Desarrollo e Implementación del Sistema}{20}{chapter.3}%
+\contentsline {section}{\numberline {3.1}Metodología de Desarrollo SCRUM}{20}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Estructura de Datos e Infraestructura Modelada}{20}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Modificaciones e Implementación del Mapa Arquitectónico 3D}{22}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Restauración y Sincronización del Módulo de Horarios Semanales}{24}{section.3.4}%
+\contentsline {section}{\numberline {3.5}Paneles Privados Diferenciados por Rol Fijo}{24}{section.3.5}%
+\contentsline {section}{\numberline {3.6}Optimización Profunda de Rendimiento}{25}{section.3.6}%
+\contentsline {chapter}{\numberline {4}Resultados y Conclusiones}{27}{chapter.4}%
+\contentsline {section}{\numberline {4.1}Resultados Funcionales Alcanzados}{27}{section.4.1}%
+\contentsline {section}{\numberline {4.2}Evaluación de Rendimiento y Optimización}{28}{section.4.2}%
+\contentsline {section}{\numberline {4.3}Conclusiones}{28}{section.4.3}%

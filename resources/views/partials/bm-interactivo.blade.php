@@ -27,16 +27,16 @@
     @media (min-width: 640px) { .pc-grid--full { grid-template-columns: repeat(4, minmax(0, 1fr)); } }
     @media (min-width: 768px) { .pc-grid--full { grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .85rem; } }
 
-    .pc-grid--mini { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .45rem; }
-    @media (min-width: 520px) { .pc-grid--mini { grid-template-columns: repeat(10, minmax(0, 1fr)); } }
+    .pc-grid--mini { display: grid; grid-template-columns: repeat(5, minmax(0, 1fr)); gap: .55rem; }
+    @media (min-width: 520px) { .pc-grid--mini { grid-template-columns: repeat(10, minmax(0, 1fr)); gap: .55rem; } }
 
     .pc-tile {
         font-family: inherit;
         cursor: pointer;
         position: relative;
-        transition: transform .16s ease, box-shadow .16s ease, background-color .16s ease, border-color .16s ease, opacity .2s ease;
+        transition: transform .2s cubic-bezier(0.22, 1, 0.36, 1), box-shadow .2s cubic-bezier(0.22, 1, 0.36, 1), background-color .16s ease, border-color .16s ease, opacity .2s ease;
     }
-    .pc-tile:focus-visible { outline: 2px solid #2f664f; outline-offset: 2px; }
+    .pc-tile:focus-visible { outline: 2px solid #0D4A3E; outline-offset: 2px; }
 
     /* Tarjeta completa en modal de sala */
     .pc-tile--full {
@@ -47,184 +47,184 @@
         flex-direction: column;
         align-items: center;
         gap: .35rem;
-        background: #ffffff;
-        border: 1.5px solid #e4e3db;
-        color: #1b1c18;
+        background: #FFFFFF;
+        border: 1.5px solid #DCEAE5;
+        color: #0C3B32;
         text-align: left;
     }
     .pc-tile--full:hover, .pc-tile--full.is-active {
         transform: translateY(-2px);
-        box-shadow: 0 8px 18px -6px rgba(27, 28, 24, .12);
+        box-shadow: 0 8px 18px -6px rgba(12, 59, 50, .12);
     }
     .pc-tile__top { width: 100%; display: flex; align-items: center; justify-content: space-between; pointer-events: none; }
-    .pc-tile__code { font: 800 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -.01em; color: #1b1c18; }
-    .pc-tile__led { width: 9px; height: 9px; border-radius: 999px; background: #2f664f; }
+    .pc-tile__code { font: 800 11px/1 'JetBrains Mono', ui-monospace, monospace; letter-spacing: -.01em; color: #0C3B32; }
+    .pc-tile__led { width: 9px; height: 9px; border-radius: 999px; background: #10B981; }
     .pc-tile__status {
         width: 100%;
         padding-top: .3rem;
-        border-top: 1px solid #e4e3db;
+        border-top: 1px solid #DCEAE5;
         font-size: 10px;
         font-weight: 700;
         text-align: center;
-        color: #404944;
+        color: #526E68;
         pointer-events: none;
         white-space: nowrap;
         overflow: hidden;
         text-overflow: ellipsis;
     }
 
-    /* 3 ÚNICOS COLORES DE ESTADO EN TARJETA COMPLETA: VERDE / AMARILLO / ROJO */
+    /* 3 COLORES DE ESTADO EN TARJETA COMPLETA: VERDE MENTA / ÁMBAR / ROSA-ROJO */
     .pc-tile--full[data-estado="disponible"],
     .pc-tile--full[data-estado="libre"] {
-        background: #e8f5ec;
-        border-color: #b3f1be;
+        background: #ECFDF5;
+        border-color: #A7F3D0;
     }
     .pc-tile--full[data-estado="disponible"]:hover,
     .pc-tile--full[data-estado="libre"]:hover {
-        background: #dcfce7;
-        border-color: #2f664f;
+        background: #D1FAE5;
+        border-color: #10B981;
     }
     .pc-tile[data-estado="disponible"] .pc-tile__led,
-    .pc-tile[data-estado="libre"] .pc-tile__led { background: #2f664f; animation: bmPulse 2s infinite; }
+    .pc-tile[data-estado="libre"] .pc-tile__led { background: #10B981; animation: bmPulse 2s infinite; }
     .pc-tile[data-estado="disponible"] .pc-tile__status,
-    .pc-tile[data-estado="libre"] .pc-tile__status { color: #16512c; }
+    .pc-tile[data-estado="libre"] .pc-tile__status { color: #047857; }
 
     .pc-tile--full[data-estado="ocupado"],
     .pc-tile--full[data-estado="reservado"] {
-        background: #fef3c7;
-        border-color: #fde68a;
+        background: #FFFBEB;
+        border-color: #FDE68A;
     }
     .pc-tile--full[data-estado="ocupado"]:hover,
     .pc-tile--full[data-estado="reservado"]:hover {
-        background: #fef08a;
-        border-color: #f59e0b;
+        background: #FFFBEB;
+        border-color: #F59E0B;
     }
     .pc-tile[data-estado="ocupado"] .pc-tile__led,
-    .pc-tile[data-estado="reservado"] .pc-tile__led { background: #f59e0b; }
+    .pc-tile[data-estado="reservado"] .pc-tile__led { background: #F59E0B; }
     .pc-tile[data-estado="ocupado"] .pc-tile__status,
-    .pc-tile[data-estado="reservado"] .pc-tile__status { color: #92400e; }
+    .pc-tile[data-estado="reservado"] .pc-tile__status { color: #B45309; }
 
     .pc-tile--full[data-estado="mantenimiento"] {
-        background: #ffdad6;
-        border-color: #fca5a5;
+        background: #FFF1F2;
+        border-color: #FECDD3;
     }
     .pc-tile--full[data-estado="mantenimiento"]:hover {
-        background: #fee2e2;
-        border-color: #ba1a1a;
+        background: #FFE4E6;
+        border-color: #F43F5E;
     }
-    .pc-tile[data-estado="mantenimiento"] .pc-tile__led { background: #ba1a1a; }
-    .pc-tile[data-estado="mantenimiento"] .pc-tile__status { color: #991b1b; }
+    .pc-tile[data-estado="mantenimiento"] .pc-tile__led { background: #F43F5E; }
+    .pc-tile[data-estado="mantenimiento"] .pc-tile__status { color: #BE123C; }
 
     /* Estados en tarjeta mini (usada en tarjetas de /salas y selectores) */
     .pc-tile--mini {
-        height: 3.35rem;
-        padding: .3rem .25rem;
-        border-radius: .6rem;
-        border: 1.5px solid #e4e3db;
-        background: #ffffff;
-        color: #1b1c18;
+        height: 3.6rem;
+        padding: .35rem .25rem;
+        border-radius: .65rem;
+        border: 1.5px solid #DCEAE5;
+        background: #FFFFFF;
+        color: #0C3B32;
         display: flex;
         flex-direction: column;
         align-items: center;
         justify-content: center;
-        gap: .2rem;
+        gap: .25rem;
     }
     .pc-tile__num {
-        font: 800 10.5px/1 'JetBrains Mono', ui-monospace, monospace;
+        font: 800 11px/1 'JetBrains Mono', ui-monospace, monospace;
         letter-spacing: -0.02em;
         pointer-events: none;
     }
     .pc-tile--mini:hover {
-        transform: translateY(-2px);
+        transform: translateY(-3px) scale(1.03);
         z-index: 2;
-        box-shadow: 0 6px 14px -4px rgba(27, 28, 24, .12);
+        box-shadow: 0 10px 20px -5px rgba(12, 59, 50, .16);
     }
-    /* VERDE: Disponible (Stitch Jungle Green) */
+    /* VERDE MENTA: Disponible */
     .pc-tile--mini[data-estado="disponible"],
     .pc-tile--mini[data-estado="libre"] {
-        background: #e8f5ec;
-        color: #16512c;
-        border-color: #b3f1be;
+        background: #ECFDF5;
+        color: #047857;
+        border-color: #A7F3D0;
     }
     .pc-tile--mini[data-estado="disponible"]:hover,
     .pc-tile--mini[data-estado="libre"]:hover {
-        background: #dcfce7;
-        border-color: #2f664f;
-        box-shadow: 0 0 10px rgba(47, 102, 79, 0.25);
+        background: #D1FAE5;
+        border-color: #10B981;
+        box-shadow: 0 10px 20px -5px rgba(16, 185, 129, 0.32);
     }
-    /* AMARILLO: Ocupado */
+    /* ÁMBAR: Ocupado */
     .pc-tile--mini[data-estado="ocupado"],
     .pc-tile--mini[data-estado="reservado"] {
-        background: #fef3c7;
-        color: #92400e;
-        border-color: #fde68a;
+        background: #FFFBEB;
+        color: #B45309;
+        border-color: #FDE68A;
     }
     .pc-tile--mini[data-estado="ocupado"]:hover,
     .pc-tile--mini[data-estado="reservado"]:hover {
-        background: #fef08a;
-        border-color: #f59e0b;
-        box-shadow: 0 0 10px rgba(245, 158, 11, 0.25);
+        background: #FEF3C7;
+        border-color: #F59E0B;
+        box-shadow: 0 10px 20px -5px rgba(245, 158, 11, 0.32);
     }
-    /* ROJO: No disponible */
+    /* ROSA-ROJO SUAVE: No disponible */
     .pc-tile--mini[data-estado="mantenimiento"] {
-        background: #ffdad6;
-        color: #991b1b;
-        border-color: #fca5a5;
+        background: #FFF1F2;
+        color: #BE123C;
+        border-color: #FECDD3;
     }
     .pc-tile--mini[data-estado="mantenimiento"]:hover {
-        background: #fee2e2;
-        border-color: #ba1a1a;
-        box-shadow: 0 0 10px rgba(186, 26, 26, 0.25);
+        background: #FFE4E6;
+        border-color: #F43F5E;
+        box-shadow: 0 10px 20px -5px rgba(244, 63, 94, 0.32);
     }
 
     .pc-tile.is-dimmed { opacity: .25; transform: scale(.96); pointer-events: none; }
-    .pc-tile.is-highlight { animation: bmHighlight 1s ease 3; border-color: #2f664f; }
-    .pc-tile.is-picked { outline: 2.5px solid #2f664f; outline-offset: 2px; background: #e8f5ec !important; }
+    .pc-tile.is-highlight { animation: bmHighlight 1s ease 3; border-color: #0D4A3E; }
+    .pc-tile.is-picked { outline: 2.5px solid #0D4A3E; outline-offset: 2px; background: #ECFDF5 !important; }
 
-    /* ---------- Controles reutilizables (Paleta Oficial Stitch) ---------- */
+    /* ---------- Controles reutilizables (Tema Menta y Verde Institucional) ---------- */
     .bm-tab {
         display: inline-flex; align-items: center; gap: .5rem; padding: .5rem .9rem;
-        border-radius: .65rem; font-weight: 700; font-size: .78rem;
-        background: #f5f4ec; color: #404944; border: 1px solid #e4e3db;
+        border-radius: 9999px; font-weight: 700; font-size: .78rem;
+        background: #F8FBFA; color: #526E68; border: 1px solid #DCEAE5;
         cursor: pointer; transition: all .16s; white-space: nowrap;
     }
-    .bm-tab:hover { background: #efeee7; color: #1b1c18; border-color: #c0c9c2; }
-    .bm-tab.is-active { background: #2f664f; color: #FFFFFF; border-color: #2f664f; }
+    .bm-tab:hover { background: #EFF7F4; color: #0C3B32; border-color: #A7F3D0; }
+    .bm-tab.is-active { background: #0D4A3E; color: #FFFFFF; border-color: #0D4A3E; }
 
     .bm-chip {
-        display: inline-flex; align-items: center; gap: .375rem; padding: .3rem .65rem;
-        border-radius: .5rem; font-size: .75rem; font-weight: 600; color: #404944;
+        display: inline-flex; align-items: center; gap: .375rem; padding: .3rem .75rem;
+        border-radius: 9999px; font-size: .75rem; font-weight: 600; color: #526E68;
         border: 1px solid transparent; background: transparent; cursor: pointer; transition: all .15s; white-space: nowrap;
     }
-    .bm-chip:hover { background: #efeee7; color: #1b1c18; }
-    .bm-chip.is-active { background: #2f664f; border-color: #2f664f; color: #FFFFFF; font-weight: 700; }
+    .bm-chip:hover { background: #EFF7F4; color: #0C3B32; }
+    .bm-chip.is-active { background: #0D4A3E; border-color: #0D4A3E; color: #FFFFFF; font-weight: 700; }
 
     .bm-dot { width: .55rem; height: .55rem; border-radius: 999px; display: inline-block; flex-shrink: 0; }
     .bm-pill { position: relative; display: inline-flex; cursor: pointer; }
     .bm-pill input { position: absolute; opacity: 0; pointer-events: none; }
     .bm-pill > span {
         display: inline-flex; align-items: center; gap: .35rem; padding: .45rem .75rem;
-        border-radius: .55rem; border: 1px solid #c0c9c2; background: #ffffff;
-        font-size: .75rem; font-weight: 600; color: #404944; transition: all .15s;
+        border-radius: 9999px; border: 1px solid #DCEAE5; background: #FFFFFF;
+        font-size: .75rem; font-weight: 600; color: #526E68; transition: all .15s;
     }
-    .bm-pill:hover > span { border-color: #2f664f; color: #1b1c18; }
-    .bm-pill input:checked + span { border-color: #2f664f; background: #2f664f; color: #ffffff; }
-    .bm-pill--danger input:checked + span { border-color: #ba1a1a; background: #ffdad6; color: #93000a; }
+    .bm-pill:hover > span { border-color: #0D4A3E; color: #0C3B32; }
+    .bm-pill input:checked + span { border-color: #0D4A3E; background: #0D4A3E; color: #FFFFFF; }
+    .bm-pill--danger input:checked + span { border-color: #FECDD3; background: #FFF1F2; color: #BE123C; }
 
     .bm-sw-chip {
         display: inline-flex; align-items: center; padding: .22rem .55rem;
-        border-radius: .45rem; background: #f5f4ec; border: 1px solid #e4e3db;
-        font-size: 10.5px; font-weight: 600; color: #404944;
+        border-radius: .45rem; background: #F8FAFC; border: 1px solid #E2E8F0;
+        font-size: 10.5px; font-weight: 600; color: #1E293B;
     }
 
     /* ---------- Tarjeta flotante de PC (Popover) ---------- */
     .pc-popover {
         position: fixed; z-index: 70; width: 20rem;
-        background: #ffffff; border: 1px solid #e4e3db; border-radius: .95rem;
-        padding: .95rem; box-shadow: 0 16px 36px -8px rgba(27, 28, 24, .16);
+        background: #FFFFFF; border: 1px solid #DCEAE5; border-radius: 1rem;
+        padding: .95rem; box-shadow: 0 16px 36px -8px rgba(12, 59, 50, .14);
         opacity: 0; transform: translateY(4px) scale(.98);
         transition: opacity .14s ease, transform .14s ease; pointer-events: none;
-        color: #1b1c18;
+        color: #0C3B32;
     }
     .pc-popover.is-open { opacity: 1; transform: none; pointer-events: auto; }
     .pc-popover[hidden] { display: none; }
@@ -233,31 +233,37 @@
     .bm-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; }
     .bm-modal[hidden] { display: none; }
     .bm-modal--top { z-index: 90; }
-    .bm-modal__backdrop { position: absolute; inset: 0; background: rgba(27, 28, 24, .65); backdrop-filter: blur(4px); }
+    .bm-modal__backdrop { position: absolute; inset: 0; background: rgba(12, 59, 50, .45); backdrop-filter: blur(4px); }
     .bm-modal__panel {
         position: relative; width: 100%; max-height: calc(100vh - 2rem); overflow-y: auto;
-        background: #ffffff; border: 1.5px solid #e4e3db; border-radius: 1rem;
-        box-shadow: 0 24px 48px -16px rgba(27, 28, 24, .2); animation: bmPop .2s ease both;
-        color: #1b1c18;
+        background: #FFFFFF; border: 1.5px solid #DCEAE5; border-radius: 1rem;
+        box-shadow: 0 24px 48px -16px rgba(12, 59, 50, .18); animation: bmPop .2s ease both;
+        color: #0C3B32;
     }
 
-    /* ---------- Tooltip y Toast ---------- */
+    /* ---------- Tooltip Oscuro Minimalista y Sistema de Notificaciones Toast ---------- */
     #bm-tooltip {
-        position: fixed; z-index: 100; max-width: 17rem; padding: .55rem .75rem;
-        border-radius: .55rem; background: #1b1c18; color: #ffffff; border: 1px solid #404944;
-        font-size: 11px; font-weight: 600; line-height: 1.45; pointer-events: none;
-        opacity: 0; transform: translateY(3px); transition: opacity .12s, transform .12s;
+        position: fixed; z-index: 130; max-width: 19rem; padding: .5rem .8rem;
+        border-radius: .65rem; background: #0C3B32; color: #F8FBFA; border: 1px solid rgba(16, 185, 129, .45);
+        box-shadow: 0 12px 28px -6px rgba(12, 59, 50, .38);
+        font-size: 11px; font-weight: 700; line-height: 1.4; pointer-events: none;
+        opacity: 0; transform: translateY(4px) scale(.98); transition: opacity .14s ease, transform .14s ease;
     }
     #bm-tooltip.is-open { opacity: 1; transform: none; }
-    #bm-toasts { position: fixed; z-index: 100; right: 1rem; bottom: 1rem; display: flex; flex-direction: column; gap: .5rem; max-width: 24rem; }
-    .bm-toast {
-        display: flex; align-items: flex-start; gap: .6rem; padding: .8rem 1rem;
-        border-radius: .75rem; font-size: 12px; font-weight: 600;
-        box-shadow: 0 12px 24px -10px rgba(27, 28, 24, .15); animation: bmPop .2s ease both; border: 1px solid;
+    #bm-toasts {
+        position: fixed; z-index: 125; right: 1.25rem; bottom: 1.25rem;
+        display: flex; flex-direction: column; gap: .6rem; max-width: 24rem; width: calc(100vw - 2.5rem);
+        pointer-events: none;
     }
-    .bm-toast--ok { background: #e8f5ec; color: #16512c; border-color: #b3f1be; }
-    .bm-toast--error { background: #ffdad6; color: #991b1b; border-color: #fca5a5; }
-    .bm-toast--info { background: #fef3c7; color: #92400e; border-color: #fde68a; }
+    .bm-toast {
+        pointer-events: auto;
+        display: flex; align-items: center; justify-content: space-between; gap: .75rem; padding: .85rem 1rem;
+        border-radius: .9rem; font-size: 12px; font-weight: 700;
+        box-shadow: 0 16px 32px -10px rgba(12, 59, 50, .18); animation: bmPop .22s cubic-bezier(0.22, 1, 0.36, 1) both; border: 1.5px solid;
+    }
+    .bm-toast--ok, .bm-toast--success { background: #ECFDF5; color: #047857; border-color: #10B981; }
+    .bm-toast--error { background: #FFF1F2; color: #BE123C; border-color: #F43F5E; }
+    .bm-toast--info, .bm-toast--warning { background: #FFFBEB; color: #B45309; border-color: #F59E0B; }
 </style>
 
 {{-- Tarjeta flotante rápida (hover) --}}
@@ -300,46 +306,46 @@
     </button>
 </div>
 
-{{-- Modal: Ficha Técnica Interactiva de Estación (PC-01 a PC-20) --}}
+{{-- Modal Compacto y Centrado: Ficha Técnica Interactiva de Estación (PC-01 a PC-20) --}}
 <div id="pc-detail-modal" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-pc-codigo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
-    <div class="bm-modal__panel sm:max-w-2xl">
-        {{-- Cabecera con ilustración técnica del equipo y código de estación --}}
-        <div class="bg-surface-container-low px-6 py-4 border-b border-surface-container-highest flex items-center justify-between gap-3">
-            <div class="flex items-center gap-3.5 min-w-0">
-                <div class="w-14 h-12 rounded-xl bg-surface-container-lowest border border-surface-container-highest flex items-center justify-center p-1.5 shrink-0">
+    <div class="bm-modal__panel sm:max-w-xl">
+        {{-- Cabecera compacta con ilustración técnica del equipo y código de estación --}}
+        <div class="bg-surface-container-low px-5 py-3.5 border-b border-surface-container-highest flex items-center justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div class="w-12 h-10 rounded-xl bg-surface-container-lowest border border-surface-container-highest flex items-center justify-center p-1.5 shrink-0">
                     <img id="modal-pc-img" src="{{ asset('images/equipos/pc-libre.svg') }}" alt="Estación de Cómputo" class="w-full h-full object-contain">
                 </div>
                 <div class="min-w-0">
                     <div class="flex flex-wrap items-center gap-2">
-                        <h3 class="text-lg font-extrabold font-mono text-on-surface" id="modal-pc-codigo">L-01 · PC-01</h3>
-                        <span id="modal-pc-badge" class="px-2.5 py-0.5 rounded-md text-xs font-bold">Disponible</span>
-                        <span id="modal-pc-inv" class="px-2 py-0.5 rounded bg-surface-container-lowest border border-surface-container-highest font-mono text-[11px] text-tertiary">MN-INV-01-001</span>
+                        <h3 class="text-base font-extrabold font-mono text-on-surface" id="modal-pc-codigo">L-01 · PC-01</h3>
+                        <span id="modal-pc-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold">Disponible</span>
+                        <span id="modal-pc-inv" class="px-2 py-0.5 rounded bg-surface-container-lowest border border-surface-container-highest font-mono text-[10.5px] text-tertiary">MN-INV-01-001</span>
                     </div>
-                    <span class="text-xs text-on-surface-variant block truncate mt-0.5" id="modal-pc-lab"></span>
+                    <span class="text-[11px] text-on-surface-variant block truncate mt-0.5" id="modal-pc-lab"></span>
                 </div>
             </div>
-            <button type="button" data-close-modal aria-label="Cerrar" class="w-8 h-8 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-surface-container-highest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors shrink-0">
+            <button type="button" data-close-modal aria-label="Cerrar" class="w-8 h-8 rounded-lg bg-surface-container-lowest hover:bg-surface-container border border-surface-container-highest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors shrink-0 cursor-pointer">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
             </button>
         </div>
 
-        <div class="px-6 py-5 space-y-4">
+        <div class="px-5 py-4 space-y-3.5">
             {{-- Banner visual del equipo + telemetría rápida --}}
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-surface-container-low p-3.5 rounded-xl border border-surface-container-highest">
+            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-surface-container-low p-3 rounded-xl border border-surface-container-highest">
                 <div class="sm:col-span-4 flex justify-center">
-                    <img src="{{ asset('images/equipos/pc-workstation-ficha.svg') }}" alt="Esquema Workstation MetalNet" class="h-24 object-contain">
+                    <img src="{{ asset('images/equipos/pc-workstation-ficha.svg') }}" alt="Esquema Workstation Gestión de Laboratorios" class="h-20 object-contain">
                 </div>
                 <div class="sm:col-span-8 grid grid-cols-2 gap-2 text-xs">
-                    <div class="p-2.5 bg-surface-container-lowest rounded-lg border border-surface-container-highest">
-                        <span class="block text-[10px] font-bold uppercase text-tertiary">Estado en Tiempo Real</span>
+                    <div class="p-2 bg-surface-container-lowest rounded-lg border border-surface-container-highest">
+                        <span class="block text-[10px] font-bold uppercase text-tertiary">Estado Actual</span>
                         <span class="font-bold text-on-surface mt-0.5 block" id="modal-pc-estado">Disponible</span>
                     </div>
-                    <div class="p-2.5 bg-surface-container-lowest rounded-lg border border-surface-container-highest">
+                    <div class="p-2 bg-surface-container-lowest rounded-lg border border-surface-container-highest">
                         <span class="block text-[10px] font-bold uppercase text-tertiary">Dirección IPv4 LAN</span>
                         <span class="font-mono font-bold text-primary mt-0.5 block" id="modal-pc-ip"></span>
                     </div>
-                    <div class="col-span-2 p-2.5 bg-surface-container-lowest rounded-lg border border-surface-container-highest flex items-center gap-2">
+                    <div class="col-span-2 p-2 bg-surface-container-lowest rounded-lg border border-surface-container-highest flex items-center gap-2">
                         <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         <span class="text-on-surface font-medium truncate" id="modal-pc-detalle"></span>
                     </div>
@@ -348,40 +354,47 @@
 
             {{-- Especificaciones detalladas de Hardware --}}
             <div class="rounded-xl border border-surface-container-highest bg-surface-container-low overflow-hidden">
-                <div class="px-4 py-2.5 bg-surface-container border-b border-surface-container-highest flex items-center justify-between">
-                    <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface">
-                        <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
+                <div class="px-3.5 py-2 bg-surface-container border-b border-surface-container-highest flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-on-surface">
+                        <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
                         Especificaciones de Hardware
                     </span>
-                    <span class="text-[11px] font-mono font-bold text-primary" id="modal-pc-sala"></span>
+                    <span class="text-[10.5px] font-mono font-bold text-primary" id="modal-pc-sala"></span>
                 </div>
-                <div class="p-3.5 grid grid-cols-1 sm:grid-cols-2 gap-2.5 text-xs" id="modal-pc-hw-grid"></div>
+                <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" id="modal-pc-hw-grid"></div>
             </div>
 
             {{-- Software instalado en este equipo con versiones --}}
             <div class="rounded-xl border border-surface-container-highest bg-surface-container-low overflow-hidden">
-                <div class="px-4 py-2.5 bg-surface-container border-b border-surface-container-highest flex items-center justify-between">
-                    <span class="flex items-center gap-2 text-xs font-bold uppercase tracking-wider text-on-surface">
-                        <svg class="w-4 h-4 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-                        Software Instalado en Esta Estación
+                <div class="px-3.5 py-2 bg-surface-container border-b border-surface-container-highest flex items-center justify-between">
+                    <span class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-on-surface">
+                        <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
+                        Software Instalado
                     </span>
-                    <span class="text-[11px] font-mono text-tertiary" id="modal-pc-sw-count"></span>
+                    <span class="text-[10.5px] font-mono text-tertiary" id="modal-pc-sw-count"></span>
                 </div>
-                <div class="p-3.5 flex flex-wrap gap-1.5" id="modal-pc-software"></div>
+                <div class="p-3 flex flex-wrap gap-1.5" id="modal-pc-software"></div>
             </div>
 
             <div id="modal-pc-feedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
 
-            {{-- Consola rápida de Cambio de Estado / Reparación de Avería (exclusivo Admin y Encargado) --}}
+            {{-- Consola rápida de Cambio de Estado / Reparación de Avería y Liberación Anticipada (exclusivo Admin y Encargado) --}}
             @if($isStaff)
             <form method="POST" action="{{ route('panel.pc-estado') }}" id="form-staff-pc-estado" class="p-3.5 rounded-xl bg-surface-container-low border border-primary/40 space-y-2.5">
                 @csrf
                 <input type="hidden" name="estacion_id" id="staff-pc-id" value="">
-                <div class="flex items-center justify-between">
+                <div class="flex flex-wrap items-center justify-between gap-2">
                     <span class="text-[11px] font-extrabold uppercase tracking-wider text-primary flex items-center gap-1.5">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                        Control Técnico ({{ strtoupper($userRoleSlug) }}) · Cambiar Estado / Reparar Avería
+                        Control Técnico ({{ strtoupper($userRoleSlug) }}) · Cambiar Estado / Liberar PC
                     </span>
+                    <button type="button"
+                            id="btn-staff-liberar-pc"
+                            onclick="window.liberarPcAnticipada && window.liberarPcAnticipada(document.getElementById('staff-pc-id').value, this)"
+                            class="px-3 py-1.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#047857] text-[#047857] hover:text-white text-[11px] font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer">
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span>Liberar PC</span>
+                    </button>
                 </div>
                 <div class="grid grid-cols-1 sm:grid-cols-3 gap-2">
                     <select name="estado" id="staff-pc-select-estado" class="h-9 px-2.5 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-bold text-on-surface">
@@ -436,7 +449,7 @@
             @csrf
             <input type="hidden" name="estacion_id" id="reserva-estacion-id" value="">
             <div>
-                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Identificador / Matrícula MetalNet</label>
+                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Identificador / Matrícula</label>
                 <input type="text" id="reserva-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="Ej. MN-ALU-2026" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
             </div>
             <div>
@@ -479,7 +492,7 @@
         </div>
         <div class="mt-4 space-y-4 text-xs text-on-surface-variant">
             <p class="leading-relaxed">
-                Para apartar estaciones de cómputo, reservar laboratorios o solicitar instalación de software, inicia sesión con tu cuenta institucional de <strong class="text-on-surface">MetalNet</strong>.
+                Para apartar estaciones de cómputo, reservar laboratorios o solicitar instalación de software, inicia sesión con tu cuenta institucional de <strong class="text-on-surface">Gestión de Laboratorios</strong>.
             </p>
             <div class="flex items-center justify-end gap-2 pt-2">
                 <button type="button" data-close-modal class="px-4 py-2 bg-surface-container hover:bg-surface-container-high rounded-lg text-xs font-semibold text-on-surface">Cerrar</button>
@@ -548,7 +561,7 @@
                 </div>
                 <div>
                     <h4 class="text-base font-extrabold text-on-surface" id="solicitud-sw-titulo">Solicitar Software / Recurso al Administrador</h4>
-                    <span class="text-[11px] text-on-surface-variant block">El ticket se enviará en tiempo real a la consola del Administrador MetalNet</span>
+                    <span class="text-[11px] text-on-surface-variant block">El ticket se enviará en tiempo real a la consola del Administrador de Gestión de Laboratorios</span>
                 </div>
             </div>
             <button type="button" data-close-modal aria-label="Cerrar" class="text-tertiary hover:text-on-surface">
@@ -556,7 +569,7 @@
             </button>
         </div>
 
-        <form method="POST" action="{{ route('panel.solicitar-recurso') }}" class="mt-4 space-y-3.5">
+        <form id="form-solicitar-software" method="POST" action="{{ route('panel.solicitar-recurso') }}" class="mt-4 space-y-3.5">
             @csrf
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
@@ -634,26 +647,165 @@
 <div id="bm-tooltip" role="tooltip"></div>
 <div id="bm-toasts" aria-live="polite"></div>
 
+{{-- Panel Deslizable (Drawer) de Detalles de Clase, Horario, Software y Cañón --}}
+<div id="mn-class-drawer" class="fixed inset-0 z-[85] hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-class-title">
+    <div class="absolute inset-0 bg-[#0C3B32]/40 backdrop-blur-xs transition-opacity" onclick="window.MetalNetUI.closeClassDrawer()"></div>
+    <aside class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-[#DCEAE5] shadow-2xl flex flex-col justify-between overflow-y-auto p-6 sm:p-7 bm-reveal">
+        <div class="space-y-5">
+            <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
+                <div>
+                    <div class="flex flex-wrap items-center gap-2 mb-1.5">
+                        <span id="drw-lab-badge" class="px-2.5 py-0.5 rounded-lg font-mono text-xs font-extrabold bg-[#0D4A3E] text-white">L-01</span>
+                        <span id="drw-type-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]">Clase Fija</span>
+                    </div>
+                    <h3 id="drawer-class-title" class="text-lg font-black text-[#0C3B32] leading-snug">Conmutación y Redes LAN</h3>
+                    <p id="drw-lab-name" class="text-xs font-semibold text-[#526E68] mt-0.5">LAB 1 (L-01) · Redes Cisco y Telecomunicaciones</p>
+                </div>
+                <button type="button" onclick="window.MetalNetUI.closeClassDrawer()" class="w-9 h-9 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#526E68] hover:text-[#0C3B32] flex items-center justify-center cursor-pointer shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+                </button>
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Docente Responsable</span>
+                    <span id="drw-docente" class="font-extrabold text-[#0C3B32] mt-1 block">Dr. Fernando Morales</span>
+                </div>
+                <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Día y Horario</span>
+                    <span id="drw-horario" class="font-mono font-extrabold text-[#0D4A3E] mt-1 block">Lunes · 07:00 - 09:00</span>
+                </div>
+                <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Grupo / Modalidad</span>
+                    <span id="drw-grupo" class="font-mono font-bold text-[#0C3B32] mt-1 block">MN-RED-401</span>
+                </div>
+                <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Estado del Cañón</span>
+                    <span id="drw-canon" class="font-extrabold text-[#047857] mt-1 block">Cañón 4K Activo</span>
+                </div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Software Instalado en Laboratorio</span>
+                <div id="drw-software" class="flex flex-wrap gap-1.5"></div>
+            </div>
+
+            <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Especificaciones de Hardware (20 Estaciones)</span>
+                <div id="drw-hardware" class="flex flex-wrap gap-1.5"></div>
+            </div>
+        </div>
+
+        <div class="pt-4 mt-6 border-t border-[#DCEAE5] flex items-center justify-between gap-2.5">
+            <button type="button" id="drw-btn-inspect" class="flex-1 py-2.5 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold cursor-pointer transition inline-flex items-center justify-center gap-2">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
+                <span>Ver Estado de las 20 PCs</span>
+            </button>
+            <button type="button" onclick="window.MetalNetUI.closeClassDrawer()" class="py-2.5 px-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-bold cursor-pointer transition">
+                Cerrar
+            </button>
+        </div>
+    </aside>
+</div>
+
+{{-- Modal Compacto y Centrado: Ficha Técnica del Proyector / Cañón 3D --}}
+<div id="projector-detail-modal" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title" hidden>
+    <div class="bm-modal__backdrop" data-close-modal></div>
+    <div class="bm-modal__panel sm:max-w-md overflow-hidden">
+        <div class="px-6 pt-5 pb-4 border-b border-[#DCEAE5] bg-[#F8FBFA] flex items-start justify-between gap-3">
+            <div class="flex items-center gap-3 min-w-0">
+                <div id="proj-modal-icon-box" class="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M2 8a2 2 0 0 1 2-2h12a2 2 0 0 1 2 2v8a2 2 0 0 1-2 2H4a2 2 0 0 1-2-2V8z"/><path d="m18 10 4-2v8l-4-2"/><circle cx="8" cy="12" r="2"/></svg>
+                </div>
+                <div class="min-w-0">
+                    <div class="flex items-center gap-2">
+                        <span id="proj-modal-lab-badge" class="px-2 py-0.5 rounded-md font-mono text-[11px] font-extrabold bg-[#0D4A3E] text-white">LAB 1 · L-01</span>
+                        <span id="proj-modal-status-badge" class="px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">Activo</span>
+                    </div>
+                    <h3 id="proj-modal-title" class="text-base font-black text-[#0C3B32] truncate mt-1">Proyector / Cañón Multimedia</h3>
+                </div>
+            </div>
+            <button type="button" data-close-modal aria-label="Cerrar" class="w-8 h-8 rounded-lg bg-white hover:bg-[#EFF7F4] border border-[#DCEAE5] text-[#526E68] hover:text-[#0C3B32] flex items-center justify-center transition-colors cursor-pointer shrink-0">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
+            </button>
+        </div>
+
+        <div class="p-6 space-y-4">
+            <div class="grid grid-cols-2 gap-3 text-xs">
+                <div class="p-3 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Modelo / Lente</span>
+                    <span id="proj-modal-model" class="font-extrabold text-[#0C3B32] block mt-0.5">Epson PowerLite L530U</span>
+                </div>
+                <div class="p-3 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Resolución / Brillo</span>
+                    <span id="proj-modal-res" class="font-extrabold text-[#0C3B32] block mt-0.5">4K WUXGA · 5,200 lm</span>
+                </div>
+                <div class="p-3 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Horas de Uso</span>
+                    <span id="proj-modal-hours" class="font-mono font-extrabold text-[#0D4A3E] block mt-0.5">1,240 h / 20,000 h</span>
+                </div>
+                <div class="p-3 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5]">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Conectividad</span>
+                    <span id="proj-modal-conn" class="font-extrabold text-[#0C3B32] block mt-0.5">HDMI 2.0 · HDBaseT · Red</span>
+                </div>
+            </div>
+
+            <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] flex items-center justify-between gap-3 text-xs">
+                <div>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Reportes e Incidencias</span>
+                    <span id="proj-modal-reports" class="font-bold text-[#0C3B32] block mt-0.5">0 reportes activos · Calibración óptica al día</span>
+                </div>
+                <span id="proj-modal-lamp-pill" class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] shrink-0">
+                    Láser 94%
+                </span>
+            </div>
+
+            <div class="pt-2 flex items-center justify-between gap-2.5">
+                <button type="button" id="proj-modal-btn-report" class="flex-1 py-2.5 px-4 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] hover:bg-[#FFE4E6] text-[#BE123C] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span>Reportar Falla de Cañón</span>
+                </button>
+                <button type="button" data-close-modal class="py-2.5 px-5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold cursor-pointer transition">
+                    Cerrar
+                </button>
+            </div>
+        </div>
+    </div>
+</div>
+
 <script>
-    window.BM_DATA = {
-        loggedIn: @json(Auth::check()),
-        userRole: @json($userRoleSlug),
-        userMatricula: @json(Auth::user()->matricula ?? Auth::user()->email ?? null),
-        labs: @json($bmLabsJs ?? []),
-        software: @json($bmSoftwareJs ?? []),
-        assets: {
-            pcLibre: @json(asset('images/equipos/pc-libre.svg')),
-            pcOcupada: @json(asset('images/equipos/pc-ocupada.svg')),
-            pcNoDisponible: @json(asset('images/equipos/pc-no-disponible.svg')),
-        },
-        urls: {
-            login: @json(url('/login')),
-            averia: @json(url('/reportar-averia')),
-            software: @json(url('/software')),
-            salas: @json(url('/salas')),
-            horarios: @json(url('/horarios')),
-        }
-    };
+    (function () {
+        const prevBm = window.BM_DATA || {};
+        const srvFijos = @json($bmHorariosFijosJs ?? null);
+        const srvEv = @json($bmReservasEventualesJs ?? null);
+        window.BM_DATA = Object.assign(prevBm, {
+            loggedIn: @json(Auth::check()),
+            userId: @json(Auth::id()),
+            userName: @json(Auth::user()->name ?? null),
+            userRole: @json($userRoleSlug),
+            userMatricula: @json(Auth::user()->matricula ?? Auth::user()->email ?? null),
+            labs: @json($bmLabsJs ?? []),
+            software: @json($bmSoftwareJs ?? []),
+            horariosFijos: Array.isArray(srvFijos) ? srvFijos : (Array.isArray(prevBm.horariosFijos) ? prevBm.horariosFijos : []),
+            reservasEventuales: Array.isArray(srvEv) ? srvEv : (Array.isArray(prevBm.reservasEventuales) ? prevBm.reservasEventuales : []),
+            bloquesHora: @json($bmBloquesHoraJs ?? []),
+            diasEscolares: @json($bmDiasEscolaresJs ?? []),
+            assets: {
+                pcLibre: @json(asset('images/equipos/pc-libre.svg')),
+                pcOcupada: @json(asset('images/equipos/pc-ocupada.svg')),
+                pcNoDisponible: @json(asset('images/equipos/pc-no-disponible.svg')),
+            },
+            urls: {
+                login: @json(url('/login')),
+                averia: @json(url('/reportar-averia')),
+                software: @json(url('/software')),
+                salas: @json(url('/salas')),
+                horarios: @json(url('/horarios')),
+                pcDetalle: @json(url('/api/pc-detalle')),
+                proyectorDetalle: @json(url('/api/proyector-detalle')),
+            }
+        });
+    })();
 
     window.MetalNetUI = (function () {
         const stack = [];
@@ -703,15 +855,39 @@
             document.dispatchEvent(new CustomEvent('bm:tab', { detail: { group, key } }));
         }
 
-        function toast(html, tone = 'ok', ms = 4200) {
+        function toast(html, tone = 'ok', ms = 3600) {
             const wrap = document.getElementById('bm-toasts');
             if (!wrap) return;
+            while (wrap.children.length >= 3) {
+                wrap.firstElementChild.remove();
+            }
             const t = document.createElement('div');
             t.className = 'bm-toast bm-toast--' + tone;
-            t.innerHTML = '<span>' + html + '</span>';
+            let iconSvg = '<svg class="w-4 h-4 shrink-0 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
+            if (tone === 'error') {
+                iconSvg = '<svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
+            } else if (tone === 'info' || tone === 'warning') {
+                iconSvg = '<svg class="w-4 h-4 shrink-0 text-[#D97706]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>';
+            }
+            t.innerHTML =
+                '<div class="flex items-center gap-2.5 min-w-0">' +
+                    iconSvg +
+                    '<span class="leading-snug">' + html + '</span>' +
+                '</div>' +
+                '<button type="button" aria-label="Cerrar notificación" class="w-5 h-5 rounded-md flex items-center justify-center opacity-70 hover:opacity-100 cursor-pointer shrink-0">' +
+                    '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
+                '</button>';
+            t.querySelector('button').onclick = () => t.remove();
             wrap.appendChild(t);
-            setTimeout(() => { t.style.transition = 'opacity .25s'; t.style.opacity = '0'; setTimeout(() => t.remove(), 260); }, ms);
+            setTimeout(() => {
+                if (!t.isConnected) return;
+                t.style.transition = 'opacity .22s, transform .22s';
+                t.style.opacity = '0';
+                t.style.transform = 'translateY(6px)';
+                setTimeout(() => t.remove(), 230);
+            }, ms);
         }
+        window.alert = (msg) => toast(String(msg || ''), 'info');
 
         function abrirSolicitudSoftware(nombreSw = '', tipo = 'Software', sala = 'L-01') {
             if (!window.BM_DATA.loggedIn) {
@@ -765,7 +941,73 @@
             }
         });
 
-        return { openModal, closeModal, closeTop, toggle, activateTab, toast, abrirSolicitudSoftware };
+        function openClassDrawer(info) {
+            const drw = document.getElementById('mn-class-drawer');
+            if (!drw || !info) return;
+            const labs = window.BM_DATA.labs || [];
+            const lab = labs.find(l => String(l.id) === String(info.laboratorio_id) || l.codigo === info.lab_codigo) || labs[0] || {};
+            const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+            const cleanDoc = s => String(s ?? '').replace(/^[¿?\uFFFD\s·•\-]+/g, '').replace(/¿+/g, '').trim() || 'Docente Titular';
+
+            const labBadge = document.getElementById('drw-lab-badge');
+            const typeBadge = document.getElementById('drw-type-badge');
+            const titleEl = document.getElementById('drawer-class-title');
+            const labNameEl = document.getElementById('drw-lab-name');
+            const docenteEl = document.getElementById('drw-docente');
+            const horarioEl = document.getElementById('drw-horario');
+            const grupoEl = document.getElementById('drw-grupo');
+            const canonEl = document.getElementById('drw-canon');
+            const swEl = document.getElementById('drw-software');
+            const hwEl = document.getElementById('drw-hardware');
+            const btnInspect = document.getElementById('drw-btn-inspect');
+
+            if (labBadge) labBadge.textContent = lab.codigo || info.lab_codigo || 'L-01';
+            if (typeBadge) {
+                const isEventual = info.tipo === 'eventual' || info.es_eventual;
+                typeBadge.textContent = isEventual ? (info.modalidad || 'Reserva Eventual') : 'CLASE FIJA';
+                typeBadge.className = isEventual
+                    ? 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold border border-[#BAE6FD] bg-[#F0F9FF] text-[#0284C7]'
+                    : 'px-2.5 py-0.5 rounded-lg text-xs font-extrabold border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]';
+            }
+            if (titleEl) titleEl.textContent = info.materia || 'Sesión Académica';
+            if (labNameEl) labNameEl.textContent = (lab.nombre || info.lab_codigo || 'Laboratorio') + ' · ' + (lab.ubicacion || 'Campus TI');
+            if (docenteEl) docenteEl.textContent = cleanDoc(info.docente_nombre || lab.docente || 'Docente Titular');
+            if (horarioEl) horarioEl.textContent = (info.dia_nombre || info.fecha_label || 'Lunes') + ' · ' + (info.rango || (info.hora_inicio + ' - ' + info.hora_fin));
+            if (grupoEl) grupoEl.textContent = 'Grupo ' + (info.grupo || 'MN-TI-801') + ' · ' + (info.modalidad || 'Clase');
+            if (canonEl) {
+                canonEl.textContent = lab.canon ? (lab.canon_estado || 'Cañón 4K Activo') : 'Sin Cañón Fijo';
+                canonEl.className = 'font-extrabold mt-1 block ' + (lab.canon ? 'text-[#047857]' : 'text-[#526E68]');
+            }
+            if (swEl) {
+                const swArr = Array.isArray(lab.software_lista)
+                    ? lab.software_lista
+                    : (Array.isArray(lab.software) ? lab.software : String(lab.software || '').split(',').map(s => s.trim()).filter(Boolean));
+                swEl.innerHTML = swArr.map(s => '<span class="bm-sw-chip">' + esc(s) + '</span>').join('');
+            }
+            if (hwEl) {
+                const hwArr = Array.isArray(lab.hardware_lista)
+                    ? lab.hardware_lista
+                    : (Array.isArray(lab.hardware) ? lab.hardware : String(lab.hardware || '').split(',').map(s => s.trim()).filter(Boolean));
+                hwEl.innerHTML = hwArr.map(h => '<span class="bm-sw-chip">' + esc(h) + '</span>').join('');
+            }
+            if (btnInspect) {
+                btnInspect.onclick = () => {
+                    closeClassDrawer();
+                    if (window.MetalNetPC && window.MetalNetPC.abrirMapa) {
+                        window.MetalNetPC.abrirMapa(lab.id || info.laboratorio_id || 1);
+                    }
+                };
+            }
+
+            drw.classList.remove('hidden');
+        }
+
+        function closeClassDrawer() {
+            const drw = document.getElementById('mn-class-drawer');
+            if (drw) drw.classList.add('hidden');
+        }
+
+        return { openModal, closeModal, closeTop, toggle, activateTab, toast, abrirSolicitudSoftware, openClassDrawer, closeClassDrawer };
     })();
 
     function toggleElement(elementId, iconId = null) {
@@ -778,11 +1020,14 @@
     window.MetalNetPC = (function () {
         const LABS = window.BM_DATA.labs || [];
         const PCS = {};
-        LABS.forEach(l => l.pcs.forEach(p => {
+        LABS.forEach(l => (l.pcs || []).forEach(p => {
             p.lab = l;
             p.original = p.estado;
-            p.hw = p.hw || l.hw_detallado || l.specs_detalladas;
-            p.sw_versiones = p.sw_versiones || l.software;
+            const pcNumInt = parseInt(p.numero, 10) || 1;
+            p.ip = p.ip || ('10.24.' + l.id + '0.' + (100 + pcNumInt));
+            p.detalle = p.detalle || (p.estado === 'disponible'
+                ? 'Disponible para reserva inmediata'
+                : (p.estado === 'mantenimiento' ? 'No disponible temporalmente · En diagnóstico técnico' : 'En sesión activa'));
             PCS[p.id] = p;
         }));
 
@@ -792,12 +1037,12 @@
             mantenimiento: 'No disponible',
             reservado: 'Ocupado (Apartado)',
         };
-        /* 3 ÚNICOS COLORES SEMÁNTICOS: VERDE / AMARILLO / ROJO */
+        /* 3 COLORES SEMÁNTICOS PASTEL: VERDE MENTA / ÁMBAR / ROSA-ROJO */
         const BADGE = {
-            disponible: 'bg-[#dcfce7] text-[#16512c] border border-[#86efac]',
-            ocupado: 'bg-[#fef3c7] text-[#854d0e] border border-[#eab308]',
-            mantenimiento: 'bg-[#fee2e2] text-[#991b1b] border border-[#f87171]',
-            reservado: 'bg-[#fef3c7] text-[#854d0e] border border-dashed border-[#d97706]',
+            disponible: 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]',
+            ocupado: 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]',
+            mantenimiento: 'bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]',
+            reservado: 'bg-[#FFFBEB] text-[#B45309] border border-dashed border-[#F59E0B]',
         };
         let actual = null;
         let hideTimer = null, showTimer = null;
@@ -869,7 +1114,74 @@
             if (inmediato) go(); else hideTimer = setTimeout(go, 180);
         }
 
-        function abrirFicha(id) {
+        const pcDetailCache = new Map();
+        const proyectorDetailCache = new Map();
+
+        async function fetchPcDetalle(pcId) {
+            if (pcDetailCache.has(pcId)) {
+                return pcDetailCache.get(pcId);
+            }
+            const res = await fetch('/api/pc-detalle/' + encodeURIComponent(pcId), {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            if (data && data.success && data.pc) {
+                pcDetailCache.set(pcId, data);
+                if (PCS[pcId]) {
+                    PCS[pcId].hw = data.pc.hw || {};
+                    PCS[pcId].sw_versiones = data.pc.software || [];
+                    PCS[pcId].inventario = data.pc.inventario || PCS[pcId].inventario;
+                    PCS[pcId].ip = data.pc.ip || PCS[pcId].ip;
+                    PCS[pcId].detalle = data.pc.detalle || PCS[pcId].detalle;
+                }
+            }
+            return data;
+        }
+
+        async function fetchProyectorDetalle(labId) {
+            const key = String(labId);
+            if (proyectorDetailCache.has(key)) {
+                return proyectorDetailCache.get(key);
+            }
+            const res = await fetch('/api/proyector-detalle/' + encodeURIComponent(key), {
+                method: 'GET',
+                credentials: 'same-origin',
+                headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+            });
+            const data = await res.json();
+            if (data && data.success && data.proyector) {
+                proyectorDetailCache.set(key, data.proyector);
+                return data.proyector;
+            }
+            return null;
+        }
+
+        function renderPcHwSwInModal(p) {
+            const hw = p.hw || (p.lab && p.lab.hw_detallado) || {};
+            const labHw = (p.lab && p.lab.hardware) || [];
+            const hwItems = [
+                ['Procesador (CPU)', hw.cpu || labHw[0] || 'Workstation CPU'],
+                ['Memoria RAM', hw.ram || labHw[1] || '32 GB DDR5'],
+                ['Gráficos (GPU)', hw.gpu || 'Integrada / Dedicada'],
+                ['Almacenamiento SSD/NVMe', hw.almacenamiento || labHw[2] || '1 TB NVMe PCIe 4.0'],
+                ['Monitor', hw.monitor || labHw[3] || 'Monitor 27" IPS'],
+                ['Periféricos y Red', (hw.perifericos || 'Teclado y Mouse óptico') + ' · ' + (hw.os || 'Dual Boot')],
+            ];
+            $('modal-pc-hw-grid').innerHTML = hwItems.map(([k, v]) => (
+                '<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-highest">' +
+                    '<span class="block text-[10px] font-bold uppercase text-tertiary">' + esc(k) + '</span>' +
+                    '<span class="font-semibold text-on-surface mt-0.5 block">' + esc(v) + '</span>' +
+                '</div>'
+            )).join('');
+
+            const swList = (p.sw_versiones && p.sw_versiones.length) ? p.sw_versiones : ((p.lab && p.lab.software) || []);
+            $('modal-pc-software').innerHTML = swList.map(s => '<span class="bm-sw-chip">' + esc(s) + '</span>').join('');
+            $('modal-pc-sw-count').textContent = swList.length + ' aplicaciones activas';
+        }
+
+        async function abrirFicha(id) {
             const p = PCS[id] || actual; if (!p) return;
             actual = p;
             ocultarPopover(true);
@@ -889,26 +1201,6 @@
             badge.textContent = LABEL[p.estado] || 'Disponible';
             badge.className = 'px-2.5 py-0.5 rounded-md text-xs font-bold ' + (BADGE[p.estado] || BADGE.disponible);
 
-            const hw = p.hw || p.lab.hw_detallado || {};
-            const hwItems = [
-                ['Procesador (CPU)', hw.cpu || p.lab.hardware[0] || 'Workstation CPU'],
-                ['Memoria RAM', hw.ram || p.lab.hardware[1] || '32 GB DDR5'],
-                ['Gráficos (GPU)', hw.gpu || 'Integrada / Dedicada'],
-                ['Almacenamiento SSD/NVMe', hw.almacenamiento || p.lab.hardware[2] || '1 TB NVMe PCIe 4.0'],
-                ['Monitor', hw.monitor || p.lab.hardware[3] || 'Monitor 27" IPS'],
-                ['Periféricos y Red', (hw.perifericos || 'Teclado y Mouse óptico') + ' · ' + (hw.os || 'Dual Boot')],
-            ];
-            $('modal-pc-hw-grid').innerHTML = hwItems.map(([k, v]) => (
-                '<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-highest">' +
-                    '<span class="block text-[10px] font-bold uppercase text-tertiary">' + esc(k) + '</span>' +
-                    '<span class="font-semibold text-on-surface mt-0.5 block">' + esc(v) + '</span>' +
-                '</div>'
-            )).join('');
-
-            const swList = (p.sw_versiones && p.sw_versiones.length) ? p.sw_versiones : (p.lab.software || []);
-            $('modal-pc-software').innerHTML = swList.map(s => '<span class="bm-sw-chip">' + esc(s) + '</span>').join('');
-            $('modal-pc-sw-count').textContent = swList.length + ' aplicaciones activas';
-
             const staffIdInput = $('staff-pc-id');
             const staffSelect = $('staff-pc-select-estado');
             if (staffIdInput) staffIdInput.value = p.id;
@@ -919,6 +1211,27 @@
             $('btn-reservar-label').textContent = p.estado === 'disponible' ? 'Apartar esta computadora' : (p.estado === 'ocupado' ? 'Estación ocupada' : 'Estación no disponible');
 
             MetalNetUI.openModal('pc-detail-modal');
+
+            if (p.hw && p.sw_versiones && p.sw_versiones.length) {
+                renderPcHwSwInModal(p);
+                return;
+            }
+
+            $('modal-pc-hw-grid').innerHTML = '<div class="col-span-2 p-3 rounded-lg bg-surface-container-lowest border border-surface-container-highest text-xs font-semibold text-on-surface-variant">Cargando especificaciones de hardware y software...</div>';
+            $('modal-pc-software').innerHTML = '';
+
+            try {
+                await fetchPcDetalle(p.id);
+                if (actual && actual.id === p.id) {
+                    $('modal-pc-ip').textContent = p.ip;
+                    $('modal-pc-sala').textContent = 'Inventario: ' + (p.inventario || ('MN-INV-' + p.id));
+                    if ($('modal-pc-inv')) $('modal-pc-inv').textContent = p.inventario || ('MN-INV-' + p.id);
+                    $('modal-pc-detalle').textContent = p.detalle;
+                }
+            } catch (e) {}
+            if (actual && actual.id === p.id) {
+                renderPcHwSwInModal(p);
+            }
         }
 
         function abrirReserva() {
@@ -981,7 +1294,7 @@
                             '<div class="min-w-0">' +
                                 '<div class="flex flex-wrap items-center gap-2">' +
                                     '<h3 class="text-base font-bold text-on-surface truncate">' + esc(l.nombre) + '</h3>' +
-                                    '<span class="px-2.5 py-0.5 text-[11px] rounded-md font-bold ' + esc(l.badge_color || 'bg-[#FEF3C7] text-[#854D0E] border border-[#EAB308]/60') + '">' + esc(l.badge) + '</span>' +
+                                    '<span class="px-2.5 py-0.5 text-[11px] rounded-md font-bold ' + esc(l.badge_color || 'bg-[#FFFBEB] text-[#B45309] border border-[#EAB308]/60') + '">' + esc(l.badge) + '</span>' +
                                     '<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-mono text-[11px] font-bold border border-surface-container-highest">Subred ' + esc(l.red || ('192.168.' + l.id + '0.0/24')) + '</span>' +
                                 '</div>' +
                                 '<div class="text-xs text-on-surface-variant flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">' +
@@ -1122,6 +1435,11 @@
             window.dispatchEvent(new CustomEvent('metalnet:pc-updated', { detail: { pcId, estado: nuevoEstado } }));
         }
 
+        function getCsrfToken(formData = null) {
+            return document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') ||
+                (formData && formData.get('_token')) || '';
+        }
+
         // Interceptar form-staff-pc-estado con AJAX reactivo y toast
         const staffForm = $('form-staff-pc-estado');
         if (staffForm) {
@@ -1134,18 +1452,22 @@
                     const res = await fetch(this.action, {
                         method: 'POST',
                         body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                        headers: {
+                            'X-CSRF-TOKEN': getCsrfToken(formData),
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
                     });
                     const data = await res.json();
-                    if (data.success) {
-                        actualizarVisualPc(pcId, nuevoEstado);
-                        MetalNetUI.toast(data.message || 'Estado de estación actualizado correctamente.', 'ok');
+                    if (data && data.success) {
+                        actualizarVisualPc(data.estacion_id || pcId, data.estado || nuevoEstado);
                         MetalNetUI.closeModal('pc-detail-modal');
+                        MetalNetUI.toast(data.message || 'Estado de estación actualizado correctamente.', 'ok');
                     } else {
-                        MetalNetUI.toast(data.message || 'Error al actualizar estación.', 'error');
+                        MetalNetUI.toast((data && data.message) || 'Error al actualizar estación.', 'error');
                     }
                 } catch (err) {
-                    this.submit();
+                    MetalNetUI.toast('No fue posible actualizar el estado de la estación.', 'error');
                 }
             });
         }
@@ -1164,19 +1486,23 @@
                     const res = await fetch(this.action, {
                         method: 'POST',
                         body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                        headers: {
+                            'X-CSRF-TOKEN': getCsrfToken(formData),
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
                     });
                     const data = await res.json();
-                    if (data.success) {
+                    if (data && data.success) {
                         actualizarVisualPc(pcIdTarget, 'mantenimiento');
-                        MetalNetUI.toast(data.message || 'Reporte de falla enviado exitosamente. El equipo de soporte atenderá la incidencia a la brevedad.', 'ok');
                         MetalNetUI.closeModal('modal-incidencia-rapida');
                         MetalNetUI.closeModal('pc-detail-modal');
+                        MetalNetUI.toast(data.message || 'Reporte de falla enviado exitosamente.', 'ok');
                     } else {
-                        MetalNetUI.toast(data.message || 'Error al enviar reporte de falla.', 'error');
+                        MetalNetUI.toast((data && data.message) || 'Error al enviar reporte de falla.', 'error');
                     }
                 } catch (err) {
-                    this.submit();
+                    MetalNetUI.toast('No fue posible registrar el reporte de falla.', 'error');
                 }
             });
         }
@@ -1192,24 +1518,242 @@
                     const res = await fetch(this.action, {
                         method: 'POST',
                         body: formData,
-                        headers: { 'X-Requested-With': 'XMLHttpRequest', 'Accept': 'application/json' }
+                        headers: {
+                            'X-CSRF-TOKEN': getCsrfToken(formData),
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
                     });
                     const data = await res.json();
-                    if (data.success) {
-                        actualizarVisualPc(pcId, 'ocupado');
-                        MetalNetUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
+                    if (data && data.success) {
+                        actualizarVisualPc(data.estacion_id || pcId, 'ocupado');
                         MetalNetUI.closeModal('modal-reserva-rapida');
                         MetalNetUI.closeModal('pc-detail-modal');
+                        MetalNetUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
                     } else {
-                        MetalNetUI.toast(data.message || 'No fue posible apartar la estación.', 'error');
+                        MetalNetUI.toast((data && data.message) || 'No fue posible apartar la estación.', 'error');
                     }
                 } catch (err) {
-                    this.submit();
+                    MetalNetUI.toast('No fue posible procesar la reserva de la estación.', 'error');
                 }
             });
         }
 
-        return { abrirFicha, abrirMapa, filtrar, LABS, PCS, LABEL, actualizarVisualPc };
+        // Interceptar form-solicitar-software con AJAX reactivo y toast
+        const solSwForm = $('form-solicitar-software');
+        if (solSwForm) {
+            solSwForm.addEventListener('submit', async function (e) {
+                e.preventDefault();
+                const formData = new FormData(this);
+                try {
+                    const res = await fetch(this.action, {
+                        method: 'POST',
+                        body: formData,
+                        headers: {
+                            'X-CSRF-TOKEN': getCsrfToken(formData),
+                            'X-Requested-With': 'XMLHttpRequest',
+                            'Accept': 'application/json'
+                        }
+                    });
+                    const data = await res.json();
+                    if (data && data.success) {
+                        this.reset();
+                        MetalNetUI.closeModal('modal-solicitar-software');
+                        MetalNetUI.toast(data.message || 'Solicitud enviada correctamente.', 'ok');
+                    } else {
+                        MetalNetUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
+                    }
+                } catch (err) {
+                    MetalNetUI.toast('Error al enviar la solicitud de recurso.', 'error');
+                }
+            });
+        }
+
+        // Liberación Anticipada de PC (Admin y Encargado) vía POST /estaciones/{id}/liberar
+        window.liberarPcAnticipada = async function (estacionId, btnEl = null) {
+            if (!estacionId) return;
+            const token = getCsrfToken();
+            if (btnEl) btnEl.disabled = true;
+            try {
+                const res = await fetch('/estaciones/' + encodeURIComponent(estacionId) + '/liberar', {
+                    method: 'POST',
+                    headers: {
+                        'X-CSRF-TOKEN': token,
+                        'X-Requested-With': 'XMLHttpRequest',
+                        'Accept': 'application/json',
+                        'Content-Type': 'application/json'
+                    },
+                    body: JSON.stringify({ estacion_id: estacionId })
+                });
+                const data = await res.json();
+                if (res.ok && data && data.success) {
+                    const uiPcId = data.estacion_id || estacionId;
+                    actualizarVisualPc(uiPcId, 'disponible');
+
+                    // Actualizar contadores KPI en vivo (Encargado / Admin / Global)
+                    if (data.totales) {
+                        ['enc-kpi-disp', 'adm-kpi-disp'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if (el && data.totales.disponible !== undefined) el.textContent = data.totales.disponible;
+                        });
+                        ['enc-kpi-ocup', 'adm-kpi-ocup'].forEach(id => {
+                            const el = document.getElementById(id);
+                            if (el && data.totales.ocupado !== undefined) el.textContent = data.totales.ocupado;
+                        });
+                    }
+                    if (data.laboratorio_id && data.libres_lab !== undefined) {
+                        document.querySelectorAll('[data-lab-free-count="' + data.laboratorio_id + '"]').forEach(el => {
+                            el.textContent = data.libres_lab;
+                        });
+                        document.querySelectorAll('[data-lab-busy-count="' + data.laboratorio_id + '"]').forEach(el => {
+                            if (data.ocupadas_lab !== undefined) el.textContent = data.ocupadas_lab;
+                        });
+                    }
+
+                    // Remover o actualizar fila en listas de estaciones ocupadas
+                    ['enc-oc-row-' + uiPcId, 'adm-oc-row-' + uiPcId].forEach(rowId => {
+                        const r = document.getElementById(rowId);
+                        if (r) r.remove();
+                    });
+                    if (btnEl) {
+                        const rowCard = btnEl.closest('[data-occupied-row]');
+                        if (rowCard) rowCard.remove();
+                    }
+
+                    // Actualizar contadores de filas ocupadas mostradas
+                    ['enc-occupied-count-badge', 'adm-occupied-count-badge'].forEach(bId => {
+                        const badge = document.getElementById(bId);
+                        if (badge) {
+                            const listId = bId.startsWith('enc') ? 'enc-occupied-stations-list' : 'adm-occupied-stations-list';
+                            const listEl = document.getElementById(listId);
+                            const remaining = listEl ? listEl.querySelectorAll('[data-occupied-row]').length : 0;
+                            badge.textContent = remaining + ' en uso';
+                        }
+                    });
+
+                    MetalNetUI.closeModal('pc-detail-modal');
+                    MetalNetUI.toast(data.message || ('Estación ' + uiPcId + ' liberada y disponible al instante.'), 'ok');
+                } else {
+                    MetalNetUI.toast((data && data.message) || 'No fue posible liberar la estación.', 'error');
+                }
+            } catch (err) {
+                MetalNetUI.toast('Error de red al intentar liberar la computadora.', 'error');
+            } finally {
+                if (btnEl) btnEl.disabled = false;
+            }
+        };
+
+        function renderGridInto(containerEl, labId) {
+            if (!containerEl || containerEl.dataset.rendered === '1') return;
+            const l = LABS.find(x => String(x.id) === String(labId) || x.codigo === labId);
+            if (!l) return;
+            containerEl.dataset.rendered = '1';
+            const pcsHtml = (l.pcs || []).map(pc => {
+                const imgSrc = getImgForState(pc.estado);
+                const stUi = LABEL[pc.estado] || 'Ocupado';
+                return '<button type="button" class="pc-tile pc-tile--full" data-pc-id="' + esc(pc.id) + '" data-estado="' + esc(pc.estado) + '" aria-label="' + esc(pc.codigo + ' · ' + stUi + ' · ' + l.codigo) + '">' +
+                    '<span class="pc-tile__top"><span class="pc-tile__code">' + esc(pc.codigo) + '</span><span class="pc-tile__led"></span></span>' +
+                    '<img src="' + esc(imgSrc) + '" alt="' + esc(pc.codigo) + '" loading="lazy" decoding="async" class="w-14 h-11 object-contain pointer-events-none select-none pc-tile__img">' +
+                    '<span class="pc-tile__status">' + esc(stUi) + '</span>' +
+                '</button>';
+            }).join('');
+            containerEl.innerHTML = '<div class="pc-grid pc-grid--full" data-lab-grid="' + esc(l.id) + '">' + pcsHtml + '</div>';
+        }
+
+        async function abrirFichaProyector(labIdentifier) {
+            const l = LABS.find(x => String(x.id) === String(labIdentifier) || x.codigo === labIdentifier || x.etiqueta === labIdentifier) || LABS[0];
+            if (!l) return;
+
+            function paintProjectorModal(info) {
+                const hasCanon = Boolean(info.activo);
+                if ($('proj-modal-lab-badge')) {
+                    $('proj-modal-lab-badge').textContent = (info.lab_etiqueta || l.etiqueta || ('LAB ' + l.id)) + ' · ' + (info.lab_codigo || l.codigo || 'L-01');
+                }
+                if ($('proj-modal-title')) {
+                    $('proj-modal-title').textContent = 'Proyector / Cañón · ' + (info.lab_corto || l.corto || l.nombre || l.codigo);
+                }
+
+                const stBadge = $('proj-modal-status-badge');
+                const iconBox = $('proj-modal-icon-box');
+                if (stBadge) {
+                    stBadge.textContent = info.estado_label || (hasCanon ? 'Activo · En línea' : 'Inactivo · Fuera de línea');
+                    stBadge.className = hasCanon
+                        ? 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]'
+                        : 'px-2.5 py-0.5 rounded-full text-[11px] font-extrabold bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]';
+                }
+                if (iconBox) {
+                    iconBox.className = hasCanon
+                        ? 'w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0'
+                        : 'w-11 h-11 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center justify-center shrink-0';
+                }
+
+                if ($('proj-modal-model')) $('proj-modal-model').textContent = info.modelo || 'Cargando modelo...';
+                if ($('proj-modal-res')) $('proj-modal-res').textContent = info.resolucion || 'Consultando...';
+                if ($('proj-modal-hours')) {
+                    $('proj-modal-hours').textContent = info.horas_uso !== undefined
+                        ? (Number(info.horas_uso).toLocaleString('es-MX') + ' h / ' + Number(info.horas_max || 20000).toLocaleString('es-MX') + ' h')
+                        : 'Consultando...';
+                }
+                if ($('proj-modal-conn')) $('proj-modal-conn').textContent = info.conectividad || ('VLAN ' + (l.red || '192.168.10.0/24'));
+                if ($('proj-modal-reports')) $('proj-modal-reports').textContent = info.reportes_texto || 'Consultando reportes en BD...';
+
+                const lampPill = $('proj-modal-lamp-pill');
+                if (lampPill) {
+                    const pct = info.vida_pct ?? (hasCanon ? 92 : 35);
+                    lampPill.textContent = hasCanon ? ('Láser ' + pct + '%') : ('Lámpara ' + pct + '%');
+                    lampPill.className = hasCanon
+                        ? 'px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] shrink-0'
+                        : 'px-2.5 py-1 rounded-lg font-mono text-[11px] font-extrabold bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3] shrink-0';
+                }
+            }
+
+            paintProjectorModal({
+                activo: Boolean(l.canon),
+                lab_etiqueta: l.etiqueta,
+                lab_codigo: l.codigo,
+                lab_corto: l.corto || l.nombre,
+                modelo: 'Consultando ficha...',
+                resolucion: 'Consultando...',
+                conectividad: 'VLAN ' + (l.red || '192.168.10.0/24'),
+                reportes_texto: 'Consultando reportes en base de datos...',
+                vida_pct: l.canon ? 94 : 38
+            });
+
+            const btnReport = $('proj-modal-btn-report');
+            if (btnReport) {
+                btnReport.onclick = () => {
+                    MetalNetUI.closeModal('projector-detail-modal');
+                    if ($('incidencia-pc-nombre')) $('incidencia-pc-nombre').textContent = l.codigo + ' · CAÑÓN-4K';
+                    if ($('inc-sala-input')) $('inc-sala-input').value = l.codigo;
+                    if ($('inc-pc-input')) $('inc-pc-input').value = 'CAÑÓN-01';
+                    MetalNetUI.openModal('modal-incidencia-rapida');
+                };
+            }
+
+            MetalNetUI.openModal('projector-detail-modal');
+
+            try {
+                const projData = await fetchProyectorDetalle(l.id);
+                if (projData) {
+                    paintProjectorModal(projData);
+                }
+            } catch (err) {
+                const hasCanon = Boolean(l.canon);
+                const labNum = parseInt(l.id, 10) || 1;
+                paintProjectorModal({
+                    activo: hasCanon,
+                    modelo: hasCanon ? 'Epson PowerLite L530U Laser' : 'Epson PowerLite U50 WUXGA',
+                    resolucion: hasCanon ? '4K WUXGA (1920×1200) · 5,200 lm' : 'WUXGA (1920×1200) · 4,200 lm',
+                    horas_uso: hasCanon ? (820 + labNum * 115) : (4150 + labNum * 85),
+                    horas_max: hasCanon ? 20000 : 10000,
+                    vida_pct: hasCanon ? Math.max(74, 98 - labNum * 2) : Math.max(18, 42 - labNum * 2),
+                    conectividad: hasCanon ? ('HDMI 2.0 · HDBaseT · VLAN ' + (l.red || '192.168.10.0/24')) : ('HDMI 1.4 · Red en espera (' + l.codigo + ')'),
+                    reportes_texto: hasCanon ? '0 reportes activos · Lente y filtro calibrados' : '1 reporte registrado · En revisión preventiva'
+                });
+            }
+        }
+
+        return { abrirFicha, abrirFichaProyector, abrirMapa, renderGridInto, filtrar, LABS, PCS, LABEL, actualizarVisualPc, fetchPcDetalle, fetchProyectorDetalle };
     })();
 
     // Navegación Instantánea con Prefetch en Memoria (evita recargar Tailwind CDN al cambiar de página)
@@ -1221,6 +1765,8 @@
         function isNavigableLink(a) {
             if (!a || !a.href) return false;
             if (a.target || a.hasAttribute('download') || a.hasAttribute('data-no-instant')) return false;
+            if (a.getAttribute('href') && a.getAttribute('href').startsWith('#')) return false;
+            if (document.querySelector('meta[name="shell-type"][content="private_dashboard"]')) return false;
             try {
                 const u = new URL(a.href, window.location.origin);
                 if (u.origin !== window.location.origin) return false;
@@ -1285,6 +1831,11 @@
                 if (!newMain || !curMain || !doc.getElementById('pc-popover')) {
                     window.location.href = url;
                     return;
+                }
+
+                // Detener y limpiar el motor 3D WebGL antes de cambiar de vista para no consumir CPU/GPU en segundo plano
+                if (window.MetalNet3D && typeof window.MetalNet3D.destroy === 'function') {
+                    window.MetalNet3D.destroy();
                 }
 
                 while (window.MetalNetUI && window.MetalNetUI.closeTop && window.MetalNetUI.closeTop()) {}

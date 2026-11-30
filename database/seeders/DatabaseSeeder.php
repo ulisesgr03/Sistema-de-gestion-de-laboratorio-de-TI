@@ -2,12 +2,15 @@
 
 namespace Database\Seeders;
 
+use App\Models\Bitacora;
 use App\Models\CategoriaEquipo;
 use App\Models\Equipo;
 use App\Models\Estacion;
 use App\Models\Horario;
 use App\Models\Incidencia;
 use App\Models\Laboratorio;
+use App\Models\Licencia;
+use App\Models\Mantenimiento;
 use App\Models\Proceso;
 use App\Models\ReservaLaboratorio;
 use App\Models\Software;
@@ -28,7 +31,7 @@ class DatabaseSeeder extends Seeder
     {
         $this->call(RoleSeeder::class);
 
-        // 1. Crear o actualizar los 3 usuarios semilla oficiales leyendo desde .env con Hash::make(env(...))
+        // 1. Crear o actualizar los 4 usuarios semilla oficiales (Admin, Encargado, Docente, Alumno)
         $adminUser = User::updateOrCreate(
             ['email' => env('ADMIN_EMAIL', 'admin@metalnet.edu')],
             [
@@ -40,7 +43,22 @@ class DatabaseSeeder extends Seeder
                 'telefono' => '55-8000-0001',
             ]
         );
+        $adminUser->roles()->detach();
         $adminUser->assignRole('admin');
+
+        $managerUser = User::updateOrCreate(
+            ['email' => env('LAB_MANAGER_EMAIL', 'encargado@metalnet.edu')],
+            [
+                'name' => 'Ing. Carlos Mendoza · Encargado de Laboratorio',
+                'matricula' => 'MN-ENC-001',
+                'password' => Hash::make(env('LAB_MANAGER_PASSWORD', 'ManagerMN2026!')),
+                'activo' => true,
+                'estado' => 'aprobado',
+                'telefono' => '55-8000-0002',
+            ]
+        );
+        $managerUser->roles()->detach();
+        $managerUser->assignRole('encargado');
 
         $teacherUser = User::updateOrCreate(
             ['email' => env('TEACHER_EMAIL', 'docente@metalnet.edu')],
@@ -53,6 +71,7 @@ class DatabaseSeeder extends Seeder
                 'telefono' => '55-8000-0003',
             ]
         );
+        $teacherUser->roles()->detach();
         $teacherUser->assignRole('docente');
 
         $studentUser = User::updateOrCreate(
@@ -66,6 +85,7 @@ class DatabaseSeeder extends Seeder
                 'telefono' => '55-8000-0004',
             ]
         );
+        $studentUser->roles()->detach();
         $studentUser->assignRole('alumno');
 
         // 2. Poblar los 10 Laboratorios y sus 20 Estaciones por Laboratorio (200 PCs)
@@ -83,21 +103,26 @@ class DatabaseSeeder extends Seeder
                     'nombre' => $labData['nombre'],
                     'ubicacion' => $labData['ubicacion'],
                     'descripcion' => $labData['hardware'] . ' | Software: ' . $labData['software'],
+                    'hardware_especificaciones' => $labData['hardware'],
+                    'software_instalado' => $labData['software'],
                     'capacidad' => 20,
                     'activo' => true,
+                    'canon_activo' => (bool) $labData['canon'],
+                    'canon_estado' => $labData['canon_estado'] ?? ($labData['canon'] ? 'Cañón 4K Activo' : 'Sin Cañón'),
                 ]
             );
 
-            // Horarios base de Lunes (1) a Sábado (6)
+            // Horarios base de operación de Lunes (1) a Sábado (6)
             for ($dia = 1; $dia <= 6; $dia++) {
                 Horario::updateOrCreate(
                     [
                         'laboratorio_id' => $labModel->id,
                         'dia_semana' => $dia,
                         'hora_inicio' => '07:00:00',
+                        'tipo' => 'operacion',
                     ],
                     [
-                        'hora_fin' => '19:00:00',
+                        'hora_fin' => '20:00:00',
                         'activo' => true,
                     ]
                 );
@@ -135,19 +160,38 @@ class DatabaseSeeder extends Seeder
             }
         }
 
-        // 3. Poblar Catálogo de Software Oficial
-        foreach (CatalogoLaboratorios::software() as $swData) {
-            Software::updateOrCreate(
+        // 2.5. Poblar Horarios Fijos de Docentes en la tabla horarios
+        CatalogoLaboratorios::asegurarSemillaHorariosFijos();
+
+        // 3. Poblar Catálogo de Software Oficial y Licencias
+        foreach (CatalogoLaboratorios::softwareBase() as $swData) {
+            $swModel = Software::updateOrCreate(
                 ['nombre' => $swData['nombre']],
                 [
                     'version' => $swData['version'],
                     'fabricante' => $swData['fabricante'],
+                    'categoria' => $swData['categoria'],
+                    'licencia_tipo' => $swData['licencia'],
+                    'laboratorios_asignados' => implode(', ', $swData['labs']),
+                    'estado_version' => $swData['estado_version'],
                     'descripcion' => $swData['descripcion'],
+                ]
+            );
+
+            Licencia::updateOrCreate(
+                ['software_id' => $swModel->id],
+                [
+                    'tipo' => $swData['licencia'],
+                    'clave_licencia' => 'MN-LIC-' . strtoupper(substr(md5($swData['nombre']), 0, 8)),
+                    'cantidad_licencias' => 200,
+                    'fecha_inicio' => '2026-01-01',
+                    'fecha_vencimiento' => '2027-12-31',
+                    'estado' => 'activa',
                 ]
             );
         }
 
-        // 4. Sembrar Solicitudes / Procesos de ejemplo para la bandeja de Admin y paneles de Docente/Alumno
+        // 4. Sembrar Solicitudes / Procesos de ejemplo
         Proceso::updateOrCreate(
             [
                 'user_id' => $teacherUser->id,
@@ -199,16 +243,16 @@ class DatabaseSeeder extends Seeder
             ]
         );
 
-        // 6. Sembrar Incidencias Técnicas para Admin
+        // 6. Sembrar Incidencias Técnicas y Historial de Mantenimiento para Encargado de Laboratorio
         Incidencia::updateOrCreate(
             [
                 'laboratorio_id' => 1,
                 'titulo' => '[HARDWARE] Fallo de enlace VLAN en PC-10',
             ],
             [
-                'equipo_id' => null,
+                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-01-010')->value('id'),
                 'reportado_por' => $teacherUser->id,
-                'asignado_a' => $adminUser->id,
+                'asignado_a' => $managerUser->id,
                 'descripcion' => 'Estación L-01 · PC-10 no detecta enlace troncal en segunda interfaz Gigabit Intel I225-V.',
                 'prioridad' => 'alta',
                 'estado' => 'abierta',
@@ -221,12 +265,56 @@ class DatabaseSeeder extends Seeder
                 'titulo' => '[SOFTWARE] Driver NVIDIA CUDA requiere reinicio de demonio en PC-03',
             ],
             [
-                'equipo_id' => null,
+                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-04-003')->value('id'),
                 'reportado_por' => $studentUser->id,
-                'asignado_a' => $adminUser->id,
+                'asignado_a' => $managerUser->id,
                 'descripcion' => 'Al ejecutar entrenamiento distribuido en L-04 · PC-03 aparece mismatch de versión NVML.',
                 'prioridad' => 'media',
-                'estado' => 'abierta',
+                'estado' => 'en_revision',
+            ]
+        );
+
+        Mantenimiento::updateOrCreate(
+            [
+                'laboratorio_id' => 2,
+                'descripcion' => 'Restauración de arranque UEFI y verificación de hipervisor en L-02 · PC-05',
+            ],
+            [
+                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-02-005')->value('id') ?? 1,
+                'user_id' => $managerUser->id,
+                'tipo' => 'correctivo',
+                'actividades_realizadas' => 'Reconstrucción de partición EFI, validación de módulo VT-x/EPT en BIOS y pruebas de red.',
+                'resultado' => 'Estación verificada y reincorporada como Disponible.',
+                'fecha_inicio' => now()->subHours(4),
+                'fecha_fin' => now()->subHours(3),
+                'estado' => 'completado',
+            ]
+        );
+
+        // 7. Sembrar Registros Iniciales en la Bitácora de Auditoría Institucional
+        Bitacora::updateOrCreate(
+            [
+                'modulo' => 'Horarios Fijos',
+                'accion' => 'Sincronización de malla de horarios fijos L-01 a L-10',
+            ],
+            [
+                'user_id' => $adminUser->id,
+                'detalle' => 'Se verificaron los bloques académicos fijos de Lunes a Viernes (07:00 a 20:00) en MariaDB.',
+                'direccion_ip' => '192.168.10.1',
+                'fecha' => now()->subMinutes(45),
+            ]
+        );
+
+        Bitacora::updateOrCreate(
+            [
+                'modulo' => 'Mantenimiento Operativo',
+                'accion' => 'Revisión preventiva de proyectores 4K y estaciones en Planta Baja',
+            ],
+            [
+                'user_id' => $managerUser->id,
+                'detalle' => 'Inspección física de cañones activos en L-01, L-03 y L-04; reparación de L-02 · PC-05 completada.',
+                'direccion_ip' => '192.168.10.14',
+                'fecha' => now()->subMinutes(20),
             ]
         );
 

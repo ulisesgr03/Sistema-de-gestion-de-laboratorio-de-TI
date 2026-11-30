@@ -10,15 +10,19 @@ class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Los 3 roles institucionales definitivos de MetalNet
+        // 1. Los 4 roles institucionales definitivos de MetalNet
         $roles = [
             [
                 'nombre' => 'admin',
-                'descripcion' => 'Administrador de Laboratorios · Control total institucional, inventario, mantenimiento y operación de salas, reparación de averías, autorización de solicitudes y horarios maestros.',
+                'descripcion' => 'Administrador de Laboratorios · Gestión institucional y de seguridad, aprobación de cuentas nuevas, horarios fijos de docentes y auditoría de bitácora.',
+            ],
+            [
+                'nombre' => 'encargado',
+                'descripcion' => 'Encargado de Laboratorio · Control operativo de los 10 laboratorios (200 PCs y cañones), centro de incidencias y mantenimiento, inventario de hardware y software, y supervisión de reservas del día.',
             ],
             [
                 'nombre' => 'docente',
-                'descripcion' => 'Docente · Programación de laboratorios completos por bloque (Clase, Práctica o Examen), solicitud de software y gestión académica.',
+                'descripcion' => 'Docente · Programación de laboratorios completos por bloque o fecha (Clase, Práctica o Examen), solicitud de software y gestión académica.',
             ],
             [
                 'nombre' => 'alumno',
