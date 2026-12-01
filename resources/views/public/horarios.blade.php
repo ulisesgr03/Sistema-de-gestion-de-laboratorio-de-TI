@@ -192,6 +192,7 @@
 
 </div>
 
+@auth
 {{-- ── MODAL INTERACTIVO AL HACER CLIC EN UN CUADRO DISPONIBLE (PRECARGADO Y SIN RECARGAR PÁGINA) ── --}}
 <div id="modal-pub-reserva-bloque" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0C3B32]/55 backdrop-blur-xs" role="dialog" aria-modal="true" aria-labelledby="mpr-title">
     <div class="w-full max-w-lg rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-2xl space-y-5">
@@ -249,7 +250,7 @@
                 <div>
                     <label for="mpr-input-docente" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Docente / Solicitante *</label>
                     <input type="text" name="docente_nombre" id="mpr-input-docente" required
-                           value="{{ Auth::user()->name ?? 'Dr. Fernando Morales' }}"
+                           value="{{ Auth::user()->name }}"
                            placeholder="Nombre del docente o solicitante"
                            class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
                 </div>
@@ -294,9 +295,15 @@
         </form>
     </div>
 </div>
+@endauth
 
 <script>
 window.PublicScheduleGrid = (function () {
+    @guest
+    const IS_GUEST = true;
+    @else
+    const IS_GUEST = false;
+    @endguest
     const LABS = @json($labsSummary);
     let HORARIOS_FIJOS = @json($fijos);
     let RESERVAS_EVENTUALES = @json($eventuales);
@@ -614,10 +621,29 @@ window.PublicScheduleGrid = (function () {
     }
 
     function openReservaModal(lab, diaObj, horaIni, horaFin) {
-        const modal = document.getElementById('modal-pub-reserva-bloque');
-        if (!modal) return;
         const diaNombre = typeof diaObj === 'object' ? diaObj.nombre : String(diaObj || 'Lunes');
         const diaNum = typeof diaObj === 'object' ? diaObj.num : 1;
+        const loginUrl = `{{ route('login') }}?motivo=reservar&sala=${encodeURIComponent(lab.codigo)}&dia=${encodeURIComponent(diaNombre)}&hora=${encodeURIComponent(horaIni)}`;
+
+        if (IS_GUEST) {
+            if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
+                window.MetalNetUI.toast('Debes iniciar sesión con tu cuenta institucional para reservar un horario.', 'warning');
+            }
+            const lf = document.getElementById('modal-login-forzoso');
+            if (lf && window.MetalNetUI && typeof window.MetalNetUI.openModal === 'function') {
+                const pcEl = document.getElementById('login-forzoso-pc');
+                if (pcEl) pcEl.textContent = `${lab.codigo} · ${diaNombre} (${horaIni} - ${horaFin})`;
+                const lfLink = document.getElementById('lf-ir-login');
+                if (lfLink) lfLink.href = loginUrl;
+                window.MetalNetUI.openModal('modal-login-forzoso');
+                return;
+            }
+            window.location.href = loginUrl;
+            return;
+        }
+
+        const modal = document.getElementById('modal-pub-reserva-bloque');
+        if (!modal) return;
 
         const title = document.getElementById('mpr-title');
         const sub = document.getElementById('mpr-subtitle');
@@ -644,7 +670,7 @@ window.PublicScheduleGrid = (function () {
         if (inpHoraIni) inpHoraIni.value = horaIni;
         if (inpHoraFin) inpHoraFin.value = horaFin;
 
-        if (link) link.href = `{{ route('login') }}?motivo=reservar&sala=${encodeURIComponent(lab.codigo)}&dia=${encodeURIComponent(diaNombre)}&hora=${encodeURIComponent(horaIni)}`;
+        if (link) link.href = loginUrl;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }
@@ -664,34 +690,17 @@ window.PublicScheduleGrid = (function () {
             formReserva.dataset.ajaxBound = '1';
             formReserva.addEventListener('submit', async function (e) {
                 e.preventDefault();
+                if (IS_GUEST) {
+                    window.location.href = `{{ route('login', ['motivo' => 'reservar']) }}`;
+                    return;
+                }
                 const fd = new FormData(this);
                 const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
                 const labId = Number(fd.get('laboratorio_id') || activeLabId);
-                const diaNum = Number(fd.get('dia_semana') || 1);
                 const diaNombre = String(fd.get('dia_nombre') || 'Lunes');
                 const horaIni = String(fd.get('hora_inicio') || '07:00');
                 const horaFin = String(fd.get('hora_fin') || nextHourLabel(horaIni));
-                const materia = String(fd.get('materia') || 'Práctica Libre de Ingeniería').trim();
-                const docente = cleanDocente(fd.get('docente_nombre') || 'Dr. Fernando Morales');
-                const grupo = String(fd.get('grupo') || 'MN-TI-801').trim();
-                const modalidad = String(fd.get('modalidad') || 'Reservado').trim();
                 const lab = LABS.find(l => Number(l.id) === labId) || LABS[0] || { id: labId, codigo: `L-0${labId}` };
-
-                const localReserva = {
-                    id: Date.now(),
-                    laboratorio_id: labId,
-                    lab_codigo: lab.codigo,
-                    docente_nombre: docente,
-                    materia: materia,
-                    grupo: grupo,
-                    modalidad: modalidad,
-                    dia_semana: diaNum,
-                    dia_nombre: diaNombre,
-                    hora_inicio: horaIni,
-                    hora_fin: horaFin,
-                    rango: `${horaIni} - ${horaFin}`,
-                    estado: 'confirmada'
-                };
 
                 let toastMsg = `Reserva confirmada en ${lab.codigo} · ${diaNombre} (${horaIni} - ${horaFin})`;
 
@@ -705,24 +714,25 @@ window.PublicScheduleGrid = (function () {
                             'Accept': 'application/json'
                         }
                     });
+                    if (res.status === 401) {
+                        window.location.href = `{{ route('login', ['motivo' => 'reservar']) }}`;
+                        return;
+                    }
                     const data = await res.json();
-                    if (res.ok && data && data.success) {
+                    if (res.ok && data && data.success && data.reserva) {
                         if (data.message) toastMsg = data.message;
-                        if (data.reserva) {
-                            RESERVAS_EVENTUALES.push(data.reserva);
-                        } else {
-                            RESERVAS_EVENTUALES.push(localReserva);
-                        }
-                    } else if (!res.ok && data && data.message) {
+                        RESERVAS_EVENTUALES.push(data.reserva);
+                    } else {
                         if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                            window.MetalNetUI.toast(data.message, 'error');
+                            window.MetalNetUI.toast((data && data.message) || 'Debes iniciar sesión para realizar una reserva.', 'error');
                         }
                         return;
-                    } else {
-                        RESERVAS_EVENTUALES.push(localReserva);
                     }
                 } catch (err) {
-                    RESERVAS_EVENTUALES.push(localReserva);
+                    if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
+                        window.MetalNetUI.toast('No fue posible completar la reserva. Verifica tu sesión e inténtalo de nuevo.', 'error');
+                    }
+                    return;
                 }
 
                 if (window.BM_DATA) {

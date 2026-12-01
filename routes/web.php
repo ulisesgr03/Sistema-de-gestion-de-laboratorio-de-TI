@@ -18,7 +18,7 @@ Route::get('/', [PublicController::class, 'index'])->name('home');
 Route::get('/inicio', [PublicController::class, 'index'])->name('inicio');
 Route::get('/salas', [PublicController::class, 'salas'])->name('public.salas');
 Route::get('/horarios', [PublicController::class, 'horarios'])->name('public.horarios');
-Route::post('/horarios/reservar', [PublicController::class, 'reservarHorario'])->name('public.horarios.reservar');
+Route::post('/horarios/reservar', [PublicController::class, 'reservarHorario'])->middleware('auth')->name('public.horarios.reservar');
 Route::get('/software', [PublicController::class, 'software'])->name('software.index');
 Route::post('/software/solicitar', [PanelOperativoController::class, 'solicitarRecurso'])->name('software.solicitar');
 

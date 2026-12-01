@@ -177,6 +177,20 @@ class PublicController extends Controller
      */
     public function reservarHorario(Request $request)
     {
+        if (!auth()->check()) {
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Debes iniciar sesión para realizar una reserva.',
+                ], 401);
+            }
+
+            return redirect()->route('login', ['motivo' => 'reservar']);
+        }
+
+        /** @var User $userDb */
+        $userDb = Auth::user();
+
         $labId = max(1, min(10, (int) $request->input('laboratorio_id', 1)));
         $diaNum = max(1, min(5, (int) $request->input('dia_semana', 1)));
         $diasMap = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
@@ -184,8 +198,8 @@ class PublicController extends Controller
         $horaIni = substr(trim((string) $request->input('hora_inicio', '07:00')), 0, 5);
         $horaFin = substr(trim((string) $request->input('hora_fin', '08:00')), 0, 5);
         $materia = trim((string) ($request->input('materia') ?: 'Práctica Libre de Ingeniería'));
-        $docenteNombre = trim((string) ($request->input('docente_nombre') ?: (Auth::user()?->name ?? 'Docente Institucional')));
-        $docenteNombre = trim((string) preg_replace('/^[¿?\x{FFFD}\s·•\-]+/u', '', str_replace('¿', '', $docenteNombre))) ?: 'Docente Institucional';
+        $docenteNombre = trim((string) ($request->input('docente_nombre') ?: $userDb->name));
+        $docenteNombre = trim((string) preg_replace('/^[¿?\x{FFFD}\s·•\-]+/u', '', str_replace('¿', '', $docenteNombre))) ?: $userDb->name;
         $grupo = trim((string) ($request->input('grupo') ?: 'MN-TI-801'));
         $modalidad = trim((string) ($request->input('modalidad') ?: 'Reservado'));
 
@@ -205,24 +219,16 @@ class PublicController extends Controller
         $inicio = $baseDate->copy()->setTime($hI, $mI, 0);
         $fin = $baseDate->copy()->setTime($hF, $mF, 0);
 
-        $reservaId = random_int(1000, 9999);
-        try {
-            $userDb = Auth::user() ?: User::first();
-            if ($userDb) {
-                $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$rango}) · Docente: {$docenteNombre}";
-                $resModel = \App\Models\ReservaLaboratorio::create([
-                    'laboratorio_id' => $labId,
-                    'user_id' => $userDb->id,
-                    'inicio' => $inicio,
-                    'fin' => $fin,
-                    'estado' => 'confirmada',
-                    'motivo' => $motivo,
-                ]);
-                $reservaId = (int) $resModel->id;
-            }
-        } catch (\Throwable $e) {
-            // Fallback limpio
-        }
+        $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$rango}) · Docente: {$docenteNombre}";
+        $resModel = \App\Models\ReservaLaboratorio::create([
+            'laboratorio_id' => $labId,
+            'user_id' => $userDb->id,
+            'inicio' => $inicio,
+            'fin' => $fin,
+            'estado' => 'confirmada',
+            'motivo' => $motivo,
+        ]);
+        $reservaId = (int) $resModel->id;
 
         CatalogoLaboratorios::clearCache();
 
@@ -230,7 +236,7 @@ class PublicController extends Controller
             'id' => $reservaId,
             'laboratorio_id' => $labId,
             'lab_codigo' => $labCode,
-            'user_id' => Auth::id(),
+            'user_id' => (int) $userDb->id,
             'docente_nombre' => $docenteNombre,
             'materia' => $materia,
             'grupo' => $grupo,
