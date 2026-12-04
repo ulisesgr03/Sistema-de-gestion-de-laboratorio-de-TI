@@ -265,25 +265,25 @@
                 </div>
                 <div class="grid grid-cols-2 gap-2">
                     <button type="button"
-                            onclick="fillRoleCredentials('{{ env('STUDENT_EMAIL', 'alumno@metalnet.edu') }}', '{{ env('STUDENT_PASSWORD', 'StudentMN2026!') }}')"
+                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.student_email', 'alumno@metalnet.edu') }}', '{{ config('app.demo_accounts.student_password', 'StudentMN2026!') }}')"
                             class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
                         <span class="text-[10px] font-mono font-bold uppercase block text-primary">Alumno</span>
                         <span class="text-[11px] font-semibold truncate block text-on-surface">alumno@metalnet.edu</span>
                     </button>
                     <button type="button"
-                            onclick="fillRoleCredentials('{{ env('TEACHER_EMAIL', 'docente@metalnet.edu') }}', '{{ env('TEACHER_PASSWORD', 'TeacherMN2026!') }}')"
+                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.teacher_email', 'docente@metalnet.edu') }}', '{{ config('app.demo_accounts.teacher_password', 'TeacherMN2026!') }}')"
                             class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
                         <span class="text-[10px] font-mono font-bold uppercase block text-status-occupied">Docente</span>
                         <span class="text-[11px] font-semibold truncate block text-on-surface">docente@metalnet.edu</span>
                     </button>
                     <button type="button"
-                            onclick="fillRoleCredentials('{{ env('LAB_MANAGER_EMAIL', 'encargado@metalnet.edu') }}', '{{ env('LAB_MANAGER_PASSWORD', 'ManagerMN2026!') }}')"
+                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.manager_email', 'encargado@metalnet.edu') }}', '{{ config('app.demo_accounts.manager_password', 'ManagerMN2026!') }}')"
                             class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
                         <span class="text-[10px] font-mono font-bold uppercase block text-[#0284C7]">Encargado de Lab</span>
                         <span class="text-[11px] font-semibold truncate block text-on-surface">encargado@metalnet.edu</span>
                     </button>
                     <button type="button"
-                            onclick="fillRoleCredentials('{{ env('ADMIN_EMAIL', 'admin@metalnet.edu') }}', '{{ env('ADMIN_PASSWORD', 'AdminMN2026!') }}')"
+                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.admin_email', 'admin@metalnet.edu') }}', '{{ config('app.demo_accounts.admin_password', 'AdminMN2026!') }}')"
                             class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
                         <span class="text-[10px] font-mono font-bold uppercase block text-primary">Administrador</span>
                         <span class="text-[11px] font-semibold truncate block text-on-surface">admin@metalnet.edu</span>

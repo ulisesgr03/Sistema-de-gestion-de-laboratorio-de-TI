@@ -28,10 +28,10 @@ class CheckRole
             return redirect()->guest('/login');
         }
 
+        /** @var \App\Models\User|null $user */
         $user = Auth::user();
-        $user?->loadMissing('roles:id,nombre');
 
-        // Verificar si la cuenta de usuario se encuentra activa
+        // Verificar si la cuenta de usuario se encuentra activa sin disparar consultas extra
         if (isset($user->activo) && !$user->activo) {
             Auth::logout();
             if ($request->hasSession()) {

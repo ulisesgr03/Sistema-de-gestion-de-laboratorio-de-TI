@@ -1,6 +1,6 @@
 \babel@toc {spanish}{}\relax 
-\contentsline {chapter}{Resumen}{II}{section*.1}%
-\contentsline {chapter}{Abstract}{III}{section*.2}%
+\contentsline {chapter}{Resumen}{II}{chapter*.1}%
+\contentsline {chapter}{Abstract}{IV}{chapter*.2}%
 \contentsline {chapter}{\numberline {1}Planteamiento del Proyecto}{1}{chapter.1}%
 \contentsline {section}{\numberline {1.1}Introducción}{1}{section.1.1}%
 \contentsline {section}{\numberline {1.2}Antecedentes}{2}{section.1.2}%
@@ -23,21 +23,20 @@
 \contentsline {section}{\numberline {2.10}Seguridad Informática y Control de Acceso}{14}{section.2.10}%
 \contentsline {section}{\numberline {2.11}Bitácoras y Auditoría del Sistema}{15}{section.2.11}%
 \contentsline {section}{\numberline {2.12}Programas, Lenguajes y Tecnologías Utilizados en el Sistema}{16}{section.2.12}%
-\contentsline {subsection}{\numberline {2.12.1}PHP 8.3 y Composer}{16}{subsection.2.12.1}%
+\contentsline {subsection}{\numberline {2.12.1}PHP 8.4 y Composer}{16}{subsection.2.12.1}%
 \contentsline {subsection}{\numberline {2.12.2}Framework Laravel 13 y Motor Blade}{16}{subsection.2.12.2}%
 \contentsline {subsection}{\numberline {2.12.3}Patrón Modelo-Vista-Controlador (MVC)}{17}{subsection.2.12.3}%
 \contentsline {subsection}{\numberline {2.12.4}Motores de Base de Datos Relacionales: MariaDB y SQLite}{17}{subsection.2.12.4}%
-\contentsline {subsection}{\numberline {2.12.5}Node.js, npm, Vite 7 y Tailwind CSS 4}{17}{subsection.2.12.5}%
+\contentsline {subsection}{\numberline {2.12.5}Node.js, npm, Vite 7 y Tailwind CSS 4}{18}{subsection.2.12.5}%
 \contentsline {subsection}{\numberline {2.12.6}WebGL (Shaders GLSL), CSS3D y JavaScript Asíncrono (ES6+ / Fetch API)}{18}{subsection.2.12.6}%
 \contentsline {subsection}{\numberline {2.12.7}Herramientas de Desarrollo, Calidad y Documentación}{18}{subsection.2.12.7}%
 \contentsline {chapter}{\numberline {3}Desarrollo e Implementación del Sistema}{20}{chapter.3}%
-\contentsline {section}{\numberline {3.1}Metodología de Desarrollo SCRUM}{20}{section.3.1}%
-\contentsline {section}{\numberline {3.2}Estructura de Datos e Infraestructura Modelada}{20}{section.3.2}%
-\contentsline {section}{\numberline {3.3}Modificaciones e Implementación del Mapa Arquitectónico 3D}{22}{section.3.3}%
-\contentsline {section}{\numberline {3.4}Restauración y Sincronización del Módulo de Horarios Semanales}{24}{section.3.4}%
+\contentsline {section}{\numberline {3.1}Metodología de Desarrollo Híbrida}{20}{section.3.1}%
+\contentsline {section}{\numberline {3.2}Estructura de Datos e Infraestructura Modelada}{21}{section.3.2}%
+\contentsline {section}{\numberline {3.3}Implementación del Mapa Arquitectónico 3D}{22}{section.3.3}%
+\contentsline {section}{\numberline {3.4}Módulo de Horarios Semanales y Protección de Reservas}{23}{section.3.4}%
 \contentsline {section}{\numberline {3.5}Paneles Privados Diferenciados por Rol Fijo}{24}{section.3.5}%
-\contentsline {section}{\numberline {3.6}Optimización Profunda de Rendimiento}{25}{section.3.6}%
-\contentsline {chapter}{\numberline {4}Resultados y Conclusiones}{27}{chapter.4}%
-\contentsline {section}{\numberline {4.1}Resultados Funcionales Alcanzados}{27}{section.4.1}%
-\contentsline {section}{\numberline {4.2}Evaluación de Rendimiento y Optimización}{28}{section.4.2}%
-\contentsline {section}{\numberline {4.3}Conclusiones}{28}{section.4.3}%
+\contentsline {section}{\numberline {3.6}Optimización de Rendimiento}{25}{section.3.6}%
+\contentsline {subsection}{\numberline {3.6.1}Verificación de resultados}{26}{subsection.3.6.1}%
+\contentsline {chapter}{Conclusiones}{27}{chapter*.7}%
+\contentsline {chapter}{Referencias}{29}{chapter*.8}%

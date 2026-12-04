@@ -94,7 +94,7 @@
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                 </span>
                 <div>
-                    <span id="enc-kpi-software" class="text-lg font-black block leading-none text-[#0284C7]">{{ $softwareList->count() }}</span>
+                    <span id="enc-kpi-software" class="text-lg font-black block leading-none text-[#0284C7]">{{ method_exists($softwareList, 'total') ? $softwareList->total() : $softwareList->count() }}</span>
                     <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Software</span>
                 </div>
             </div>
@@ -301,7 +301,7 @@
                             <p class="font-bold text-[#0C3B32] leading-snug">{{ $mant->descripcion }}</p>
                             <div class="flex items-center justify-between text-[11px] text-[#526E68] pt-1 border-t border-[#DCEAE5]">
                                 <span>Técnico: <strong class="text-[#0C3B32]">{{ $mant->tecnico?->name ?? 'Ing. Roberto Salazar' }}</strong></span>
-                                <span class="font-mono">{{ $mant->fecha ? \Carbon\Carbon::parse($mant->fecha)->format('d/m/Y') : now()->format('d/m/Y') }}</span>
+                                <span class="font-mono">{{ ($mant->fecha_inicio ?? $mant->fecha) ? \Carbon\Carbon::parse($mant->fecha_inicio ?? $mant->fecha)->format('d/m/Y') : now()->format('d/m/Y') }}</span>
                             </div>
                         </div>
                     @empty
@@ -661,7 +661,7 @@
                         Estaciones en Uso Actual (Prácticas de Alumnos)
                     </h3>
                     <span id="enc-occupied-count-badge" class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] font-mono text-xs font-extrabold">
-                        {{ $estacionesOcupadasList->count() }} en uso
+                        {{ method_exists($estacionesOcupadasList, 'total') ? $estacionesOcupadasList->total() : $estacionesOcupadasList->count() }} en uso
                     </span>
                 </div>
 
@@ -715,6 +715,12 @@
                         <p class="text-xs text-[#526E68] py-4 text-center">No hay estaciones individuales ocupadas en este momento.</p>
                     @endforelse
                 </div>
+
+                @if(method_exists($estacionesOcupadasList, 'hasPages') && $estacionesOcupadasList->hasPages())
+                    <div class="pt-2">
+                        {{ $estacionesOcupadasList->links() }}
+                    </div>
+                @endif
             </div>
 
             {{-- Columna Derecha (5 cols): Reservas de Sala Completas (Docentes) --}}
@@ -724,7 +730,7 @@
                         Reservas Eventuales de Sala (Docentes)
                     </h3>
                     <span class="px-2.5 py-0.5 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] text-[#0284C7] font-mono text-xs font-extrabold">
-                        {{ $reservasSalasList->count() }} activas
+                        {{ method_exists($reservasSalasList, 'total') ? $reservasSalasList->total() : $reservasSalasList->count() }} activas
                     </span>
                 </div>
 
@@ -734,7 +740,7 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-[10.5px] font-extrabold">
-                                        {{ sprintf('L-%02d', $resSala->laboratorio_id ?? 1) }} · {{ \Carbon\Carbon::parse($resSala->fecha)->format('d/m/Y') }}
+                                        {{ sprintf('L-%02d', $resSala->laboratorio_id ?? 1) }} · {{ ($resSala->inicio ?? $resSala->fecha) ? \Carbon\Carbon::parse($resSala->inicio ?? $resSala->fecha)->format('d/m/Y') : now()->format('d/m/Y') }}
                                     </span>
                                     <p class="font-extrabold text-[#0C3B32] mt-1.5">{{ $resSala->motivo ?? 'Práctica Académica' }}</p>
                                     <span class="text-[11px] text-[#526E68] block mt-0.5">
@@ -742,7 +748,7 @@
                                     </span>
                                 </div>
                                 <span class="font-mono text-[11px] font-extrabold text-[#0284C7]">
-                                    {{ substr((string)$resSala->hora_inicio, 0, 5) }} - {{ substr((string)$resSala->hora_fin, 0, 5) }}
+                                    {{ $resSala->inicio ? \Carbon\Carbon::parse($resSala->inicio)->format('H:i') : substr((string)$resSala->hora_inicio, 0, 5) }} - {{ $resSala->fin ? \Carbon\Carbon::parse($resSala->fin)->format('H:i') : substr((string)$resSala->hora_fin, 0, 5) }}
                                 </span>
                             </div>
 
@@ -1033,7 +1039,9 @@
         </form>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 window.switchEncLabTab = function (containerId, targetPanel, btn) {
     const container = document.getElementById(containerId);
@@ -1508,4 +1516,4 @@ window.EncargadoApp = (function () {
     };
 })();
 </script>
-@endsection
+@endpush

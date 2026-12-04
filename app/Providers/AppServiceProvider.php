@@ -24,9 +24,12 @@ class AppServiceProvider extends ServiceProvider
         View::composer(['layouts.*', 'public.*', 'private.*', 'partials.estructura-bm-3d', 'partials.bm-interactivo'], function ($view) {
             $data = $view->getData();
             if (!isset($data['institutionName'])) {
+                $viewName = $view->name();
+                $isPrivateView = str_starts_with($viewName, 'private.') || $viewName === 'layouts.private';
+
                 $view->with('institutionName', config('app.institution_name', 'Gestión de Laboratorios'));
                 $view->with('institutionFull', config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas'));
-                $view->with('bmLabs', CatalogoLaboratorios::laboratorios());
+                $view->with('bmLabs', $isPrivateView ? CatalogoLaboratorios::resumenSalasLigero() : CatalogoLaboratorios::laboratorios());
                 $view->with('bmTotales', CatalogoLaboratorios::totales());
                 $view->with('bmLabsJs', CatalogoLaboratorios::paraJsLigero());
                 $view->with('bmSoftwareJs', []);

@@ -57,61 +57,64 @@ class PanelOperativoController extends Controller
     }
 
     /**
-     * Obtiene la lista de estaciones ocupadas actualmente (combinando BD y catálogo activo)
+     * Obtiene la lista paginada (15 por página) de estaciones ocupadas actualmente
      * para supervisión y liberación anticipada en los paneles de Admin y Encargado.
      */
-    private function obtenerEstacionesOcupadasSupervision(array $laboratorios): \Illuminate\Support\Collection
+    private function obtenerEstacionesOcupadasSupervision(): \Illuminate\Contracts\Pagination\LengthAwarePaginator|\Illuminate\Support\Collection
     {
-        $dbOccupied = Estacion::select(['id', 'laboratorio_id', 'nombre', 'estado', 'ubicacion', 'updated_at'])
+        $paginated = Estacion::select(['id', 'laboratorio_id', 'nombre', 'estado', 'ubicacion'])
             ->with('laboratorio:id,nombre')
             ->where('estado', 'ocupado')
             ->orderBy('laboratorio_id')
             ->orderBy('nombre')
-            ->limit(30)
-            ->get();
+            ->paginate(15, ['*'], 'occ_page')
+            ->withQueryString();
 
-        $seenKeys = [];
-        $items = collect();
-
-        foreach ($dbOccupied as $est) {
-            $key = $est->laboratorio_id . ':' . strtoupper((string) $est->nombre);
-            $seenKeys[$key] = true;
-            $items->push($est);
+        if ($paginated->total() > 0) {
+            return $paginated;
         }
 
-        if ($items->count() < 12) {
-            foreach ($laboratorios as $lab) {
-                $labId = (int) ($lab['id'] ?? 1);
-                foreach (($lab['pcs'] ?? []) as $pc) {
-                    if (($pc['estado'] ?? '') !== 'ocupado') {
-                        continue;
-                    }
-                    $codigo = strtoupper((string) ($pc['codigo'] ?? 'PC-01'));
-                    $key = $labId . ':' . $codigo;
-                    if (isset($seenKeys[$key])) {
-                        continue;
-                    }
-                    $seenKeys[$key] = true;
-                    $items->push((object) [
-                        'id' => $pc['id'] ?? sprintf('LAB%d-%s', $labId, str_replace('-', '', $codigo)),
-                        'laboratorio_id' => $labId,
-                        'nombre' => $codigo,
-                        'estado' => 'ocupado',
-                        'ubicacion' => $pc['detalle'] ?? 'Sesión académica activa',
-                        'laboratorio' => (object) [
-                            'id' => $labId,
-                            'nombre' => $lab['nombre'] ?? sprintf('LAB %d', $labId),
-                        ],
-                        'reservasActivas' => collect(),
-                    ]);
-                    if ($items->count() >= 16) {
-                        break 2;
-                    }
+        $items = collect();
+        foreach (CatalogoLaboratorios::paraJsLigero() as $lab) {
+            $labId = (int) ($lab['id'] ?? 1);
+            foreach (($lab['pcs'] ?? []) as $pc) {
+                if (($pc['estado'] ?? '') !== 'ocupado') {
+                    continue;
+                }
+                $codigo = strtoupper((string) ($pc['codigo'] ?? 'PC-01'));
+                $items->push((object) [
+                    'id' => $pc['id'] ?? sprintf('LAB%d-%s', $labId, str_replace('-', '', $codigo)),
+                    'laboratorio_id' => $labId,
+                    'nombre' => $codigo,
+                    'estado' => 'ocupado',
+                    'ubicacion' => 'Sesión académica activa',
+                    'laboratorio' => (object) [
+                        'id' => $labId,
+                        'nombre' => $lab['nombre'] ?? sprintf('LAB %d', $labId),
+                    ],
+                ]);
+                if ($items->count() >= 15) {
+                    break 2;
                 }
             }
         }
 
         return $items;
+    }
+
+    /**
+     * Devuelve los 10 laboratorios ligeros cargando únicamente las 20 estaciones de L-01 para el render inicial;
+     * las salas L-02 a L-10 se renderizan bajo demanda en el cliente al cambiar de pestaña.
+     */
+    private function laboratoriosConPrimeraSalaActiva(): array
+    {
+        $resumen = CatalogoLaboratorios::resumenSalasLigero();
+        $jsLigero = CatalogoLaboratorios::paraJsLigero();
+        if (isset($resumen[0], $jsLigero[0]['pcs'])) {
+            $resumen[0]['pcs'] = $jsLigero[0]['pcs'];
+        }
+
+        return $resumen;
     }
 
     /**
@@ -131,30 +134,30 @@ class PanelOperativoController extends Controller
             return redirect()->to($usuario->dashboardRoute());
         }
 
-        $laboratorios = CatalogoLaboratorios::laboratorios();
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
-        $labs = $laboratorios;
+        $laboratorios = $labsResumen;
+        $labs = $labsResumen;
         $totales = CatalogoLaboratorios::totales();
 
-        $usuarios = User::select(['id', 'name', 'email', 'matricula', 'activo', 'estado', 'telefono', 'created_at'])
+        $usuarios = User::select(['id', 'name', 'email', 'matricula', 'activo', 'estado'])
             ->with('roles:id,nombre')
-            ->withCount(['reservas', 'procesos'])
             ->where('estado', 'aprobado')
             ->orderBy('id')
             ->paginate(15, ['*'], 'usr_page')
             ->withQueryString();
 
-        $cuentasPendientes = User::select(['id', 'name', 'email', 'matricula', 'activo', 'estado', 'telefono', 'created_at'])
+        $cuentasPendientes = User::select(['id', 'name', 'email', 'matricula', 'activo', 'estado', 'created_at'])
             ->with('roles:id,nombre')
             ->where('estado', 'pendiente')
             ->orderByDesc('id')
-            ->paginate(10, ['*'], 'pend_page')
+            ->paginate(15, ['*'], 'pend_page')
             ->withQueryString();
 
-        $docentesRegistrados = User::select(['id', 'name', 'email', 'matricula'])
+        $docentesRegistrados = User::select(['id', 'name', 'matricula'])
             ->where('estado', 'aprobado')
             ->whereHas('roles', fn ($q) => $q->whereRaw("LOWER(nombre) IN ('docente', 'maestro', 'profesor')"))
             ->orderBy('name')
+            ->limit(100)
             ->get();
 
         $horariosFijos = CatalogoLaboratorios::horariosFijos();
@@ -162,33 +165,30 @@ class PanelOperativoController extends Controller
         $bloquesHora = CatalogoLaboratorios::bloquesHorarios();
         $diasEscolares = CatalogoLaboratorios::diasEscolares();
 
-        $bitacoras = Bitacora::select(['id', 'user_id', 'accion', 'modulo', 'detalle', 'direccion_ip', 'fecha', 'created_at'])
-            ->with('usuario:id,name,matricula,email')
+        $bitacoras = Bitacora::select(['id', 'user_id', 'accion', 'modulo', 'direccion_ip', 'created_at'])
+            ->with('usuario:id,name,matricula')
             ->orderByDesc('id')
-            ->paginate(12, ['*'], 'bit_page')
+            ->paginate(15, ['*'], 'bit_page')
             ->withQueryString();
 
-        $estacionesOcupadasHoy = $this->obtenerEstacionesOcupadasSupervision($laboratorios);
+        $estacionesOcupadasHoy = $this->obtenerEstacionesOcupadasSupervision();
 
-        $reservasSalasHoy = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo', 'created_at'])
-            ->with(['laboratorio:id,nombre', 'usuario:id,name,matricula'])
+        $reservasSalasHoy = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
             ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
             ->orderByDesc('inicio')
-            ->paginate(10, ['*'], 'rs_page')
+            ->paginate(15, ['*'], 'rs_page')
             ->withQueryString();
 
-        $userStats = User::selectRaw("
-            SUM(CASE WHEN estado = 'aprobado' THEN 1 ELSE 0 END) as aprobados_count,
-            SUM(CASE WHEN estado = 'aprobado' AND activo = 1 THEN 1 ELSE 0 END) as activos_count
-        ")->first();
+        $activosCount = User::where('estado', 'aprobado')->where('activo', true)->count();
 
         $kpisSistema = [
-            'usuarios_aprobados' => (int) ($userStats->aprobados_count ?? 0),
-            'usuarios_activos' => (int) ($userStats->activos_count ?? 0),
-            'cuentas_pendientes' => method_exists($cuentasPendientes, 'total') ? $cuentasPendientes->total() : $cuentasPendientes->count(),
+            'usuarios_aprobados' => $usuarios->total(),
+            'usuarios_activos' => $activosCount,
+            'cuentas_pendientes' => $cuentasPendientes->total(),
             'horarios_fijos' => count($horariosFijos),
             'reservas_activas' => count($reservasEventuales),
-            'eventos_bitacora' => method_exists($bitacoras, 'total') ? $bitacoras->total() : $bitacoras->count(),
+            'eventos_bitacora' => $bitacoras->total(),
+            'incidencias_abiertas' => $totales['mantenimiento'] ?? 0,
         ];
 
         return view('private.admin', compact(
@@ -227,16 +227,14 @@ class PanelOperativoController extends Controller
             return redirect()->to($usuario->dashboardRoute());
         }
 
-        $laboratorios = CatalogoLaboratorios::laboratorios();
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
+        $laboratorios = $this->laboratoriosConPrimeraSalaActiva();
         $labs = $laboratorios;
         $totales = CatalogoLaboratorios::totales();
 
         $softwareCatalogo = Software::select(['id', 'nombre', 'version', 'fabricante', 'categoria', 'licencia_tipo', 'laboratorios_asignados', 'estado_version', 'descripcion'])
-            ->with('licencias:id,software_id,tipo,clave_licencia,cantidad_licencias,fecha_vencimiento,estado')
-            ->withCount('licencias')
             ->orderBy('id')
-            ->paginate(10, ['*'], 'sw_page')
+            ->paginate(15, ['*'], 'sw_page')
             ->withQueryString();
 
         // Inicializar semilla de software únicamente si la tabla está vacía (sin duplicar ni hacer COUNT extra)
@@ -264,55 +262,47 @@ class PanelOperativoController extends Controller
             }
             CatalogoLaboratorios::clearCache();
             $softwareCatalogo = Software::select(['id', 'nombre', 'version', 'fabricante', 'categoria', 'licencia_tipo', 'laboratorios_asignados', 'estado_version', 'descripcion'])
-                ->with('licencias:id,software_id,tipo,clave_licencia,cantidad_licencias,fecha_vencimiento,estado')
-                ->withCount('licencias')
                 ->orderBy('id')
-                ->paginate(10, ['*'], 'sw_page')
+                ->paginate(15, ['*'], 'sw_page')
                 ->withQueryString();
         }
 
-        $incidencias = Incidencia::select(['id', 'laboratorio_id', 'equipo_id', 'reportado_por', 'asignado_a', 'titulo', 'descripcion', 'prioridad', 'estado', 'fecha_resolucion', 'created_at'])
+        $incidencias = Incidencia::select(['id', 'laboratorio_id', 'equipo_id', 'reportado_por', 'titulo', 'descripcion', 'prioridad', 'estado'])
             ->with([
-                'laboratorio:id,nombre',
-                'equipo:id,estacion_id,codigo_inventario,nombre',
+                'equipo:id,estacion_id',
                 'equipo.estacion:id,nombre',
-                'usuario:id,name,matricula',
+                'usuario:id,name',
             ])
             ->orderByRaw("CASE WHEN estado = 'abierta' THEN 1 WHEN estado = 'en_revision' THEN 2 ELSE 3 END")
             ->orderByDesc('id')
-            ->paginate(12, ['*'], 'inc_page')
+            ->paginate(15, ['*'], 'inc_page')
             ->withQueryString();
 
-        $mantenimientos = Mantenimiento::select(['id', 'equipo_id', 'laboratorio_id', 'user_id', 'incidencia_id', 'tipo', 'descripcion', 'actividades_realizadas', 'resultado', 'fecha_inicio', 'fecha_fin', 'estado', 'created_at'])
+        $mantenimientos = Mantenimiento::select(['id', 'equipo_id', 'user_id', 'tipo', 'descripcion', 'fecha_inicio', 'estado'])
             ->with([
-                'laboratorio:id,nombre',
-                'equipo:id,estacion_id,codigo_inventario,nombre',
+                'equipo:id,estacion_id,numero_serie',
                 'equipo.estacion:id,nombre',
                 'tecnico:id,name',
             ])
             ->orderByDesc('id')
-            ->paginate(10, ['*'], 'mant_page')
+            ->paginate(15, ['*'], 'mant_page')
             ->withQueryString();
 
-        $solicitudesOperativas = Proceso::select(['id', 'user_id', 'laboratorio_id', 'tipo', 'descripcion', 'estado', 'created_at'])
-            ->with([
-                'usuario:id,name,matricula,email',
-                'usuario.roles:id,nombre',
-                'laboratorio:id,nombre',
-            ])
+        $solicitudesOperativas = Proceso::select(['id', 'user_id', 'tipo', 'descripcion', 'estado'])
+            ->with('usuario:id,name')
             ->where('tipo', '!=', 'reserva_pc')
             ->orderByDesc('id')
-            ->paginate(10, ['*'], 'sol_page')
+            ->paginate(15, ['*'], 'sol_page')
             ->withQueryString();
 
-        $reservasSalasHoy = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo', 'created_at'])
-            ->with(['laboratorio:id,nombre', 'usuario:id,name,matricula'])
+        $reservasSalasHoy = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
+            ->with('usuario:id,name')
             ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
             ->orderByDesc('inicio')
-            ->paginate(10, ['*'], 'rs_page')
+            ->paginate(15, ['*'], 'rs_page')
             ->withQueryString();
 
-        $estacionesOcupadasHoy = $this->obtenerEstacionesOcupadasSupervision($laboratorios);
+        $estacionesOcupadasHoy = $this->obtenerEstacionesOcupadasSupervision();
 
         $incidenciasAbiertasCount = Incidencia::where('estado', '!=', 'resuelta')->count();
         $solicitudesPendientesCount = Proceso::where('estado', 'pendiente')->where('tipo', '!=', 'reserva_pc')->count();
@@ -345,8 +335,12 @@ class PanelOperativoController extends Controller
             return redirect()->to($usuario->dashboardRoute());
         }
 
-        $laboratorios = CatalogoLaboratorios::laboratorios();
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
+        $laboratorios = $labsResumen;
+        $jsLigero = CatalogoLaboratorios::paraJsLigero();
+        if (isset($laboratorios[0], $jsLigero[0]['pcs'])) {
+            $laboratorios[0]['pcs'] = array_slice($jsLigero[0]['pcs'], 0, 8);
+        }
         $labs = $laboratorios;
         $totales = CatalogoLaboratorios::totales();
 
@@ -355,34 +349,48 @@ class PanelOperativoController extends Controller
         $bloquesHora = CatalogoLaboratorios::bloquesHorarios();
         $diasEscolares = CatalogoLaboratorios::diasEscolares();
 
-        $nombreBase = trim(explode('·', $usuario->name)[0]);
-        $misClases = Horario::fijos()
-            ->select(['id', 'laboratorio_id', 'user_id', 'docente_nombre', 'materia', 'grupo', 'modalidad', 'dia_semana', 'hora_inicio', 'hora_fin', 'activo'])
-            ->with('laboratorio:id,nombre')
-            ->where(function ($q) use ($usuario, $nombreBase) {
-                $q->where('user_id', $usuario->id);
-                if ($nombreBase !== '') {
-                    $q->orWhere('docente_nombre', 'like', '%' . $nombreBase . '%');
+        // Reutilizar horariosFijos ya cargados en memoria para evitar consultas SQL duplicadas
+        $nombreBase = mb_strtolower(trim(explode('·', $usuario->name)[0]));
+        $misClases = collect($horariosFijos)
+            ->filter(function (array $h) use ($usuario, $nombreBase) {
+                if (!empty($h['user_id']) && (int) $h['user_id'] === (int) $usuario->id) {
+                    return true;
                 }
+                if ($nombreBase !== '' && mb_strlen($nombreBase) > 3) {
+                    return str_contains(mb_strtolower((string) ($h['docente_nombre'] ?? '')), $nombreBase);
+                }
+
+                return false;
             })
-            ->orderBy('dia_semana')
-            ->orderBy('hora_inicio')
-            ->get();
+            ->sortBy([
+                ['dia_semana', 'asc'],
+                ['hora_inicio', 'asc'],
+            ])
+            ->values()
+            ->map(fn (array $h) => (object) [
+                'id' => $h['id'],
+                'laboratorio_id' => $h['laboratorio_id'],
+                'materia' => $h['materia'],
+                'grupo' => $h['grupo'],
+                'modalidad' => $h['modalidad'],
+                'dia_semana' => $h['dia_semana'],
+                'dia_nombre' => $h['dia_nombre'],
+                'hora_inicio_corto' => $h['hora_inicio'],
+                'hora_fin_corto' => $h['hora_fin'],
+            ]);
 
         $tieneHorarioFijo = $misClases->isNotEmpty();
 
-        $misReservasSala = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo', 'created_at'])
-            ->with(['laboratorio:id,nombre', 'usuario:id,name'])
+        $misReservasSala = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
             ->where('user_id', $usuario->id)
             ->orderByDesc('inicio')
-            ->paginate(10, ['*'], 'res_page')
+            ->paginate(15, ['*'], 'res_page')
             ->withQueryString();
 
-        $misSolicitudes = Proceso::select(['id', 'user_id', 'laboratorio_id', 'tipo', 'descripcion', 'estado', 'created_at'])
-            ->with('laboratorio:id,nombre')
+        $misSolicitudes = Proceso::select(['id', 'user_id', 'tipo', 'descripcion', 'estado'])
             ->where('user_id', $usuario->id)
             ->orderByDesc('id')
-            ->paginate(10, ['*'], 'sol_page')
+            ->paginate(15, ['*'], 'sol_page')
             ->withQueryString();
 
         return view('private.docente', compact(
@@ -413,30 +421,27 @@ class PanelOperativoController extends Controller
             return redirect()->to($usuario->dashboardRoute());
         }
 
-        $laboratorios = CatalogoLaboratorios::laboratorios();
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
+        $laboratorios = $this->laboratoriosConPrimeraSalaActiva();
         $labs = $laboratorios;
         $totales = CatalogoLaboratorios::totales();
 
-        $misReservas = AsignacionEquipo::select(['id', 'equipo_id', 'user_id', 'laboratorio_id', 'fecha_asignacion', 'fecha_devolucion', 'estado', 'observaciones'])
-            ->with(['laboratorio:id,nombre', 'equipo:id,nombre,codigo_inventario'])
+        $misReservas = AsignacionEquipo::select(['id', 'equipo_id', 'user_id', 'laboratorio_id', 'fecha_asignacion', 'fecha_devolucion', 'estado'])
             ->where('user_id', $usuario->id)
             ->orderByDesc('id')
-            ->paginate(10, ['*'], 'asig_page')
+            ->paginate(15, ['*'], 'asig_page')
             ->withQueryString();
 
-        $misSolicitudes = Proceso::select(['id', 'user_id', 'laboratorio_id', 'tipo', 'descripcion', 'estado', 'created_at'])
-            ->with('laboratorio:id,nombre')
+        $misSolicitudes = Proceso::select(['id', 'user_id', 'tipo', 'descripcion', 'estado'])
             ->where('user_id', $usuario->id)
             ->orderByDesc('id')
-            ->paginate(10, ['*'], 'sol_page')
+            ->paginate(15, ['*'], 'sol_page')
             ->withQueryString();
 
-        $misIncidencias = Incidencia::select(['id', 'laboratorio_id', 'equipo_id', 'reportado_por', 'titulo', 'descripcion', 'prioridad', 'estado', 'created_at'])
-            ->with(['laboratorio:id,nombre', 'equipo:id,estacion_id,nombre', 'equipo.estacion:id,nombre'])
+        $misIncidencias = Incidencia::select(['id', 'laboratorio_id', 'reportado_por', 'titulo', 'estado'])
             ->where('reportado_por', $usuario->id)
             ->orderByDesc('id')
-            ->paginate(10, ['*'], 'inc_page')
+            ->paginate(15, ['*'], 'inc_page')
             ->withQueryString();
 
         $horariosFijos = CatalogoLaboratorios::horariosFijos();

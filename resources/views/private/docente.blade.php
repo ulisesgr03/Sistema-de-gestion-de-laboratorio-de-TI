@@ -558,7 +558,9 @@
         </form>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 window.DocenteCalendario = (function () {
     const LABS = @json($labsResumen ?? \App\Support\CatalogoLaboratorios::resumenSalasLigero());
@@ -783,8 +785,11 @@ window.DocenteCalendario = (function () {
             dateInput.value = selectedDateStr;
         }
 
-        renderWeekView(lab);
-        renderMonthView(lab);
+        if (viewMode === 'month') {
+            renderMonthView(lab);
+        } else {
+            renderWeekView(lab);
+        }
     }
 
     function renderWeekView(lab) {
@@ -853,7 +858,9 @@ window.DocenteCalendario = (function () {
 
         const bodyEl = document.getElementById('doc-cal-week-body');
         if (!bodyEl) return;
-        bodyEl.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId));
+        const labReservas = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId));
 
         let cntFree = 0, cntFixed = 0, cntRes = 0;
         const cleanDocente = s => String(s ?? '').replace(/^[¿?\uFFFD\s·•\-]+/g, '').replace(/¿+/g, '').trim() || 'Docente Titular';
@@ -892,8 +899,10 @@ window.DocenteCalendario = (function () {
             row.appendChild(timePill);
 
             weekDays.forEach(wd => {
-                const fijo = findFixedForDayHour(activeLabId, wd.iso, horaStr);
-                const reserva = !fijo ? findReservationForDateHour(activeLabId, wd.ymd, horaStr) : null;
+                const slotStart = timeToMinutes(horaStr);
+                const slotEnd = slotStart + 60;
+                const fijo = labFijos.find(h => Number(h.dia_semana) === Number(wd.iso) && timeToMinutes(h.hora_inicio) < slotEnd && timeToMinutes(h.hora_fin) > slotStart);
+                const reserva = !fijo ? labReservas.find(r => String(r.fecha) === String(wd.ymd) && timeToMinutes(r.hora_inicio) < slotEnd && timeToMinutes(r.hora_fin) > slotStart) : null;
                 const pastSlot = isPastSlot(wd.ymd, horaStr, finStr);
                 const cell = document.createElement('div');
 
@@ -1009,8 +1018,9 @@ window.DocenteCalendario = (function () {
                 row.appendChild(cell);
             });
 
-            bodyEl.appendChild(row);
+            frag.appendChild(row);
         });
+        bodyEl.replaceChildren(frag);
 
         const elFree = document.getElementById('doc-cal-cnt-free');
         const elFixed = document.getElementById('doc-cal-cnt-fixed');
@@ -1390,4 +1400,4 @@ window.DocenteCalendario = (function () {
     };
 })();
 </script>
-@endsection
+@endpush

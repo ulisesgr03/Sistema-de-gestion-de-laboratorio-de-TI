@@ -10,6 +10,7 @@
         return;
     }
     $GLOBALS['__bm_interactivo_rendered'] = true;
+    $isPrivateDashboard = (bool) ($isPrivateShell ?? false);
     $bmLabsList = $bmLabs ?? [];
     $userRoleSlug = Auth::check() ? Auth::user()->primaryRoleSlug() : null;
     $isStaff = in_array($userRoleSlug, ['admin', 'encargado'], true);
@@ -708,6 +709,7 @@
     </aside>
 </div>
 
+@unless($isPrivateDashboard)
 {{-- Modal Compacto y Centrado: Ficha Técnica del Proyector / Cañón 3D --}}
 <div id="projector-detail-modal" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
@@ -772,6 +774,7 @@
         </div>
     </div>
 </div>
+@endunless
 
 <script>
     (function () {
@@ -1020,16 +1023,26 @@
     window.MetalNetPC = (function () {
         const LABS = window.BM_DATA.labs || [];
         const PCS = {};
-        LABS.forEach(l => (l.pcs || []).forEach(p => {
-            p.lab = l;
-            p.original = p.estado;
-            const pcNumInt = parseInt(p.numero, 10) || 1;
-            p.ip = p.ip || ('10.24.' + l.id + '0.' + (100 + pcNumInt));
-            p.detalle = p.detalle || (p.estado === 'disponible'
-                ? 'Disponible para reserva inmediata'
-                : (p.estado === 'mantenimiento' ? 'No disponible temporalmente · En diagnóstico técnico' : 'En sesión activa'));
-            PCS[p.id] = p;
-        }));
+        let pcsHydrated = false;
+        function ensurePcsMap() {
+            if (pcsHydrated) return PCS;
+            pcsHydrated = true;
+            LABS.forEach(l => (l.pcs || []).forEach(p => {
+                p.lab = l;
+                p.original = p.estado;
+                const pcNumInt = parseInt(p.numero, 10) || 1;
+                p.ip = p.ip || ('10.24.' + l.id + '0.' + (100 + pcNumInt));
+                p.detalle = p.detalle || (p.estado === 'disponible'
+                    ? 'Disponible para reserva inmediata'
+                    : (p.estado === 'mantenimiento' ? 'No disponible temporalmente · En diagnóstico técnico' : 'En sesión activa'));
+                PCS[p.id] = p;
+            }));
+            return PCS;
+        }
+        function getPc(id) {
+            ensurePcsMap();
+            return PCS[id];
+        }
 
         const LABEL = {
             disponible: 'Disponible',
@@ -1076,7 +1089,7 @@
         }
 
         function mostrarPopover(tile) {
-            const p = PCS[tile.dataset.pcId]; if (!p) return;
+            const p = getPc(tile.dataset.pcId); if (!p) return;
             actual = p;
             const pop = $('pc-popover'); if (!pop) return;
             llenarPopover(p);
@@ -1129,12 +1142,13 @@
             const data = await res.json();
             if (data && data.success && data.pc) {
                 pcDetailCache.set(pcId, data);
-                if (PCS[pcId]) {
-                    PCS[pcId].hw = data.pc.hw || {};
-                    PCS[pcId].sw_versiones = data.pc.software || [];
-                    PCS[pcId].inventario = data.pc.inventario || PCS[pcId].inventario;
-                    PCS[pcId].ip = data.pc.ip || PCS[pcId].ip;
-                    PCS[pcId].detalle = data.pc.detalle || PCS[pcId].detalle;
+                const pRef = getPc(pcId);
+                if (pRef) {
+                    pRef.hw = data.pc.hw || {};
+                    pRef.sw_versiones = data.pc.software || [];
+                    pRef.inventario = data.pc.inventario || pRef.inventario;
+                    pRef.ip = data.pc.ip || pRef.ip;
+                    pRef.detalle = data.pc.detalle || pRef.detalle;
                 }
             }
             return data;
@@ -1182,7 +1196,7 @@
         }
 
         async function abrirFicha(id) {
-            const p = PCS[id] || actual; if (!p) return;
+            const p = getPc(id) || actual; if (!p) return;
             actual = p;
             ocultarPopover(true);
 
@@ -1376,7 +1390,7 @@
             const tile = e.target.closest('.pc-tile[data-pc-id]');
             if (tile) {
                 const picker = tile.closest('[data-pc-picker]');
-                const p = PCS[tile.dataset.pcId];
+                const p = getPc(tile.dataset.pcId);
                 if (picker) {
                     picker.querySelectorAll('.pc-tile.is-picked').forEach(t => t.classList.remove('is-picked'));
                     tile.classList.add('is-picked');
@@ -1413,7 +1427,7 @@
         });
 
         function actualizarVisualPc(pcId, nuevoEstado) {
-            const p = PCS[pcId];
+            const p = getPc(pcId);
             if (p) {
                 p.estado = nuevoEstado;
             }
@@ -1753,10 +1767,11 @@
             }
         }
 
-        return { abrirFicha, abrirFichaProyector, abrirMapa, renderGridInto, filtrar, LABS, PCS, LABEL, actualizarVisualPc, fetchPcDetalle, fetchProyectorDetalle };
+        return { abrirFicha, abrirFichaProyector, abrirMapa, renderGridInto, filtrar, LABS, get PCS() { return ensurePcsMap(); }, LABEL, actualizarVisualPc, fetchPcDetalle, fetchProyectorDetalle };
     })();
 
-    // Navegación Instantánea con Prefetch en Memoria (evita recargar Tailwind CDN al cambiar de página)
+@unless($isPrivateDashboard)
+    // Navegación Instantánea con Prefetch en Memoria (exclusiva del portal público)
     window.MetalNetNav = (function () {
         const cache = new Map();
         const TTL = 20000;
@@ -1770,7 +1785,7 @@
             try {
                 const u = new URL(a.href, window.location.origin);
                 if (u.origin !== window.location.origin) return false;
-                if (u.pathname === '/logout' || u.pathname === '/login' || u.pathname === '/register') return false;
+                if (u.pathname === '/logout' || u.pathname === '/login' || u.pathname === '/register' || u.pathname.startsWith('/panel')) return false;
                 if (u.pathname === window.location.pathname && u.search === window.location.search && u.hash) return false;
                 return true;
             } catch (e) {
@@ -1885,4 +1900,5 @@
 
         return { prefetch, navigateTo, clearCache: () => cache.clear() };
     })();
+@endunless
 </script>

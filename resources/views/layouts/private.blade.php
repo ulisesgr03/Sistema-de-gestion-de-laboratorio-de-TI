@@ -210,7 +210,7 @@
 
         if ($user) {
             if ($roleSlug === 'admin') {
-                $cPend = isset($cuentasPendientes) ? (is_countable($cuentasPendientes) ? count($cuentasPendientes) : 0) : 0;
+                $cPend = isset($cuentasPendientes) ? (method_exists($cuentasPendientes, 'total') ? $cuentasPendientes->total() : (is_countable($cuentasPendientes) ? count($cuentasPendientes) : 0)) : 0;
                 $cHor  = isset($horariosFijos) ? (is_countable($horariosFijos) ? count($horariosFijos) : 0) : 0;
 
                 if ($cPend > 0) {
@@ -322,8 +322,11 @@
                     <a href="#mod-admin-accesos" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
                         <span>Solicitudes de Acceso</span>
-                        @if(isset($cuentasPendientes) && $cuentasPendientes->count() > 0)
-                            <span id="nav-badge-pendientes" class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] font-mono text-[10.5px] font-black">{{ $cuentasPendientes->count() }}</span>
+                        @php
+                            $navPendCount = isset($cuentasPendientes) ? (method_exists($cuentasPendientes, 'total') ? $cuentasPendientes->total() : $cuentasPendientes->count()) : 0;
+                        @endphp
+                        @if($navPendCount > 0)
+                            <span id="nav-badge-pendientes" class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] font-mono text-[10.5px] font-black">{{ $navPendCount }}</span>
                         @endif
                     </a>
                     <a href="#mod-admin-cuentas" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
@@ -509,7 +512,7 @@
         </div>
     </footer>
 
-    @include('partials.bm-interactivo')
+    @include('partials.bm-interactivo', ['isPrivateShell' => true])
 
     @stack('scripts')
 </body>

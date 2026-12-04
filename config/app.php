@@ -19,6 +19,17 @@ return [
 
     'institution_full' => env('APP_INSTITUTION_FULL', 'Gestión de Laboratorios · Ingeniería en Sistemas'),
 
+    'demo_accounts' => [
+        'student_email' => env('STUDENT_EMAIL', 'alumno@metalnet.edu'),
+        'student_password' => env('STUDENT_PASSWORD', 'StudentMN2026!'),
+        'teacher_email' => env('TEACHER_EMAIL', 'docente@metalnet.edu'),
+        'teacher_password' => env('TEACHER_PASSWORD', 'TeacherMN2026!'),
+        'manager_email' => env('LAB_MANAGER_EMAIL', 'encargado@metalnet.edu'),
+        'manager_password' => env('LAB_MANAGER_PASSWORD', 'ManagerMN2026!'),
+        'admin_email' => env('ADMIN_EMAIL', 'admin@metalnet.edu'),
+        'admin_password' => env('ADMIN_PASSWORD', 'AdminMN2026!'),
+    ],
+
     /*
     |--------------------------------------------------------------------------
     | Application Environment

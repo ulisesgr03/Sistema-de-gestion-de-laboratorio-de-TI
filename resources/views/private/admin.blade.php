@@ -121,8 +121,8 @@
                     </div>
                     <h2 class="text-lg font-black text-[#0C3B32]">Solicitudes de Acceso Pendientes</h2>
                 </div>
-                <span id="adm-badge-pendientes" class="px-3.5 py-1.5 rounded-xl border font-mono text-xs font-extrabold shrink-0 {{ $cuentasPendientesList->count() > 0 ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]' : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' }}">
-                    {{ $cuentasPendientesList->count() }}
+                <span id="adm-badge-pendientes" class="px-3.5 py-1.5 rounded-xl border font-mono text-xs font-extrabold shrink-0 {{ (method_exists($cuentasPendientesList, 'total') ? $cuentasPendientesList->total() : $cuentasPendientesList->count()) > 0 ? 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]' : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' }}">
+                    {{ method_exists($cuentasPendientesList, 'total') ? $cuentasPendientesList->total() : $cuentasPendientesList->count() }}
                 </span>
             </div>
 
@@ -461,12 +461,13 @@
                     </p>
                 </div>
                 <span id="adm-occupied-count-badge" class="px-3 py-1 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] font-mono text-xs font-extrabold">
-                    {{ $estacionesOcupadasAdmin->count() }} en uso
+                    {{ method_exists($estacionesOcupadasAdmin, 'total') ? $estacionesOcupadasAdmin->total() : $estacionesOcupadasAdmin->count() }} en uso
                 </span>
             </div>
 
             <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-                <div class="lg:col-span-7 space-y-3 max-h-[380px] overflow-y-auto pr-1" id="adm-occupied-stations-list">
+                <div class="lg:col-span-7 space-y-3">
+                    <div class="space-y-3 max-h-[380px] overflow-y-auto pr-1" id="adm-occupied-stations-list">
                     @forelse($estacionesOcupadasAdmin as $estOcAdm)
                         @php
                             $labNumAdm = $estOcAdm->laboratorio_id ?? 1;
@@ -498,6 +499,12 @@
                     @empty
                         <p class="text-xs text-[#526E68] py-4 text-center">No hay estaciones ocupadas pendientes de liberación.</p>
                     @endforelse
+                    </div>
+                    @if(method_exists($estacionesOcupadasAdmin, 'hasPages') && $estacionesOcupadasAdmin->hasPages())
+                        <div class="pt-2 border-t border-[#DCEAE5]">
+                            {{ $estacionesOcupadasAdmin->links() }}
+                        </div>
+                    @endif
                 </div>
 
                 <div class="lg:col-span-5 space-y-3 max-h-[380px] overflow-y-auto pr-1">
@@ -757,7 +764,9 @@
         </form>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 window.switchLabTab = function (containerId, targetPanel, btn) {
     const container = document.getElementById(containerId);
@@ -879,7 +888,9 @@ window.AdminHorariosCRUD = (function () {
         let cntFree = 0;
         let cntFixed = 0;
         let cntEventual = 0;
-        body.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId));
+        const labEventuales = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId));
 
         const cleanDocente = s => String(s ?? '').replace(/^[¿?\uFFFD\s·•\-]+/g, '').replace(/¿+/g, '').trim() || 'Docente Titular';
         const dispPcs = Number((lab && lab.conteo && lab.conteo.disponible) ?? (lab && lab.libres) ?? 0);
@@ -917,8 +928,9 @@ window.AdminHorariosCRUD = (function () {
             row.appendChild(timePill);
 
             DIAS.forEach(dia => {
-                const fijo = findFixed(activeLabId, dia.num, horaStr);
-                const eventual = !fijo ? findEventual(activeLabId, dia.num, horaStr) : null;
+                const target = toMin(horaStr);
+                const fijo = labFijos.find(h => Number(h.dia_semana) === Number(dia.num) && target >= toMin(h.hora_inicio) && target < toMin(h.hora_fin));
+                const eventual = !fijo ? labEventuales.find(r => Number(r.dia_semana) === Number(dia.num) && target >= toMin(r.hora_inicio) && target < toMin(r.hora_fin)) : null;
                 const cell = document.createElement('div');
 
                 if (fijo) {
@@ -1005,8 +1017,9 @@ window.AdminHorariosCRUD = (function () {
                 row.appendChild(cell);
             });
 
-            body.appendChild(row);
+            frag.appendChild(row);
         });
+        body.replaceChildren(frag);
 
         const elFree = document.getElementById('adm-sched-cnt-free');
         const elFixed = document.getElementById('adm-sched-cnt-fixed');
@@ -1267,4 +1280,4 @@ window.AdminHorariosCRUD = (function () {
     return { selectLab, renderGrid, openCreateModal, openEditModal, closeModal, deleteCurrent, syncDocenteName };
 })();
 </script>
-@endsection
+@endpush

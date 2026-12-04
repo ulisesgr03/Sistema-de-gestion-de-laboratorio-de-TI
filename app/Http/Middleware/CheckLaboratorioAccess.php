@@ -52,17 +52,20 @@ class CheckLaboratorioAccess
             return $next($request);
         }
 
-        // Si es Encargado de laboratorio, verificar si tiene acceso asignado
-        $acceso = $user->laboratorios()
-            ->where('laboratorio_id', $laboratorioId)
-            ->first();
+        // Si es Encargado de laboratorio, verificar si tiene acceso asignado (consulta ligera de pivote)
+        $tipoAcceso = $user->relationLoaded('laboratorios')
+            ? $user->laboratorios->firstWhere('id', $laboratorioId)?->pivot?->tipo_acceso
+            : \Illuminate\Support\Facades\DB::table('usuario_laboratorio')
+                ->where('user_id', $user->id)
+                ->where('laboratorio_id', $laboratorioId)
+                ->value('tipo_acceso');
 
         // Si no tiene acceso asignado explícito, verificar reglas de rol
-        if (!$acceso) {
+        if ($tipoAcceso === null) {
             // Si el usuario es Docente o Alumno y solo requiere consulta, verificar si el laboratorio está activo
             if ($requiredPermission === 'consulta' && ($user->isDocente() || $user->isAlumno())) {
-                $lab = Laboratorio::find($laboratorioId);
-                if ($lab && $lab->activo) {
+                $activo = Laboratorio::where('id', $laboratorioId)->value('activo');
+                if ($activo) {
                     return $next($request);
                 }
             }
@@ -78,7 +81,7 @@ class CheckLaboratorioAccess
         }
 
         // Si se requiere permiso de administración pero solo tiene consulta
-        if ($requiredPermission === 'administracion' && $acceso->pivot->tipo_acceso === 'consulta') {
+        if ($requiredPermission === 'administracion' && $tipoAcceso === 'consulta') {
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,

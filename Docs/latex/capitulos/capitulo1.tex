@@ -3,135 +3,132 @@
 
 \section{Introducción}
 
-Actualmente, los laboratorios de tecnologías de la información desempeñan un papel fundamental en la formación académica de los estudiantes de Ingeniería en Sistemas, ya que en estos espacios se desarrollan actividades prácticas relacionadas con la programación, administración de bases de datos, configuración de redes, gestión de servidores y desarrollo de proyectos tecnológicos.
+Actualmente, los laboratorios de tecnologías de la información desempeñan un papel fundamental en la formación académica de los estudiantes de Ingeniería en Sistemas, ya que en estos espacios se desarrollan actividades prácticas relacionadas con la programación, la administración de bases de datos, la configuración de redes, la gestión de servidores y el desarrollo de proyectos tecnológicos.
 
-Sin embargo, la administración de estos espacios implica mantener un control adecuado de los usuarios, equipos de cómputo, software, licencias, horarios y actividades académicas. Cuando esta información se gestiona mediante registros manuales, documentos independientes o herramientas que no se encuentran centralizadas, pueden surgir problemas de organización, duplicidad de información y dificultades para consultar la disponibilidad de los recursos.
+Sin embargo, la administración de estos espacios implica mantener un control adecuado de los usuarios, los equipos de cómputo, el software, las licencias, los horarios y las actividades académicas. Cuando esta información se gestiona mediante registros manuales, documentos independientes o herramientas que no se encuentran centralizadas, pueden surgir problemas de organización, duplicidad de información y dificultades para consultar la disponibilidad de los recursos.
 
-Ante esta situación, se desarrolló un \textbf{Sistema de Gestión de Laboratorios de TI} utilizando \textbf{PHP 8.3}, el framework \textbf{Laravel 13} \cite{laravel2026docs}, motores de bases de datos relacionales (\textbf{MariaDB} y \textbf{SQLite}), estilizado con \textbf{Tailwind CSS 4} y compilación con \textbf{Vite 7}, integrando además un \textbf{Mapa Arquitectónico Interactivo en 3D} impulsado por \textbf{WebGL} y \textbf{CSS3D}. El sistema centraliza la información y facilita la administración de diez laboratorios (\texttt{LAB 1} a \texttt{LAB 10}), 200 estaciones de cómputo (\texttt{PC-01} a \texttt{PC-20}), proyectores multimedia, usuarios con roles fijos, horarios académicos, reservas, software, licencias, incidencias, mantenimientos y bitácoras de auditoría \cite{pressman2021ingenieria}.
+Ante esta situación, se desarrolló un \textbf{Sistema de Gestión de Laboratorios de TI} con \textbf{PHP 8.4} \cite{php2026manual}, el framework \textbf{Laravel 13} \cite{laravel2026docs} y motores de bases de datos relacionales (\textbf{MariaDB} y \textbf{SQLite}); la interfaz se estilizó con \textbf{Tailwind CSS 4} y se compiló con \textbf{Vite 7}, e integra además un \textbf{Mapa Arquitectónico Interactivo en 3D} impulsado por \textbf{WebGL} y \textbf{CSS3D}. El sistema centraliza la información y facilita la administración de diez laboratorios (\texttt{LAB 1} a \texttt{LAB 10}), 200 estaciones de cómputo (\texttt{PC-01} a \texttt{PC-20} por sala), proyectores multimedia, usuarios con roles fijos, horarios académicos, reservas, software, licencias, incidencias, mantenimientos y bitácoras de auditoría \cite{pressman2021ingenieria}.
 
 Con esta solución se busca mejorar la organización de los laboratorios, optimizar el aprovechamiento de los recursos disponibles y proporcionar un entorno de administración más seguro, eficiente y accesible para los responsables de la institución.
 
 \section{Antecedentes}
 
-Los laboratorios de cómputo y redes de la institución constituyen espacios esenciales para el desarrollo de las competencias prácticas de los estudiantes de Ingeniería en Sistemas. En ellos se realizan actividades académicas que requieren el uso de equipos de cómputo, herramientas de programación, sistemas de administración de bases de datos, dispositivos de red y diferentes aplicaciones de software.
+Los laboratorios de cómputo y redes de la institución constituyen espacios esenciales para el desarrollo de las competencias prácticas de los estudiantes de Ingeniería en Sistemas. En ellos se realizan actividades académicas que requieren el uso de equipos de cómputo, herramientas de programación, sistemas de administración de bases de datos, dispositivos de red y diversas aplicaciones de software.
 
-No obstante, la administración de estos espacios puede presentar dificultades cuando no se cuenta con una herramienta centralizada para gestionar sus recursos. Tradicionalmente, algunas de estas actividades se realizan mediante listas físicas, hojas de cálculo independientes y solicitudes comunicadas verbalmente o a través de diferentes medios digitales.
+No obstante, la administración de estos espacios puede presentar dificultades cuando no se cuenta con una herramienta centralizada para gestionar sus recursos. Tradicionalmente, algunas de estas actividades se realizan mediante listas físicas, hojas de cálculo independientes y solicitudes comunicadas verbalmente o a través de distintos medios digitales.
 
-Esta forma de organización puede ocasionar diversas problemáticas, entre las que destacan:
+Esta forma de organización puede ocasionar diversas problemáticas, entre las que destacan las siguientes:
 
 \begin{itemize}[leftmargin=*]
 
     \item \textbf{Conflictos de horarios:}
-    La ausencia de un calendario centralizado puede provocar que diferentes grupos soliciten utilizar el mismo laboratorio en horarios coincidentes, generando dificultades en la organización de las actividades académicas.
+    la ausencia de un calendario centralizado puede provocar que distintos grupos soliciten el mismo laboratorio en horarios coincidentes, lo que dificulta la organización de las actividades académicas.
 
     \item \textbf{Falta de control del inventario:}
-    La información relacionada con los equipos, sus características, estado de funcionamiento y software instalado puede encontrarse dispersa. Esto dificulta identificar los recursos disponibles y conocer sus condiciones actuales.
+    la información relacionada con los equipos, sus características, su estado de funcionamiento y el software instalado puede encontrarse dispersa, lo que dificulta identificar los recursos disponibles y conocer sus condiciones actuales.
 
     \item \textbf{Seguimiento inadecuado de incidencias:}
-    Los reportes de fallas o problemas técnicos pueden perderse cuando se realizan de manera verbal o mediante mensajes dispersos. Como consecuencia, se dificulta dar seguimiento a las reparaciones y conocer el historial de mantenimiento de cada equipo.
+    los reportes de fallas o problemas técnicos pueden perderse cuando se realizan de manera verbal o mediante mensajes dispersos. Como consecuencia, se dificulta dar seguimiento a las reparaciones y conocer el historial de mantenimiento de cada equipo.
 
     \item \textbf{Control limitado de accesos:}
-    La falta de mecanismos de autenticación y asignación de permisos puede dificultar la diferenciación de las actividades que pueden realizar los administradores, encargados de laboratorio, docentes y alumnos dentro de los espacios y del sistema.
+    la falta de mecanismos de autenticación y asignación de permisos dificulta diferenciar las actividades que pueden realizar los administradores, los encargados de laboratorio, los docentes y los alumnos dentro de los espacios y del sistema.
 
 \end{itemize}
 
-A partir de estas necesidades surge la propuesta de desarrollar el \textbf{Sistema de Gestión de Laboratorio de TI}, una herramienta que permita centralizar y organizar los procesos administrativos relacionados con los laboratorios.
+A partir de estas necesidades surgió la propuesta del \textbf{Sistema de Gestión de Laboratorios de TI}, una herramienta que centraliza y organiza los procesos administrativos relacionados con los laboratorios.
 
-El sistema se desarrollará utilizando tecnologías como Laravel y PHP, junto con una base de datos relacional, con la finalidad de proporcionar una solución que facilite la administración de los espacios, el control del inventario tecnológico, la gestión de reservas y el seguimiento de las actividades e incidencias.
+El sistema se desarrolló con Laravel y PHP, junto con una base de datos relacional, con la finalidad de proporcionar una solución que facilite la administración de los espacios, el control del inventario tecnológico, la gestión de reservas y el seguimiento de las actividades e incidencias.
 
 \section{Objetivo General}
 
-Desarrollar un sistema de gestión de laboratorio de TI utilizando el framework Laravel y una base de datos relacional, que permita administrar usuarios, laboratorios, estaciones de trabajo, equipos, software, horarios, reservas y asignaciones de equipo, con el propósito de mejorar la organización, seguridad y disponibilidad de los recursos tecnológicos de la institución.
+Desarrollar un sistema de gestión de laboratorios de TI con el framework Laravel y una base de datos relacional que permita administrar usuarios, laboratorios, estaciones de trabajo, equipos, software, horarios, reservas e incidencias, con el propósito de mejorar la organización, la seguridad y la disponibilidad de los recursos tecnológicos de la institución.
 
 \section{Objetivos Específicos}
 
 \begin{enumerate}
 
-    \item Administrar los usuarios y roles mediante la implementación de un control de acceso para administradores, encargados de laboratorio, docentes y alumnos, asignando permisos según sus funciones y garantizando el uso adecuado del sistema.
+    \item Administrar los usuarios y roles mediante un control de acceso para administradores, encargados de laboratorio, docentes y alumnos, asignando permisos según sus funciones y garantizando el uso adecuado del sistema.
 
-    \item Gestionar los laboratorios, estaciones de trabajo y equipos registrando y actualizando su información, facilitando su identificación, organización y control.
+    \item Gestionar los laboratorios, las estaciones de trabajo, los equipos y los proyectores, registrando y actualizando su información para facilitar su identificación, organización y control.
 
-    \item Controlar los horarios y las reservas mediante el desarrollo de un módulo de consulta de disponibilidad de laboratorios y gestión de reservas, evitando conflictos de horarios y asignaciones simultáneas del mismo espacio o equipo.
+    \item Controlar los horarios y las reservas mediante un módulo de consulta de disponibilidad y gestión de reservas, restringido a usuarios autenticados, que evite conflictos de horarios y asignaciones simultáneas del mismo espacio o equipo.
 
-    \item Administrar el software y las licencias registrando los programas instalados en los equipos y sus respectivas licencias, facilitando el control y uso adecuado del software disponible.
+    \item Administrar el software y las licencias, registrando los programas disponibles en los laboratorios y sus respectivas licencias, y atendiendo las solicitudes de instalación.
 
-    \item Controlar las prácticas y asignaciones de equipo registrando las actividades realizadas, los responsables y los recursos tecnológicos asignados, manteniendo un seguimiento de las actividades académicas.
+    \item Visualizar los laboratorios y su disponibilidad mediante un mapa arquitectónico interactivo en 3D de tres niveles.
 
-    \item Gestionar las incidencias y los mantenimientos registrando fallas, reportes y servicios realizados a los equipos, conservando un historial y actualizando su disponibilidad según su estado.
+    \item Gestionar las incidencias y los mantenimientos, registrando fallas, reportes y servicios realizados a los equipos, conservando un historial y actualizando su disponibilidad según su estado.
 
-    \item Mejorar la seguridad y el seguimiento mediante la implementación de una bitácora de accesos y operaciones importantes, manteniendo un registro de las actividades realizadas por los usuarios dentro del sistema.
+    \item Mejorar la seguridad y el seguimiento mediante una bitácora de accesos y operaciones importantes que registre las actividades realizadas por los usuarios dentro del sistema.
 
 \end{enumerate}
 
 \section{Alcance}
 
-El proyecto contempla el desarrollo de un sistema web para la gestión y administración de los laboratorios de tecnologías de la información de la institución. Su funcionamiento estará orientado a centralizar la información y facilitar el control de los recursos tecnológicos y las actividades relacionadas con su utilización.
+El proyecto comprende un sistema web para la gestión y administración de los laboratorios de tecnologías de la información de la institución. Su funcionamiento está orientado a centralizar la información y facilitar el control de los recursos tecnológicos y de las actividades relacionadas con su utilización.
 
-El sistema incluirá los siguientes módulos:
+El sistema incluye los siguientes módulos:
 
 \begin{itemize}[leftmargin=*]
 
     \item \textbf{Gestión de usuarios y roles:}
-    Registro, consulta, modificación y administración de usuarios, así como la asignación de permisos de acuerdo con sus funciones.
+    registro de usuarios con aprobación por parte del administrador, activación y suspensión de cuentas, y control de acceso basado en cuatro roles fijos.
 
-    \item \textbf{Mapa arquitectónico 3D interactivo (3 niveles):}
-    Visualización tridimensional del edificio universitario en WebGL (Nivel 1), recorrido por Planta Baja y Planta Alta con tarjetas flotantes en el puntero (Nivel 2), e inspección interior de cada laboratorio con piso de loseta, pizarrón, sillas, proyector interactivo y las 20 estaciones de cómputo con carga bajo demanda (Nivel 3).
+    \item \textbf{Mapa arquitectónico 3D interactivo (tres niveles):}
+    visualización tridimensional del edificio universitario en WebGL (Nivel 1), recorrido por Planta Baja y Planta Alta con tarjetas informativas ancladas al puntero (Nivel 2) e inspección del interior de cada laboratorio con piso de loseta, pizarrón, sillas, proyector interactivo y las 20 estaciones de cómputo con carga de detalles bajo demanda (Nivel 3).
 
     \item \textbf{Gestión de laboratorios y equipos:}
-    Registro y actualización en tiempo real de los 10 laboratorios, sus 200 estaciones de trabajo, proyectores/cañones 4K y especificaciones detalladas de hardware.
+    actualización del estado de los 10 laboratorios, sus 200 estaciones de trabajo y sus proyectores, así como de las especificaciones de hardware de cada sala.
 
     \item \textbf{Gestión de horarios semanales y reservas:}
-    Cuadrícula interactiva de Lunes a Viernes (07:00 a 20:00 h) con visualización de Clases Fijas de docentes, reservas eventuales y conteo real de PCs disponibles, ocupadas y en mantenimiento leído directamente desde la base de datos.
+    cuadrícula interactiva de lunes a viernes (07:00 a 20:00 h) con las clases fijas de los docentes, las reservas eventuales y el conteo real de PCs disponibles, ocupadas y en mantenimiento leído desde la base de datos. Las reservas de salas y de estaciones solo pueden realizarlas usuarios autenticados.
 
     \item \textbf{Administración de software y licencias:}
-    Registro de los programas instalados en los equipos y control de la información correspondiente a sus licencias.
-
-    \item \textbf{Control de prácticas y asignaciones:}
-    Registro de las actividades académicas, responsables y recursos tecnológicos utilizados durante las prácticas.
+    catálogo público de software, alta y baja de programas por parte del encargado y solicitudes de instalación en línea.
 
     \item \textbf{Gestión de incidencias y mantenimientos:}
-    Registro de fallas, reportes técnicos, mantenimientos realizados y actualización del estado de disponibilidad de los equipos.
+    reporte de fallas en estaciones y proyectores, atención y cambio de estado por parte del encargado, historial de mantenimientos y actualización de la disponibilidad de los equipos.
 
     \item \textbf{Bitácora de actividades:}
-    Registro de los accesos y operaciones importantes realizadas por los usuarios dentro del sistema.
+    registro de los accesos y de las operaciones importantes realizadas por los usuarios dentro del sistema.
 
 \end{itemize}
 
-El sistema estará destinado principalmente a los administradores, encargados de laboratorio, docentes y alumnos, quienes tendrán acceso a las funciones correspondientes según los permisos asignados a sus respectivos roles.
+El sistema está destinado principalmente a administradores, encargados de laboratorio, docentes y alumnos, quienes acceden a las funciones correspondientes según los permisos asignados a sus respectivos roles. Los visitantes sin sesión pueden consultar el mapa, las salas, los horarios y el catálogo de software, así como reportar averías.
 
 \section{Limitaciones}
 
-El desarrollo y funcionamiento del sistema estarán sujetos a determinadas condiciones que pueden limitar su implementación y utilización:
+El funcionamiento del sistema está sujeto a determinadas condiciones que pueden limitar su implementación y utilización:
 
 \begin{itemize}[leftmargin=*]
 
-    \item El sistema requerirá una conexión a la red y acceso al servidor donde se encuentre alojada la aplicación.
+    \item El sistema requiere una conexión de red y acceso al servidor donde se encuentra alojada la aplicación.
 
-    \item Las funciones disponibles para cada usuario dependerán de los permisos establecidos de acuerdo con su rol.
+    \item Las funciones disponibles para cada usuario dependen de los permisos establecidos de acuerdo con su rol.
 
-    \item La información registrada sobre los equipos, programas y licencias dependerá de los datos proporcionados y actualizados por los responsables de los laboratorios.
+    \item La información registrada sobre los equipos, programas y licencias depende de los datos proporcionados y actualizados por los responsables de los laboratorios.
 
-    \item El sistema no realizará automáticamente reparaciones físicas ni diagnósticos especializados de los equipos; únicamente permitirá registrar y dar seguimiento a las incidencias y mantenimientos.
+    \item El sistema no realiza reparaciones físicas ni diagnósticos especializados de los equipos; únicamente permite registrar y dar seguimiento a las incidencias y los mantenimientos.
 
-    \item La administración de las reservas dependerá de la disponibilidad y actualización de los horarios y espacios registrados en el sistema.
+    \item La administración de las reservas depende de la disponibilidad y actualización de los horarios y espacios registrados en el sistema.
 
-    \item La implementación estará limitada a los laboratorios y recursos tecnológicos contemplados dentro del proyecto.
+    \item La implementación se limita a los diez laboratorios y a los recursos tecnológicos contemplados dentro del proyecto.
 
 \end{itemize}
 
 \section{Problemática}
 
-En los laboratorios de tecnologías de la información se requiere administrar diferentes recursos y actividades para garantizar su correcto funcionamiento. Entre estos se encuentran los equipos de cómputo, estaciones de trabajo, programas, licencias, horarios de utilización y asignaciones para las prácticas académicas.
+En los laboratorios de tecnologías de la información se requiere administrar diversos recursos y actividades para garantizar su correcto funcionamiento. Entre estos se encuentran los equipos de cómputo, las estaciones de trabajo, los programas, las licencias, los horarios de utilización y las asignaciones para las prácticas académicas.
 
-Cuando no existe un sistema centralizado para gestionar estos elementos, la información puede mantenerse dispersa en diferentes documentos o registros, dificultando su consulta, actualización y seguimiento.
+Cuando no existe un sistema centralizado para gestionar estos elementos, la información puede mantenerse dispersa en distintos documentos o registros, lo que dificulta su consulta, actualización y seguimiento.
 
 Esta situación puede generar conflictos al momento de reservar laboratorios, desconocimiento del estado de los equipos, dificultades para identificar los programas instalados y sus respectivas licencias, así como retrasos en la atención de fallas técnicas.
 
 De igual manera, la falta de un control de acceso organizado puede ocasionar dificultades para administrar las funciones de cada usuario y supervisar las operaciones realizadas dentro de los laboratorios.
 
-Por lo tanto, se identifica la necesidad de desarrollar una herramienta informática que permita centralizar la administración de los laboratorios, controlar los recursos tecnológicos y mejorar la organización de las actividades académicas y administrativas.
+Por lo tanto, se identificó la necesidad de desarrollar una herramienta informática que centralice la administración de los laboratorios, controle los recursos tecnológicos y mejore la organización de las actividades académicas y administrativas.
 
-A partir de lo anterior, se plantea la siguiente pregunta:
+A partir de lo anterior, se planteó la siguiente pregunta:
 
 \begin{quote}
 ¿Cómo desarrollar un sistema web que permita gestionar de manera organizada, segura y eficiente los laboratorios de TI, sus recursos tecnológicos, horarios, reservas e incidencias?
@@ -139,12 +136,12 @@ A partir de lo anterior, se plantea la siguiente pregunta:
 
 \section{Justificación}
 
-El desarrollo del Sistema de Gestión de Laboratorio de TI surge de la necesidad de mejorar la administración y organización de los recursos tecnológicos utilizados en las actividades académicas de la institución.
+El desarrollo del Sistema de Gestión de Laboratorios de TI surge de la necesidad de mejorar la administración y organización de los recursos tecnológicos utilizados en las actividades académicas de la institución.
 
-La implementación de esta herramienta permitirá centralizar la información de los laboratorios, facilitando el registro y consulta de usuarios, equipos, estaciones de trabajo, programas, licencias y horarios. Asimismo, permitirá gestionar las reservas de los espacios disponibles, reduciendo la posibilidad de conflictos en la asignación de laboratorios.
+Esta herramienta centraliza la información de los laboratorios y facilita el registro y la consulta de usuarios, equipos, estaciones de trabajo, programas, licencias y horarios. Asimismo, permite gestionar las reservas de los espacios disponibles, lo que reduce la posibilidad de conflictos en la asignación de laboratorios.
 
-Desde el punto de vista administrativo, el sistema facilitará el seguimiento de las incidencias y los mantenimientos realizados a los equipos, conservando un historial que permita consultar su estado y disponibilidad.
+Desde el punto de vista administrativo, el sistema facilita el seguimiento de las incidencias y de los mantenimientos realizados a los equipos, y conserva un historial que permite consultar su estado y disponibilidad.
 
-En cuanto a la seguridad, la implementación de roles y permisos permitirá controlar las funciones disponibles para cada tipo de usuario, mientras que la bitácora proporcionará un registro de las operaciones importantes realizadas dentro de la aplicación.
+En cuanto a la seguridad, los roles y permisos controlan las funciones disponibles para cada tipo de usuario, mientras que la bitácora proporciona un registro de las operaciones importantes realizadas dentro de la aplicación.
 
-Finalmente, el uso combinado de Laravel 13, PHP 8.3, MariaDB/SQLite, Tailwind CSS 4, Vite 7 y WebGL permite ofrecer una aplicación web moderna, estructurada, veloz y escalable que optimiza el aprovechamiento de la infraestructura tecnológica institucional.
+Finalmente, el uso combinado de Laravel 13, PHP 8.4, MariaDB/\allowbreak SQLite, Tailwind CSS 4, Vite 7 y WebGL permite ofrecer una aplicación web moderna, estructurada, rápida y escalable que optimiza el aprovechamiento de la infraestructura tecnológica institucional.

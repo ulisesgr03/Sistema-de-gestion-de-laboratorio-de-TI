@@ -38,12 +38,14 @@ class PublicController extends Controller
 
         $laboratoriosDetallados = CatalogoLaboratorios::laboratorios();
         $totales = CatalogoLaboratorios::totales();
+        $totalLabs = $totales['labs'] ?? 10;
         $totalEstaciones = $totales['total'] ?: 200;
         $softwareCount = count(CatalogoLaboratorios::softwareBase());
 
         return view('public.inicio', [
             'laboratorios' => $laboratoriosDetallados,
             'laboratoriosDetallados' => $laboratoriosDetallados,
+            'totalLabs' => $totalLabs,
             'totalEstaciones' => $totalEstaciones,
             'softwareCount' => $softwareCount,
             'totales' => $totales,

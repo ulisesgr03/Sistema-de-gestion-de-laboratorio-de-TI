@@ -22,6 +22,7 @@ class CatalogoLaboratorios
     private static ?array $labsCache = null;
     private static ?array $totalesCache = null;
     private static ?array $jsCache = null;
+    private static ?array $jsLigeroCache = null;
     private static ?array $resumenSalasCache = null;
     private static ?array $solicitudesCache = null;
     private static ?array $softwareCache = null;
@@ -34,13 +35,18 @@ class CatalogoLaboratorios
         self::$labsCache = null;
         self::$totalesCache = null;
         self::$jsCache = null;
+        self::$jsLigeroCache = null;
         self::$resumenSalasCache = null;
         self::$solicitudesCache = null;
         self::$softwareCache = null;
         self::$horariosFijosCache = null;
         self::$reservasEventualesCache = null;
         try {
-            \Illuminate\Support\Facades\Cache::forget('metalnet.catalogo.live_state');
+            $cache = \Illuminate\Support\Facades\Cache::store();
+            $cache->forget('metalnet.catalogo.live_state');
+            $cache->forget('metalnet.catalogo.horarios_fijos');
+            $cache->forget('metalnet.catalogo.reservas_eventuales');
+            $cache->forget('metalnet.catalogo.software');
         } catch (\Throwable $e) {
             // Ignorar si el contenedor de caché no está inicializado
         }
@@ -142,11 +148,11 @@ class CatalogoLaboratorios
             return self::$horariosFijosCache;
         }
 
-        try {
+        $computeHorarios = function (): array {
             $colsHorario = ['id', 'laboratorio_id', 'user_id', 'docente_nombre', 'materia', 'grupo', 'modalidad', 'tipo', 'dia_semana', 'hora_inicio', 'hora_fin', 'activo'];
             $rows = Horario::fijos()
                 ->select($colsHorario)
-                ->with(['docente:id,name,matricula,email'])
+                ->with(['docente:id,name'])
                 ->orderBy('laboratorio_id')
                 ->orderBy('dia_semana')
                 ->orderBy('hora_inicio')
@@ -156,7 +162,7 @@ class CatalogoLaboratorios
                 self::asegurarSemillaHorariosFijos();
                 $rows = Horario::fijos()
                     ->select($colsHorario)
-                    ->with(['docente:id,name,matricula,email'])
+                    ->with(['docente:id,name'])
                     ->orderBy('laboratorio_id')
                     ->orderBy('dia_semana')
                     ->orderBy('hora_inicio')
@@ -184,7 +190,19 @@ class CatalogoLaboratorios
                 ];
             }
 
-            return self::$horariosFijosCache = $items;
+            return $items;
+        };
+
+        try {
+            if (!app()->runningUnitTests()) {
+                return self::$horariosFijosCache = \Illuminate\Support\Facades\Cache::remember(
+                    'metalnet.catalogo.horarios_fijos',
+                    60,
+                    $computeHorarios
+                );
+            }
+
+            return self::$horariosFijosCache = $computeHorarios();
         } catch (\Throwable $e) {
             return self::$horariosFijosCache = [];
         }
@@ -212,7 +230,7 @@ class CatalogoLaboratorios
                 );
             }
 
-            $docenteTitular = User::where('email', env('TEACHER_EMAIL', 'docente@metalnet.edu'))->first()
+            $docenteTitular = User::where('email', config('app.demo_accounts.teacher_email', 'docente@metalnet.edu'))->first()
                 ?? User::whereHas('roles', fn ($q) => $q->whereRaw("LOWER(nombre) IN ('docente', 'maestro', 'profesor')"))->first();
 
             foreach (self::horariosFijosSemilla() as $seed) {
@@ -245,12 +263,12 @@ class CatalogoLaboratorios
             return self::$reservasEventualesCache;
         }
 
-        try {
-            $rows = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo', 'created_at'])
-                ->with('usuario:id,name,matricula')
+        $computeReservas = function (): array {
+            $rows = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
+                ->with('usuario:id,name')
                 ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
                 ->orderByDesc('inicio')
-                ->limit(150)
+                ->limit(80)
                 ->get();
 
             $items = [];
@@ -290,7 +308,19 @@ class CatalogoLaboratorios
                 ];
             }
 
-            return self::$reservasEventualesCache = $items;
+            return $items;
+        };
+
+        try {
+            if (!app()->runningUnitTests()) {
+                return self::$reservasEventualesCache = \Illuminate\Support\Facades\Cache::remember(
+                    'metalnet.catalogo.reservas_eventuales',
+                    60,
+                    $computeReservas
+                );
+            }
+
+            return self::$reservasEventualesCache = $computeReservas();
         } catch (\Throwable $e) {
             return self::$reservasEventualesCache = [];
         }
@@ -311,18 +341,52 @@ class CatalogoLaboratorios
 
         $fetchLiveState = function (): array {
             $states = [];
+            $countsByLab = [];
             $reservasMap = [];
+            $labsOverrides = [];
 
             try {
                 $estacionesDb = Estacion::select(['laboratorio_id', 'nombre', 'estado', 'ubicacion'])->get();
                 foreach ($estacionesDb as $est) {
-                    $states[$est->laboratorio_id . ':' . strtoupper(trim($est->nombre))] = [
+                    $lId = (int) $est->laboratorio_id;
+                    $states[$lId . ':' . strtoupper(trim($est->nombre))] = [
                         'estado' => $est->estado,
                         'ubicacion' => $est->ubicacion,
                     ];
+                    if (!isset($countsByLab[$lId])) {
+                        $countsByLab[$lId] = ['total' => 0, 'disponible' => 0, 'ocupado' => 0, 'mantenimiento' => 0];
+                    }
+                    $countsByLab[$lId]['total']++;
+                    $stKey = in_array($est->estado, ['disponible', 'ocupado', 'mantenimiento'], true) ? $est->estado : 'disponible';
+                    $countsByLab[$lId][$stKey]++;
                 }
             } catch (\Throwable $e) {
                 // Fallback limpio en caso de migración en curso
+            }
+
+            try {
+                $dbLabs = Laboratorio::select([
+                    'id',
+                    'nombre',
+                    'ubicacion',
+                    'capacidad',
+                    'activo',
+                    'canon_activo',
+                    'canon_estado',
+                    'hardware_especificaciones',
+                    'software_instalado',
+                ])->get();
+
+                foreach ($dbLabs as $dbLab) {
+                    $labsOverrides[(int) $dbLab->id] = [
+                        'canon_activo' => $dbLab->canon_activo,
+                        'canon_estado' => $dbLab->canon_estado,
+                        'hardware_especificaciones' => $dbLab->hardware_especificaciones,
+                        'software_instalado' => $dbLab->software_instalado,
+                    ];
+                }
+            } catch (\Throwable $e) {
+                // Fallback limpio
             }
 
             try {
@@ -363,11 +427,25 @@ class CatalogoLaboratorios
                 // Fallback limpio en caso de migración en curso
             }
 
-            return ['states' => $states, 'reservas' => $reservasMap];
+            return [
+                'states' => $states,
+                'counts' => $countsByLab,
+                'labs' => $labsOverrides,
+                'reservas' => $reservasMap,
+            ];
         };
 
-        $live = $fetchLiveState();
+        try {
+            $live = !app()->runningUnitTests()
+                ? \Illuminate\Support\Facades\Cache::remember('metalnet.catalogo.live_state', 60, $fetchLiveState)
+                : $fetchLiveState();
+        } catch (\Throwable $e) {
+            $live = $fetchLiveState();
+        }
+
         $dbStates = $live['states'] ?? [];
+        $dbCountsByLab = $live['counts'] ?? [];
+        $dbLabsMap = $live['labs'] ?? [];
         $activeReservas = $live['reservas'] ?? [];
 
         $base = [
@@ -823,49 +901,23 @@ class CatalogoLaboratorios
             ],
         ];
 
-        $dbLabsMap = [];
-        try {
-            $dbLabsMap = Laboratorio::select([
-                'id',
-                'nombre',
-                'ubicacion',
-                'capacidad',
-                'activo',
-                'canon_activo',
-                'canon_estado',
-                'hardware_especificaciones',
-                'software_instalado',
-            ])
-                ->withCount([
-                    'estaciones',
-                    'estaciones as estaciones_disponibles_count' => fn ($q) => $q->where('estado', 'disponible'),
-                    'estaciones as estaciones_ocupadas_count' => fn ($q) => $q->where('estado', 'ocupado'),
-                    'estaciones as estaciones_mantenimiento_count' => fn ($q) => $q->where('estado', 'mantenimiento'),
-                ])
-                ->get()
-                ->keyBy('id')
-                ->all();
-        } catch (\Throwable $e) {
-            $dbLabsMap = [];
-        }
-
         $labs = [];
         foreach ($base as $lab) {
             $dbLab = $dbLabsMap[$lab['id']] ?? null;
             if ($dbLab) {
-                if ($dbLab->canon_activo !== null) {
-                    $lab['canon'] = (bool) $dbLab->canon_activo;
+                if (($dbLab['canon_activo'] ?? null) !== null) {
+                    $lab['canon'] = (bool) $dbLab['canon_activo'];
                 }
-                if (!empty($dbLab->canon_estado)) {
-                    $lab['canon_estado'] = $dbLab->canon_estado;
+                if (!empty($dbLab['canon_estado'])) {
+                    $lab['canon_estado'] = $dbLab['canon_estado'];
                 } else {
                     $lab['canon_estado'] = $lab['canon'] ? 'Cañón 4K Activo' : 'Sin Cañón';
                 }
-                if (!empty($dbLab->hardware_especificaciones)) {
-                    $lab['hardware'] = $dbLab->hardware_especificaciones;
+                if (!empty($dbLab['hardware_especificaciones'])) {
+                    $lab['hardware'] = $dbLab['hardware_especificaciones'];
                 }
-                if (!empty($dbLab->software_instalado)) {
-                    $lab['software'] = $dbLab->software_instalado;
+                if (!empty($dbLab['software_instalado'])) {
+                    $lab['software'] = $dbLab['software_instalado'];
                 }
             }
 
@@ -917,7 +969,8 @@ class CatalogoLaboratorios
                 $conteo[$st]++;
             }
 
-            if ($dbLab && (int) $dbLab->estaciones_count > 0) {
+            $labCounts = $dbCountsByLab[$lab['id']] ?? null;
+            if ($labCounts && ($labCounts['total'] ?? 0) > 0) {
                 $hasNamedStations = false;
                 for ($nIdx = 1; $nIdx <= 20; $nIdx++) {
                     if (isset($dbStates[$lab['id'] . ':PC-' . str_pad((string) $nIdx, 2, '0', STR_PAD_LEFT)])) {
@@ -927,9 +980,9 @@ class CatalogoLaboratorios
                 }
                 if (!$hasNamedStations) {
                     $conteo = [
-                        'disponible' => (int) $dbLab->estaciones_disponibles_count,
-                        'ocupado' => (int) $dbLab->estaciones_ocupadas_count,
-                        'mantenimiento' => (int) $dbLab->estaciones_mantenimiento_count,
+                        'disponible' => (int) ($labCounts['disponible'] ?? 0),
+                        'ocupado' => (int) ($labCounts['ocupado'] ?? 0),
+                        'mantenimiento' => (int) ($labCounts['mantenimiento'] ?? 0),
                     ];
                 }
             }
@@ -1025,7 +1078,11 @@ class CatalogoLaboratorios
      */
     public static function paraJsLigero(): array
     {
-        return array_map(function ($lab) {
+        if (self::$jsLigeroCache !== null) {
+            return self::$jsLigeroCache;
+        }
+
+        return self::$jsLigeroCache = array_map(function ($lab) {
             return [
                 'id' => $lab['id'],
                 'codigo' => $lab['codigo'],
@@ -1093,6 +1150,7 @@ class CatalogoLaboratorios
                 'libres' => $lab['libres'],
                 'ocupadas' => $lab['ocupadas'],
                 'mantenimiento' => $lab['mantenimiento'],
+                'hardware_corto' => $lab['hardware_corto'] ?? '',
                 'hw_detallado' => $lab['specs_detalladas'] ?? [],
                 'hardware_lista' => $lab['hardware_lista'] ?? [],
                 'software_lista' => $lab['software_lista'] ?? [],

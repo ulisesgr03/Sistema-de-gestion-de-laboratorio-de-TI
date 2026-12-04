@@ -69,24 +69,24 @@ class AuthController extends Controller
         $password = $credentials['password'];
         $remember = $request->boolean('remember');
 
-        $attemptEmail = Auth::attempt(['email' => $identifier, 'password' => $password], $remember);
-        $attemptMatricula = false;
+        // Una sola consulta indexada con Eager Loading de roles y verificación única de hash Bcrypt
+        $normalizedEmail = strtolower($identifier);
+        $normalizedMatricula = strtoupper($identifier);
 
-        if (!$attemptEmail) {
-            $attemptMatricula = Auth::attempt(['matricula' => $identifier, 'password' => $password], $remember);
-        }
+        $user = User::select(['id', 'name', 'email', 'matricula', 'password', 'activo', 'estado', 'remember_token'])
+            ->with('roles:id,nombre')
+            ->where(function ($q) use ($identifier, $normalizedEmail, $normalizedMatricula) {
+                $q->where('email', $normalizedEmail)
+                  ->orWhere('email', $identifier)
+                  ->orWhere('matricula', $normalizedMatricula)
+                  ->orWhere('matricula', $identifier);
+            })
+            ->first();
 
-        if ($attemptEmail || $attemptMatricula) {
-            /** @var User $user */
-            $user = Auth::user();
-
+        if ($user && Hash::check($password, $user->password)) {
             $estadoCuenta = $user->estado ?? 'aprobado';
 
             if ($estadoCuenta === 'pendiente') {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
                 return back()
                     ->withInput($request->only('identifier'))
                     ->withErrors([
@@ -95,10 +95,6 @@ class AuthController extends Controller
             }
 
             if ($estadoCuenta === 'rechazado') {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
                 return back()
                     ->withInput($request->only('identifier'))
                     ->withErrors([
@@ -107,10 +103,6 @@ class AuthController extends Controller
             }
 
             if (isset($user->activo) && !$user->activo) {
-                Auth::logout();
-                $request->session()->invalidate();
-                $request->session()->regenerateToken();
-
                 return back()
                     ->withInput($request->only('identifier'))
                     ->withErrors([
@@ -118,13 +110,17 @@ class AuthController extends Controller
                     ]);
             }
 
+            Auth::login($user, $remember);
             $request->session()->regenerate();
+            $user->syncRolesToSession();
+
+            $roleLabel = $user->primaryRoleLabel();
 
             try {
                 \App\Models\Bitacora::create([
                     'user_id' => $user->id,
                     'modulo' => 'Autenticación',
-                    'accion' => 'Inicio de sesión institucional (' . $user->primaryRoleLabel() . ')',
+                    'accion' => 'Inicio de sesión institucional (' . $roleLabel . ')',
                     'detalle' => "Acceso verificado para {$user->name} ({$user->matricula})",
                     'direccion_ip' => $request->ip() ?: '127.0.0.1',
                     'fecha' => now(),
@@ -134,7 +130,7 @@ class AuthController extends Controller
 
             return redirect()->to($user->dashboardRoute())->with(
                 'success',
-                "Sesión autenticada en Gestión de Laboratorios. Bienvenido, {$user->name} ({$user->primaryRoleLabel()})."
+                "Sesión autenticada en Gestión de Laboratorios. Bienvenido, {$user->name} ({$roleLabel})."
             );
         }
 

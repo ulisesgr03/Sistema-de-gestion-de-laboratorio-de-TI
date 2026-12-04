@@ -16,7 +16,8 @@ class SoftwareController extends Controller
     {
         $busqueda = $request->query('q');
 
-        $query = Software::with('licencias');
+        $query = Software::select(['id', 'nombre', 'version', 'fabricante', 'categoria', 'licencia_tipo', 'laboratorios_asignados', 'estado_version', 'descripcion'])
+            ->with('licencias:id,software_id,tipo,cantidad_licencias,fecha_vencimiento,estado');
 
         if ($busqueda) {
             $query->where(function ($q) use ($busqueda) {
@@ -26,7 +27,7 @@ class SoftwareController extends Controller
             });
         }
 
-        $software = $query->orderBy('nombre')->get();
+        $software = $query->orderBy('nombre')->paginate(15);
 
         if ($request->wantsJson()) {
             return response()->json([

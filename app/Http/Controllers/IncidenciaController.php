@@ -16,7 +16,13 @@ class IncidenciaController extends Controller
      */
     public function index(Request $request): View|JsonResponse
     {
-        $incidencias = Incidencia::with(['laboratorio', 'equipo', 'reportante', 'encargado'])
+        $incidencias = Incidencia::select(['id', 'laboratorio_id', 'equipo_id', 'reportado_por', 'asignado_a', 'titulo', 'descripcion', 'prioridad', 'estado', 'fecha_resolucion', 'created_at'])
+            ->with([
+                'laboratorio:id,nombre',
+                'equipo:id,estacion_id,codigo_inventario,nombre',
+                'reportante:id,name,matricula',
+                'encargado:id,name',
+            ])
             ->latest()
             ->paginate(15);
 

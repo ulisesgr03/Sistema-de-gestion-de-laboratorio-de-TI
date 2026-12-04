@@ -317,7 +317,9 @@
         </div>
     </section>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 window.switchAluTab = function(panelKey, btnEl) {
     const container = document.getElementById('alumno-lab-tabs');
@@ -395,7 +397,9 @@ window.AlumnoHorariosGrid = (function () {
 
         const body = document.getElementById('alu-schedule-grid-body');
         if (!body) return;
-        body.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId));
+        const labEventuales = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId));
 
         const cleanDocente = s => String(s ?? '').replace(/^[¿?\uFFFD\s·•\-]+/g, '').replace(/¿+/g, '').trim() || 'Docente Titular';
         const dispPcs = Number((lab.conteo && lab.conteo.disponible) ?? lab.libres ?? 0);
@@ -433,8 +437,9 @@ window.AlumnoHorariosGrid = (function () {
             row.appendChild(timePill);
 
             DIAS.forEach(dia => {
-                const fijo = findFixed(activeLabId, dia.num, horaStr);
-                const eventual = !fijo ? findEventual(activeLabId, dia.num, horaStr) : null;
+                const s = timeToMinutes(horaStr), e = s + 60;
+                const fijo = labFijos.find(h => Number(h.dia_semana) === Number(dia.num) && timeToMinutes(h.hora_inicio) < e && timeToMinutes(h.hora_fin) > s);
+                const eventual = !fijo ? labEventuales.find(r => Number(r.dia_semana) === Number(dia.num) && timeToMinutes(r.hora_inicio) < e && timeToMinutes(r.hora_fin) > s) : null;
                 const cell = document.createElement('div');
 
                 if (fijo) {
@@ -518,8 +523,9 @@ window.AlumnoHorariosGrid = (function () {
                 }
                 row.appendChild(cell);
             });
-            body.appendChild(row);
+            frag.appendChild(row);
         });
+        body.replaceChildren(frag);
     }
 
     function selectLab(labId) {
@@ -584,4 +590,4 @@ window.AlumnoHorariosGrid = (function () {
     return { selectLab, renderGrid };
 })();
 </script>
-@endsection
+@endpush

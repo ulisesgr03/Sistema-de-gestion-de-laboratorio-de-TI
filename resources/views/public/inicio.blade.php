@@ -6,6 +6,7 @@
 @php
     $labs = $laboratoriosDetallados ?? $bmLabs ?? [];
     $totales = $totales ?? $bmTotales ?? ['total' => 200, 'disponible' => 88, 'ocupado' => 96, 'mantenimiento' => 16, 'labs' => 10, 'sin_canon' => 4];
+    $totalLabs = $totalLabs ?? ($totales['labs'] ?? 10);
 
     $plantaBajaList = array_values(array_filter($labs, fn($l) => ($l['planta'] ?? 'Planta Baja') === 'Planta Baja'));
     $plantaAltaList = array_values(array_filter($labs, fn($l) => ($l['planta'] ?? '') === 'Planta Alta'));
@@ -215,17 +216,17 @@
         {{-- 4 Tarjetas KPI Superiores --}}
         <section>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                {{-- 10 Laboratorios (Neutro / Totales) --}}
-                <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#526E68] truncate">
+                {{-- 10 Labs (Neutro / Totales) --}}
+                <div class="px-4 py-5 sm:p-5 2xl:p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs flex items-center justify-between gap-2 overflow-hidden">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#526E68] whitespace-nowrap truncate">
                             Salas Activas
                         </span>
-                        <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#1E293B]">
-                            {{ $totales['labs'] ?? 10 }} Labs
+                        <span class="text-lg sm:text-2xl xl:text-lg 2xl:text-2xl font-black font-mono leading-none mt-1.5 block text-[#1E293B] whitespace-nowrap">
+                            {{ $totalLabs }} Labs
                         </span>
                     </div>
-                    <span class="w-11 h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0D4A3E] flex items-center justify-center shrink-0">
+                    <span class="w-10 h-10 2xl:w-11 2xl:h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0D4A3E] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                     </span>
                 </div>
