@@ -12,7 +12,7 @@
     $fijos = $horariosFijos ?? $bmHorariosFijosJs ?? [];
     $eventuales = $reservasEventuales ?? $bmReservasEventualesJs ?? [];
     $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
-    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
+    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
     $kpis = $kpisSistema ?? [];
 @endphp
 
@@ -160,7 +160,7 @@
                                 <button type="submit"
                                         class="px-4 py-2 rounded-xl text-white font-extrabold text-[11px] inline-flex items-center gap-1.5 cursor-pointer transition hover:bg-[#09352C] bg-[#0D4A3E] shadow-2xs">
                                     <svg class="w-3.5 h-3.5 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
-                                    <span>Aprobar Acceso</span>
+                                    <span>Aceptar cuenta</span>
                                 </button>
                             </form>
                             <form class="js-ajax-account-form" method="POST" action="{{ route('panel.usuario-estado') }}">
@@ -310,7 +310,7 @@
                     <span class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-extrabold uppercase tracking-wider">
                         Sincronización en Tiempo Real
                     </span>
-                    <span class="text-[11px] font-mono font-bold text-[#526E68]">Lunes a Viernes · 07:00 a 20:00</span>
+                    <span class="text-[11px] font-mono font-bold text-[#526E68]">Lunes a Sábado · 07:00 a 20:00</span>
                 </div>
                 <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
                     Horarios Fijos de Docentes y Disponibilidad Semanal
@@ -377,11 +377,11 @@
             </div>
         </div>
 
-        {{-- Cuadrícula Escolar Moderna Redondeada (Lunes a Viernes · 07:00 a 20:00) --}}
+        {{-- Cuadrícula Escolar Moderna Redondeada (Lunes a Sábado · 07:00 a 20:00) --}}
         <div class="overflow-x-auto pb-2">
-            <div class="min-w-[1020px] space-y-4">
+            <div class="min-w-[1160px] space-y-4">
                 {{-- Encabezados de Días en Píldoras Redondeadas --}}
-                <div class="grid grid-cols-6 gap-4 items-stretch">
+                <div class="grid grid-cols-7 gap-3.5 items-stretch">
                     <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
                         <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         <div class="text-left">
@@ -390,12 +390,12 @@
                         </div>
                     </div>
                     @foreach($diasMap as $diaNum => $diaNombre)
-                        <div class="rounded-2xl bg-[#0D4A3E] text-white px-4 py-3.5 flex items-center justify-between shadow-2xs">
+                        <div class="rounded-2xl bg-[#0D4A3E] text-white px-3.5 py-3.5 flex items-center justify-between shadow-2xs">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">DÍA {{ $diaNum }}</span>
                                 <span class="text-sm font-black truncate block">{{ $diaNombre }}</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[10.5px] font-bold shrink-0">L–V</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[10.5px] font-bold shrink-0">L–S</span>
                         </div>
                     @endforeach
                 </div>
@@ -826,7 +826,8 @@ window.AdminHorariosCRUD = (function () {
         { num: 2, nombre: 'Martes' },
         { num: 3, nombre: 'Miércoles' },
         { num: 4, nombre: 'Jueves' },
-        { num: 5, nombre: 'Viernes' }
+        { num: 5, nombre: 'Viernes' },
+        { num: 6, nombre: 'Sábado' }
     ];
 
     let activeLabId = LABS.length > 0 ? Number(LABS[0].id) : 1;
@@ -908,7 +909,7 @@ window.AdminHorariosCRUD = (function () {
         HORAS.forEach(horaStr => {
             const finStr = nextHourLabel(horaStr, 1);
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-6 gap-4 items-stretch';
+            row.className = 'grid grid-cols-7 gap-3.5 items-stretch';
 
             const timePill = document.createElement('div');
             timePill.className = `${BASE_CARD_CLASSES} bg-[#F8FBFA] border border-[#DCEAE5] text-center shadow-2xs`;
@@ -1123,99 +1124,122 @@ window.AdminHorariosCRUD = (function () {
         renderGrid();
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
 
-        // Submit AJAX de Crear/Editar Horario Fijo
+        // Submit AJAX de Crear/Editar Horario Fijo con bloqueo anti-doble clic
         const form = document.getElementById('form-admin-horario-fijo');
         if (form && form.dataset.ajaxBound !== '1') {
             form.dataset.ajaxBound = '1';
-            form.addEventListener('submit', async function (e) {
+            form.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': token || formData.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                const runSave = async () => {
+                    const formData = new FormData(form);
+                    try {
+                        const res = await fetch(form.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': token || formData.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            HORARIOS_FIJOS = data.horariosFijos || HORARIOS_FIJOS;
+                            if (window.BM_DATA) window.BM_DATA.horariosFijos = HORARIOS_FIJOS;
+                            activeLabId = Number(formData.get('laboratorio_id')) || activeLabId;
+                            closeModal();
+                            renderGrid();
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Horario fijo guardado.', 'ok');
+                        } else {
+                            if (window.MetalNetUI) window.MetalNetUI.toast((data && data.message) || 'Conflicto de horario detectado.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        HORARIOS_FIJOS = data.horariosFijos || HORARIOS_FIJOS;
-                        if (window.BM_DATA) window.BM_DATA.horariosFijos = HORARIOS_FIJOS;
-                        activeLabId = Number(formData.get('laboratorio_id')) || activeLabId;
-                        closeModal();
-                        renderGrid();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Horario fijo guardado.', 'ok');
-                    } else {
-                        if (window.MetalNetUI) window.MetalNetUI.toast((data && data.message) || 'Conflicto de horario detectado.', 'error');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al guardar horario fijo.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al guardar horario fijo.', 'error');
+                };
+                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
+                    window.MetalNetUI.withSubmitLock(form, runSave, 'Guardando...');
+                } else {
+                    runSave();
                 }
             });
         }
 
-        // Submit AJAX para Aprobar / Rechazar Cuentas Pendientes (Rol Fijo)
+        // Submit AJAX para Aceptar / Rechazar Cuentas Pendientes (Rol Fijo + Notificación SMTP Real)
         document.querySelectorAll('.js-ajax-account-form').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const userId = fd.get('user_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const card = document.getElementById(`pend-user-card-${userId}`);
-                        if (card) card.remove();
-                        const pendBadge = document.getElementById('adm-badge-pendientes');
-                        const kpiPend = document.getElementById('adm-kpi-pendientes');
-                        if (pendBadge) {
-                            const nextCount = Math.max(0, (parseInt(pendBadge.textContent, 10) || 1) - 1);
-                            pendBadge.textContent = nextCount;
-                            if (kpiPend) kpiPend.textContent = nextCount;
-                        }
-                        if (data.estado === 'aprobado' && data.usuario) {
-                            const list = document.getElementById('adm-approved-users-list');
-                            if (list) {
-                                const row = document.createElement('div');
-                                row.className = 'js-inst-user-row p-4 rounded-xl border border-[#A7F3D0] flex flex-wrap items-center justify-between gap-3 text-xs bg-[#ECFDF5]/60 bm-reveal';
-                                row.setAttribute('data-user-role', data.usuario.rol_slug || 'alumno');
-                                row.innerHTML = `
-                                    <div class="min-w-0 flex-1">
-                                        <div class="flex flex-wrap items-center gap-2">
-                                            <p class="font-extrabold text-sm text-[#0C3B32]">${esc(data.usuario.name)}</p>
-                                            <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10px] font-extrabold shrink-0">Rol Fijo: ${esc(data.usuario.rol_label)}</span>
-                                        </div>
-                                        <span class="font-mono text-[11px] text-[#526E68] block mt-1">${esc(data.usuario.matricula)} · ${esc(data.usuario.email)}</span>
-                                    </div>
-                                    <div class="shrink-0">
-                                        <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10.5px] font-extrabold uppercase inline-flex items-center gap-1.5">
-                                            <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
-                                            <span>Activo</span>
-                                        </span>
-                                    </div>
-                                `;
-                                list.prepend(row);
+                const runAccountAction = async () => {
+                    const fd = new FormData(f);
+                    const userId = fd.get('user_id');
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const card = document.getElementById(`pend-user-card-${userId}`);
+                            if (card) card.remove();
+                            const pendBadge = document.getElementById('adm-badge-pendientes');
+                            const kpiPend = document.getElementById('adm-kpi-pendientes');
+                            const navPend = document.getElementById('nav-badge-pendientes');
+                            if (pendBadge) {
+                                const nextCount = Math.max(0, (parseInt(pendBadge.textContent, 10) || 1) - 1);
+                                pendBadge.textContent = nextCount;
+                                if (kpiPend) kpiPend.textContent = nextCount;
+                                if (navPend) {
+                                    navPend.textContent = nextCount;
+                                    if (nextCount === 0) navPend.classList.add('hidden');
+                                }
+                            }
+                            if (data.estado === 'aprobado' && data.usuario) {
+                                const list = document.getElementById('adm-approved-users-list');
+                                if (list) {
+                                    const row = document.createElement('div');
+                                    row.className = 'js-inst-user-row p-4 rounded-xl border border-[#A7F3D0] flex flex-wrap items-center justify-between gap-3 text-xs bg-[#ECFDF5]/60 bm-reveal';
+                                    row.setAttribute('data-user-role', data.usuario.rol_slug || 'alumno');
+                                    row.innerHTML = `
+                                        <div class="min-w-0 flex-1">
+                                            <div class="flex flex-wrap items-center gap-2">
+                                                <p class="font-extrabold text-sm text-[#0C3B32]">${esc(data.usuario.name)}</p>
+                                                <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10px] font-extrabold shrink-0">Rol Fijo: ${esc(data.usuario.rol_label)}</span>
+                                            </div>
+                                            <span class="font-mono text-[11px] text-[#526E68] block mt-1">${esc(data.usuario.matricula)} · ${esc(data.usuario.email)}</span>
+                                        </div>
+                                        <div class="shrink-0">
+                                            <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10.5px] font-extrabold uppercase inline-flex items-center gap-1.5">
+                                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                                                <span>Activo</span>
+                                            </span>
+                                        </div>
+                                    `;
+                                    list.prepend(row);
+                                }
+                            }
+                            if (window.MetalNetUI) {
+                                const tone = data.mail_sent === false ? 'warning' : 'ok';
+                                const duration = data.mail_sent === false ? 6500 : 4200;
+                                window.MetalNetUI.toast(esc(data.message || 'Cuenta actualizada.'), tone, duration);
+                            }
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast(esc((data && data.message) || 'No fue posible actualizar la cuenta.'), 'error');
                         }
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                    } else if (window.MetalNetUI) {
-                        window.MetalNetUI.toast((data && data.message) || 'No fue posible actualizar la cuenta.', 'error');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al procesar la cuenta.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al procesar la cuenta.', 'error');
+                };
+                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
+                    window.MetalNetUI.withSubmitLock(f, runAccountAction, 'Procesando...');
+                } else {
+                    runAccountAction();
                 }
             });
         });
@@ -1224,48 +1248,55 @@ window.AdminHorariosCRUD = (function () {
         document.querySelectorAll('.js-ajax-toggle-user-state').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const userId = fd.get('user_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                const runToggle = async () => {
+                    const fd = new FormData(f);
+                    const userId = fd.get('user_id');
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const isNowActive = data.activo !== undefined ? Boolean(data.activo) : (data.estado === 'aprobado');
+                            const badge = document.getElementById(`inst-user-badge-${userId}`);
+                            if (badge) {
+                                badge.className = 'px-3 py-1 rounded-lg border text-[10.5px] font-extrabold uppercase inline-flex items-center gap-1.5 ' +
+                                    (isNowActive ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
+                                badge.innerHTML = `
+                                    <span class="w-1.5 h-1.5 rounded-full ${isNowActive ? 'bg-[#10B981]' : 'bg-[#F43F5E]'}"></span>
+                                    <span class="js-state-label">${isNowActive ? 'Activo' : 'Inactivo'}</span>
+                                `;
+                            }
+                            const accionInput = f.querySelector('input[name="accion"]');
+                            const btn = f.querySelector('button[type="submit"]');
+                            if (accionInput) accionInput.value = isNowActive ? 'suspender' : 'activar';
+                            if (btn) {
+                                btn.textContent = isNowActive ? 'Desactivar' : 'Activar';
+                                btn.className = 'px-3.5 py-1.5 rounded-xl border font-extrabold text-[11px] cursor-pointer transition ' +
+                                    (isNowActive
+                                        ? 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#BE123C] hover:text-white'
+                                        : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] hover:bg-[#0D4A3E] hover:text-white');
+                            }
+                            if (window.MetalNetUI) window.MetalNetUI.toast(esc(data.message), 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast(esc((data && data.message) || 'Acción no permitida.'), 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const isNowActive = data.activo !== undefined ? Boolean(data.activo) : (data.estado === 'aprobado');
-                        const badge = document.getElementById(`inst-user-badge-${userId}`);
-                        if (badge) {
-                            badge.className = 'px-3 py-1 rounded-lg border text-[10.5px] font-extrabold uppercase inline-flex items-center gap-1.5 ' +
-                                (isNowActive ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
-                            badge.innerHTML = `
-                                <span class="w-1.5 h-1.5 rounded-full ${isNowActive ? 'bg-[#10B981]' : 'bg-[#F43F5E]'}"></span>
-                                <span class="js-state-label">${isNowActive ? 'Activo' : 'Inactivo'}</span>
-                            `;
-                        }
-                        const accionInput = this.querySelector('input[name="accion"]');
-                        const btn = this.querySelector('button[type="submit"]');
-                        if (accionInput) accionInput.value = isNowActive ? 'suspender' : 'activar';
-                        if (btn) {
-                            btn.textContent = isNowActive ? 'Desactivar' : 'Activar';
-                            btn.className = 'px-3.5 py-1.5 rounded-xl border font-extrabold text-[11px] cursor-pointer transition ' +
-                                (isNowActive
-                                    ? 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#BE123C] hover:text-white'
-                                    : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] hover:bg-[#0D4A3E] hover:text-white');
-                        }
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                    } else if (window.MetalNetUI) {
-                        window.MetalNetUI.toast((data && data.message) || 'Acción no permitida.', 'error');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al cambiar estado de la cuenta.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al cambiar estado de la cuenta.', 'error');
+                };
+                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
+                    window.MetalNetUI.withSubmitLock(f, runToggle, 'Actualizando...');
+                } else {
+                    runToggle();
                 }
             });
         });

@@ -64,7 +64,7 @@ class CatalogoLaboratorios
     }
 
     /**
-     * Días escolares principales (Lunes a Viernes).
+     * Días escolares principales (Lunes a Sábado).
      */
     public static function diasEscolares(): array
     {
@@ -74,11 +74,12 @@ class CatalogoLaboratorios
             3 => 'Miércoles',
             4 => 'Jueves',
             5 => 'Viernes',
+            6 => 'Sábado',
         ];
     }
 
     /**
-     * Semilla base de Horarios Fijos de Docentes para los 10 laboratorios (Lunes a Viernes).
+     * Semilla base de Horarios Fijos de Docentes para los 10 laboratorios (Lunes a Sábado).
      */
     public static function horariosFijosSemilla(): array
     {
@@ -90,6 +91,7 @@ class CatalogoLaboratorios
             ['laboratorio_id' => 1, 'dia_semana' => 3, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Conmutación y Redes LAN', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-401', 'modalidad' => 'Clase Fija'],
             ['laboratorio_id' => 1, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Ruteo WAN y BGP Avanzado', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-801', 'modalidad' => 'Clase Fija'],
             ['laboratorio_id' => 1, 'dia_semana' => 5, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Telemetría y Redes Definidas por Software', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-RED-702', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 6, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Certificación CCNA Intensiva Sabatina', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-SAB', 'modalidad' => 'Clase Fija'],
 
             // L-02 Sistemas Operativos y Virtualización
             ['laboratorio_id' => 2, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Arquitectura x86-64 y Ensamblador', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-SYS-301', 'modalidad' => 'Clase Fija'],
@@ -209,25 +211,122 @@ class CatalogoLaboratorios
     }
 
     /**
+     * Garantiza que los 10 laboratorios y sus 200 estaciones/equipos existan en BD con especificaciones completas.
+     */
+    public static function asegurarInfraestructuraBase(): void
+    {
+        try {
+            $catalogo = self::laboratorios();
+            $catPc = \App\Models\CategoriaEquipo::firstOrCreate(
+                ['nombre' => 'Estaciones de Cómputo (PC)'],
+                ['descripcion' => 'Workstations fijas instaladas en los 10 laboratorios.']
+            );
+
+            foreach ($catalogo as $labData) {
+                $specs = $labData['specs_detalladas'] ?? [];
+                $hwFull = $labData['hardware'] ?? implode(', ', array_filter([
+                    $specs['cpu'] ?? null,
+                    $specs['ram'] ?? null,
+                    $specs['almacenamiento'] ?? null,
+                    $specs['gpu'] ?? null,
+                    $specs['monitor'] ?? null,
+                ]));
+                $swFull = is_array($labData['software'] ?? null)
+                    ? implode(', ', $labData['software'])
+                    : (string) ($labData['software'] ?? '');
+
+                $labModel = Laboratorio::firstOrCreate(
+                    ['id' => $labData['id']],
+                    [
+                        'nombre' => $labData['nombre'],
+                        'ubicacion' => $labData['ubicacion'],
+                        'descripcion' => $hwFull . ' | Software: ' . $swFull,
+                        'hardware_especificaciones' => $hwFull,
+                        'software_instalado' => $swFull,
+                        'capacidad' => 20,
+                        'activo' => true,
+                        'canon_activo' => (bool) ($labData['canon'] ?? true),
+                        'canon_estado' => $labData['canon_estado'] ?? (($labData['canon'] ?? true) ? 'Cañón 4K Activo' : 'Sin Cañón'),
+                    ]
+                );
+
+                // Completar especificaciones si el registro de laboratorio fue creado previamente con campos vacíos
+                $dirtyLab = false;
+                if (empty($labModel->hardware_especificaciones)) {
+                    $labModel->hardware_especificaciones = $hwFull;
+                    $dirtyLab = true;
+                }
+                if (empty($labModel->software_instalado)) {
+                    $labModel->software_instalado = $swFull;
+                    $dirtyLab = true;
+                }
+                if (empty($labModel->descripcion)) {
+                    $labModel->descripcion = $hwFull . ' | Software: ' . $swFull;
+                    $dirtyLab = true;
+                }
+                if ($dirtyLab) {
+                    $labModel->save();
+                }
+
+                $estCount = Estacion::where('laboratorio_id', $labModel->id)->count();
+                if ($estCount < 20) {
+                    foreach (($labData['pcs'] ?? []) as $pcData) {
+                        $estacion = Estacion::firstOrCreate(
+                            [
+                                'laboratorio_id' => $labModel->id,
+                                'nombre' => $pcData['codigo'],
+                            ],
+                            [
+                                'ubicacion' => $pcData['estado'] === 'mantenimiento'
+                                    ? 'En diagnóstico técnico · Revisión de hardware/red'
+                                    : ($pcData['estado'] === 'ocupado' ? 'En sesión académica activa' : 'Disponible para práctica'),
+                                'estado' => $pcData['estado'],
+                            ]
+                        );
+
+                        $obsCompleta = sprintf(
+                            'CPU: %s | RAM: %s | Almacenamiento: %s | GPU: %s | Monitor: %s | SO: %s | Software: %s',
+                            $specs['cpu'] ?? 'Workstation CPU',
+                            $specs['ram'] ?? '32 GB DDR5',
+                            $specs['almacenamiento'] ?? '1 TB NVMe PCIe 4.0',
+                            $specs['gpu'] ?? 'Gráficos Integrados / Dedicados',
+                            $specs['monitor'] ?? 'Monitor 24" IPS FHD',
+                            $specs['os'] ?? 'Dual Boot Ubuntu / Windows 11 Pro',
+                            $swFull
+                        );
+
+                        \App\Models\Equipo::updateOrCreate(
+                            ['codigo_inventario' => $pcData['inventario']],
+                            [
+                                'categoria_equipo_id' => $catPc->id,
+                                'estacion_id' => $estacion->id,
+                                'nombre' => "{$labData['codigo']} · {$pcData['codigo']}",
+                                'marca' => 'MetalNet Custom Workstation',
+                                'modelo' => $labData['hardware_corto'] ?: ($specs['cpu'] ?? 'Workstation TI'),
+                                'numero_serie' => 'SN-' . $pcData['inventario'],
+                                'fecha_adquisicion' => '2026-01-15',
+                                'estado' => $estacion->estado ?: $pcData['estado'],
+                                'observaciones' => $obsCompleta,
+                            ]
+                        );
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // Continuar de forma segura si la base de datos está en proceso de migración
+        }
+    }
+
+    /**
      * Siembra los horarios fijos iniciales en la tabla `horarios` asegurándose de que existan los 10 laboratorios.
      */
     public static function asegurarSemillaHorariosFijos(): void
     {
         try {
+            self::asegurarInfraestructuraBase();
+
             if (Horario::fijos()->count() > 0) {
                 return;
-            }
-
-            for ($i = 1; $i <= 10; $i++) {
-                Laboratorio::firstOrCreate(
-                    ['id' => $i],
-                    [
-                        'nombre' => sprintf('LAB %d (L-%02d)', $i, $i),
-                        'ubicacion' => $i <= 5 ? 'Planta Baja' : 'Planta Alta',
-                        'capacidad' => 20,
-                        'activo' => true,
-                    ]
-                );
             }
 
             $docenteTitular = User::where('email', config('app.demo_accounts.teacher_email', 'docente@metalnet.edu'))->first()
@@ -915,6 +1014,15 @@ class CatalogoLaboratorios
                 }
                 if (!empty($dbLab['hardware_especificaciones'])) {
                     $lab['hardware'] = $dbLab['hardware_especificaciones'];
+                    $hwParts = preg_split('/\s*[·|]\s*/u', (string) $dbLab['hardware_especificaciones']) ?: [];
+                    if (count($hwParts) >= 3) {
+                        $lab['specs_detalladas']['cpu'] = trim($hwParts[0]) ?: ($lab['specs_detalladas']['cpu'] ?? '');
+                        $lab['specs_detalladas']['ram'] = trim($hwParts[1]) ?: ($lab['specs_detalladas']['ram'] ?? '');
+                        $lab['specs_detalladas']['almacenamiento'] = trim($hwParts[2]) ?: ($lab['specs_detalladas']['almacenamiento'] ?? '');
+                        if (!empty($hwParts[3])) {
+                            $lab['specs_detalladas']['monitor'] = trim($hwParts[3]);
+                        }
+                    }
                 }
                 if (!empty($dbLab['software_instalado'])) {
                     $lab['software'] = $dbLab['software_instalado'];
@@ -926,8 +1034,8 @@ class CatalogoLaboratorios
             $lab['red'] = '192.168.' . $lab['id'] . '0.0/24';
             $lab['imagen_banner'] = asset(ltrim($lab['imagen'], '/'));
             $lab['hw_detallado'] = $lab['specs_detalladas'] ?? [];
-            $lab['hardware_lista'] = array_map('trim', explode(',', $lab['hardware']));
-            $lab['software_lista'] = array_map('trim', explode(',', $lab['software']));
+            $lab['hardware_lista'] = array_values(array_filter(array_map('trim', preg_split('/[,·]+/u', (string) $lab['hardware']) ?: [])));
+            $lab['software_lista'] = array_values(array_filter(array_map('trim', explode(',', (string) $lab['software']))));
             $lab['hardware_corto'] = implode(' · ', array_slice($lab['hardware_lista'], 0, 2));
             $lab['software_chips'] = $lab['software_lista'];
 
@@ -1074,7 +1182,7 @@ class CatalogoLaboratorios
     }
 
     /**
-     * Payload ligero para carga inicial (solo resúmenes, conteos y códigos/estados de PC; Hardware/Software se consultan por AJAX).
+     * Payload estructurado para carga en cliente con las 200 estaciones y especificaciones completas de los 10 laboratorios.
      */
     public static function paraJsLigero(): array
     {
@@ -1083,11 +1191,13 @@ class CatalogoLaboratorios
         }
 
         return self::$jsLigeroCache = array_map(function ($lab) {
+            $specs = $lab['specs_detalladas'] ?? [];
             return [
                 'id' => $lab['id'],
                 'codigo' => $lab['codigo'],
                 'etiqueta' => $lab['etiqueta_mapa'],
                 'nombre' => $lab['nombre'],
+                'nombre_corto' => $lab['nombre_corto'],
                 'corto' => $lab['nombre_corto'],
                 'planta' => $lab['planta'],
                 'ubicacion' => $lab['ubicacion'],
@@ -1103,8 +1213,13 @@ class CatalogoLaboratorios
                 'canon_estado' => $lab['canon_estado'],
                 'horas_libres' => $lab['horas_libres'],
                 'horas_ocupadas' => $lab['horas_ocupadas'],
-                'hardware' => array_slice($lab['hardware_lista'] ?? [], 0, 4),
-                'software' => array_slice($lab['software_lista'] ?? [], 0, 6),
+                'hardware_corto' => $lab['hardware_corto'] ?? '',
+                'specs_detalladas' => $specs,
+                'hw_detallado' => $specs,
+                'hardware' => $lab['hardware_lista'] ?? [],
+                'hardware_lista' => $lab['hardware_lista'] ?? [],
+                'software' => $lab['software_lista'] ?? [],
+                'software_lista' => $lab['software_lista'] ?? [],
                 'conteo' => $lab['conteo'],
                 'libres' => $lab['libres'],
                 'ocupadas' => $lab['ocupadas'],
@@ -1114,7 +1229,13 @@ class CatalogoLaboratorios
                     'id' => $pc['id'],
                     'numero' => $pc['numero'],
                     'codigo' => $pc['codigo'],
+                    'inventario' => $pc['inventario'],
                     'estado' => $pc['estado'],
+                    'estado_label' => $pc['estado_label'],
+                    'ip' => $pc['ip'],
+                    'detalle' => $pc['usuario'],
+                    'averia_detalle' => $pc['averia_detalle'],
+                    'lab_id' => $lab['id'],
                 ], $lab['pcs']),
             ];
         }, self::laboratorios());
@@ -1159,14 +1280,67 @@ class CatalogoLaboratorios
     }
 
     /**
+     * Normaliza cualquier identificador de estación (ej. LAB2-PC5, L-02-PC-05, 2:PC-05 o ID numérico en BD) al formato canónico LAB{N}-PC{NN}.
+     */
+    public static function normalizarPcId(string|int $rawPcId, ?int $fallbackLabId = null): ?string
+    {
+        $clean = strtoupper(trim((string) $rawPcId));
+        if ($clean === '') {
+            return null;
+        }
+
+        if (ctype_digit($clean)) {
+            try {
+                $est = Estacion::select(['id', 'laboratorio_id', 'nombre'])->find((int) $clean);
+                if ($est) {
+                    $pNum = max(1, min(20, (int) preg_replace('/\D+/', '', (string) $est->nombre) ?: 1));
+                    return sprintf('LAB%d-PC%02d', (int) $est->laboratorio_id, $pNum);
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if (preg_match('/^(?:LAB|L)-?0*(\d+)[:\-_\s]+PC-?0*(\d+)$/i', $clean, $m)) {
+            $lNum = (int) $m[1];
+            $pNum = (int) $m[2];
+            if ($lNum >= 1 && $lNum <= 10 && $pNum >= 1 && $pNum <= 20) {
+                return sprintf('LAB%d-PC%02d', $lNum, $pNum);
+            }
+        }
+
+        if ($fallbackLabId && $fallbackLabId >= 1 && $fallbackLabId <= 10 && preg_match('/^PC-?0*(\d+)$/i', $clean, $m)) {
+            $pNum = (int) $m[1];
+            if ($pNum >= 1 && $pNum <= 20) {
+                return sprintf('LAB%d-PC%02d', $fallbackLabId, $pNum);
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
      * Obtiene bajo demanda (Lazy Data) el detalle completo de Hardware y Software de una PC específica.
      */
     public static function detallePc(string $pcId): ?array
     {
-        $needle = strtoupper(trim($pcId));
+        $canonical = self::normalizarPcId($pcId) ?? strtoupper(trim($pcId));
         foreach (self::laboratorios() as $lab) {
             foreach ($lab['pcs'] as $pc) {
-                if (strtoupper($pc['id']) === $needle || (strtoupper($lab['codigo'] . '-' . $pc['codigo']) === $needle)) {
+                if (
+                    strtoupper($pc['id']) === $canonical ||
+                    strtoupper($lab['codigo'] . '-' . $pc['codigo']) === $canonical
+                ) {
+                    $specs = $lab['specs_detalladas'] ?? [];
+                    $hwCompleto = [
+                        'cpu' => $specs['cpu'] ?? ($lab['hardware_lista'][0] ?? 'Intel Core i7-13700 (16 núcleos / 24 hilos)'),
+                        'ram' => $specs['ram'] ?? ($lab['hardware_lista'][1] ?? '32 GB DDR5 Dual Channel'),
+                        'gpu' => $specs['gpu'] ?? 'Gráficos Integrados UHD 770 / Aceleración por Hardware',
+                        'almacenamiento' => $specs['almacenamiento'] ?? ($lab['hardware_lista'][2] ?? '1 TB SSD NVMe PCIe 4.0'),
+                        'monitor' => $specs['monitor'] ?? ($lab['hardware_lista'][3] ?? 'Monitor 24" IPS Full HD Antirreflejante'),
+                        'perifericos' => $specs['perifericos'] ?? 'Teclado Mecánico y Mouse Óptico Institucional',
+                        'os' => $specs['os'] ?? 'Dual Boot: Ubuntu 24.04 LTS / Windows 11 Pro',
+                    ];
+
                     return [
                         'id' => $pc['id'],
                         'numero' => $pc['numero'],
@@ -1181,9 +1355,9 @@ class CatalogoLaboratorios
                         'lab_codigo' => $lab['codigo'],
                         'lab_nombre' => $lab['nombre'],
                         'lab_ubicacion' => $lab['ubicacion'],
-                        'hw' => $lab['specs_detalladas'] ?? [],
+                        'hw' => $hwCompleto,
                         'hardware_lista' => $lab['hardware_lista'] ?? [],
-                        'software' => $lab['software_lista'] ?? [],
+                        'software' => !empty($lab['software_lista']) ? $lab['software_lista'] : ['Visual Studio Code', 'Git CLI', 'Ubuntu 24.04 LTS'],
                     ];
                 }
             }

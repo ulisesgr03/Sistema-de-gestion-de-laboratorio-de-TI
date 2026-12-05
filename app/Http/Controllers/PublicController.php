@@ -133,7 +133,7 @@ class PublicController extends Controller
     }
 
     /**
-     * Vista de Horarios (/horarios) con cuadrícula escolar interactiva de Lunes a Viernes (07:00 a 20:00).
+     * Vista de Horarios (/horarios) con cuadrícula escolar interactiva de Lunes a Sábado (07:00 a 20:00).
      */
     public function horarios(Request $request): View|RedirectResponse
     {
@@ -141,7 +141,7 @@ class PublicController extends Controller
             return $redirect;
         }
 
-        $diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes'];
+        $diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
         $diaParam = (string) $request->query('dia', 'Lunes');
         $mapDias = [
             'lunes' => 'Lunes',
@@ -150,8 +150,10 @@ class PublicController extends Controller
             'miércoles' => 'Miércoles',
             'jueves' => 'Jueves',
             'viernes' => 'Viernes',
+            'sabado' => 'Sábado',
+            'sábado' => 'Sábado',
         ];
-        $diaSeleccionado = $mapDias[strtolower(trim($diaParam))] ?? 'Lunes';
+        $diaSeleccionado = $mapDias[mb_strtolower(trim($diaParam))] ?? 'Lunes';
         $labSeleccionado = $request->query('laboratorio_id') ?? $request->query('sala') ?? 1;
 
         $laboratorios = CatalogoLaboratorios::laboratorios();
@@ -175,7 +177,8 @@ class PublicController extends Controller
     }
 
     /**
-     * Confirma una reserva de bloque horario desde la cuadrícula interactiva de Horarios sin recargar la página.
+     * Confirma una reserva de bloque horario aplicando las mismas validaciones defensivas estrictas (Lunes a Sábado,
+     * bloqueo de fechas/horas pasadas, existencia de laboratorio, no empalmes y prevención de duplicados).
      */
     public function reservarHorario(Request $request)
     {
@@ -190,12 +193,36 @@ class PublicController extends Controller
             return redirect()->route('login', ['motivo' => 'reservar']);
         }
 
+        if (Laboratorio::count() === 0) {
+            CatalogoLaboratorios::asegurarInfraestructuraBase();
+        }
+
+        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
+            'laboratorio_id' => ['required', 'integer', 'exists:laboratorios,id'],
+            'dia_semana' => ['required', 'integer', 'between:1,6'],
+            'fecha' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'hora_inicio' => ['required', 'string'],
+            'hora_fin' => ['required', 'string'],
+        ], [
+            'laboratorio_id.exists' => 'El laboratorio seleccionado no existe.',
+            'dia_semana.between' => 'El día debe estar comprendido entre Lunes y Sábado.',
+            'fecha.after_or_equal' => 'No se permiten reservas en fechas pasadas.',
+        ]);
+
+        if ($validator->fails()) {
+            return response()->json([
+                'success' => false,
+                'message' => $validator->errors()->first(),
+                'errors' => $validator->errors(),
+            ], 422);
+        }
+
         /** @var User $userDb */
         $userDb = Auth::user();
 
-        $labId = max(1, min(10, (int) $request->input('laboratorio_id', 1)));
-        $diaNum = max(1, min(5, (int) $request->input('dia_semana', 1)));
-        $diasMap = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
+        $labId = (int) $request->input('laboratorio_id');
+        $diaNum = (int) $request->input('dia_semana');
+        $diasMap = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
         $diaNombre = trim((string) ($request->input('dia_nombre') ?: ($diasMap[$diaNum] ?? 'Lunes')));
         $horaIni = substr(trim((string) $request->input('hora_inicio', '07:00')), 0, 5);
         $horaFin = substr(trim((string) $request->input('hora_fin', '08:00')), 0, 5);
@@ -205,21 +232,85 @@ class PublicController extends Controller
         $grupo = trim((string) ($request->input('grupo') ?: 'MN-TI-801'));
         $modalidad = trim((string) ($request->input('modalidad') ?: 'Reservado'));
 
-        $labCode = sprintf('L-%02d', $labId);
-        $rango = "{$horaIni} - {$horaFin}";
+        if (!preg_match('/^\d{2}:\d{2}$/', $horaIni) || !preg_match('/^\d{2}:\d{2}$/', $horaFin)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Formato de hora inválido. Utiliza HH:MM.',
+            ], 422);
+        }
 
-        $monday = now()->startOfWeek(\Carbon\Carbon::MONDAY);
-        $baseDate = $monday->copy()->addDays(max(0, $diaNum - 1))->startOfDay();
         [$hI, $mI] = array_pad(array_map('intval', explode(':', $horaIni)), 2, 0);
         [$hF, $mF] = array_pad(array_map('intval', explode(':', $horaFin)), 2, 0);
         if (($hF * 60 + $mF) <= ($hI * 60 + $mI)) {
-            $hF = min(21, $hI + 1);
-            $horaFin = sprintf('%02d:%02d', $hF, $mF);
-            $rango = "{$horaIni} - {$horaFin}";
+            return response()->json([
+                'success' => false,
+                'message' => 'La hora de término debe ser posterior a la hora de inicio.',
+            ], 422);
+        }
+
+        if ($request->filled('fecha')) {
+            $baseDate = \Carbon\Carbon::createFromFormat('Y-m-d', (string) $request->input('fecha'))->startOfDay();
+            $diaNum = (int) $baseDate->dayOfWeekIso;
+            if ($diaNum < 1 || $diaNum > 6) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Los laboratorios operan de Lunes a Sábado.',
+                ], 422);
+            }
+            $diaNombre = $diasMap[$diaNum] ?? $diaNombre;
+        } else {
+            $monday = now()->startOfWeek(\Carbon\Carbon::MONDAY);
+            $baseDate = $monday->copy()->addDays(max(0, $diaNum - 1))->startOfDay();
+            if ($baseDate->lt(now()->startOfDay())) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'No se permite reservar días pasados. Selecciona hoy o un día futuro.',
+                ], 422);
+            }
         }
 
         $inicio = $baseDate->copy()->setTime($hI, $mI, 0);
         $fin = $baseDate->copy()->setTime($hF, $mF, 0);
+
+        if ($baseDate->isToday() && ($inicio->lt(now()->startOfMinute()) || $fin->lte(now()))) {
+            return response()->json([
+                'success' => false,
+                'message' => 'No es posible apartar horas que ya transcurrieron o iniciaron el día de hoy.',
+            ], 422);
+        }
+
+        $labCode = sprintf('L-%02d', $labId);
+        $rango = "{$horaIni} - {$horaFin}";
+
+        CatalogoLaboratorios::horariosFijos();
+
+        $conflictoFijo = \App\Models\Horario::fijos()
+            ->where('laboratorio_id', $labId)
+            ->where('dia_semana', $diaNum)
+            ->where('hora_inicio', '<', $horaFin . ':00')
+            ->where('hora_fin', '>', $horaIni . ':00')
+            ->first();
+
+        if ($conflictoFijo) {
+            return response()->json([
+                'success' => false,
+                'message' => "Conflicto con Horario Fijo en {$labCode}: El bloque {$diaNombre} ({$rango}) está ocupado por \"{$conflictoFijo->materia}\".",
+            ], 422);
+        }
+
+        $conflictoReserva = \App\Models\ReservaLaboratorio::where('laboratorio_id', $labId)
+            ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+            ->where('inicio', '<', $fin)
+            ->where('fin', '>', $inicio)
+            ->get()
+            ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
+
+        if ($conflictoReserva) {
+            return response()->json([
+                'success' => false,
+                'message' => "Conflicto de Reserva en {$labCode}: Ya existe una reserva programada en ese horario ({$conflictoReserva->materia}).",
+            ], 422);
+        }
 
         $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$rango}) · Docente: {$docenteNombre}";
         $resModel = \App\Models\ReservaLaboratorio::create([

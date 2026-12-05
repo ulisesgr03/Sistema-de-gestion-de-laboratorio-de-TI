@@ -1174,78 +1174,86 @@ window.EncargadoApp = (function () {
 
     function initEncargadoView() {
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const lockSubmit = (formEl, fn, lbl = 'Procesando...') => {
+            if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
+                return window.MetalNetUI.withSubmitLock(formEl, fn, lbl);
+            }
+            return fn();
+        };
 
         // 1. AJAX: Cambiar estado de Incidencia + Actualizar PC + Agregar Historial de Mantenimiento
         document.querySelectorAll('.js-ajax-inc-estado, #form-enc-new-incidencia').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        if (window.MetalNetPC && data.estacion_id) {
-                            window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado_pc);
-                        }
-                        updateKpis(data.totales);
-
-                        const card = document.getElementById(`enc-inc-card-${data.incidencia_id}`);
-                        const badge = document.getElementById(`enc-inc-badge-${data.incidencia_id}`);
-                        if (card && badge) {
-                            card.setAttribute('data-inc-estado', data.estado_incidencia);
-                            if (data.estado_incidencia === 'resuelta') {
-                                card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#A7F3D0] bg-[#ECFDF5]/60';
-                                badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]';
-                                badge.textContent = 'Resuelto (PC Disponible)';
-                            } else if (data.estado_incidencia === 'en_revision') {
-                                card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FDE68A] bg-[#FFFBEB]';
-                                badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]';
-                                badge.textContent = 'En Revisión (PC No disp.)';
-                            } else {
-                                card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FECDD3] bg-[#FFF1F2]';
-                                badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FECDD3] bg-white text-[#BE123C]';
-                                badge.textContent = 'Pendiente (PC No disp.)';
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
-                        }
-
-                        if (data.mantenimiento) {
-                            const mList = document.getElementById('enc-mantenimientos-list');
-                            if (mList) {
-                                const mRow = document.createElement('div');
-                                mRow.className = 'p-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/60 space-y-2 text-xs bm-reveal';
-                                mRow.innerHTML = `
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-mono font-extrabold text-[#0D4A3E]">${esc(data.estacion_id)} · ${esc(String(data.mantenimiento.tipo).toUpperCase())}</span>
-                                        <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10px] font-extrabold uppercase">${esc(data.mantenimiento.estado)}</span>
-                                    </div>
-                                    <p class="font-bold text-[#0C3B32] leading-snug">${esc(data.mantenimiento.descripcion)}</p>
-                                    <div class="flex items-center justify-between text-[11px] text-[#526E68] pt-1 border-t border-[#DCEAE5]">
-                                        <span>Técnico: <strong class="text-[#0C3B32]">${esc(data.mantenimiento.tecnico)}</strong></span>
-                                        <span class="font-mono">${esc(data.mantenimiento.fecha)}</span>
-                                    </div>
-                                `;
-                                mList.prepend(mRow);
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            if (window.MetalNetPC && data.estacion_id) {
+                                window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado_pc);
                             }
-                        }
+                            updateKpis(data.totales);
 
-                        closeIncidenciaModal();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                    } else if (window.MetalNetUI) {
-                        window.MetalNetUI.toast((data && data.message) || 'Error al actualizar incidencia.', 'error');
+                            const card = document.getElementById(`enc-inc-card-${data.incidencia_id}`);
+                            const badge = document.getElementById(`enc-inc-badge-${data.incidencia_id}`);
+                            if (card && badge) {
+                                card.setAttribute('data-inc-estado', data.estado_incidencia);
+                                if (data.estado_incidencia === 'resuelta') {
+                                    card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#A7F3D0] bg-[#ECFDF5]/60';
+                                    badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]';
+                                    badge.textContent = 'Resuelto (PC Disponible)';
+                                } else if (data.estado_incidencia === 'en_revision') {
+                                    card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FDE68A] bg-[#FFFBEB]';
+                                    badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]';
+                                    badge.textContent = 'En Revisión (PC No disp.)';
+                                } else {
+                                    card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FECDD3] bg-[#FFF1F2]';
+                                    badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FECDD3] bg-white text-[#BE123C]';
+                                    badge.textContent = 'Pendiente (PC No disp.)';
+                                }
+                            }
+
+                            if (data.mantenimiento) {
+                                const mList = document.getElementById('enc-mantenimientos-list');
+                                if (mList) {
+                                    const mRow = document.createElement('div');
+                                    mRow.className = 'p-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/60 space-y-2 text-xs bm-reveal';
+                                    mRow.innerHTML = `
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-mono font-extrabold text-[#0D4A3E]">${esc(data.estacion_id)} · ${esc(String(data.mantenimiento.tipo).toUpperCase())}</span>
+                                            <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10px] font-extrabold uppercase">${esc(data.mantenimiento.estado)}</span>
+                                        </div>
+                                        <p class="font-bold text-[#0C3B32] leading-snug">${esc(data.mantenimiento.descripcion)}</p>
+                                        <div class="flex items-center justify-between text-[11px] text-[#526E68] pt-1 border-t border-[#DCEAE5]">
+                                            <span>Técnico: <strong class="text-[#0C3B32]">${esc(data.mantenimiento.tecnico)}</strong></span>
+                                            <span class="font-mono">${esc(data.mantenimiento.fecha)}</span>
+                                        </div>
+                                    `;
+                                    mList.prepend(mRow);
+                                }
+                            }
+
+                            closeIncidenciaModal();
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'Error al actualizar incidencia.', 'error');
+                        }
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al actualizar incidencia.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al actualizar incidencia.', 'error');
-                }
+                }, 'Guardando...');
             });
         });
 
@@ -1253,40 +1261,44 @@ window.EncargadoApp = (function () {
         document.querySelectorAll('.js-ajax-canon-toggle').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const labId = fd.get('laboratorio_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    const labId = fd.get('laboratorio_id');
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const isCanonOn = Boolean(data.canon_activo);
+                            const badge = document.getElementById(`enc-canon-badge-${labId}`);
+                            if (badge) {
+                                badge.textContent = isCanonOn ? 'Cañón Activo' : 'Sin Cañón';
+                                badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
+                                    (isCanonOn ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
+                            }
+                            f.querySelector('input[name="canon_activo"]').value = isCanonOn ? '0' : '1';
+                            f.querySelector('input[name="canon_estado"]').value = isCanonOn ? 'mantenimiento' : 'operativo';
+                            const btn = f.querySelector('button[type="submit"]');
+                            if (btn) {
+                                btn.textContent = isCanonOn ? 'Apagar Cañón' : 'Activar Cañón';
+                            }
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'No fue posible actualizar el cañón.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const isCanonOn = Boolean(data.canon_activo);
-                        const badge = document.getElementById(`enc-canon-badge-${labId}`);
-                        if (badge) {
-                            badge.textContent = isCanonOn ? 'Cañón Activo' : 'Sin Cañón';
-                            badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
-                                (isCanonOn ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
-                        }
-                        this.querySelector('input[name="canon_activo"]').value = isCanonOn ? '0' : '1';
-                        this.querySelector('input[name="canon_estado"]').value = isCanonOn ? 'mantenimiento' : 'operativo';
-                        const btn = this.querySelector('button[type="submit"]');
-                        if (btn) {
-                            btn.textContent = isCanonOn ? 'Apagar Cañón' : 'Activar Cañón';
-                        }
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar el estado del cañón.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar el estado del cañón.', 'error');
-                }
+                }, 'Aplicando...');
             });
         });
 
@@ -1294,30 +1306,34 @@ window.EncargadoApp = (function () {
         const quickPcForm = document.getElementById('form-enc-quick-pc');
         if (quickPcForm && quickPcForm.dataset.ajaxBound !== '1') {
             quickPcForm.dataset.ajaxBound = '1';
-            quickPcForm.addEventListener('submit', async function (e) {
+            quickPcForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(quickPcForm, async () => {
+                    const fd = new FormData(quickPcForm);
+                    try {
+                        const res = await fetch(quickPcForm.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            if (window.MetalNetPC && data.estacion_id) {
+                                window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado);
+                            }
+                            updateKpis(data.totales);
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'No se pudo cambiar el estado de la estación.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        if (window.MetalNetPC && data.estacion_id) {
-                            window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado);
-                        }
-                        updateKpis(data.totales);
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al cambiar estado de estación.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al cambiar estado de estación.', 'error');
-                }
+                }, 'Aplicando...');
             });
         }
 
@@ -1325,59 +1341,63 @@ window.EncargadoApp = (function () {
         const swForm = document.getElementById('form-enc-software');
         if (swForm && swForm.dataset.ajaxBound !== '1') {
             swForm.dataset.ajaxBound = '1';
-            swForm.addEventListener('submit', async function (e) {
+            swForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success && data.software) {
-                        const sw = data.software;
-                        const existing = document.getElementById(`enc-sw-card-${sw.id}`);
-                        const cardHtml = `
-                            <div>
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <span class="text-[10.5px] font-extrabold uppercase text-[#047857]">${esc(sw.categoria)}</span>
-                                        <h4 class="text-sm font-black text-[#0C3B32] mt-0.5">${esc(sw.nombre)}</h4>
-                                    </div>
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-[10.5px] font-extrabold shrink-0">${esc(sw.version)}</span>
-                                </div>
-                                <p class="text-[11.5px] text-[#526E68] mt-1.5 line-clamp-2">${esc(sw.descripcion || '')}</p>
-                            </div>
-                            <div class="pt-2.5 border-t border-[#DCEAE5] space-y-2">
-                                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
-                                    <span class="font-bold text-[#0C3B32]">${esc(sw.licencia_tipo)}</span>
-                                    <span class="font-mono font-bold text-[#0D4A3E]">${esc(sw.laboratorios_asignados)}</span>
-                                </div>
-                            </div>
-                        `;
-                        if (existing) {
-                            existing.innerHTML = cardHtml;
-                        } else {
-                            const grid = document.getElementById('enc-software-grid');
-                            if (grid) {
-                                const div = document.createElement('div');
-                                div.id = `enc-sw-card-${sw.id}`;
-                                div.className = 'p-4 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/60 flex flex-col justify-between gap-3 text-xs bm-reveal';
-                                div.innerHTML = cardHtml;
-                                grid.prepend(div);
+                lockSubmit(swForm, async () => {
+                    const fd = new FormData(swForm);
+                    try {
+                        const res = await fetch(swForm.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success && data.software) {
+                            const sw = data.software;
+                            const existing = document.getElementById(`enc-sw-card-${sw.id}`);
+                            const cardHtml = `
+                                <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div>
+                                            <span class="text-[10.5px] font-extrabold uppercase text-[#047857]">${esc(sw.categoria)}</span>
+                                            <h4 class="text-sm font-black text-[#0C3B32] mt-0.5">${esc(sw.nombre)}</h4>
+                                        </div>
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-[10.5px] font-extrabold shrink-0">${esc(sw.version)}</span>
+                                    </div>
+                                    <p class="text-[11.5px] text-[#526E68] mt-1.5 line-clamp-2">${esc(sw.descripcion || '')}</p>
+                                </div>
+                                <div class="pt-2.5 border-t border-[#DCEAE5] space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                                        <span class="font-bold text-[#0C3B32]">${esc(sw.licencia_tipo)}</span>
+                                        <span class="font-mono font-bold text-[#0D4A3E]">${esc(sw.laboratorios_asignados)}</span>
+                                    </div>
+                                </div>
+                            `;
+                            if (existing) {
+                                existing.innerHTML = cardHtml;
+                            } else {
+                                const grid = document.getElementById('enc-software-grid');
+                                if (grid) {
+                                    const div = document.createElement('div');
+                                    div.id = `enc-sw-card-${sw.id}`;
+                                    div.className = 'p-4 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/60 flex flex-col justify-between gap-3 text-xs bm-reveal';
+                                    div.innerHTML = cardHtml;
+                                    grid.prepend(div);
+                                }
+                            }
+                            closeSoftwareModal();
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'No fue posible guardar el software.', 'error');
                         }
-                        closeSoftwareModal();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al guardar el software.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al guardar el software.', 'error');
-                }
+                }, 'Guardando...');
             });
         }
 
@@ -1385,39 +1405,43 @@ window.EncargadoApp = (function () {
         const hwForm = document.getElementById('form-enc-hardware');
         if (hwForm && hwForm.dataset.ajaxBound !== '1') {
             hwForm.dataset.ajaxBound = '1';
-            hwForm.addEventListener('submit', async function (e) {
+            hwForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(hwForm, async () => {
+                    const fd = new FormData(hwForm);
+                    try {
+                        const res = await fetch(hwForm.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const lab = LABS.find(l => Number(l.id) === Number(data.laboratorio_id));
+                            if (lab) {
+                                lab.hardware = data.hardware;
+                                lab.software = data.software;
+                                lab.canon = Boolean(data.canon_activo);
+                            }
+                            const badge = document.getElementById(`enc-canon-badge-${data.laboratorio_id}`);
+                            if (badge) {
+                                badge.textContent = data.canon_activo ? 'Cañón Activo' : 'Sin Cañón';
+                                badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
+                                    (data.canon_activo ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
+                            }
+                            closeHardwareModal();
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'No fue posible guardar las especificaciones.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const lab = LABS.find(l => Number(l.id) === Number(data.laboratorio_id));
-                        if (lab) {
-                            lab.hardware = data.hardware;
-                            lab.software = data.software;
-                            lab.canon = Boolean(data.canon_activo);
-                        }
-                        const badge = document.getElementById(`enc-canon-badge-${data.laboratorio_id}`);
-                        if (badge) {
-                            badge.textContent = data.canon_activo ? 'Cañón Activo' : 'Sin Cañón';
-                            badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
-                                (data.canon_activo ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
-                        }
-                        closeHardwareModal();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar hardware del laboratorio.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar hardware del laboratorio.', 'error');
-                }
+                }, 'Guardando...');
             });
         }
 
@@ -1425,38 +1449,42 @@ window.EncargadoApp = (function () {
         document.querySelectorAll('.js-ajax-liberar-estacion').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        if (data.estacion_id) {
-                            const row = document.getElementById(`enc-oc-row-${data.estacion_id}`);
-                            if (row) row.remove();
-                            if (window.MetalNetPC) {
-                                window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.nuevo_estado_pc);
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            if (data.estacion_id) {
+                                const row = document.getElementById(`enc-oc-row-${data.estacion_id}`);
+                                if (row) row.remove();
+                                if (window.MetalNetPC) {
+                                    window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.nuevo_estado_pc);
+                                }
+                            }
+                            if (data.reserva_id) {
+                                const sRow = document.getElementById(`enc-res-sala-${data.reserva_id}`);
+                                if (sRow) sRow.remove();
+                            }
+                            updateKpis(data.totales);
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'No se pudo liberar la reserva.', 'error');
                         }
-                        if (data.reserva_id) {
-                            const sRow = document.getElementById(`enc-res-sala-${data.reserva_id}`);
-                            if (sRow) sRow.remove();
-                        }
-                        updateKpis(data.totales);
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al liberar la reserva.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al liberar la reserva.', 'error');
-                }
+                }, 'Liberando...');
             });
         });
 
@@ -1464,35 +1492,39 @@ window.EncargadoApp = (function () {
         document.querySelectorAll('.js-ajax-sol-form').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const procId = fd.get('proceso_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    const procId = fd.get('proceso_id');
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const badge = document.querySelector(`[data-sol-badge="${procId}"]`);
+                            const actions = document.querySelector(`[data-sol-actions="${procId}"]`);
+                            if (badge) {
+                                badge.textContent = data.estado;
+                                badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold uppercase shrink-0 ' +
+                                    (data.estado === 'aprobado' ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
+                            }
+                            if (actions) actions.remove();
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'No fue posible resolver la solicitud.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const badge = document.querySelector(`[data-sol-badge="${procId}"]`);
-                        const actions = document.querySelector(`[data-sol-actions="${procId}"]`);
-                        if (badge) {
-                            badge.textContent = data.estado;
-                            badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold uppercase shrink-0 ' +
-                                (data.estado === 'aprobado' ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
-                        }
-                        if (actions) actions.remove();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al resolver solicitud.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al resolver solicitud.', 'error');
-                }
+                }, 'Procesando...');
             });
         });
     }

@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Mail\CuentaAceptadaMail;
 use App\Models\AsignacionEquipo;
 use App\Models\Bitacora;
 use App\Models\Equipo;
@@ -21,7 +22,11 @@ use Illuminate\Http\JsonResponse;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Cache;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Log;
+use Illuminate\Support\Facades\Mail;
+use Illuminate\Support\Facades\Validator;
 use Illuminate\View\View;
 
 class PanelOperativoController extends Controller
@@ -336,11 +341,7 @@ class PanelOperativoController extends Controller
         }
 
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
-        $laboratorios = $labsResumen;
-        $jsLigero = CatalogoLaboratorios::paraJsLigero();
-        if (isset($laboratorios[0], $jsLigero[0]['pcs'])) {
-            $laboratorios[0]['pcs'] = array_slice($jsLigero[0]['pcs'], 0, 8);
-        }
+        $laboratorios = CatalogoLaboratorios::paraJsLigero();
         $labs = $laboratorios;
         $totales = CatalogoLaboratorios::totales();
 
@@ -480,16 +481,56 @@ class PanelOperativoController extends Controller
     }
 
     /**
-     * CRUD Admin: Crea o actualiza un Horario Fijo de Docente en la tabla `horarios`.
+     * CRUD Admin: Crea o actualiza un Horario Fijo de Docente en la tabla `horarios` (Lunes a Sábado).
      */
     public function guardarHorarioFijo(Request $request): JsonResponse|RedirectResponse
     {
-        $horarioId = $request->input('horario_id') ? (int) $request->input('horario_id') : null;
-        $labId = max(1, min(10, (int) $request->input('laboratorio_id', 1)));
-        $diaSemana = Horario::diaNombreAEntero($request->input('dia_semana', 1));
-        if ($diaSemana < 1 || $diaSemana > 5) {
-            $diaSemana = 1;
+        if (Laboratorio::count() === 0) {
+            CatalogoLaboratorios::asegurarInfraestructuraBase();
         }
+
+        $rawDia = $request->input('dia_semana');
+        if ($rawDia !== null && !is_numeric($rawDia)) {
+            $normDia = mb_strtolower(trim((string) $rawDia));
+            $mapDia = [
+                'lunes' => 1,
+                'martes' => 2,
+                'miercoles' => 3,
+                'miércoles' => 3,
+                'jueves' => 4,
+                'viernes' => 5,
+                'sabado' => 6,
+                'sábado' => 6,
+            ];
+            if (isset($mapDia[$normDia])) {
+                $request->merge(['dia_semana' => $mapDia[$normDia]]);
+            }
+        }
+
+        $validator = Validator::make($request->all(), [
+            'laboratorio_id' => ['required', 'integer', 'exists:laboratorios,id'],
+            'dia_semana' => ['required', 'integer', 'between:1,6'],
+            'hora_inicio' => ['required', 'string'],
+            'hora_fin' => ['required', 'string'],
+            'materia' => ['required', 'string', 'min:2', 'max:160'],
+        ], [
+            'laboratorio_id.required' => 'Debes seleccionar un laboratorio válido.',
+            'laboratorio_id.exists' => 'El laboratorio seleccionado no existe en el sistema.',
+            'dia_semana.between' => 'El día de la semana debe estar entre Lunes (1) y Sábado (6).',
+            'materia.required' => 'Debe indicar la Materia o Clase para el horario fijo.',
+        ]);
+
+        if ($validator->fails()) {
+            $msg = $validator->errors()->first();
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg, 'errors' => $validator->errors()], 422);
+            }
+            return back()->withErrors($validator)->withInput();
+        }
+
+        $horarioId = $request->input('horario_id') ? (int) $request->input('horario_id') : null;
+        $labId = (int) $request->input('laboratorio_id');
+        $diaSemana = (int) $request->input('dia_semana');
 
         $horaInicioRaw = trim((string) $request->input('hora_inicio', '07:00'));
         $horaFinRaw = trim((string) $request->input('hora_fin', '09:00'));
@@ -501,7 +542,14 @@ class PanelOperativoController extends Controller
 
         if ($userId) {
             $docenteUser = User::select(['id', 'name'])->find($userId);
-            if ($docenteUser && $docenteNombre === '') {
+            if (!$docenteUser) {
+                $msg = 'El docente seleccionado no existe en el padrón de usuarios.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['horario' => $msg]);
+            }
+            if ($docenteNombre === '') {
                 $docenteNombre = $docenteUser->name;
             }
         }
@@ -516,11 +564,12 @@ class PanelOperativoController extends Controller
 
         $hIni = substr($horaInicioRaw, 0, 5);
         $hFin = substr($horaFinRaw, 0, 5);
-        if (!preg_match('/^\d{2}:\d{2}$/', $hIni)) {
-            $hIni = '07:00';
-        }
-        if (!preg_match('/^\d{2}:\d{2}$/', $hFin)) {
-            $hFin = '09:00';
+        if (!preg_match('/^\d{2}:\d{2}$/', $hIni) || !preg_match('/^\d{2}:\d{2}$/', $hFin)) {
+            $msg = 'El formato de hora debe ser HH:MM (ej. 07:00 a 09:00).';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['horario' => $msg]);
         }
 
         if ($hFin <= $hIni) {
@@ -1437,66 +1486,228 @@ class PanelOperativoController extends Controller
     /**
      * Reserva una estación individual (PC-01 a PC-20) para práctica libre (Alumno / Docente).
      */
+    /**
+     * Reserva una estación individual (PC-01 a PC-20) para práctica libre con validación defensiva estricta.
+     */
     public function reservarPc(Request $request): JsonResponse|RedirectResponse
     {
-        $estIdRaw = strtoupper(trim((string) $request->input('estacion_id', 'LAB1-PC01')));
-        $labId = (int) $request->input('laboratorio_id', 1);
-        $codigoPc = strtoupper(trim((string) $request->input('codigo_pc', 'PC-01')));
-
-        if (preg_match('/^LAB(\d+)-PC(\d+)$/i', $estIdRaw, $m)) {
-            $labId = (int) $m[1];
-            $codigoPc = sprintf('PC-%02d', (int) $m[2]);
-        } elseif (preg_match('/^PC-(\d+)$/i', $estIdRaw, $m)) {
-            $codigoPc = sprintf('PC-%02d', (int) $m[1]);
+        if (Laboratorio::count() === 0 || Estacion::count() === 0) {
+            CatalogoLaboratorios::asegurarInfraestructuraBase();
         }
 
-        /** @var User $user */
-        $user = Auth::user();
-        $duracion = max(1, min(4, (int) $request->input('duracion', 2)));
-        $actividad = trim((string) ($request->input('actividad') ?? $request->input('objetivo') ?? 'Práctica libre individual'));
+        $estIdRaw = strtoupper(trim((string) $request->input('estacion_id', '')));
+        $hasExplicitLab = $request->filled('laboratorio_id');
+        $explicitLabId = $hasExplicitLab ? (int) $request->input('laboratorio_id') : null;
 
-        $reservaActiva = ReservaLaboratorio::where('laboratorio_id', $labId)
-            ->whereIn('estado', ['confirmada', 'aprobada'])
-            ->where(function ($q) {
-                $q->whereBetween('inicio', [now()->startOfDay(), now()->endOfDay()])
-                  ->orWhere(function ($q2) {
-                      $q2->where('inicio', '<=', now())
-                         ->where('fin', '>=', now());
-                  });
-            })
-            ->first();
-
-        if ($reservaActiva && in_array(strtolower($reservaActiva->modalidad), ['clase', 'examen'], true) && $user->hasRole('alumno')) {
-            $msg = "No es posible reservar estaciones en este momento: el laboratorio L-" . sprintf('%02d', $labId) . " se encuentra reservado para {$reservaActiva->modalidad}: {$reservaActiva->materia}.";
+        if ($estIdRaw === '' && !$request->filled('codigo_pc')) {
+            $msg = 'Debes seleccionar una estación de cómputo válida.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
             return back()->withErrors(['reserva' => $msg]);
         }
 
-        $estacion = Estacion::updateOrCreate(
-            [
-                'laboratorio_id' => $labId,
-                'nombre' => $codigoPc,
-            ],
-            [
-                'estado' => 'ocupado',
-                'ubicacion' => "Reservada por {$user->name} ({$duracion}h) · {$actividad}",
-            ]
-        );
-
-        $equipo = Equipo::where('estacion_id', $estacion->id)->first();
-        if ($equipo) {
-            $equipo->update(['estado' => 'ocupado']);
+        if ($hasExplicitLab && !Laboratorio::where('id', $explicitLabId)->where('activo', true)->exists()) {
+            $msg = 'El laboratorio indicado no existe o no se encuentra activo.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg]);
         }
 
-        $proceso = Proceso::create([
-            'user_id' => $user->id,
-            'laboratorio_id' => $labId,
-            'tipo' => 'reserva_pc',
-            'descripcion' => "Apartado de L-" . sprintf('%02d', $labId) . " · {$codigoPc} ({$duracion}h) para {$actividad}",
-            'estado' => 'aprobado',
-        ]);
+        $estacion = null;
+        $labId = $explicitLabId;
+        $codigoPc = null;
+
+        if ($estIdRaw !== '' && ctype_digit($estIdRaw)) {
+            $estacion = Estacion::find((int) $estIdRaw);
+            if (!$estacion) {
+                $msg = 'La estación seleccionada no existe en el inventario.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+            if ($hasExplicitLab && (int) $estacion->laboratorio_id !== $explicitLabId) {
+                $msg = 'La estación seleccionada no corresponde al laboratorio indicado.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+            $labId = (int) $estacion->laboratorio_id;
+            $codigoPc = strtoupper(trim((string) $estacion->nombre));
+        } elseif (preg_match('/^(?:LAB|L)-?0*(\d+)[:\-_\s]+PC-?0*(\d+)$/i', $estIdRaw, $m)) {
+            $parsedLabId = (int) $m[1];
+            $parsedPcNum = (int) $m[2];
+            if ($parsedLabId < 1 || $parsedLabId > 10 || $parsedPcNum < 1 || $parsedPcNum > 20) {
+                $msg = 'El identificador de laboratorio o estación está fuera del rango permitido (L-01 a L-10, PC-01 a PC-20).';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+            if ($hasExplicitLab && $parsedLabId !== $explicitLabId) {
+                $msg = 'El identificador de la estación no coincide con el laboratorio seleccionado.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+            $labId = $parsedLabId;
+            $codigoPc = sprintf('PC-%02d', $parsedPcNum);
+        } else {
+            $pcCandidate = $estIdRaw !== '' ? $estIdRaw : strtoupper(trim((string) $request->input('codigo_pc', '')));
+            if (!preg_match('/^PC-?0*(\d+)$/i', $pcCandidate, $mPc)) {
+                $msg = 'Formato de estación inválido. Selecciona una computadora válida del laboratorio.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+            $pcNum = (int) $mPc[1];
+            if (!$labId || !Laboratorio::where('id', $labId)->exists() || $pcNum < 1 || $pcNum > 20) {
+                $msg = 'Debes indicar un laboratorio válido (L-01 a L-10) y una estación existente (PC-01 a PC-20).';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+            $codigoPc = sprintf('PC-%02d', $pcNum);
+        }
+
+        if (!$estacion) {
+            $estacion = Estacion::where('laboratorio_id', $labId)
+                ->where('nombre', $codigoPc)
+                ->first();
+
+            if (!$estacion) {
+                $msg = 'La estación solicitada no existe o no pertenece al laboratorio seleccionado.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+        }
+
+        /** @var User $user */
+        $user = Auth::user();
+        $duracion = (int) $request->input('duracion', 2);
+        if ($duracion < 1 || $duracion > 4) {
+            $msg = 'La duración del apartado individual debe ser de entre 1 y 4 horas.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg]);
+        }
+
+        $actividad = trim((string) ($request->input('actividad') ?? $request->input('objetivo') ?? 'Práctica libre individual'));
+        if ($actividad === '') {
+            $actividad = 'Práctica libre individual';
+        }
+
+        $lock = Cache::lock("lock:reserva_pc:{$labId}:{$codigoPc}", 5);
+        if (!$lock->get()) {
+            $msg = 'Ya hay una solicitud procesándose sobre esta estación. Espera un momento.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 429);
+            }
+            return back()->withErrors(['reserva' => $msg]);
+        }
+
+        try {
+            $estacion->refresh();
+
+            // Prevenir peticiones duplicadas del mismo usuario
+            $duplicadaReciente = Proceso::where('user_id', $user->id)
+                ->where('laboratorio_id', $labId)
+                ->where('tipo', 'reserva_pc')
+                ->where('descripcion', 'like', "%{$codigoPc}%")
+                ->where('created_at', '>=', now()->subSeconds(30))
+                ->exists();
+
+            if ($duplicadaReciente) {
+                $msg = "Ya se procesó tu apartado para {$codigoPc}. Evita enviar la solicitud dos veces.";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+
+            if ($estacion->estado === 'mantenimiento') {
+                $msg = "La estación L-" . sprintf('%02d', $labId) . " · {$codigoPc} se encuentra en mantenimiento y no puede apartarse.";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+
+            if (in_array($estacion->estado, ['ocupado', 'ocupada', 'reservado'], true)) {
+                $msg = "La estación L-" . sprintf('%02d', $labId) . " · {$codigoPc} ya se encuentra ocupada. Elige otra computadora disponible.";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+
+            $ahora = now();
+            $finApartado = $ahora->copy()->addHours($duracion);
+
+            // Verificar que no choque con una reserva de sala activa o próxima durante el bloque solicitado
+            $reservaActiva = ReservaLaboratorio::where('laboratorio_id', $labId)
+                ->whereIn('estado', ['confirmada', 'aprobada'])
+                ->where('inicio', '<', $finApartado)
+                ->where('fin', '>', $ahora)
+                ->get()
+                ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
+
+            if ($reservaActiva && $user->hasRole('alumno')) {
+                $msg = "No es posible apartar estaciones en este horario: el laboratorio L-" . sprintf('%02d', $labId) . " tiene sesión programada ({$reservaActiva->materia}).";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg]);
+            }
+
+            // Verificar también choque con clase fija en curso (Lunes a Sábado)
+            $diaIsoActual = (int) $ahora->dayOfWeekIso;
+            if ($diaIsoActual >= 1 && $diaIsoActual <= 6 && $user->hasRole('alumno')) {
+                $claseFijaActiva = Horario::fijos()
+                    ->where('laboratorio_id', $labId)
+                    ->where('dia_semana', $diaIsoActual)
+                    ->where('hora_inicio', '<=', $ahora->format('H:i:s'))
+                    ->where('hora_fin', '>', $ahora->format('H:i:s'))
+                    ->first();
+
+                if ($claseFijaActiva) {
+                    $msg = "No es posible apartar estaciones individuales: se imparte la clase fija \"{$claseFijaActiva->materia}\" en L-" . sprintf('%02d', $labId) . ".";
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => $msg], 422);
+                    }
+                    return back()->withErrors(['reserva' => $msg]);
+                }
+            }
+
+            $estacion->update([
+                'estado' => 'ocupado',
+                'ubicacion' => "Reservada por {$user->name} ({$duracion}h) · {$actividad}",
+            ]);
+
+            $equipo = Equipo::where('estacion_id', $estacion->id)->first();
+            if ($equipo) {
+                $equipo->update(['estado' => 'ocupado']);
+            }
+
+            $proceso = Proceso::create([
+                'user_id' => $user->id,
+                'laboratorio_id' => $labId,
+                'tipo' => 'reserva_pc',
+                'descripcion' => "Apartado de L-" . sprintf('%02d', $labId) . " · {$codigoPc} ({$duracion}h) para {$actividad}",
+                'estado' => 'aprobado',
+            ]);
+        } finally {
+            optional($lock)->release();
+        }
 
         CatalogoLaboratorios::clearCache();
         $labCode = sprintf('L-%02d', $labId);
@@ -1516,53 +1727,58 @@ class PanelOperativoController extends Controller
     }
 
     /**
-     * Reserva un laboratorio completo por fecha y bloque horario validando que NO choque
-     * con ningún Horario Fijo de Docente ni con ninguna Reserva Eventual existente (Docente / Admin).
+     * Reserva un laboratorio completo por fecha y bloque horario (Lunes a Sábado) validando estrictamente:
+     * existencia de laboratorio, bloqueo de fechas/horas pasadas, no empalmes y protección anti-duplicados.
      */
     public function reservarSala(Request $request): JsonResponse|RedirectResponse
     {
-        $labId = max(1, min(10, (int) $request->input('laboratorio_id', 1)));
-        $modalidad = trim((string) $request->input('modalidad', 'Práctica'));
-        $materia = trim((string) ($request->input('materia') ?? $request->input('asignatura') ?? 'Práctica de Ingeniería'));
-        $grupo = trim((string) ($request->input('grupo') ?: 'ITI-8A'));
+        if (Laboratorio::count() === 0) {
+            CatalogoLaboratorios::asegurarInfraestructuraBase();
+        }
+
+        $modalidad = trim((string) $request->input('modalidad', 'Práctica')) ?: 'Práctica';
+        $materia = trim((string) ($request->input('materia') ?? $request->input('asignatura') ?? ''));
+        $grupo = trim((string) ($request->input('grupo') ?? ''));
         $fechaInput = trim((string) $request->input('fecha', ''));
         $diaInput = trim((string) $request->input('dia', ''));
         $horaInicioInput = trim((string) $request->input('hora_inicio', ''));
         $horaFinInput = trim((string) $request->input('hora_fin', ''));
-        $bloque = trim((string) ($request->input('bloque') ?? $request->input('bloque_horario') ?? '11:00 - 13:00'));
+        $bloque = trim((string) ($request->input('bloque') ?? $request->input('bloque_horario') ?? ''));
 
-        // Si no se envió 'fecha' pero se envió 'dia', resolver la fecha candidata antes de validar estrictamente
-        if ($fechaInput === '') {
-            if ($diaInput !== '' && !in_array(strtolower($diaInput), ['hoy', 'today'], true)) {
-                if (preg_match('/^\d{4}-\d{2}-\d{2}$/', $diaInput)) {
-                    $fechaInput = $diaInput;
-                } else {
-                    $targetIsoDay = Horario::diaNombreAEntero($diaInput);
-                    $monday = now()->startOfWeek(Carbon::MONDAY);
-                    $candidate = $monday->copy()->addDays(max(0, $targetIsoDay - 1))->startOfDay();
-                    if ($candidate->lt(now()->startOfDay())) {
-                        $candidate->addWeek();
-                    }
-                    $fechaInput = $candidate->format('Y-m-d');
-                }
-            } else {
+        // Si no se envió 'fecha' pero sí un día explícito, resolver a fecha antes de validar
+        if ($fechaInput === '' && $diaInput !== '') {
+            if (in_array(strtolower($diaInput), ['hoy', 'today'], true)) {
                 $fechaInput = now()->format('Y-m-d');
+            } elseif (preg_match('/^\d{4}-\d{2}-\d{2}$/', $diaInput)) {
+                $fechaInput = $diaInput;
+            } else {
+                $targetIsoDay = Horario::diaNombreAEntero($diaInput);
+                $monday = now()->startOfWeek(Carbon::MONDAY);
+                $candidate = $monday->copy()->addDays(max(0, $targetIsoDay - 1))->startOfDay();
+                if ($candidate->lt(now()->startOfDay())) {
+                    $candidate->addWeek();
+                }
+                $fechaInput = $candidate->format('Y-m-d');
             }
             $request->merge(['fecha' => $fechaInput]);
         }
 
-        // Validación estricta de fecha igual o posterior a hoy (prohibido reservar en días pasados)
-        $validator = \Illuminate\Support\Facades\Validator::make($request->all(), [
-            'fecha' => ['required', 'date', 'after_or_equal:today'],
-            'laboratorio_id' => ['nullable', 'integer', 'min:1', 'max:10'],
+        $validator = Validator::make($request->all(), [
+            'laboratorio_id' => ['required', 'integer', 'exists:laboratorios,id'],
+            'fecha' => ['required', 'date_format:Y-m-d', 'after_or_equal:today'],
+            'materia' => ['nullable', 'string', 'max:160'],
+            'grupo' => ['nullable', 'string', 'max:50'],
         ], [
+            'laboratorio_id.required' => 'Debes seleccionar un laboratorio válido (L-01 a L-10).',
+            'laboratorio_id.integer' => 'El identificador del laboratorio no es válido.',
+            'laboratorio_id.exists' => 'El laboratorio seleccionado no existe en el sistema.',
             'fecha.required' => 'La fecha de reserva es obligatoria.',
-            'fecha.date' => 'Selecciona una fecha válida en el calendario.',
+            'fecha.date_format' => 'Selecciona una fecha válida con formato AAAA-MM-DD.',
             'fecha.after_or_equal' => 'No se permite apartar laboratorios en fechas pasadas. Elige hoy o una fecha futura.',
         ]);
 
         if ($validator->fails()) {
-            $msg = $validator->errors()->first('fecha') ?: $validator->errors()->first();
+            $msg = $validator->errors()->first();
             if ($request->expectsJson()) {
                 return response()->json([
                     'success' => false,
@@ -1573,13 +1789,25 @@ class PanelOperativoController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
+        $labId = (int) $request->input('laboratorio_id');
+        $labModel = Laboratorio::find($labId);
+        if (!$labModel || !$labModel->activo) {
+            $msg = 'El laboratorio seleccionado no está disponible o se encuentra inactivo.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg])->withInput();
+        }
+
+        if ($materia === '') {
+            $materia = 'Práctica de Ingeniería';
+        }
+        if ($grupo === '') {
+            $grupo = 'MN-TI-801';
+        }
+
         /** @var User $user */
         $user = Auth::user();
-
-        $hIni = 11;
-        $mIni = 0;
-        $hFin = 13;
-        $mFin = 0;
 
         if (preg_match('/^(\d{1,2}):(\d{2})$/', substr($horaInicioInput, 0, 5), $m1) &&
             preg_match('/^(\d{1,2}):(\d{2})$/', substr($horaFinInput, 0, 5), $m2)) {
@@ -1592,29 +1820,54 @@ class PanelOperativoController extends Controller
             $mIni = (int) $m[2];
             $hFin = (int) $m[3];
             $mFin = (int) $m[4];
+        } else {
+            $msg = 'Debes indicar una hora de inicio y una hora de término válidas.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg])->withInput();
+        }
+
+        if ($hIni < 7 || $hIni > 20 || $hFin < 8 || $hFin > 21 || $mIni < 0 || $mIni > 59 || $mFin < 0 || $mFin > 59) {
+            $msg = 'El horario de reserva debe encontrarse dentro del horario institucional (07:00 a 21:00).';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg])->withInput();
         }
 
         if (($hFin * 60 + $mFin) <= ($hIni * 60 + $mIni)) {
-            $msg = 'La hora de término debe ser posterior a la hora de inicio.';
+            $msg = 'La hora de término debe ser estrictamente posterior a la hora de inicio.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
-            return back()->withErrors(['reserva' => $msg]);
+            return back()->withErrors(['reserva' => $msg])->withInput();
         }
 
-        $baseDate = Carbon::parse($fechaInput)->startOfDay();
+        $baseDate = Carbon::createFromFormat('Y-m-d', $fechaInput)->startOfDay();
+        $diaSemanaIso = (int) $baseDate->dayOfWeekIso; // 1 = Lunes .. 6 = Sábado, 7 = Domingo
+
+        // Habilitado de Lunes (1) a Sábado (6); Domingo (7) inhábil
+        if ($diaSemanaIso < 1 || $diaSemanaIso > 6) {
+            $msg = 'Los laboratorios operan de Lunes a Sábado. No se permiten reservas en día domingo.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg])->withInput();
+        }
+
         $inicio = $baseDate->copy()->setTime($hIni, $mIni, 0);
         $fin = $baseDate->copy()->setTime($hFin, $mFin, 0);
 
-        // Si la fecha seleccionada es hoy, bloquear horas que ya pasaron
-        if ($baseDate->isToday() && $fin->lte(now())) {
-            $msg = 'No es posible apartar un bloque horario que ya transcurrió el día de hoy.';
+        // Bloquear estrictamente horas pasadas o ya iniciadas si la fecha es hoy
+        if ($baseDate->isToday() && ($inicio->lt(now()->startOfMinute()) || $fin->lte(now()))) {
+            $msg = 'No es posible apartar un bloque horario que ya transcurrió o inició el día de hoy.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
-            return back()->withErrors(['reserva' => $msg]);
+            return back()->withErrors(['reserva' => $msg])->withInput();
         }
-        $diaSemanaIso = (int) $inicio->dayOfWeekIso;
+
         $diaNombre = Horario::DIAS_SEMANA[$diaSemanaIso] ?? 'Lunes';
         $hIniStr = sprintf('%02d:%02d', $hIni, $mIni);
         $hFinStr = sprintf('%02d:%02d', $hFin, $mFin);
@@ -1622,92 +1875,133 @@ class PanelOperativoController extends Controller
 
         CatalogoLaboratorios::horariosFijos();
 
-        $conflictoFijo = Horario::fijos()
-            ->where('laboratorio_id', $labId)
-            ->where('dia_semana', $diaSemanaIso)
-            ->where('hora_inicio', '<', $hFinStr . ':00')
-            ->where('hora_fin', '>', $hIniStr . ':00')
-            ->first();
-
-        if ($conflictoFijo) {
-            $labCode = sprintf('L-%02d', $labId);
-            $msg = "Conflicto con Horario Fijo en {$labCode}: El bloque {$diaNombre} ({$hIniStr} - {$hFinStr}) está ocupado por la clase fija \"{$conflictoFijo->materia}\" del docente {$conflictoFijo->docente_label}.";
+        $lock = Cache::lock("lock:reserva_sala:{$labId}:{$fechaInput}", 5);
+        if (!$lock->get()) {
+            $msg = 'Se está procesando otra solicitud para este laboratorio y fecha. Intenta de nuevo en unos segundos.';
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
+                return response()->json(['success' => false, 'message' => $msg], 429);
             }
-            return back()->withErrors(['reserva' => $msg]);
+            return back()->withErrors(['reserva' => $msg])->withInput();
         }
 
-        $conflictoReserva = ReservaLaboratorio::where('laboratorio_id', $labId)
-            ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
-            ->where('inicio', '<', $fin)
-            ->where('fin', '>', $inicio)
-            ->get()
-            ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
+        try {
+            // 1. Prevenir peticiones duplicadas exactas del mismo usuario
+            $reservaDuplicada = ReservaLaboratorio::where('user_id', $user->id)
+                ->where('laboratorio_id', $labId)
+                ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+                ->where('inicio', $inicio)
+                ->where('fin', $fin)
+                ->exists();
 
-        if ($conflictoReserva) {
-            $labCode = sprintf('L-%02d', $labId);
-            $msg = "Conflicto de Reserva en {$labCode}: Ya existe una reserva programada el {$inicio->format('d/m/Y')} de {$conflictoReserva->inicio->format('H:i')} a {$conflictoReserva->fin->format('H:i')} ({$conflictoReserva->materia}).";
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
+            if ($reservaDuplicada) {
+                $msg = 'Esta reserva ya fue registrada previamente. No se permiten peticiones duplicadas.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['reserva' => $msg])->withInput();
             }
-            return back()->withErrors(['reserva' => $msg]);
-        }
 
-        Laboratorio::firstOrCreate(
-            ['id' => $labId],
-            [
-                'nombre' => sprintf('LAB %d (L-%02d)', $labId, $labId),
-                'ubicacion' => $labId <= 5 ? 'Planta Baja' : 'Planta Alta',
-                'capacidad' => 20,
-                'activo' => true,
-            ]
-        );
+            // 2. Validar choque con Horario Fijo en ese laboratorio y día (Lunes a Sábado)
+            $conflictoFijo = Horario::fijos()
+                ->where('laboratorio_id', $labId)
+                ->where('dia_semana', $diaSemanaIso)
+                ->where('hora_inicio', '<', $hFinStr . ':00')
+                ->where('hora_fin', '>', $hIniStr . ':00')
+                ->first();
 
-        $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$bloqueNormalizado}) · Docente: {$user->name}";
-
-        $reserva = ReservaLaboratorio::create([
-            'laboratorio_id' => $labId,
-            'user_id' => $user->id,
-            'inicio' => $inicio,
-            'fin' => $fin,
-            'estado' => 'confirmada',
-            'motivo' => $motivo,
-        ]);
-
-        if ($inicio->isToday() && in_array(strtolower($modalidad), ['clase', 'examen'], true)) {
-            DB::transaction(function () use ($labId, $modalidad, $materia, $user, $grupo) {
-                $ubicacionTexto = "{$modalidad}: {$materia} · {$user->name} ({$grupo})";
-                $existentes = Estacion::where('laboratorio_id', $labId)->get()->keyBy('nombre');
-                $estacionIdsActualizar = [];
-
-                for ($i = 1; $i <= 20; $i++) {
-                    $codigoPc = sprintf('PC-%02d', $i);
-                    $est = $existentes->get($codigoPc);
-                    if ($est && $est->estado === 'mantenimiento') {
-                        continue;
-                    }
-                    if ($est) {
-                        $est->update([
-                            'estado' => 'ocupado',
-                            'ubicacion' => $ubicacionTexto,
-                        ]);
-                        $estacionIdsActualizar[] = $est->id;
-                    } else {
-                        $nueva = Estacion::create([
-                            'laboratorio_id' => $labId,
-                            'nombre' => $codigoPc,
-                            'estado' => 'ocupado',
-                            'ubicacion' => $ubicacionTexto,
-                        ]);
-                        $estacionIdsActualizar[] = $nueva->id;
-                    }
+            if ($conflictoFijo) {
+                $labCode = sprintf('L-%02d', $labId);
+                $msg = "Conflicto con Horario Fijo en {$labCode}: El bloque {$diaNombre} ({$hIniStr} - {$hFinStr}) está ocupado por la clase fija \"{$conflictoFijo->materia}\" del docente {$conflictoFijo->docente_label}.";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
                 }
+                return back()->withErrors(['reserva' => $msg])->withInput();
+            }
 
-                if (!empty($estacionIdsActualizar)) {
-                    Equipo::whereIn('estacion_id', $estacionIdsActualizar)->update(['estado' => 'ocupado']);
+            // 3. Validar choque con otra Reserva en el mismo laboratorio
+            $conflictoReserva = ReservaLaboratorio::where('laboratorio_id', $labId)
+                ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+                ->where('inicio', '<', $fin)
+                ->where('fin', '>', $inicio)
+                ->get()
+                ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
+
+            if ($conflictoReserva) {
+                $labCode = sprintf('L-%02d', $labId);
+                $msg = "Conflicto de Reserva en {$labCode}: Ya existe una reserva programada el {$inicio->format('d/m/Y')} de {$conflictoReserva->inicio->format('H:i')} a {$conflictoReserva->fin->format('H:i')} ({$conflictoReserva->materia}).";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
                 }
-            });
+                return back()->withErrors(['reserva' => $msg])->withInput();
+            }
+
+            // 4. Validar que el mismo docente no empalme dos laboratorios distintos a la misma hora
+            if ($user->isDocente() && !$user->isAdmin()) {
+                $empalmeDocente = ReservaLaboratorio::where('user_id', $user->id)
+                    ->where('laboratorio_id', '!=', $labId)
+                    ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+                    ->where('inicio', '<', $fin)
+                    ->where('fin', '>', $inicio)
+                    ->get()
+                    ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
+
+                if ($empalmeDocente) {
+                    $otroLab = sprintf('L-%02d', (int) $empalmeDocente->laboratorio_id);
+                    $msg = "Ya tienes reservada la sala {$otroLab} el {$inicio->format('d/m/Y')} de {$empalmeDocente->inicio->format('H:i')} a {$empalmeDocente->fin->format('H:i')}. No puedes empalmar dos salas al mismo tiempo.";
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => $msg], 422);
+                    }
+                    return back()->withErrors(['reserva' => $msg])->withInput();
+                }
+            }
+
+            $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$bloqueNormalizado}) · Docente: {$user->name}";
+
+            $reserva = ReservaLaboratorio::create([
+                'laboratorio_id' => $labId,
+                'user_id' => $user->id,
+                'inicio' => $inicio,
+                'fin' => $fin,
+                'estado' => 'confirmada',
+                'motivo' => $motivo,
+            ]);
+
+            if ($inicio->lte(now()) && $fin->gt(now()) && in_array(strtolower($modalidad), ['clase', 'examen'], true)) {
+                DB::transaction(function () use ($labId, $modalidad, $materia, $user, $grupo) {
+                    $ubicacionTexto = "{$modalidad}: {$materia} · {$user->name} ({$grupo})";
+                    $existentes = Estacion::where('laboratorio_id', $labId)->get()->keyBy('nombre');
+                    $estacionIdsActualizar = [];
+
+                    for ($i = 1; $i <= 20; $i++) {
+                        $codigoPc = sprintf('PC-%02d', $i);
+                        $est = $existentes->get($codigoPc);
+                        if ($est && $est->estado === 'mantenimiento') {
+                            continue;
+                        }
+                        if ($est) {
+                            $est->update([
+                                'estado' => 'ocupado',
+                                'ubicacion' => $ubicacionTexto,
+                            ]);
+                            $estacionIdsActualizar[] = $est->id;
+                        } else {
+                            $nueva = Estacion::create([
+                                'laboratorio_id' => $labId,
+                                'nombre' => $codigoPc,
+                                'estado' => 'ocupado',
+                                'ubicacion' => $ubicacionTexto,
+                            ]);
+                            $estacionIdsActualizar[] = $nueva->id;
+                        }
+                    }
+
+                    if (!empty($estacionIdsActualizar)) {
+                        Equipo::whereIn('estacion_id', $estacionIdsActualizar)->update(['estado' => 'ocupado']);
+                    }
+                });
+            }
+        } finally {
+            optional($lock)->release();
         }
 
         CatalogoLaboratorios::clearCache();
@@ -1810,40 +2104,95 @@ class PanelOperativoController extends Controller
 
     /**
      * Aprueba o rechaza una solicitud de cuenta de usuario pendiente (Alumno, Docente o Encargado)
-     * o gestiona su estado activo/inactivo (Admin), sin permitir alterar roles ni desactivar al Administrador.
+     * enviando notificación SMTP real mediante CuentaAceptadaMail al aprobar, o gestiona su estado activo/inactivo.
      */
     public function resolverCuentaUsuario(Request $request): JsonResponse|RedirectResponse
     {
         $validated = $request->validate([
             'user_id' => ['required', 'integer', 'exists:users,id'],
             'accion' => ['required', 'in:aprobar,rechazar,aprobado,rechazado,activar,suspender'],
+        ], [
+            'user_id.required' => 'El identificador del usuario es obligatorio.',
+            'user_id.exists' => 'El usuario seleccionado no existe.',
+            'accion.in' => 'La acción solicitada sobre la cuenta no es válida.',
         ]);
 
-        $targetUser = User::with('roles:id,nombre')->findOrFail((int) $validated['user_id']);
+        $userIdTarget = (int) $validated['user_id'];
         $accion = strtolower($validated['accion']);
 
-        if (($targetUser->id === Auth::id() || $targetUser->isAdmin()) && in_array($accion, ['rechazar', 'rechazado', 'suspender'], true)) {
-            $msg = 'No está permitido suspender ni revocar cuentas con rol de Administrador.';
+        $lock = Cache::lock("lock:resolver_cuenta:{$userIdTarget}", 8);
+        if (!$lock->get()) {
+            $msg = 'Ya se está procesando una acción sobre esta cuenta. Espera un momento.';
             if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $msg], 403);
+                return response()->json(['success' => false, 'message' => $msg], 429);
             }
             return back()->withErrors(['usuario' => $msg]);
         }
 
-        if (in_array($accion, ['activar', 'suspender'], true)) {
-            $targetUser->activo = ($accion === 'activar');
-            $targetUser->save();
-            $nuevoEstado = $targetUser->estado;
-            $mensaje = $targetUser->activo
-                ? "La cuenta institucional de {$targetUser->name} ({$targetUser->matricula}) fue activada."
-                : "La cuenta institucional de {$targetUser->name} ({$targetUser->matricula}) fue marcada como inactiva.";
-        } else {
-            $nuevoEstado = in_array($accion, ['aprobar', 'aprobado'], true) ? 'aprobado' : 'rechazado';
-            $targetUser->estado = $nuevoEstado;
-            $targetUser->save();
-            $mensaje = $nuevoEstado === 'aprobado'
-                ? "La cuenta de {$targetUser->name} ({$targetUser->matricula}) ha sido aprobada con su rol fijo de {$targetUser->primaryRoleLabel()}."
-                : "La solicitud de cuenta de {$targetUser->name} ({$targetUser->matricula}) fue rechazada.";
+        $mailSent = null;
+        try {
+            $targetUser = User::with('roles:id,nombre')->findOrFail($userIdTarget);
+
+            if (($targetUser->id === Auth::id() || $targetUser->isAdmin()) && in_array($accion, ['rechazar', 'rechazado', 'suspender'], true)) {
+                $msg = 'No está permitido suspender ni revocar cuentas con rol de Administrador.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 403);
+                }
+                return back()->withErrors(['usuario' => $msg]);
+            }
+
+            if (in_array($accion, ['activar', 'suspender'], true)) {
+                $targetUser->activo = ($accion === 'activar');
+                $targetUser->save();
+                $nuevoEstado = $targetUser->estado;
+                $mensaje = $targetUser->activo
+                    ? "La cuenta institucional de {$targetUser->name} ({$targetUser->matricula}) fue activada."
+                    : "La cuenta institucional de {$targetUser->name} ({$targetUser->matricula}) fue marcada como inactiva.";
+            } elseif (in_array($accion, ['aprobar', 'aprobado'], true)) {
+                if ($targetUser->estado === 'aprobado') {
+                    $msg = "La cuenta de {$targetUser->email} ya había sido aceptada anteriormente.";
+                    if ($request->expectsJson()) {
+                        return response()->json([
+                            'success' => true,
+                            'mail_sent' => true,
+                            'already_approved' => true,
+                            'message' => $msg,
+                            'estado' => 'aprobado',
+                            'activo' => (bool) $targetUser->activo,
+                        ]);
+                    }
+                    return back()->with('status', $msg);
+                }
+
+                $nuevoEstado = 'aprobado';
+                $targetUser->estado = 'aprobado';
+                $targetUser->activo = true;
+                $targetUser->save();
+
+                // Envío real del correo de notificación al email registrado por el usuario
+                try {
+                    Mail::to($targetUser->email)->send(new CuentaAceptadaMail($targetUser));
+                    $mailSent = true;
+                    $mensaje = "Cuenta aceptada y correo de notificación enviado a {$targetUser->email}";
+                } catch (\Throwable $mailException) {
+                    Log::error('Error SMTP al enviar CuentaAceptadaMail a ' . $targetUser->email . ': ' . $mailException->getMessage(), [
+                        'user_id' => $targetUser->id,
+                        'email' => $targetUser->email,
+                        'rol' => $targetUser->primaryRoleLabel(),
+                        'exception' => $mailException->getMessage(),
+                    ]);
+                    $mailSent = false;
+                    $mensaje = "Cuenta aceptada y activada para {$targetUser->name}, pero no fue posible enviar el correo de notificación a {$targetUser->email}. Verifique la conexión o credenciales SMTP registradas en el log.";
+                }
+            } else {
+                $nuevoEstado = 'rechazado';
+                $targetUser->estado = 'rechazado';
+                $targetUser->activo = false;
+                $targetUser->save();
+                $mensaje = "La solicitud de cuenta de {$targetUser->name} ({$targetUser->matricula}) fue rechazada.";
+            }
+        } finally {
+            optional($lock)->release();
         }
 
         $this->registrarBitacora('Cuentas Institucionales', "Cuenta {$targetUser->matricula} -> {$accion}", $mensaje, $request);
@@ -1851,6 +2200,7 @@ class PanelOperativoController extends Controller
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
+                'mail_sent' => $mailSent,
                 'message' => $mensaje,
                 'estado' => $nuevoEstado,
                 'activo' => (bool) $targetUser->activo,
@@ -1865,6 +2215,10 @@ class PanelOperativoController extends Controller
                     'activo' => (bool) $targetUser->activo,
                 ],
             ]);
+        }
+
+        if ($mailSent === false) {
+            return back()->with('warning', $mensaje);
         }
 
         return back()->with('status', $mensaje);

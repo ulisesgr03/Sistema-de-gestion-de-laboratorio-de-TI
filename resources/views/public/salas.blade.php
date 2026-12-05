@@ -494,12 +494,13 @@ window.abrirReservaContextual = function(labId, labCodigo) {
     }
 
     const role = window.BM_DATA.userRole || 'alumno';
-    if (role === 'docente' || role === 'admin') {
-        const rbLabId = document.getElementById('rb-lab-id');
-        if (rbLabId) rbLabId.value = labId;
-        if (window.MetalNetUI) {
-            window.MetalNetUI.openModal('modal-reservar-bloque-libre');
-        }
+    if (role === 'docente') {
+        window.location.href = @json(route('panel.docente')) + '?lab=' + encodeURIComponent(labId);
+        return;
+    }
+    if (role === 'admin') {
+        window.location.href = @json(route('panel.admin'));
+        return;
     } else {
         const labs = window.BM_DATA.labs || [];
         const currentLab = labs.find(l => String(l.id) === String(labId) || String(l.codigo) === String(labCodigo));

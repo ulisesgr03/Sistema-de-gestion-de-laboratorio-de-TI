@@ -294,7 +294,7 @@
     <!-- ======================================================================= -->
     <!-- BARRA DE NAVEGACIÓN SUPERIOR PRIVADA (EXCLUSIVA DEL DASHBOARD POR ROL)   -->
     <!-- ======================================================================= -->
-    <header class="sticky top-0 left-0 right-0 z-50 mn-pill-navbar">
+    <header class="sticky top-0 left-0 right-0 z-30 mn-pill-navbar">
         <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <!-- 1. ZONA IZQUIERDA (Identidad Institucional -> Dashboard Privado) -->
             <a href="{{ $dashboardUrl }}"
@@ -392,13 +392,22 @@
 
             <!-- 3. ZONA DERECHA (Herramientas Operativas y Botón Directo de Cerrar Sesión) -->
             <div class="flex items-center gap-2.5 shrink-0">
-                <!-- Botón Ícono con Tooltip para "Plano 200 Estaciones" (Modal Interno) -->
-                <button type="button"
-                        data-open-map="1"
-                        class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
-                        title="Inspeccionar Plano de 200 Estaciones">
-                    <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                </button>
+                <!-- Botón Ícono con Tooltip para Inspección Rápida de Estaciones -->
+                @if($roleSlug === 'docente')
+                    <a href="#doc-control-lab-panel"
+                       data-no-instant="1"
+                       class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
+                       title="Ir a Control Reactivo de Laboratorio">
+                        <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </a>
+                @else
+                    <button type="button"
+                            data-open-map="1"
+                            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
+                            title="Inspeccionar Plano de 200 Estaciones">
+                        <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                    </button>
+                @endif
 
                 <!-- Campana de Notificaciones -->
                 <div class="relative">
@@ -477,6 +486,13 @@
                 <div class="mb-6 p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
                     <svg class="w-4 h-4 shrink-0 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
                     <span>{{ session('success') ?? session('status') }}</span>
+                </div>
+            @endif
+
+            @if(session('warning'))
+                <div class="mb-6 p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <svg class="w-4 h-4 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                    <span>{{ session('warning') }}</span>
                 </div>
             @endif
 

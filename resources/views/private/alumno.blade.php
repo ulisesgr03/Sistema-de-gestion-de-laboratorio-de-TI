@@ -11,7 +11,7 @@
     $fijos = $horariosFijos ?? $bmHorariosFijosJs ?? [];
     $eventuales = $reservasEventuales ?? $bmReservasEventualesJs ?? [];
     $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
-    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
+    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
 @endphp
 
 <div class="space-y-8">
@@ -254,7 +254,7 @@
             <div>
                 <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Consulta en Tiempo Real</span>
                 <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
-                    Horarios Semanales de Laboratorios (Lunes a Viernes · 07:00 a 20:00)
+                    Horarios Semanales de Laboratorios (Lunes a Sábado · 07:00 a 20:00)
                 </h2>
                 <p class="text-xs text-[#526E68] mt-0.5">
                     Verifica en qué horas cada laboratorio está libre de clases fijas para acudir a realizar tus prácticas individuales.
@@ -290,10 +290,10 @@
             @endforeach
         </div>
 
-        {{-- Cuadrícula Escolar Redondeada --}}
+        {{-- Cuadrícula Escolar Redondeada (Lunes a Sábado) --}}
         <div class="overflow-x-auto pb-2">
-            <div class="min-w-[1020px] space-y-4">
-                <div class="grid grid-cols-6 gap-4 items-stretch">
+            <div class="min-w-[1160px] space-y-4">
+                <div class="grid grid-cols-7 gap-3.5 items-stretch">
                     <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
                         <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                         <div class="text-left">
@@ -302,12 +302,12 @@
                         </div>
                     </div>
                     @foreach($diasMap as $diaNum => $diaNombre)
-                        <div class="rounded-2xl bg-[#0D4A3E] text-white px-4 py-3.5 flex items-center justify-between shadow-2xs">
+                        <div class="rounded-2xl bg-[#0D4A3E] text-white px-3.5 py-3.5 flex items-center justify-between shadow-2xs">
                             <div class="min-w-0">
                                 <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">DÍA {{ $diaNum }}</span>
                                 <span class="text-sm font-black truncate block">{{ $diaNombre }}</span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[10.5px] font-bold shrink-0">L–V</span>
+                            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[10.5px] font-bold shrink-0">L–S</span>
                         </div>
                     @endforeach
                 </div>
@@ -357,7 +357,8 @@ window.AlumnoHorariosGrid = (function () {
         { num: 2, nombre: 'Martes' },
         { num: 3, nombre: 'Miércoles' },
         { num: 4, nombre: 'Jueves' },
-        { num: 5, nombre: 'Viernes' }
+        { num: 5, nombre: 'Viernes' },
+        { num: 6, nombre: 'Sábado' }
     ];
     let activeLabId = 1;
 
@@ -417,7 +418,7 @@ window.AlumnoHorariosGrid = (function () {
         HORAS.forEach(horaStr => {
             const finStr = nextHourLabel(horaStr);
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-6 gap-4 items-stretch';
+            row.className = 'grid grid-cols-7 gap-3.5 items-stretch';
 
             const timePill = document.createElement('div');
             timePill.className = `${BASE_CARD_CLASSES} bg-[#F2F8F6] border border-[#DCEAE5] text-center shadow-2xs`;
@@ -538,44 +539,51 @@ window.AlumnoHorariosGrid = (function () {
         const formRec = document.getElementById('form-alumno-recurso');
         if (formRec && formRec.dataset.ajaxBound !== '1') {
             formRec.dataset.ajaxBound = '1';
-            formRec.addEventListener('submit', async function (e) {
+            formRec.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token,
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        this.reset();
-                        if (data.proceso) {
-                            const list = document.getElementById('alu-solicitudes-list');
-                            if (list) {
-                                const card = document.createElement('div');
-                                card.className = 'p-3.5 rounded-xl border border-[#FDE68A] flex items-start justify-between gap-3 text-xs bg-[#FFFBEB] bm-reveal';
-                                card.innerHTML = `
-                                    <div class="min-w-0">
-                                        <span class="font-mono text-[10.5px] font-extrabold text-[#0D4A3E]">${esc(data.proceso.folio)}</span>
-                                        <p class="font-bold text-[#0C3B32] mt-0.5 leading-snug">${esc(data.proceso.descripcion)}</p>
-                                    </div>
-                                    <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">pendiente</span>
-                                `;
-                                list.prepend(card);
+                const runRec = async () => {
+                    const fd = new FormData(formRec);
+                    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
+                    try {
+                        const res = await fetch(formRec.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token,
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            formRec.reset();
+                            if (data.proceso) {
+                                const list = document.getElementById('alu-solicitudes-list');
+                                if (list) {
+                                    const card = document.createElement('div');
+                                    card.className = 'p-3.5 rounded-xl border border-[#FDE68A] flex items-start justify-between gap-3 text-xs bg-[#FFFBEB] bm-reveal';
+                                    card.innerHTML = `
+                                        <div class="min-w-0">
+                                            <span class="font-mono text-[10.5px] font-extrabold text-[#0D4A3E]">${esc(data.proceso.folio)}</span>
+                                            <p class="font-bold text-[#0C3B32] mt-0.5 leading-snug">${esc(data.proceso.descripcion)}</p>
+                                        </div>
+                                        <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">pendiente</span>
+                                    `;
+                                    list.prepend(card);
+                                }
+                            }
+                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                        } else if (window.MetalNetUI) {
+                            window.MetalNetUI.toast((data && data.message) || 'No fue posible registrar la solicitud.', 'error');
                         }
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                    } else if (window.MetalNetUI) {
-                        window.MetalNetUI.toast((data && data.message) || 'No fue posible registrar la solicitud.', 'error');
+                    } catch (err) {
+                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al enviar la solicitud.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al enviar la solicitud.', 'error');
+                };
+                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
+                    window.MetalNetUI.withSubmitLock(formRec, runRec, 'Enviando...');
+                } else {
+                    runRec();
                 }
             });
         }

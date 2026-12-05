@@ -9,7 +9,7 @@
     $fijos = $horariosFijos ?? $bmHorariosFijosJs ?? [];
     $eventuales = $reservasEventuales ?? $bmReservasEventualesJs ?? [];
     $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
-    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
+    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
     $labInicialId = is_numeric($labSeleccionado ?? null) ? (int)$labSeleccionado : 1;
     if ($labInicialId < 1 || $labInicialId > 10) {
         $labInicialId = 1;
@@ -46,7 +46,7 @@
                     </span>
                 </div>
                 <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                    Horarios Semanales Interactivos (Lunes a Viernes · 07:00 a 20:00)
+                    Horarios Semanales Interactivos (Lunes a Sábado · 07:00 a 20:00)
                 </h1>
             </div>
 
@@ -159,10 +159,10 @@
 
     {{-- ── CUADRÍCULA ESCOLAR MODERNA EN BLOQUES REDONDEADOS (SIN BORDES DE TABLA RÍGIDOS) ── --}}
     <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-xs overflow-x-auto">
-        <div class="min-w-[1020px] space-y-4">
+        <div class="min-w-[1160px] space-y-4">
 
-            {{-- Encabezados Superiores en Píldoras / Tarjetas Redondeadas para Lunes a Viernes --}}
-            <div class="grid grid-cols-6 gap-4 items-stretch">
+            {{-- Encabezados Superiores en Píldoras / Tarjetas Redondeadas para Lunes a Sábado --}}
+            <div class="grid grid-cols-7 gap-3.5 items-stretch">
                 <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
                     <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <div class="text-left">
@@ -172,7 +172,7 @@
                 </div>
 
                 @foreach($diasMap as $diaNum => $diaNombre)
-                    <div class="rounded-2xl bg-[#0D4A3E] text-white px-4 py-3.5 flex items-center justify-between shadow-xs">
+                    <div class="rounded-2xl bg-[#0D4A3E] text-white px-3.5 py-3.5 flex items-center justify-between shadow-xs">
                         <div class="min-w-0">
                             <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">DÍA {{ $diaNum }}</span>
                             <span class="text-sm sm:text-base font-black tracking-tight truncate block">{{ $diaNombre }}</span>
@@ -317,7 +317,8 @@ window.PublicScheduleGrid = (function () {
         { num: 2, nombre: 'Martes' },
         { num: 3, nombre: 'Miércoles' },
         { num: 4, nombre: 'Jueves' },
-        { num: 5, nombre: 'Viernes' }
+        { num: 5, nombre: 'Viernes' },
+        { num: 6, nombre: 'Sábado' }
     ];
     let activeLabId = {{ $labInicialId }};
 
@@ -478,7 +479,7 @@ window.PublicScheduleGrid = (function () {
         HORAS.forEach(horaStr => {
             const finStr = nextHourLabel(horaStr);
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-6 gap-4 items-stretch';
+            row.className = 'grid grid-cols-7 gap-3.5 items-stretch';
 
             // 1. Columna izquierda de la hora con altura uniforme e ícono de reloj (w-4 h-4)
             const timePill = document.createElement('div');
@@ -688,62 +689,69 @@ window.PublicScheduleGrid = (function () {
         const formReserva = document.getElementById('form-pub-reserva-bloque');
         if (formReserva && formReserva.dataset.ajaxBound !== '1') {
             formReserva.dataset.ajaxBound = '1';
-            formReserva.addEventListener('submit', async function (e) {
+            formReserva.addEventListener('submit', function (e) {
                 e.preventDefault();
                 if (IS_GUEST) {
                     window.location.href = `{{ route('login', ['motivo' => 'reservar']) }}`;
                     return;
                 }
-                const fd = new FormData(this);
-                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
-                const labId = Number(fd.get('laboratorio_id') || activeLabId);
-                const diaNombre = String(fd.get('dia_nombre') || 'Lunes');
-                const horaIni = String(fd.get('hora_inicio') || '07:00');
-                const horaFin = String(fd.get('hora_fin') || nextHourLabel(horaIni));
-                const lab = LABS.find(l => Number(l.id) === labId) || LABS[0] || { id: labId, codigo: `L-0${labId}` };
+                const runPubRes = async () => {
+                    const fd = new FormData(formReserva);
+                    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
+                    const labId = Number(fd.get('laboratorio_id') || activeLabId);
+                    const diaNombre = String(fd.get('dia_nombre') || 'Lunes');
+                    const horaIni = String(fd.get('hora_inicio') || '07:00');
+                    const horaFin = String(fd.get('hora_fin') || nextHourLabel(horaIni));
+                    const lab = LABS.find(l => Number(l.id) === labId) || LABS[0] || { id: labId, codigo: `L-0${labId}` };
 
-                let toastMsg = `Reserva confirmada en ${lab.codigo} · ${diaNombre} (${horaIni} - ${horaFin})`;
+                    let toastMsg = `Reserva confirmada en ${lab.codigo} · ${diaNombre} (${horaIni} - ${horaFin})`;
 
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token,
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                    try {
+                        const res = await fetch(formReserva.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token,
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        if (res.status === 401) {
+                            window.location.href = `{{ route('login', ['motivo' => 'reservar']) }}`;
+                            return;
                         }
-                    });
-                    if (res.status === 401) {
-                        window.location.href = `{{ route('login', ['motivo' => 'reservar']) }}`;
-                        return;
-                    }
-                    const data = await res.json();
-                    if (res.ok && data && data.success && data.reserva) {
-                        if (data.message) toastMsg = data.message;
-                        RESERVAS_EVENTUALES.push(data.reserva);
-                    } else {
+                        const data = await res.json();
+                        if (res.ok && data && data.success && data.reserva) {
+                            if (data.message) toastMsg = data.message;
+                            RESERVAS_EVENTUALES = data.reservasEventuales || [...RESERVAS_EVENTUALES, data.reserva];
+                        } else {
+                            if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
+                                window.MetalNetUI.toast((data && data.message) || 'No fue posible confirmar la reserva.', 'error');
+                            }
+                            return;
+                        }
+                    } catch (err) {
                         if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                            window.MetalNetUI.toast((data && data.message) || 'Debes iniciar sesión para realizar una reserva.', 'error');
+                            window.MetalNetUI.toast('No fue posible completar la reserva. Verifica tu sesión e inténtalo de nuevo.', 'error');
                         }
                         return;
                     }
-                } catch (err) {
-                    if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                        window.MetalNetUI.toast('No fue posible completar la reserva. Verifica tu sesión e inténtalo de nuevo.', 'error');
+
+                    if (window.BM_DATA) {
+                        window.BM_DATA.reservasEventuales = RESERVAS_EVENTUALES;
                     }
-                    return;
-                }
 
-                if (window.BM_DATA) {
-                    window.BM_DATA.reservasEventuales = RESERVAS_EVENTUALES;
-                }
+                    closeReservaModal();
+                    renderGrid();
 
-                closeReservaModal();
-                renderGrid();
-
-                if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                    window.MetalNetUI.toast(toastMsg, 'ok');
+                    if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
+                        window.MetalNetUI.toast(toastMsg, 'ok');
+                    }
+                };
+                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
+                    window.MetalNetUI.withSubmitLock(formReserva, runPubRes, 'Confirmando...');
+                } else {
+                    runPubRes();
                 }
             });
         }

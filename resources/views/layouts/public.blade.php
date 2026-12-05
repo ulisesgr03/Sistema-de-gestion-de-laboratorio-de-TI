@@ -228,7 +228,7 @@
     <!-- ======================================================================= -->
     <!-- BARRA DE NAVEGACIÓN SUPERIOR CONSOLIDADA (TOP NAVBAR · 3 ZONAS)         -->
     <!-- ======================================================================= -->
-    <header class="sticky top-0 left-0 right-0 z-50 mn-pill-navbar">
+    <header class="sticky top-0 left-0 right-0 z-30 mn-pill-navbar">
         @php
             $isRoute = fn($pattern) => request()->is($pattern) || request()->routeIs($pattern);
             $onInicio = $isRoute('/') || $isRoute('inicio*');

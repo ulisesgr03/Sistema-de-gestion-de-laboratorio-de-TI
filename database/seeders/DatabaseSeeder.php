@@ -128,7 +128,22 @@ class DatabaseSeeder extends Seeder
                 );
             }
 
-            // 20 Estaciones (PC-01 a PC-20) con sus equipos e inventario
+            // 20 Estaciones (PC-01 a PC-20) con sus equipos, inventario y especificaciones completas
+            $specsLab = $labData['specs_detalladas'] ?? [];
+            $swTexto = is_array($labData['software'] ?? null)
+                ? implode(', ', $labData['software'])
+                : (string) ($labData['software'] ?? '');
+            $obsCompleta = sprintf(
+                'CPU: %s | RAM: %s | Almacenamiento: %s | GPU: %s | Monitor: %s | SO: %s | Software: %s',
+                $specsLab['cpu'] ?? 'Intel Core i7-13700',
+                $specsLab['ram'] ?? '32 GB DDR5',
+                $specsLab['almacenamiento'] ?? '1 TB SSD NVMe PCIe 4.0',
+                $specsLab['gpu'] ?? 'Gráficos Integrados / Dedicados',
+                $specsLab['monitor'] ?? 'Monitor 24" IPS FHD',
+                $specsLab['os'] ?? 'Dual Boot Ubuntu 24.04 / Windows 11 Pro',
+                $swTexto
+            );
+
             foreach ($labData['pcs'] as $pcData) {
                 $estacion = Estacion::updateOrCreate(
                     [
@@ -150,18 +165,38 @@ class DatabaseSeeder extends Seeder
                         'estacion_id' => $estacion->id,
                         'nombre' => "{$labData['codigo']} · {$pcData['codigo']}",
                         'marca' => 'MetalNet Custom Workstation',
-                        'modelo' => $labData['hardware_corto'],
+                        'modelo' => $labData['hardware_corto'] ?: ($specsLab['cpu'] ?? 'Workstation TI'),
                         'numero_serie' => 'SN-' . $pcData['inventario'],
                         'fecha_adquisicion' => '2026-01-15',
                         'estado' => $pcData['estado'],
-                        'observaciones' => $labData['hardware'],
+                        'observaciones' => $obsCompleta,
                     ]
                 );
             }
         }
 
-        // 2.5. Poblar Horarios Fijos de Docentes en la tabla horarios
+        // 2.5. Poblar Horarios Fijos de Docentes en la tabla horarios (Lunes a Sábado)
         CatalogoLaboratorios::asegurarSemillaHorariosFijos();
+        foreach (CatalogoLaboratorios::horariosFijosSemilla() as $seedFixed) {
+            $esTitular = str_contains(strtolower($seedFixed['docente_nombre']), 'fernando morales');
+            Horario::updateOrCreate(
+                [
+                    'laboratorio_id' => $seedFixed['laboratorio_id'],
+                    'dia_semana' => $seedFixed['dia_semana'],
+                    'hora_inicio' => $seedFixed['hora_inicio'] . ':00',
+                    'tipo' => 'horario_fijo',
+                ],
+                [
+                    'user_id' => $esTitular ? $teacherUser->id : null,
+                    'docente_nombre' => $esTitular ? $teacherUser->name : $seedFixed['docente_nombre'],
+                    'materia' => $seedFixed['materia'],
+                    'grupo' => $seedFixed['grupo'],
+                    'modalidad' => $seedFixed['modalidad'],
+                    'hora_fin' => $seedFixed['hora_fin'] . ':00',
+                    'activo' => true,
+                ]
+            );
+        }
 
         // 3. Poblar Catálogo de Software Oficial y Licencias
         foreach (CatalogoLaboratorios::softwareBase() as $swData) {
@@ -299,7 +334,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'user_id' => $adminUser->id,
-                'detalle' => 'Se verificaron los bloques académicos fijos de Lunes a Viernes (07:00 a 20:00) en MariaDB.',
+                'detalle' => 'Se verificaron los bloques académicos fijos de Lunes a Sábado (07:00 a 20:00) en la base de datos.',
                 'direccion_ip' => '192.168.10.1',
                 'fecha' => now()->subMinutes(45),
             ]

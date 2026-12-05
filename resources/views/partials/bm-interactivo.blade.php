@@ -220,7 +220,7 @@
 
     /* ---------- Tarjeta flotante de PC (Popover) ---------- */
     .pc-popover {
-        position: fixed; z-index: 70; width: 20rem;
+        position: fixed; z-index: 9990; width: 20rem;
         background: #FFFFFF; border: 1px solid #DCEAE5; border-radius: 1rem;
         padding: .95rem; box-shadow: 0 16px 36px -8px rgba(12, 59, 50, .14);
         opacity: 0; transform: translateY(4px) scale(.98);
@@ -230,10 +230,13 @@
     .pc-popover.is-open { opacity: 1; transform: none; pointer-events: auto; }
     .pc-popover[hidden] { display: none; }
 
-    /* ---------- Modales ---------- */
-    .bm-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    /* ---------- Jerarquía Estricta de Capas Visuales (Modales y Paneles) ---------- */
+    .bm-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; }
     .bm-modal[hidden] { display: none; }
-    .bm-modal--top { z-index: 90; }
+    #modal-mapa-labs { z-index: 40 !important; }
+    #mn-class-drawer { z-index: 50 !important; }
+    #pc-detail-modal { z-index: 9999 !important; }
+    .bm-modal--top { z-index: 10010 !important; }
     .bm-modal__backdrop { position: absolute; inset: 0; background: rgba(12, 59, 50, .45); backdrop-filter: blur(4px); }
     .bm-modal__panel {
         position: relative; width: 100%; max-height: calc(100vh - 2rem); overflow-y: auto;
@@ -244,7 +247,7 @@
 
     /* ---------- Tooltip Oscuro Minimalista y Sistema de Notificaciones Toast ---------- */
     #bm-tooltip {
-        position: fixed; z-index: 130; max-width: 19rem; padding: .5rem .8rem;
+        position: fixed; z-index: 10030 !important; max-width: 19rem; padding: .5rem .8rem;
         border-radius: .65rem; background: #0C3B32; color: #F8FBFA; border: 1px solid rgba(16, 185, 129, .45);
         box-shadow: 0 12px 28px -6px rgba(12, 59, 50, .38);
         font-size: 11px; font-weight: 700; line-height: 1.4; pointer-events: none;
@@ -252,7 +255,7 @@
     }
     #bm-tooltip.is-open { opacity: 1; transform: none; }
     #bm-toasts {
-        position: fixed; z-index: 125; right: 1.25rem; bottom: 1.25rem;
+        position: fixed; z-index: 10020 !important; right: 1.25rem; bottom: 1.25rem;
         display: flex; flex-direction: column; gap: .6rem; max-width: 24rem; width: calc(100vw - 2.5rem);
         pointer-events: none;
     }
@@ -307,8 +310,8 @@
     </button>
 </div>
 
-{{-- Modal Compacto y Centrado: Ficha Técnica Interactiva de Estación (PC-01 a PC-20) --}}
-<div id="pc-detail-modal" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-pc-codigo" hidden>
+{{-- Modal Compacto y Centrado: Ficha Técnica Interactiva de Estación (PC-01 a PC-20) — Nivel Raíz Body z-[9999] --}}
+<div id="pc-detail-modal" class="bm-modal z-[9999]" role="dialog" aria-modal="true" aria-labelledby="modal-pc-codigo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-xl">
         {{-- Cabecera compacta con ilustración técnica del equipo y código de estación --}}
@@ -606,8 +609,8 @@
     </div>
 </div>
 
-{{-- Modal: Mapa Maestro y Detalle Técnico de Laboratorios (200 PCs) --}}
-<div id="modal-mapa-labs" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="mapa-labs-titulo" hidden>
+{{-- Modal: Mapa Maestro y Detalle Técnico de Laboratorios (200 PCs) — Capa Inferior z-40 --}}
+<div id="modal-mapa-labs" class="bm-modal z-40" role="dialog" aria-modal="true" aria-labelledby="mapa-labs-titulo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-5xl" data-pc-scope>
         <div class="sticky top-0 z-10 bg-surface-container-lowest px-5 sm:px-6 pt-4 pb-3 border-b border-surface-container-highest">
@@ -649,7 +652,7 @@
 <div id="bm-toasts" aria-live="polite"></div>
 
 {{-- Panel Deslizable (Drawer) de Detalles de Clase, Horario, Software y Cañón --}}
-<div id="mn-class-drawer" class="fixed inset-0 z-[85] hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-class-title">
+<div id="mn-class-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-class-title">
     <div class="absolute inset-0 bg-[#0C3B32]/40 backdrop-blur-xs transition-opacity" onclick="window.MetalNetUI.closeClassDrawer()"></div>
     <aside class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-[#DCEAE5] shadow-2xl flex flex-col justify-between overflow-y-auto p-6 sm:p-7 bm-reveal">
         <div class="space-y-5">
@@ -812,8 +815,55 @@
 
     window.MetalNetUI = (function () {
         const stack = [];
+        const SPINNER_SVG = '<svg class="w-3.5 h-3.5 animate-spin shrink-0 inline-block mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+
+        function ensureRootBodyLayers() {
+            if (!document.body) return;
+            // Garantizar orden estricto en la raíz de <body>:
+            // panel de laboratorio (z-40) -> drawer (z-50) -> popover (z-[9990]) -> ficha PC (z-[9999]) -> submodales (z-[10010]) -> toasts/tooltip
+            const orderedRootIds = [
+                'modal-mapa-labs',
+                'mn-class-drawer',
+                'projector-detail-modal',
+                'pc-popover',
+                'pc-detail-modal',
+                'modal-reserva-rapida',
+                'modal-login-forzoso',
+                'modal-incidencia-rapida',
+                'modal-solicitar-software',
+                'bm-toasts',
+                'bm-tooltip'
+            ];
+            orderedRootIds.forEach(layerId => {
+                const el = document.getElementById(layerId);
+                if (el && el.parentElement !== document.body) {
+                    document.body.appendChild(el);
+                } else if (el && layerId === 'pc-detail-modal') {
+                    // Asegurar que #pc-detail-modal quede en DOM después de #modal-mapa-labs en <body>
+                    const mapa = document.getElementById('modal-mapa-labs');
+                    if (mapa && (el.compareDocumentPosition(mapa) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                        document.body.appendChild(el);
+                    }
+                }
+            });
+            // Re-posicionar submodales y toasts después de #pc-detail-modal si se movió
+            ['modal-reserva-rapida', 'modal-login-forzoso', 'modal-incidencia-rapida', 'modal-solicitar-software', 'bm-toasts', 'bm-tooltip'].forEach(topId => {
+                const topEl = document.getElementById(topId);
+                const pcModal = document.getElementById('pc-detail-modal');
+                if (topEl && pcModal && (topEl.compareDocumentPosition(pcModal) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                    document.body.appendChild(topEl);
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', ensureRootBodyLayers, { once: true });
+        } else {
+            ensureRootBodyLayers();
+        }
 
         function openModal(id) {
+            ensureRootBodyLayers();
             const m = document.getElementById(id);
             if (!m) return;
             m.hidden = false;
@@ -828,6 +878,42 @@
             const i = stack.indexOf(id);
             if (i > -1) stack.splice(i, 1);
             if (!stack.length) document.documentElement.style.overflow = '';
+        }
+
+        async function withSubmitLock(formEl, asyncTask, loadingLabel = 'Procesando...') {
+            if (!formEl) return;
+            if (formEl.dataset.submitting === '1') {
+                return;
+            }
+            formEl.dataset.submitting = '1';
+            const submitBtn = formEl.querySelector('button[type="submit"], input[type="submit"]');
+            let prevHtml = null;
+            let prevVal = null;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+                if (submitBtn.tagName === 'BUTTON') {
+                    prevHtml = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<span class="inline-flex items-center justify-center">' + SPINNER_SVG + '<span>' + loadingLabel + '</span></span>';
+                } else {
+                    prevVal = submitBtn.value;
+                    submitBtn.value = loadingLabel;
+                }
+            }
+            try {
+                return await asyncTask();
+            } finally {
+                delete formEl.dataset.submitting;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                    if (submitBtn.tagName === 'BUTTON' && prevHtml !== null) {
+                        submitBtn.innerHTML = prevHtml;
+                    } else if (prevVal !== null) {
+                        submitBtn.value = prevVal;
+                    }
+                }
+            }
         }
 
         function closeTop() {
@@ -1010,7 +1096,27 @@
             if (drw) drw.classList.add('hidden');
         }
 
-        return { openModal, closeModal, closeTop, toggle, activateTab, toast, abrirSolicitudSoftware, openClassDrawer, closeClassDrawer };
+        // Protección global contra doble clic en formularios tradicionales (login, register, logout, etc.)
+        document.addEventListener('submit', e => {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement) || e.defaultPrevented) return;
+            if (form.dataset.ajaxBound === '1') return;
+            if (form.dataset.submitting === '1') {
+                e.preventDefault();
+                return;
+            }
+            form.dataset.submitting = '1';
+            const btn = form.querySelector('button[type="submit"], input[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+                if (btn.tagName === 'BUTTON' && !btn.dataset.keepText) {
+                    btn.innerHTML = '<span class="inline-flex items-center justify-center">' + SPINNER_SVG + '<span>Procesando...</span></span>';
+                }
+            }
+        });
+
+        return { openModal, closeModal, closeTop, toggle, activateTab, toast, abrirSolicitudSoftware, openClassDrawer, closeClassDrawer, withSubmitLock, ensureRootBodyLayers };
     })();
 
     function toggleElement(elementId, iconId = null) {
@@ -1023,25 +1129,82 @@
     window.MetalNetPC = (function () {
         const LABS = window.BM_DATA.labs || [];
         const PCS = {};
-        let pcsHydrated = false;
+        let pcsHydratedCount = 0;
+
+        function normalizePcId(rawId, fallbackLabId = null) {
+            const str = String(rawId ?? '').trim().toUpperCase();
+            if (!str) return '';
+            const mLabPc = str.match(/^(?:LAB|L)-?0*(\d+)[:\-_\s]+PC-?0*(\d+)$/i);
+            if (mLabPc) {
+                return 'LAB' + parseInt(mLabPc[1], 10) + '-PC' + String(parseInt(mLabPc[2], 10)).padStart(2, '0');
+            }
+            if (fallbackLabId) {
+                const mPcOnly = str.match(/^PC-?0*(\d+)$/i);
+                if (mPcOnly) {
+                    return 'LAB' + parseInt(fallbackLabId, 10) + '-PC' + String(parseInt(mPcOnly[1], 10)).padStart(2, '0');
+                }
+            }
+            return str;
+        }
+
         function ensurePcsMap() {
-            if (pcsHydrated) return PCS;
-            pcsHydrated = true;
-            LABS.forEach(l => (l.pcs || []).forEach(p => {
-                p.lab = l;
-                p.original = p.estado;
-                const pcNumInt = parseInt(p.numero, 10) || 1;
-                p.ip = p.ip || ('10.24.' + l.id + '0.' + (100 + pcNumInt));
-                p.detalle = p.detalle || (p.estado === 'disponible'
-                    ? 'Disponible para reserva inmediata'
-                    : (p.estado === 'mantenimiento' ? 'No disponible temporalmente · En diagnóstico técnico' : 'En sesión activa'));
-                PCS[p.id] = p;
-            }));
+            const currentLabs = (window.BM_DATA && Array.isArray(window.BM_DATA.labs) && window.BM_DATA.labs.length)
+                ? window.BM_DATA.labs
+                : LABS;
+            if (pcsHydratedCount === currentLabs.length && Object.keys(PCS).length >= 200) {
+                return PCS;
+            }
+            pcsHydratedCount = currentLabs.length;
+            currentLabs.forEach(l => {
+                const labHwList = Array.isArray(l.hardware_lista) && l.hardware_lista.length
+                    ? l.hardware_lista
+                    : (Array.isArray(l.hardware) ? l.hardware : String(l.hardware || '').split(',').map(s => s.trim()).filter(Boolean));
+                const labSwList = Array.isArray(l.software_lista) && l.software_lista.length
+                    ? l.software_lista
+                    : (Array.isArray(l.software) ? l.software : String(l.software || '').split(',').map(s => s.trim()).filter(Boolean));
+                l.hardware = labHwList;
+                l.software = labSwList;
+                l.hw_detallado = l.hw_detallado || l.specs_detalladas || {
+                    cpu: labHwList[0] || 'Intel Core i7-13700 (16 núcleos / 24 hilos)',
+                    ram: labHwList[1] || '32 GB DDR5 Dual Channel',
+                    gpu: 'Gráficos Integrados / Aceleración por Hardware',
+                    almacenamiento: labHwList[2] || '1 TB SSD NVMe PCIe 4.0',
+                    monitor: labHwList[3] || 'Monitor 24" IPS Full HD',
+                    perifericos: 'Teclado Mecánico y Mouse Óptico Institucional',
+                    os: 'Dual Boot: Ubuntu 24.04 LTS / Windows 11 Pro'
+                };
+
+                const pcsArr = Array.isArray(l.pcs) && l.pcs.length ? l.pcs : Array.from({ length: 20 }, (_, idx) => {
+                    const n = String(idx + 1).padStart(2, '0');
+                    return { id: 'LAB' + l.id + '-PC' + n, numero: n, codigo: 'PC-' + n, estado: 'disponible' };
+                });
+                l.pcs = pcsArr;
+
+                pcsArr.forEach(p => {
+                    const pcNumInt = parseInt(p.numero, 10) || parseInt(String(p.codigo || '').replace(/\D+/g, ''), 10) || 1;
+                    const numPad = String(pcNumInt).padStart(2, '0');
+                    p.id = normalizePcId(p.id || ('LAB' + l.id + '-PC' + numPad), l.id);
+                    p.numero = p.numero || numPad;
+                    p.codigo = p.codigo || ('PC-' + numPad);
+                    p.inventario = p.inventario || ('MN-INV-' + String(l.id).padStart(2, '0') + '-' + String(pcNumInt).padStart(3, '0'));
+                    p.lab = l;
+                    p.original = p.estado;
+                    p.ip = p.ip || ('10.24.' + l.id + '0.' + (100 + pcNumInt));
+                    p.detalle = p.detalle || (p.estado === 'disponible'
+                        ? 'Disponible para reserva inmediata'
+                        : (p.estado === 'mantenimiento' ? 'No disponible temporalmente · En diagnóstico técnico' : 'En sesión activa'));
+                    p.hw = p.hw || l.hw_detallado;
+                    p.sw_versiones = (p.sw_versiones && p.sw_versiones.length) ? p.sw_versiones : labSwList;
+                    PCS[p.id] = p;
+                });
+            });
             return PCS;
         }
-        function getPc(id) {
+
+        function getPc(id, fallbackLabId = null) {
             ensurePcsMap();
-            return PCS[id];
+            const norm = normalizePcId(id, fallbackLabId);
+            return PCS[norm] || PCS[id];
         }
 
         const LABEL = {
@@ -1131,21 +1294,23 @@
         const proyectorDetailCache = new Map();
 
         async function fetchPcDetalle(pcId) {
-            if (pcDetailCache.has(pcId)) {
-                return pcDetailCache.get(pcId);
+            const normId = normalizePcId(pcId);
+            if (pcDetailCache.has(normId)) {
+                return pcDetailCache.get(normId);
             }
-            const res = await fetch('/api/pc-detalle/' + encodeURIComponent(pcId), {
+            const baseEndpoint = (window.BM_DATA && window.BM_DATA.urls && window.BM_DATA.urls.pcDetalle) || '/api/pc-detalle';
+            const res = await fetch(baseEndpoint + '/' + encodeURIComponent(normId), {
                 method: 'GET',
                 credentials: 'same-origin',
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
             });
             const data = await res.json();
             if (data && data.success && data.pc) {
-                pcDetailCache.set(pcId, data);
-                const pRef = getPc(pcId);
+                pcDetailCache.set(normId, data);
+                const pRef = getPc(normId);
                 if (pRef) {
-                    pRef.hw = data.pc.hw || {};
-                    pRef.sw_versiones = data.pc.software || [];
+                    pRef.hw = data.pc.hw || pRef.hw || {};
+                    pRef.sw_versiones = (Array.isArray(data.pc.software) && data.pc.software.length) ? data.pc.software : pRef.sw_versiones;
                     pRef.inventario = data.pc.inventario || pRef.inventario;
                     pRef.ip = data.pc.ip || pRef.ip;
                     pRef.detalle = data.pc.detalle || pRef.detalle;
@@ -1159,7 +1324,8 @@
             if (proyectorDetailCache.has(key)) {
                 return proyectorDetailCache.get(key);
             }
-            const res = await fetch('/api/proyector-detalle/' + encodeURIComponent(key), {
+            const baseProjUrl = (window.BM_DATA && window.BM_DATA.urls && window.BM_DATA.urls.proyectorDetalle) || '/api/proyector-detalle';
+            const res = await fetch(baseProjUrl + '/' + encodeURIComponent(key), {
                 method: 'GET',
                 credentials: 'same-origin',
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -1176,12 +1342,12 @@
             const hw = p.hw || (p.lab && p.lab.hw_detallado) || {};
             const labHw = (p.lab && p.lab.hardware) || [];
             const hwItems = [
-                ['Procesador (CPU)', hw.cpu || labHw[0] || 'Workstation CPU'],
-                ['Memoria RAM', hw.ram || labHw[1] || '32 GB DDR5'],
-                ['Gráficos (GPU)', hw.gpu || 'Integrada / Dedicada'],
-                ['Almacenamiento SSD/NVMe', hw.almacenamiento || labHw[2] || '1 TB NVMe PCIe 4.0'],
-                ['Monitor', hw.monitor || labHw[3] || 'Monitor 27" IPS'],
-                ['Periféricos y Red', (hw.perifericos || 'Teclado y Mouse óptico') + ' · ' + (hw.os || 'Dual Boot')],
+                ['Procesador (CPU)', hw.cpu || labHw[0] || 'Intel Core i7-13700 (16 núcleos / 24 hilos)'],
+                ['Memoria RAM', hw.ram || labHw[1] || '32 GB DDR5 Dual Channel'],
+                ['Gráficos (GPU)', hw.gpu || 'Gráficos Integrados / Aceleración por Hardware'],
+                ['Almacenamiento SSD/NVMe', hw.almacenamiento || labHw[2] || '1 TB SSD NVMe PCIe 4.0'],
+                ['Monitor', hw.monitor || labHw[3] || 'Monitor 24" IPS Full HD'],
+                ['Periféricos y Sistema', (hw.perifericos || 'Teclado Mecánico y Mouse Óptico') + ' · ' + (hw.os || 'Dual Boot Ubuntu / Windows 11 Pro')],
             ];
             $('modal-pc-hw-grid').innerHTML = hwItems.map(([k, v]) => (
                 '<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-highest">' +
@@ -1196,7 +1362,8 @@
         }
 
         async function abrirFicha(id) {
-            const p = getPc(id) || actual; if (!p) return;
+            const p = (id ? getPc(id) : null) || actual;
+            if (!p) return;
             actual = p;
             ocultarPopover(true);
 
@@ -1221,18 +1388,18 @@
             if (staffSelect) staffSelect.value = p.estado === 'reservado' ? 'ocupado' : p.estado;
 
             const btn = $('btn-reservar-equipo');
-            btn.disabled = p.estado !== 'disponible';
-            $('btn-reservar-label').textContent = p.estado === 'disponible' ? 'Apartar esta computadora' : (p.estado === 'ocupado' ? 'Estación ocupada' : 'Estación no disponible');
-
-            MetalNetUI.openModal('pc-detail-modal');
-
-            if (p.hw && p.sw_versiones && p.sw_versiones.length) {
-                renderPcHwSwInModal(p);
-                return;
+            const isDocente = (window.BM_DATA && window.BM_DATA.userRole === 'docente');
+            if (isDocente) {
+                btn.disabled = false;
+                $('btn-reservar-label').textContent = 'Apartar sala completa por fecha';
+            } else {
+                btn.disabled = p.estado !== 'disponible';
+                $('btn-reservar-label').textContent = p.estado === 'disponible' ? 'Apartar esta computadora' : (p.estado === 'ocupado' ? 'Estación ocupada' : 'Estación no disponible');
             }
 
-            $('modal-pc-hw-grid').innerHTML = '<div class="col-span-2 p-3 rounded-lg bg-surface-container-lowest border border-surface-container-highest text-xs font-semibold text-on-surface-variant">Cargando especificaciones de hardware y software...</div>';
-            $('modal-pc-software').innerHTML = '';
+            // Renderizar especificaciones locales de inmediato y abrir en nivel raíz z-[9999]
+            renderPcHwSwInModal(p);
+            MetalNetUI.openModal('pc-detail-modal');
 
             try {
                 await fetchPcDetalle(p.id);
@@ -1241,16 +1408,21 @@
                     $('modal-pc-sala').textContent = 'Inventario: ' + (p.inventario || ('MN-INV-' + p.id));
                     if ($('modal-pc-inv')) $('modal-pc-inv').textContent = p.inventario || ('MN-INV-' + p.id);
                     $('modal-pc-detalle').textContent = p.detalle;
+                    renderPcHwSwInModal(p);
                 }
             } catch (e) {}
-            if (actual && actual.id === p.id) {
-                renderPcHwSwInModal(p);
-            }
         }
 
         function abrirReserva() {
-            if (!actual || actual.estado !== 'disponible') return;
+            if (!actual) return;
             ocultarPopover(true);
+            // Si es Docente en su Dashboard, unificar la reserva hacia el flujo único reactivo de reserva de sala por fecha
+            if (window.BM_DATA && window.BM_DATA.userRole === 'docente' && window.DocenteCalendario && typeof window.DocenteCalendario.openQuickReserveForLab === 'function') {
+                MetalNetUI.closeModal('pc-detail-modal');
+                window.DocenteCalendario.openQuickReserveForLab(actual.lab.id);
+                return;
+            }
+            if (actual.estado !== 'disponible') return;
             if (!window.BM_DATA.loggedIn) {
                 $('login-forzoso-pc').textContent = actual.lab.codigo + ' · ' + actual.codigo;
                 const link = $('lf-ir-login');
@@ -1387,17 +1559,20 @@
                 return;
             }
 
-            const tile = e.target.closest('.pc-tile[data-pc-id]');
-            if (tile) {
+            const tile = e.target.closest('[data-pc-id], [data-open-pc]');
+            if (tile && !tile.classList.contains('bm-3d-desk-unit')) {
+                const targetPcId = tile.dataset.pcId || tile.dataset.openPc;
+                if (!targetPcId) return;
                 const picker = tile.closest('[data-pc-picker]');
-                const p = getPc(tile.dataset.pcId);
+                const p = getPc(targetPcId);
                 if (picker) {
                     picker.querySelectorAll('.pc-tile.is-picked').forEach(t => t.classList.remove('is-picked'));
                     tile.classList.add('is-picked');
                     document.dispatchEvent(new CustomEvent('bm:pc-pick', { detail: { pc: p, lab: p ? p.lab : null } }));
                     return;
                 }
-                abrirFicha(tile.dataset.pcId);
+                e.preventDefault();
+                abrirFicha(targetPcId);
             }
         });
 
@@ -1454,132 +1629,148 @@
                 (formData && formData.get('_token')) || '';
         }
 
-        // Interceptar form-staff-pc-estado con AJAX reactivo y toast
+        // Interceptar form-staff-pc-estado con AJAX reactivo, bloqueo anti-doble clic y toast
         const staffForm = $('form-staff-pc-estado');
         if (staffForm) {
-            staffForm.addEventListener('submit', async function (e) {
+            staffForm.dataset.ajaxBound = '1';
+            staffForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                const pcId = formData.get('estacion_id');
-                const nuevoEstado = formData.get('estado');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                MetalNetUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    const pcId = formData.get('estacion_id');
+                    const nuevoEstado = formData.get('estado');
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data && data.success) {
+                            actualizarVisualPc(data.estacion_id || pcId, data.estado || nuevoEstado);
+                            MetalNetUI.closeModal('pc-detail-modal');
+                            MetalNetUI.toast(data.message || 'Estado de estación actualizado correctamente.', 'ok');
+                        } else {
+                            MetalNetUI.toast((data && data.message) || 'Error al actualizar estación.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        actualizarVisualPc(data.estacion_id || pcId, data.estado || nuevoEstado);
-                        MetalNetUI.closeModal('pc-detail-modal');
-                        MetalNetUI.toast(data.message || 'Estado de estación actualizado correctamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'Error al actualizar estación.', 'error');
+                    } catch (err) {
+                        MetalNetUI.toast('No fue posible actualizar el estado de la estación.', 'error');
                     }
-                } catch (err) {
-                    MetalNetUI.toast('No fue posible actualizar el estado de la estación.', 'error');
-                }
+                }, 'Aplicando...');
             });
         }
 
-        // Interceptar form-incidencia-rapida con AJAX reactivo y toast
+        // Interceptar form-incidencia-rapida con AJAX reactivo, bloqueo anti-doble clic y toast
         const incForm = $('form-incidencia-rapida');
         if (incForm) {
-            incForm.addEventListener('submit', async function (e) {
+            incForm.dataset.ajaxBound = '1';
+            incForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                const salaCode = formData.get('sala') || 'L-01';
-                const pcCode = formData.get('pc') || 'PC-01';
-                const labFound = LABS.find(l => l.codigo === salaCode);
-                const pcIdTarget = (labFound ? ('LAB' + labFound.id) : 'LAB1') + '-' + pcCode.replace('-', '');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                MetalNetUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    const salaCode = formData.get('sala') || 'L-01';
+                    const pcCode = formData.get('pc') || 'PC-01';
+                    const labFound = LABS.find(l => l.codigo === salaCode);
+                    const pcIdTarget = (labFound ? ('LAB' + labFound.id) : 'LAB1') + '-' + pcCode.replace('-', '');
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data && data.success) {
+                            actualizarVisualPc(pcIdTarget, 'mantenimiento');
+                            MetalNetUI.closeModal('modal-incidencia-rapida');
+                            MetalNetUI.closeModal('pc-detail-modal');
+                            MetalNetUI.toast(data.message || 'Reporte de falla enviado exitosamente.', 'ok');
+                        } else {
+                            MetalNetUI.toast((data && data.message) || 'Error al enviar reporte de falla.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        actualizarVisualPc(pcIdTarget, 'mantenimiento');
-                        MetalNetUI.closeModal('modal-incidencia-rapida');
-                        MetalNetUI.closeModal('pc-detail-modal');
-                        MetalNetUI.toast(data.message || 'Reporte de falla enviado exitosamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'Error al enviar reporte de falla.', 'error');
+                    } catch (err) {
+                        MetalNetUI.toast('No fue posible registrar el reporte de falla.', 'error');
                     }
-                } catch (err) {
-                    MetalNetUI.toast('No fue posible registrar el reporte de falla.', 'error');
-                }
+                }, 'Enviando...');
             });
         }
 
-        // Interceptar form-reserva-rapida con AJAX reactivo y toast
+        // Interceptar form-reserva-rapida con AJAX reactivo, bloqueo anti-doble clic y toast
         const resForm = $('form-reserva-rapida');
         if (resForm) {
-            resForm.addEventListener('submit', async function (e) {
+            resForm.dataset.ajaxBound = '1';
+            resForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                const pcId = formData.get('estacion_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        actualizarVisualPc(data.estacion_id || pcId, 'ocupado');
-                        MetalNetUI.closeModal('modal-reserva-rapida');
-                        MetalNetUI.closeModal('pc-detail-modal');
-                        MetalNetUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'No fue posible apartar la estación.', 'error');
+                MetalNetUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    const pcId = formData.get('estacion_id');
+                    const pObj = getPc(pcId);
+                    if (pObj && pObj.lab && !formData.get('laboratorio_id')) {
+                        formData.append('laboratorio_id', pObj.lab.id);
                     }
-                } catch (err) {
-                    MetalNetUI.toast('No fue posible procesar la reserva de la estación.', 'error');
-                }
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data && data.success) {
+                            actualizarVisualPc(data.estacion_id || pcId, 'ocupado');
+                            MetalNetUI.closeModal('modal-reserva-rapida');
+                            MetalNetUI.closeModal('pc-detail-modal');
+                            MetalNetUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
+                        } else {
+                            MetalNetUI.toast((data && data.message) || 'No fue posible apartar la estación.', 'error');
+                        }
+                    } catch (err) {
+                        MetalNetUI.toast('No fue posible procesar la reserva de la estación.', 'error');
+                    }
+                }, 'Apartando...');
             });
         }
 
-        // Interceptar form-solicitar-software con AJAX reactivo y toast
+        // Interceptar form-solicitar-software con AJAX reactivo, bloqueo anti-doble clic y toast
         const solSwForm = $('form-solicitar-software');
         if (solSwForm) {
-            solSwForm.addEventListener('submit', async function (e) {
+            solSwForm.dataset.ajaxBound = '1';
+            solSwForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                MetalNetUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data && data.success) {
+                            this.reset();
+                            MetalNetUI.closeModal('modal-solicitar-software');
+                            MetalNetUI.toast(data.message || 'Solicitud enviada correctamente.', 'ok');
+                        } else {
+                            MetalNetUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        this.reset();
-                        MetalNetUI.closeModal('modal-solicitar-software');
-                        MetalNetUI.toast(data.message || 'Solicitud enviada correctamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
+                    } catch (err) {
+                        MetalNetUI.toast('Error al enviar la solicitud de recurso.', 'error');
                     }
-                } catch (err) {
-                    MetalNetUI.toast('Error al enviar la solicitud de recurso.', 'error');
-                }
+                }, 'Enviando...');
             });
         }
 
