@@ -1,0 +1,57 @@
+services:
+  server:
+    build:
+      context: .
+    restart: unless-stopped
+    ports:
+      - "8000:80"
+    env_file:
+      - .env
+    volumes:
+      - .:/var/www/html
+      - /var/www/html/vendor
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - metalnet_network
+
+  db:
+    image: mariadb:11
+    restart: unless-stopped
+    environment:
+      MARIADB_DATABASE: ${DB_DATABASE:-laboratorios_ti}
+      MARIADB_USER: ${DB_USERNAME:-metalnet_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-metalnet_pass}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-metalnet_root_pass}
+    volumes:
+      - mariadb_data:/var/lib/mysql
+    healthcheck:
+      test: ["CMD", "healthcheck.sh", "--su-mysql", "--connect", "--innodb_initialized"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+      start_period: 30s
+    networks:
+      - metalnet_network
+
+  phpmyadmin:
+    image: phpmyadmin:latest
+    restart: unless-stopped
+    ports:
+      - "8081:80"
+    environment:
+      PMA_HOST: db
+      PMA_PORT: 3306
+    depends_on:
+      db:
+        condition: service_healthy
+    networks:
+      - metalnet_network
+
+volumes:
+  mariadb_data:
+
+networks:
+  metalnet_network:
+    driver: bridge
