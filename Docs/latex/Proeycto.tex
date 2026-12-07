@@ -1,4 +1,4 @@
-\documentclass[12pt, oneside, openright]{report} % Letter
+\documentclass[12pt, letterpaper, oneside, openany]{report}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
 \usepackage[spanish]{babel}
@@ -22,10 +22,8 @@
 \usepackage{dirtytalk}
 \usepackage{array}
 \usepackage{tabularx}
-\usepackage{booktabs}
 \usepackage{textcomp}
 \usepackage{csquotes}
-\usepackage[htt]{hyphenat}
 \usepackage[backend=biber, style=ieee, sorting=none]{biblatex}
 \addbibresource{Referencias.bib}
 \usepackage[colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue]{hyperref}
@@ -53,7 +51,52 @@
 
 % Permite cortes de línea más flexibles en párrafos con identificadores largos
 \setlength{\emergencystretch}{3em}
+\raggedbottom
+\widowpenalty=3000
+\clubpenalty=3000
+
+% Espaciado compacto en listas y encabezados de capítulo para evitar páginas casi vacías
+\setlist{topsep=4pt, itemsep=3pt, parsep=0pt, partopsep=0pt}
+
+\makeatletter
+\def\@makechapterhead#1{%
+  \vspace*{10\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \begin{singlespace}%
+    \ifnum \c@secnumdepth >\m@ne
+      \huge\bfseries \@chapapp\space \thechapter
+      \par\nobreak
+      \vskip 10\p@
+    \fi
+    \interlinepenalty\@M
+    \Huge \bfseries #1\par\nobreak
+    \end{singlespace}%
+    \vskip 18\p@
+  }}
+\def\@makeschapterhead#1{%
+  \vspace*{10\p@}%
+  {\parindent \z@ \raggedright \normalfont
+    \begin{singlespace}%
+    \interlinepenalty\@M
+    \Huge \bfseries #1\par\nobreak
+    \end{singlespace}%
+    \vskip 18\p@
+  }}
+\makeatother
+
+% Configuración global de flotantes para evitar hojas a medio llenar
+\renewcommand{\topfraction}{0.88}
+\renewcommand{\bottomfraction}{0.88}
+\renewcommand{\textfraction}{0.10}
+\renewcommand{\floatpagefraction}{0.80}
+
+% Configuración global de tablas con cuadrícula completa
+\setlength{\arrayrulewidth}{0.6pt}
+\setlength{\extrarowheight}{1.5pt}
+\renewcommand{\arraystretch}{1.25}
+\arrayrulecolor{black}
 \newcolumntype{L}[1]{>{\raggedright\arraybackslash}p{#1}}
+\newcolumntype{C}[1]{>{\centering\arraybackslash}p{#1}}
 \newcolumntype{Y}{>{\raggedright\arraybackslash}X}
 
 \begin{document}
@@ -96,21 +139,40 @@ TEXCOCO, EDO. M\'{E}X. \hspace{2.2cm}NOVIEMBRE 2026 \\
 \end{minipage}
 \end{titlepage}
 
-\spacing{1.5}
+\onehalfspacing
 \pagenumbering{Roman}\setcounter{page}{2}
 
 \input{capitulos/_resumen}
 \input{capitulos/_resumen2}
 
+{\singlespacing\small
+\makeatletter
+\renewcommand*\l@chapter[2]{%
+  \ifnum \c@tocdepth >\m@ne
+    \addpenalty{-\@highpenalty}%
+    \vskip 0.20em \@plus\p@
+    \setlength\@tempdima{1.5em}%
+    \begingroup
+      \parindent \z@ \rightskip \@pnumwidth
+      \parfillskip -\@pnumwidth
+      \leavevmode \bfseries
+      \advance\leftskip\@tempdima
+      \hskip -\leftskip
+      #1\nobreak\hfil \nobreak\hb@xt@\@pnumwidth{\hss #2}\par
+      \penalty\@highpenalty
+    \endgroup
+  \fi}
+\makeatother
 \tableofcontents
+}
 \clearpage
 
 \pagenumbering{arabic}\setcounter{page}{1}
 
-\include{capitulos/capitulo1}
-\include{capitulos/capitulo2}
-\include{capitulos/capitulo3}
-\include{capitulos/conclusiones}
+\input{capitulos/capitulo1}
+\input{capitulos/capitulo2}
+\input{capitulos/capitulo3}
+\input{capitulos/conclusiones}
 
 \printbibliography[heading=bibintoc, title={Referencias}]
 

@@ -13,28 +13,38 @@ El proyecto se desarrolló bajo una \textbf{metodología híbrida} \cite{pressma
 
 Esta combinación permitió contar con una base de datos y un modelo de seguridad sólidos desde el inicio, sin perder la flexibilidad necesaria para refinar progresivamente los aspectos visuales e interactivos del sistema. La Tabla~\ref{tab:fases_metodologia} resume las etapas ejecutadas.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
+\setlength{\belowcaptionskip}{6pt}
 \caption{Etapas de la metodología híbrida aplicada en el proyecto}
 \label{tab:fases_metodologia}
 \begin{singlespace}
 \footnotesize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{L{2.4cm} L{3.6cm} Y}
-\toprule
+\begin{tabularx}{\textwidth}{|L{2.4cm}|L{3.6cm}|Y|}
+\hline
+\rowcolor{gray!15}
 \textbf{Enfoque} & \textbf{Etapa} & \textbf{Entregable obtenido} \\
-\midrule
+\hline
 Por fases & Análisis de requerimientos & Definición de roles fijos, módulos y la infraestructura de 10 salas con 200 PCs. \\
+\hline
 Por fases & Diseño de la base de datos & Migraciones y \textit{seeders} para laboratorios, estaciones, equipos, horarios, reservas, software, incidencias y bitácoras. \\
+\hline
 Por fases & Arquitectura de seguridad & Autenticación y \textit{middlewares} \texttt{CheckRole}, \texttt{EnsureUserIsActive}, \texttt{CheckLaboratorioAccess} y \texttt{LogUserActivity}. \\
+\hline
 Iterativo & Paneles por rol & Paneles de Administrador, Encargado de Laboratorio, Docente y Alumno. \\
+\hline
 Iterativo & Mapa Arquitectónico 3D & Edificio exterior en WebGL (Nivel 1), plantas 3D (Nivel 2) e interior interactivo (Nivel 3). \\
+\hline
 Iterativo & Horarios y reservas & Cuadrícula de lunes a viernes (07:00--20:00 h) con clases fijas, reservas protegidas y estados reales de las PCs. \\
+\hline
 Iterativo & Software e incidencias & Catálogo de software y licencias, solicitudes en línea, reporte de averías y atención de mantenimientos. \\
+\hline
 Iterativo & Pruebas y optimización & Aislamiento de WebGL, geometría instanciada, consultas sin $N+1$, caché, carga bajo demanda y paginación. \\
+\hline
 Por fases & Documentación técnica & Memoria técnica en \LaTeX{} con bibliografía en formato IEEE. \\
-\bottomrule
+\hline
 \end{tabularx}
 \end{singlespace}
 \end{table}
@@ -121,27 +131,36 @@ Con el fin de reducir la latencia de carga, el consumo innecesario de GPU y CPU 
 
 Para verificar el impacto de estas optimizaciones se ejecutó la compilación de producción con Vite (\texttt{npm run build}), se limpiaron las cachés de vistas, rutas y configuración de Laravel y se midió el número de consultas SQL por petición en las rutas principales. La compilación generó paquetes de \texttt{75.66 KB} de CSS (\texttt{15.37 KB} con \textit{gzip}) y \texttt{51.52 KB} de JavaScript (\texttt{19.51 KB} con \textit{gzip}). La Tabla~\ref{tab:metricas_rendimiento} resume las consultas SQL por petición antes y después de la optimización.
 
-\begin{table}[htbp]
+\begin{table}[!htbp]
 \centering
+\setlength{\belowcaptionskip}{6pt}
 \caption{Consultas SQL por petición antes y después de la optimización}
 \label{tab:metricas_rendimiento}
 \begin{singlespace}
 \footnotesize
-\setlength{\tabcolsep}{5pt}
+\setlength{\tabcolsep}{6pt}
 \renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{L{5.7cm} Y >{\centering\arraybackslash}p{1.8cm} >{\centering\arraybackslash}p{1.8cm}}
-\toprule
+\begin{tabularx}{\textwidth}{|L{5.8cm}|Y|C{1.65cm}|C{1.65cm}|}
+\hline
+\rowcolor{gray!15}
 \textbf{Ruta} & \textbf{Módulo evaluado} & \textbf{Antes} & \textbf{Después} \\
-\midrule
+\hline
 \texttt{/} & Mapa Arquitectónico 3D & 3 & 3 \\
+\hline
 \texttt{/login} & Inicio de sesión & -- & 0 \\
+\hline
 \texttt{/panel/admin} & Panel del Administrador & 27 & 16 \\
+\hline
 \texttt{/panel/encargado} & Panel del Encargado & 41 & 23 \\
+\hline
 \texttt{/panel/docente} & Panel del Docente & 29 & 4 \\
+\hline
 \texttt{/panel/alumno} & Panel del Alumno & 28 & 5 \\
+\hline
 \texttt{/api/pc-detalle/\{pcId\}} & Detalle de PC (AJAX) & Carga masiva & 3 \\
+\hline
 \texttt{/api/proyector-detalle/\{labId\}} & Detalle de proyector (AJAX) & Carga masiva & 4 \\
-\bottomrule
+\hline
 \end{tabularx}
 \end{singlespace}
 \end{table}

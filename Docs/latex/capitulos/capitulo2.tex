@@ -216,7 +216,47 @@ En el proyecto, la bitácora implementada registra los accesos y las operaciones
 
 \section{Programas, Lenguajes y Tecnologías Utilizados en el Sistema}
 
-Para el diseño, programación, renderizado tridimensional, almacenamiento de datos, pruebas y documentación del \textbf{Sistema de Gestión de Laboratorios de TI} se empleó un ecosistema tecnológico moderno orientado al alto rendimiento y la mantenibilidad \cite{sommerville2016software}.
+Para el diseño, programación, renderizado tridimensional, almacenamiento de datos, pruebas y documentación del \textbf{Sistema de Gestión de Laboratorios de TI} se empleó un ecosistema tecnológico moderno orientado al alto rendimiento y la mantenibilidad \cite{sommerville2016software}. La Tabla~\ref{tab:programas_utilizados} resume los programas, lenguajes y herramientas empleados, junto con su versión y su uso específico dentro del sistema.
+
+\begin{table}[!htbp]
+\centering
+\setlength{\belowcaptionskip}{6pt}
+\caption{Programas, lenguajes y herramientas utilizados en el proyecto}
+\label{tab:programas_utilizados}
+\begin{singlespace}
+\footnotesize
+\setlength{\tabcolsep}{6pt}
+\renewcommand{\arraystretch}{1.25}
+\begin{tabularx}{\textwidth}{|L{3.6cm}|L{2.7cm}|Y|}
+\hline
+\rowcolor{gray!15}
+\textbf{Programa / tecnología} & \textbf{Versión / tipo} & \textbf{Uso específico dentro del sistema} \\
+\hline
+PHP & 8.4 (\textit{backend}) & Procesamiento en servidor, autenticación, reglas de negocio y respuestas JSON. \\
+\hline
+Laravel Framework & 13.x (MVC) & Enrutamiento, Eloquent ORM, Blade, migraciones, \textit{seeders}, protección CSRF y \textit{middlewares} de rol. \\
+\hline
+Composer & 2.x (gestor) & Administración de paquetes PHP y autocarga de clases \texttt{PSR-4}. \\
+\hline
+MariaDB / SQLite & 10.x / 3.x (BD) & Almacenamiento relacional de 10 salas, 200 estaciones, horarios, reservas, incidencias y bitácoras. \\
+\hline
+Node.js, npm y Vite & Vite 7 (\textit{build}) & Compilación, empaquetado y minificación de CSS y JavaScript (\texttt{npm run build}). \\
+\hline
+Tailwind CSS & 4.0 (estilos) & Diseño responsivo, tarjetas semánticas, paneles fijos y modales. \\
+\hline
+WebGL 1.0 y CSS3D & API gráfica HTML5 & Edificio exterior con \textit{shaders} GLSL (Nivel 1), plantas 3D (Nivel 2) e interior de los salones (Nivel 3). \\
+\hline
+JavaScript ES6+, Fetch y Axios & Estándar web & Carga bajo demanda de PCs y proyectores, cuadrícula interactiva de horarios y modales. \\
+\hline
+Visual Studio Code y Git & IDE / VCS & Edición de código fuente, depuración y control de versiones. \\
+\hline
+PHPUnit y Laravel Pint & 12.x / 1.x & Pruebas automatizadas y formateo estandarizado del código PHP. \\
+\hline
+MiKTeX (\texttt{pdflatex}, \texttt{biber}) & \TeX{} / \LaTeX{} & Composición tipográfica de la memoria técnica y de la bibliografía en formato IEEE. \\
+\hline
+\end{tabularx}
+\end{singlespace}
+\end{table}
 
 \subsection{PHP 8.4 y Composer}
 
@@ -231,9 +271,9 @@ Para el diseño, programación, renderizado tridimensional, almacenamiento de da
 La arquitectura del proyecto se estructuró bajo el patrón \textbf{Modelo-Vista-Controlador (MVC)}:
 
 \begin{itemize}
-    \item \textbf{Modelos (\texttt{app/Models}):} Representan las entidades persistentes del dominio (\texttt{User}, \texttt{Rol}, \texttt{Laboratorio}, \texttt{UsuarioLaboratorio}, \texttt{Estacion}, \texttt{CategoriaEquipo}, \texttt{Equipo}, \texttt{AsignacionEquipo}, \texttt{MovimientoEquipo}, \texttt{Disponibilidad}, \texttt{Horario}, \texttt{Practica}, \texttt{ReservaLaboratorio}, \texttt{Software}, \texttt{Licencia}, \texttt{InstalacionSoftware}, \texttt{Proceso}, \texttt{Incidencia}, \texttt{Mantenimiento} y \texttt{Bitacora}).
+    \item \textbf{Modelos (\texttt{app/Models}):} Representan las entidades persistentes del dominio (\texttt{User}, \texttt{Rol}, \texttt{Laboratorio}, \texttt{Usuario\allowbreak Laboratorio}, \texttt{Estacion}, \texttt{Categoria\allowbreak Equipo}, \texttt{Equipo}, \texttt{Asignacion\allowbreak Equipo}, \texttt{Movimiento\allowbreak Equipo}, \texttt{Disponibilidad}, \texttt{Horario}, \texttt{Practica}, \texttt{Reserva\allowbreak Laboratorio}, \texttt{Software}, \texttt{Licencia}, \texttt{Instalacion\allowbreak Software}, \texttt{Proceso}, \texttt{Incidencia}, \texttt{Mantenimiento} y \texttt{Bitacora}).
     \item \textbf{Vistas (\texttt{resources/views}):} Interfaces responsivas construidas con Blade, Tailwind CSS, WebGL y CSS3D para el portal público (\texttt{inicio}, \texttt{salas}, \texttt{horarios}, \texttt{software}) y los cuatro paneles privados (\texttt{admin}, \texttt{encargado}, \texttt{docente}, \texttt{alumno}).
-    \item \textbf{Controladores (\texttt{app/Http/Controllers}):} Coordinan las peticiones HTTP y respuestas AJAX en tiempo real (\texttt{PublicController}, \texttt{AuthController}, \texttt{PanelOperativoController}, \texttt{LaboratorioController}, \texttt{HorarioController}, \texttt{SoftwareController} e \texttt{IncidenciaController}), apoyados por la clase de soporte \texttt{CatalogoLaboratorios} y por la capa de servicios de \texttt{app/Services}.
+    \item \textbf{Controladores (\texttt{app/\allowbreak Http/\allowbreak Controllers}):} Coordinan las peticiones HTTP y respuestas AJAX en tiempo real (\texttt{Public\allowbreak Controller}, \texttt{Auth\allowbreak Controller}, \texttt{Panel\allowbreak Operativo\allowbreak Controller}, \texttt{Laboratorio\allowbreak Controller}, \texttt{Horario\allowbreak Controller}, \texttt{Software\allowbreak Controller} e \texttt{Incidencia\allowbreak Controller}), apoyados por la clase de soporte \texttt{Catalogo\allowbreak Laboratorios} y por la capa de servicios de \texttt{app/Services}.
 \end{itemize}
 
 \subsection{Motores de Base de Datos Relacionales: MariaDB y SQLite}
@@ -257,34 +297,3 @@ Para el \textbf{Mapa Arquitectónico 3D} y la interactividad sin recargas de pá
 \subsection{Herramientas de Desarrollo, Calidad y Documentación}
 
 El flujo de ingeniería de software se complementó con \textbf{Visual Studio Code} como entorno integrado de desarrollo (IDE), \textbf{Git} para el control de versiones distribuido, \textbf{PHPUnit 12} para pruebas automatizadas, \textbf{Laravel Pint} para estandarización de código PHP, \textbf{Concurrently} para orquestar servicios de desarrollo y \textbf{MiKTeX (LaTeX / \texttt{pdflatex} / \texttt{biber})} para la composición tipográfica de la presente memoria técnica.
-
-
-La Tabla~\ref{tab:programas_utilizados} resume los programas, lenguajes y herramientas empleados, junto con su versión y su uso específico dentro del sistema.
-
-\begin{table}[htbp]
-\centering
-\caption{Programas, lenguajes y herramientas utilizados en el proyecto}
-\label{tab:programas_utilizados}
-\begin{singlespace}
-\footnotesize
-\setlength{\tabcolsep}{5pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{L{3.6cm} L{2.7cm} Y}
-\toprule
-\textbf{Programa / tecnología} & \textbf{Versión / tipo} & \textbf{Uso específico dentro del sistema} \\
-\midrule
-PHP & 8.4 (\textit{backend}) & Procesamiento en servidor, autenticación, reglas de negocio y respuestas JSON. \\
-Laravel Framework & 13.x (MVC) & Enrutamiento, Eloquent ORM, Blade, migraciones, \textit{seeders}, protección CSRF y \textit{middlewares} de rol. \\
-Composer & 2.x (gestor) & Administración de paquetes PHP y autocarga de clases \texttt{PSR-4}. \\
-MariaDB / SQLite & 10.x / 3.x (BD) & Almacenamiento relacional de 10 salas, 200 estaciones, horarios, reservas, incidencias y bitácoras. \\
-Node.js, npm y Vite & Vite 7 (\textit{build}) & Compilación, empaquetado y minificación de CSS y JavaScript (\texttt{npm run build}). \\
-Tailwind CSS & 4.0 (estilos) & Diseño responsivo, tarjetas semánticas, paneles fijos y modales. \\
-WebGL 1.0 y CSS3D & API gráfica HTML5 & Edificio exterior con \textit{shaders} GLSL (Nivel 1), plantas 3D (Nivel 2) e interior de los salones (Nivel 3). \\
-JavaScript ES6+, Fetch y Axios & Estándar web & Carga bajo demanda de PCs y proyectores, cuadrícula interactiva de horarios y modales. \\
-Visual Studio Code y Git & IDE / VCS & Edición de código fuente, depuración y control de versiones. \\
-PHPUnit y Laravel Pint & 12.x / 1.x & Pruebas automatizadas y formateo estandarizado del código PHP. \\
-MiKTeX (\texttt{pdflatex}, \texttt{biber}) & \TeX{} / \LaTeX{} & Composición tipográfica de la memoria técnica y de la bibliografía en formato IEEE. \\
-\bottomrule
-\end{tabularx}
-\end{singlespace}
-\end{table}
