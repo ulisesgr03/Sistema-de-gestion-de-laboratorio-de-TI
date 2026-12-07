@@ -43,13 +43,13 @@
 
         <div class="relative z-10 flex flex-wrap items-center gap-3">
             <button type="button"
-                    onclick="window.MetalNetUI && window.MetalNetUI.abrirSolicitudSoftware('')"
+                    onclick="window.LabTIUI && window.LabTIUI.abrirSolicitudSoftware('')"
                     class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#EFF7F4] border border-[#DCEAE5] bg-[#F8FBFA] text-[#0C3B32]">
                 <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
                 <span>Solicitar Software / Kit</span>
             </button>
             <button type="button"
-                    onclick="window.MetalNetUI && window.MetalNetUI.openModal('modal-incidencia-rapida')"
+                    onclick="window.LabTIUI && window.LabTIUI.openModal('modal-incidencia-rapida')"
                     class="px-4 py-2.5 rounded-xl border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#FFE4E6] bg-[#FFF1F2] text-[#BE123C]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
                 <span>Reportar Falla en PC</span>
@@ -205,7 +205,7 @@
                             </svg>
                             <p class="text-xs font-extrabold text-[#0C3B32]">Sin solicitudes pendientes</p>
                             <button type="button"
-                                    onclick="window.MetalNetUI && window.MetalNetUI.abrirSolicitudSoftware('')"
+                                    onclick="window.LabTIUI && window.LabTIUI.abrirSolicitudSoftware('')"
                                     class="px-3.5 py-1.5 rounded-full bg-[#0D4A3E] text-white text-[11px] font-extrabold hover:bg-[#09352C] hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
                                 Nueva solicitud
                             </button>
@@ -329,8 +329,8 @@ window.switchAluTab = function(panelKey, btnEl) {
         p.classList.toggle('hidden', !isMatch);
         if (isMatch) {
             const lazyHolder = p.querySelector('[data-lazy-pc-grid]');
-            if (lazyHolder && window.MetalNetPC && typeof window.MetalNetPC.renderGridInto === 'function') {
-                window.MetalNetPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
+            if (lazyHolder && window.LabTIPC && typeof window.LabTIPC.renderGridInto === 'function') {
+                window.LabTIPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
             }
         }
     });
@@ -467,7 +467,7 @@ window.AlumnoHorariosGrid = (function () {
                             <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#B45309] shrink-0">${esc(fijo.grupo)}</span>
                         </div>
                     `;
-                    cell.onclick = () => window.MetalNetUI && window.MetalNetUI.openClassDrawer && window.MetalNetUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
+                    cell.onclick = () => window.LabTIUI && window.LabTIUI.openClassDrawer && window.LabTIUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
                 } else if (eventual) {
                     const docenteLimpio = cleanDocente(eventual.docente_nombre);
                     const rangoTxt = eventual.rango || `${horaStr} - ${finStr}`;
@@ -492,7 +492,7 @@ window.AlumnoHorariosGrid = (function () {
                             <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#0284C7] shrink-0">${esc(eventual.grupo)}</span>
                         </div>
                     `;
-                    cell.onclick = () => window.MetalNetUI && window.MetalNetUI.openClassDrawer && window.MetalNetUI.openClassDrawer({ ...eventual, docente_nombre: docenteLimpio, tipo: 'eventual' });
+                    cell.onclick = () => window.LabTIUI && window.LabTIUI.openClassDrawer && window.LabTIUI.openClassDrawer({ ...eventual, docente_nombre: docenteLimpio, tipo: 'eventual' });
                 } else {
                     cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer`;
                     cell.innerHTML = `
@@ -515,10 +515,10 @@ window.AlumnoHorariosGrid = (function () {
                     cell.onclick = () => {
                         const bmLab = (window.BM_DATA && Array.isArray(window.BM_DATA.labs)) ? window.BM_DATA.labs.find(x => Number(x.id) === Number(lab.id)) : null;
                         const freePc = ((bmLab && bmLab.pcs) || lab.pcs || []).find(p => p.estado === 'disponible' || p.estado === 'libre');
-                        if (freePc && window.MetalNetPC && window.MetalNetPC.abrirFicha) {
-                            window.MetalNetPC.abrirFicha(freePc.id);
-                        } else if (window.MetalNetPC && window.MetalNetPC.abrirMapa) {
-                            window.MetalNetPC.abrirMapa(lab.id);
+                        if (freePc && window.LabTIPC && window.LabTIPC.abrirFicha) {
+                            window.LabTIPC.abrirFicha(freePc.id);
+                        } else if (window.LabTIPC && window.LabTIPC.abrirMapa) {
+                            window.LabTIPC.abrirMapa(lab.id);
                         }
                     };
                 }
@@ -572,16 +572,16 @@ window.AlumnoHorariosGrid = (function () {
                                     list.prepend(card);
                                 }
                             }
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No fue posible registrar la solicitud.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No fue posible registrar la solicitud.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al enviar la solicitud.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al enviar la solicitud.', 'error');
                     }
                 };
-                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                    window.MetalNetUI.withSubmitLock(formRec, runRec, 'Enviando...');
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(formRec, runRec, 'Enviando...');
                 } else {
                     runRec();
                 }

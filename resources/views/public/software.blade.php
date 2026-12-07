@@ -196,8 +196,8 @@ function filtrarSoftwareCat(cat, notify = false) {
             : 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface';
     });
     const count = aplicarFiltrosSoftware();
-    if (notify && window.MetalNetUI && window.MetalNetUI.toast) {
-        window.MetalNetUI.toast('Filtro de software: ' + count + ' paquetes visibles.', 'ok', 2200);
+    if (notify && window.LabTIUI && window.LabTIUI.toast) {
+        window.LabTIUI.toast('Filtro de software: ' + count + ' paquetes visibles.', 'ok', 2200);
     }
 }
 function aplicarFiltrosSoftware() {

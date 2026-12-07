@@ -25,7 +25,7 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database for MetalNet · Laboratorios de Ingeniería en Sistemas.
+     * Seed the application's database for Sistema de Gestión de Laboratorio de TI · Laboratorios de Ingeniería en Sistemas.
      */
     public function run(): void
     {
@@ -33,7 +33,7 @@ class DatabaseSeeder extends Seeder
 
         // 1. Crear o actualizar los 4 usuarios semilla oficiales (Admin, Encargado, Docente, Alumno)
         $adminUser = User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@metalnet.edu')],
+            ['email' => env('ADMIN_EMAIL', 'admin@sglti.edu.mx')],
             [
                 'name' => 'Dr. Alejandro Vance · Admin TI',
                 'matricula' => 'MN-ADM-001',
@@ -47,7 +47,7 @@ class DatabaseSeeder extends Seeder
         $adminUser->assignRole('admin');
 
         $managerUser = User::updateOrCreate(
-            ['email' => env('LAB_MANAGER_EMAIL', 'encargado@metalnet.edu')],
+            ['email' => env('LAB_MANAGER_EMAIL', 'encargado@sglti.edu.mx')],
             [
                 'name' => 'Ing. Carlos Mendoza · Encargado de Laboratorio',
                 'matricula' => 'MN-ENC-001',
@@ -61,7 +61,7 @@ class DatabaseSeeder extends Seeder
         $managerUser->assignRole('encargado');
 
         $teacherUser = User::updateOrCreate(
-            ['email' => env('TEACHER_EMAIL', 'docente@metalnet.edu')],
+            ['email' => env('TEACHER_EMAIL', 'docente@sglti.edu.mx')],
             [
                 'name' => 'Dr. Fernando Morales · Docente Titular',
                 'matricula' => 'MN-DOC-001',
@@ -75,7 +75,7 @@ class DatabaseSeeder extends Seeder
         $teacherUser->assignRole('docente');
 
         $studentUser = User::updateOrCreate(
-            ['email' => env('STUDENT_EMAIL', 'alumno@metalnet.edu')],
+            ['email' => env('STUDENT_EMAIL', 'alumno@sglti.edu.mx')],
             [
                 'name' => 'Daniel Freeman · Alumno Ingeniería',
                 'matricula' => 'MN-ALU-2026',
@@ -164,7 +164,7 @@ class DatabaseSeeder extends Seeder
                         'categoria_equipo_id' => $catPc->id,
                         'estacion_id' => $estacion->id,
                         'nombre' => "{$labData['codigo']} · {$pcData['codigo']}",
-                        'marca' => 'MetalNet Custom Workstation',
+                        'marca' => 'Sistema de Gestión de Laboratorio de TI · Workstation',
                         'modelo' => $labData['hardware_corto'] ?: ($specsLab['cpu'] ?? 'Workstation TI'),
                         'numero_serie' => 'SN-' . $pcData['inventario'],
                         'fecha_adquisicion' => '2026-01-15',

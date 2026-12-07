@@ -7,7 +7,7 @@ use Illuminate\Support\Facades\Route;
 
 /*
 |--------------------------------------------------------------------------
-| Web Routes · MetalNet · Laboratorios de Ingeniería en Sistemas
+| Web Routes · Sistema de Gestión de Laboratorio de TI · Laboratorios de Ingeniería en Sistemas
 |--------------------------------------------------------------------------
 */
 

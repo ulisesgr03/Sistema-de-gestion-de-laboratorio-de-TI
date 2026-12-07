@@ -129,7 +129,7 @@
                         @endphp
                         <button type="button"
                                 data-dir-lab-row="{{ $lab['id'] }}"
-                                onclick="window.MetalNet3D.openLabCard('{{ $lab['id'] }}')"
+                                onclick="window.LabTI3D.openLabCard('{{ $lab['id'] }}')"
                                 class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
@@ -176,7 +176,7 @@
                         @endphp
                         <button type="button"
                                 data-dir-lab-row="{{ $lab['id'] }}"
-                                onclick="window.MetalNet3D.openLabCard('{{ $lab['id'] }}')"
+                                onclick="window.LabTI3D.openLabCard('{{ $lab['id'] }}')"
                                 class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
                             <div class="flex items-center gap-2.5 min-w-0">
                                 <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
@@ -292,7 +292,7 @@
             <div class="space-y-2.5">
                 @foreach($sesionesDia as $ses)
                     <button type="button"
-                            onclick="window.MetalNet3D.openLabCard('{{ $ses['id'] }}')"
+                            onclick="window.LabTI3D.openLabCard('{{ $ses['id'] }}')"
                             class="w-full p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] hover:border-[#A7F3D0] text-left transition cursor-pointer block">
                         <div class="flex items-center justify-between gap-2 mb-1">
                             <div class="flex items-center gap-1.5">
@@ -343,7 +343,7 @@
                                 $mCount = (int)($lf['mantenimiento'] ?? $lf['conteo']['mantenimiento'] ?? 0);
                             @endphp
                             <button type="button"
-                                    onclick="window.MetalNet3D.openLabCard('{{ $lf['id'] }}')"
+                                    onclick="window.LabTI3D.openLabCard('{{ $lf['id'] }}')"
                                     class="px-2 py-0.5 rounded-md bg-white hover:bg-[#FFE4E6] text-[#BE123C] border border-[#FECDD3] font-mono text-[10.5px] font-extrabold transition cursor-pointer">
                                 {{ $lf['codigo'] }} ({{ $mCount }})
                             </button>

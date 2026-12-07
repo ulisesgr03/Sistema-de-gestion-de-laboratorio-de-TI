@@ -10,7 +10,7 @@ class RoleSeeder extends Seeder
 {
     public function run(): void
     {
-        // 1. Los 4 roles institucionales definitivos de MetalNet
+        // 1. Los 4 roles institucionales definitivos del Sistema de Gestión de Laboratorio de TI
         $roles = [
             [
                 'nombre' => 'admin',

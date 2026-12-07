@@ -1,6 +1,6 @@
 {{--
     Vista detallada de aula de un laboratorio con su cuadrícula interactiva PC-01 a PC-20,
-    detalles de sesión, docente, subred IP, hardware y software · MetalNet.
+    detalles de sesión, docente, subred IP, hardware y software · Sistema de Gestión de Laboratorio de TI.
 --}}
 @php
     $uid = ($uid ?? 'sala') . '-' . $lab['id'];

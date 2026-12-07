@@ -13,20 +13,20 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Gestión de Laboratorios'),
+    'name' => env('APP_NAME', 'Sistema de Gestión de Laboratorio de TI'),
 
-    'institution_name' => env('APP_INSTITUTION_NAME', 'Gestión de Laboratorios'),
+    'institution_name' => env('APP_INSTITUTION_NAME', 'Sistema de Gestión de Laboratorio de TI'),
 
-    'institution_full' => env('APP_INSTITUTION_FULL', 'Gestión de Laboratorios · Ingeniería en Sistemas'),
+    'institution_full' => env('APP_INSTITUTION_FULL', 'Sistema de Gestión de Laboratorio de TI · Ingeniería en Sistemas'),
 
     'demo_accounts' => [
-        'student_email' => env('STUDENT_EMAIL', 'alumno@metalnet.edu'),
+        'student_email' => env('STUDENT_EMAIL', 'alumno@sglti.edu.mx'),
         'student_password' => env('STUDENT_PASSWORD', 'StudentMN2026!'),
-        'teacher_email' => env('TEACHER_EMAIL', 'docente@metalnet.edu'),
+        'teacher_email' => env('TEACHER_EMAIL', 'docente@sglti.edu.mx'),
         'teacher_password' => env('TEACHER_PASSWORD', 'TeacherMN2026!'),
-        'manager_email' => env('LAB_MANAGER_EMAIL', 'encargado@metalnet.edu'),
+        'manager_email' => env('LAB_MANAGER_EMAIL', 'encargado@sglti.edu.mx'),
         'manager_password' => env('LAB_MANAGER_PASSWORD', 'ManagerMN2026!'),
-        'admin_email' => env('ADMIN_EMAIL', 'admin@metalnet.edu'),
+        'admin_email' => env('ADMIN_EMAIL', 'admin@sglti.edu.mx'),
         'admin_password' => env('ADMIN_PASSWORD', 'AdminMN2026!'),
     ],
 

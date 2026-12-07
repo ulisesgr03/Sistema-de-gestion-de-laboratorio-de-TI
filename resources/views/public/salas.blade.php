@@ -404,14 +404,14 @@ function filtrarSalas(tipo, notify = false) {
     const activeBtn = document.getElementById('btn-' + window.__filtroSalasActual);
     if (activeBtn) activeBtn.classList.add('active');
     const count = aplicarFiltrosSalas();
-    if (notify && window.MetalNetUI && window.MetalNetUI.toast) {
+    if (notify && window.LabTIUI && window.LabTIUI.toast) {
         const labels = {
             todos: 'Mostrando todos los laboratorios',
             disponible: 'Filtro aplicado: salas con lugares libres',
             clase: 'Filtro aplicado: salas en sesión activa',
             canon: 'Filtro aplicado: salas con cañón 4K activo'
         };
-        window.MetalNetUI.toast((labels[window.__filtroSalasActual] || 'Filtro aplicado') + ' (' + count + ' salas).', 'ok', 2400);
+        window.LabTIUI.toast((labels[window.__filtroSalasActual] || 'Filtro aplicado') + ' (' + count + ' salas).', 'ok', 2400);
     }
 }
 
@@ -480,12 +480,12 @@ function limpiarBusquedaSalas() {
 
 window.abrirReservaContextual = function(labId, labCodigo) {
     if (!window.BM_DATA.loggedIn) {
-        if (window.MetalNetUI && window.MetalNetUI.openModal) {
+        if (window.LabTIUI && window.LabTIUI.openModal) {
             const lf = document.getElementById('modal-login-forzoso');
             if (lf) {
                 const el = document.getElementById('login-forzoso-pc');
                 if (el) el.textContent = labCodigo || ('LAB ' + labId);
-                window.MetalNetUI.openModal('modal-login-forzoso');
+                window.LabTIUI.openModal('modal-login-forzoso');
                 return;
             }
         }
@@ -505,20 +505,20 @@ window.abrirReservaContextual = function(labId, labCodigo) {
         const labs = window.BM_DATA.labs || [];
         const currentLab = labs.find(l => String(l.id) === String(labId) || String(l.codigo) === String(labCodigo));
         if (currentLab && (currentLab.en_sesion_docente || (currentLab.conteo && currentLab.conteo.disponible === 0))) {
-            if (window.MetalNetUI && window.MetalNetUI.toast) {
-                window.MetalNetUI.toast('Esta sala está ocupada por una sesión docente en curso (' + (currentLab.asignatura || 'Clase') + ' · Prof. ' + (currentLab.docente || 'Docente') + '). No se permiten apartados individuales.', 'warning');
+            if (window.LabTIUI && window.LabTIUI.toast) {
+                window.LabTIUI.toast('Esta sala está ocupada por una sesión docente en curso (' + (currentLab.asignatura || 'Clase') + ' · Prof. ' + (currentLab.docente || 'Docente') + '). No se permiten apartados individuales.', 'warning');
             }
             return;
         }
         if (currentLab && currentLab.pcs) {
             const freePc = currentLab.pcs.find(p => p.estado === 'disponible' || p.estado === 'libre');
-            if (freePc && window.MetalNetPC && window.MetalNetPC.abrirFicha) {
-                window.MetalNetPC.abrirFicha(freePc.id);
+            if (freePc && window.LabTIPC && window.LabTIPC.abrirFicha) {
+                window.LabTIPC.abrirFicha(freePc.id);
                 return;
             }
         }
-        if (window.MetalNetPC && window.MetalNetPC.abrirMapa) {
-            window.MetalNetPC.abrirMapa(labId);
+        if (window.LabTIPC && window.LabTIPC.abrirMapa) {
+            window.LabTIPC.abrirMapa(labId);
         }
     }
 };

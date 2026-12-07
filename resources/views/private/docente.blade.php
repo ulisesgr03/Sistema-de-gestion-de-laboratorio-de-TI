@@ -54,7 +54,7 @@
 
         <div class="relative z-10 flex flex-wrap items-center gap-3">
             <button type="button"
-                    onclick="window.MetalNetUI && window.MetalNetUI.abrirSolicitudSoftware('', 'Software', window.DocenteCalendario ? window.DocenteCalendario.getActiveLabCode() : 'L-01')"
+                    onclick="window.LabTIUI && window.LabTIUI.abrirSolicitudSoftware('', 'Software', window.DocenteCalendario ? window.DocenteCalendario.getActiveLabCode() : 'L-01')"
                     class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#EFF7F4] border border-[#DCEAE5] bg-[#F8FBFA] text-[#0C3B32]">
                 <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
                 <span>Solicitar Software (<span id="doc-hdr-lab-code">L-01</span>)</span>
@@ -1127,8 +1127,8 @@ window.DocenteCalendario = (function () {
                         </div>
                     `;
                     cell.onclick = () => {
-                        if (window.MetalNetUI && window.MetalNetUI.openClassDrawer) {
-                            window.MetalNetUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
+                        if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
+                            window.LabTIUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
                         }
                     };
                 } else if (reserva) {
@@ -1159,8 +1159,8 @@ window.DocenteCalendario = (function () {
                         </div>
                     `;
                     cell.onclick = () => {
-                        if (window.MetalNetUI && window.MetalNetUI.openClassDrawer) {
-                            window.MetalNetUI.openClassDrawer({ ...reserva, docente_nombre: docenteLimpio, tipo: 'eventual' });
+                        if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
+                            window.LabTIUI.openClassDrawer({ ...reserva, docente_nombre: docenteLimpio, tipo: 'eventual' });
                         }
                     };
                 } else if (pastSlot) {
@@ -1438,8 +1438,8 @@ window.DocenteCalendario = (function () {
         if (isPastDate(ymdStr)) {
             const dateInput = document.getElementById('doc-cal-date-input');
             if (dateInput) dateInput.value = selectedDateStr;
-            if (window.MetalNetUI) {
-                window.MetalNetUI.toast('No está permitido seleccionar fechas pasadas. Elige hoy o una fecha futura.', 'error');
+            if (window.LabTIUI) {
+                window.LabTIUI.toast('No está permitido seleccionar fechas pasadas. Elige hoy o una fecha futura.', 'error');
             }
             return;
         }
@@ -1447,8 +1447,8 @@ window.DocenteCalendario = (function () {
         if (getIsoDay(dObj) === 7) {
             const dateInput = document.getElementById('doc-cal-date-input');
             if (dateInput) dateInput.value = selectedDateStr;
-            if (window.MetalNetUI) {
-                window.MetalNetUI.toast('Los laboratorios operan de Lunes a Sábado. Selecciona un día hábil.', 'warning');
+            if (window.LabTIUI) {
+                window.LabTIUI.toast('Los laboratorios operan de Lunes a Sábado. Selecciona un día hábil.', 'warning');
             }
             return;
         }
@@ -1490,15 +1490,15 @@ window.DocenteCalendario = (function () {
 
     function openReservaModal(labId, ymdStr, horaIni) {
         if (isPastSlot(ymdStr, horaIni, nextHourLabel(horaIni, 1))) {
-            if (window.MetalNetUI) {
-                window.MetalNetUI.toast('No se pueden realizar reservas en fechas u horas que ya pasaron.', 'error');
+            if (window.LabTIUI) {
+                window.LabTIUI.toast('No se pueden realizar reservas en fechas u horas que ya pasaron.', 'error');
             }
             return;
         }
         const dObj = parseYmd(ymdStr);
         if (getIsoDay(dObj) === 7) {
-            if (window.MetalNetUI) {
-                window.MetalNetUI.toast('Los laboratorios operan de Lunes a Sábado. No se permiten reservas en domingo.', 'error');
+            if (window.LabTIUI) {
+                window.LabTIUI.toast('Los laboratorios operan de Lunes a Sábado. No se permiten reservas en domingo.', 'error');
             }
             return;
         }
@@ -1545,7 +1545,7 @@ window.DocenteCalendario = (function () {
         selectedDateStr = getNextValidSchoolYmd(TODAY_YMD);
         renderAll();
 
-        window.addEventListener('metalnet:pc-updated', () => {
+        window.addEventListener('labti:pc-updated', () => {
             const currentLab = getFullLabData(activeLabId);
             if (currentLab) renderControlPanel(currentLab);
         });
@@ -1567,7 +1567,7 @@ window.DocenteCalendario = (function () {
                         alertEl.textContent = conflictMsg;
                         alertEl.classList.remove('hidden');
                     }
-                    if (window.MetalNetUI) window.MetalNetUI.toast(conflictMsg, 'error');
+                    if (window.LabTIUI) window.LabTIUI.toast(conflictMsg, 'error');
                     return;
                 }
 
@@ -1613,22 +1613,22 @@ window.DocenteCalendario = (function () {
                                 }
                             }
 
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Sala apartada exitosamente.', 'ok');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Sala apartada exitosamente.', 'ok');
                         } else {
                             const errMsg = (data && data.message) || 'Conflicto de horario detectado.';
                             if (alertEl) {
                                 alertEl.textContent = errMsg;
                                 alertEl.classList.remove('hidden');
                             }
-                            if (window.MetalNetUI) window.MetalNetUI.toast(errMsg, 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(errMsg, 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al procesar la reserva.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al procesar la reserva.', 'error');
                     }
                 };
 
-                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                    window.MetalNetUI.withSubmitLock(formReserva, runReserva, 'Confirmando...');
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(formReserva, runReserva, 'Confirmando...');
                 } else {
                     runReserva();
                 }
@@ -1658,17 +1658,17 @@ window.DocenteCalendario = (function () {
                             formRec.reset();
                             const reqSelect = document.getElementById('doc-req-sala-select');
                             if (reqSelect) reqSelect.value = getActiveLabCode();
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Requerimiento enviado al Administrador.', 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No fue posible enviar el requerimiento.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Requerimiento enviado al Administrador.', 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No fue posible enviar el requerimiento.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de red al enviar el requerimiento.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error de red al enviar el requerimiento.', 'error');
                     }
                 };
 
-                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                    window.MetalNetUI.withSubmitLock(formRec, runRec, 'Enviando...');
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(formRec, runRec, 'Enviando...');
                 } else {
                     runRec();
                 }

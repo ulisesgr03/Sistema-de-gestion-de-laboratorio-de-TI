@@ -38,7 +38,7 @@
                     <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
                         Rol Fijo: Administrador Central
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'MN-ADM-001' }} · {{ $usuario->email ?? 'admin@metalnet.edu' }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'MN-ADM-001' }} · {{ $usuario->email ?? 'admin@sglti.edu.mx' }}</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
                     Gobierno Institucional, Seguridad y Horarios Académicos
@@ -987,8 +987,8 @@ window.AdminHorariosCRUD = (function () {
                         </div>
                     `;
                     cell.onclick = () => {
-                        if (window.MetalNetUI && window.MetalNetUI.openClassDrawer) {
-                            window.MetalNetUI.openClassDrawer({ ...eventual, docente_nombre: docenteLimpio, tipo: 'eventual' });
+                        if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
+                            window.LabTIUI.openClassDrawer({ ...eventual, docente_nombre: docenteLimpio, tipo: 'eventual' });
                         }
                     };
                 } else {
@@ -1111,12 +1111,12 @@ window.AdminHorariosCRUD = (function () {
                 if (window.BM_DATA) window.BM_DATA.horariosFijos = HORARIOS_FIJOS;
                 renderGrid();
                 closeModal();
-                if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Horario fijo eliminado.', 'ok');
+                if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Horario fijo eliminado.', 'ok');
             } else {
-                if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'No se pudo eliminar el horario.', 'error');
+                if (window.LabTIUI) window.LabTIUI.toast(data.message || 'No se pudo eliminar el horario.', 'error');
             }
         } catch (err) {
-            if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al eliminar horario.', 'error');
+            if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al eliminar horario.', 'error');
         }
     }
 
@@ -1149,16 +1149,16 @@ window.AdminHorariosCRUD = (function () {
                             activeLabId = Number(formData.get('laboratorio_id')) || activeLabId;
                             closeModal();
                             renderGrid();
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message || 'Horario fijo guardado.', 'ok');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Horario fijo guardado.', 'ok');
                         } else {
-                            if (window.MetalNetUI) window.MetalNetUI.toast((data && data.message) || 'Conflicto de horario detectado.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast((data && data.message) || 'Conflicto de horario detectado.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al guardar horario fijo.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al guardar horario fijo.', 'error');
                     }
                 };
-                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                    window.MetalNetUI.withSubmitLock(form, runSave, 'Guardando...');
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(form, runSave, 'Guardando...');
                 } else {
                     runSave();
                 }
@@ -1224,20 +1224,20 @@ window.AdminHorariosCRUD = (function () {
                                     list.prepend(row);
                                 }
                             }
-                            if (window.MetalNetUI) {
+                            if (window.LabTIUI) {
                                 const tone = data.mail_sent === false ? 'warning' : 'ok';
                                 const duration = data.mail_sent === false ? 6500 : 4200;
-                                window.MetalNetUI.toast(esc(data.message || 'Cuenta actualizada.'), tone, duration);
+                                window.LabTIUI.toast(esc(data.message || 'Cuenta actualizada.'), tone, duration);
                             }
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast(esc((data && data.message) || 'No fue posible actualizar la cuenta.'), 'error');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast(esc((data && data.message) || 'No fue posible actualizar la cuenta.'), 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al procesar la cuenta.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al procesar la cuenta.', 'error');
                     }
                 };
-                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                    window.MetalNetUI.withSubmitLock(f, runAccountAction, 'Procesando...');
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(f, runAccountAction, 'Procesando...');
                 } else {
                     runAccountAction();
                 }
@@ -1285,16 +1285,16 @@ window.AdminHorariosCRUD = (function () {
                                         ? 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#BE123C] hover:text-white'
                                         : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] hover:bg-[#0D4A3E] hover:text-white');
                             }
-                            if (window.MetalNetUI) window.MetalNetUI.toast(esc(data.message), 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast(esc((data && data.message) || 'Acción no permitida.'), 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(esc(data.message), 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast(esc((data && data.message) || 'Acción no permitida.'), 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al cambiar estado de la cuenta.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al cambiar estado de la cuenta.', 'error');
                     }
                 };
-                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                    window.MetalNetUI.withSubmitLock(f, runToggle, 'Actualizando...');
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(f, runToggle, 'Actualizando...');
                 } else {
                     runToggle();
                 }

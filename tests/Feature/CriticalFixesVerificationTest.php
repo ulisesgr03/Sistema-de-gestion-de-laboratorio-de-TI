@@ -36,7 +36,7 @@ class CriticalFixesVerificationTest extends TestCase
 
         $this->admin = User::create([
             'name' => 'Admin Prueba',
-            'email' => 'admin.test@metalnet.edu',
+            'email' => 'admin.test@sglti.edu.mx',
             'matricula' => 'ADM-TEST-01',
             'password' => 'Password123!',
             'activo' => true,
@@ -46,7 +46,7 @@ class CriticalFixesVerificationTest extends TestCase
 
         $this->docente = User::create([
             'name' => 'Docente Prueba',
-            'email' => 'docente.test@metalnet.edu',
+            'email' => 'docente.test@sglti.edu.mx',
             'matricula' => 'DOC-TEST-01',
             'password' => 'Password123!',
             'activo' => true,
@@ -56,7 +56,7 @@ class CriticalFixesVerificationTest extends TestCase
 
         $this->alumno = User::create([
             'name' => 'Alumno Prueba',
-            'email' => 'alumno.test@metalnet.edu',
+            'email' => 'alumno.test@sglti.edu.mx',
             'matricula' => 'ALU-TEST-01',
             'password' => 'Password123!',
             'activo' => true,
@@ -107,7 +107,7 @@ class CriticalFixesVerificationTest extends TestCase
         // Verificar que los paneles de admin (con cuenta pendiente) y alumno rendericen con normalidad y Sábado activo
         User::create([
             'name' => 'Solicitante Pendiente',
-            'email' => 'pendiente.vista@metalnet.edu',
+            'email' => 'pendiente.vista@sglti.edu.mx',
             'matricula' => 'PEN-001',
             'password' => 'Password123!',
             'activo' => false,
@@ -250,7 +250,7 @@ class CriticalFixesVerificationTest extends TestCase
 
         $otroAlumno = User::create([
             'name' => 'Otro Alumno',
-            'email' => 'otro.alumno@metalnet.edu',
+            'email' => 'otro.alumno@sglti.edu.mx',
             'matricula' => 'ALU-TEST-02',
             'password' => 'Password123!',
             'activo' => true,

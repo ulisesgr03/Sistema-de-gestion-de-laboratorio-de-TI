@@ -22,7 +22,7 @@
     <circle cx="20" cy="28" r="3.5" fill="#EF4444"/>
     <circle cx="30" cy="28" r="3.5" fill="#F59E0B"/>
     <circle cx="40" cy="28" r="3.5" fill="#99DDC8"/>
-    <text x="56" y="32" fill="#99DDC8" font-family="monospace" font-size="9" font-weight="bold">MetalNet-Core · Dockerfile (Prod)</text>
+    <text x="56" y="32" fill="#99DDC8" font-family="monospace" font-size="9" font-weight="bold">SGLTI-Core · Dockerfile (Prod)</text>
 
     <!-- Side File Tree -->
     <rect x="8" y="42" width="60" height="130" fill="#192623" stroke="#2B3F3B" stroke-width="1"/>
@@ -83,7 +83,7 @@
       <circle cx="16" cy="98" r="14" fill="#283F3B" stroke="#95BF74" stroke-width="2"/>
       <path d="M 12 98 L 15 101 L 21 94" stroke="#95BF74" stroke-width="2" fill="none"/>
       <text x="36" y="97" fill="#F3F7F5" font-family="sans-serif" font-size="9" font-weight="bold">Docker Push</text>
-      <text x="36" y="107" fill="#95BF74" font-family="monospace" font-size="8">metalnet/app:v2</text>
+      <text x="36" y="107" fill="#95BF74" font-family="monospace" font-size="8">sglti/app:v2</text>
     </g>
 
     <!-- Bottom Container Cluster -->

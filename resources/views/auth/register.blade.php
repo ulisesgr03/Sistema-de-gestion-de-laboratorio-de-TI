@@ -209,7 +209,7 @@
                             Correo Institucional *
                         </label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" required
-                               placeholder="usuario@metalnet.edu"
+                               placeholder="usuario@sglti.edu.mx"
                                class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
                     </div>
                     <div>

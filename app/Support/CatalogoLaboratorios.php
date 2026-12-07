@@ -43,10 +43,10 @@ class CatalogoLaboratorios
         self::$reservasEventualesCache = null;
         try {
             $cache = \Illuminate\Support\Facades\Cache::store();
-            $cache->forget('metalnet.catalogo.live_state');
-            $cache->forget('metalnet.catalogo.horarios_fijos');
-            $cache->forget('metalnet.catalogo.reservas_eventuales');
-            $cache->forget('metalnet.catalogo.software');
+            $cache->forget('sglti.catalogo.live_state');
+            $cache->forget('sglti.catalogo.horarios_fijos');
+            $cache->forget('sglti.catalogo.reservas_eventuales');
+            $cache->forget('sglti.catalogo.software');
         } catch (\Throwable $e) {
             // Ignorar si el contenedor de caché no está inicializado
         }
@@ -198,7 +198,7 @@ class CatalogoLaboratorios
         try {
             if (!app()->runningUnitTests()) {
                 return self::$horariosFijosCache = \Illuminate\Support\Facades\Cache::remember(
-                    'metalnet.catalogo.horarios_fijos',
+                    'sglti.catalogo.horarios_fijos',
                     60,
                     $computeHorarios
                 );
@@ -301,7 +301,7 @@ class CatalogoLaboratorios
                                 'categoria_equipo_id' => $catPc->id,
                                 'estacion_id' => $estacion->id,
                                 'nombre' => "{$labData['codigo']} · {$pcData['codigo']}",
-                                'marca' => 'MetalNet Custom Workstation',
+                                'marca' => 'Sistema de Gestión de Laboratorio de TI · Workstation',
                                 'modelo' => $labData['hardware_corto'] ?: ($specs['cpu'] ?? 'Workstation TI'),
                                 'numero_serie' => 'SN-' . $pcData['inventario'],
                                 'fecha_adquisicion' => '2026-01-15',
@@ -329,7 +329,7 @@ class CatalogoLaboratorios
                 return;
             }
 
-            $docenteTitular = User::where('email', config('app.demo_accounts.teacher_email', 'docente@metalnet.edu'))->first()
+            $docenteTitular = User::where('email', config('app.demo_accounts.teacher_email', 'docente@sglti.edu.mx'))->first()
                 ?? User::whereHas('roles', fn ($q) => $q->whereRaw("LOWER(nombre) IN ('docente', 'maestro', 'profesor')"))->first();
 
             foreach (self::horariosFijosSemilla() as $seed) {
@@ -413,7 +413,7 @@ class CatalogoLaboratorios
         try {
             if (!app()->runningUnitTests()) {
                 return self::$reservasEventualesCache = \Illuminate\Support\Facades\Cache::remember(
-                    'metalnet.catalogo.reservas_eventuales',
+                    'sglti.catalogo.reservas_eventuales',
                     60,
                     $computeReservas
                 );
@@ -536,7 +536,7 @@ class CatalogoLaboratorios
 
         try {
             $live = !app()->runningUnitTests()
-                ? \Illuminate\Support\Facades\Cache::remember('metalnet.catalogo.live_state', 60, $fetchLiveState)
+                ? \Illuminate\Support\Facades\Cache::remember('sglti.catalogo.live_state', 60, $fetchLiveState)
                 : $fetchLiveState();
         } catch (\Throwable $e) {
             $live = $fetchLiveState();

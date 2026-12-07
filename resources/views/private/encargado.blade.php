@@ -34,7 +34,7 @@
                     <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
                         Rol Fijo: Encargado de Laboratorio
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'MN-ENC-010' }} · {{ $usuario->email ?? 'encargado@metalnet.edu' }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'MN-ENC-010' }} · {{ $usuario->email ?? 'encargado@sglti.edu.mx' }}</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
                     Centro de Operación Técnica, Mantenimiento e Inventario
@@ -1051,8 +1051,8 @@ window.switchEncLabTab = function (containerId, targetPanel, btn) {
         p.classList.toggle('hidden', !isMatch);
         if (isMatch) {
             const lazyHolder = p.querySelector('[data-lazy-pc-grid]');
-            if (lazyHolder && window.MetalNetPC && typeof window.MetalNetPC.renderGridInto === 'function') {
-                window.MetalNetPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
+            if (lazyHolder && window.LabTIPC && typeof window.LabTIPC.renderGridInto === 'function') {
+                window.LabTIPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
             }
         }
     });
@@ -1140,10 +1140,10 @@ window.EncargadoApp = (function () {
             if (res.ok && data.success) {
                 const card = document.getElementById(`enc-sw-card-${id}`);
                 if (card) card.remove();
-                if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
             }
         } catch (err) {
-            if (window.MetalNetUI) window.MetalNetUI.toast('No se pudo eliminar el software.', 'error');
+            if (window.LabTIUI) window.LabTIUI.toast('No se pudo eliminar el software.', 'error');
         }
     }
 
@@ -1175,8 +1175,8 @@ window.EncargadoApp = (function () {
     function initEncargadoView() {
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
         const lockSubmit = (formEl, fn, lbl = 'Procesando...') => {
-            if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                return window.MetalNetUI.withSubmitLock(formEl, fn, lbl);
+            if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                return window.LabTIUI.withSubmitLock(formEl, fn, lbl);
             }
             return fn();
         };
@@ -1201,8 +1201,8 @@ window.EncargadoApp = (function () {
                         });
                         const data = await res.json();
                         if (res.ok && data.success) {
-                            if (window.MetalNetPC && data.estacion_id) {
-                                window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado_pc);
+                            if (window.LabTIPC && data.estacion_id) {
+                                window.LabTIPC.actualizarVisualPc(data.estacion_id, data.estado_pc);
                             }
                             updateKpis(data.totales);
 
@@ -1246,12 +1246,12 @@ window.EncargadoApp = (function () {
                             }
 
                             closeIncidenciaModal();
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'Error al actualizar incidencia.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'Error al actualizar incidencia.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al actualizar incidencia.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al actualizar incidencia.', 'error');
                     }
                 }, 'Guardando...');
             });
@@ -1291,12 +1291,12 @@ window.EncargadoApp = (function () {
                             if (btn) {
                                 btn.textContent = isCanonOn ? 'Apagar Cañón' : 'Activar Cañón';
                             }
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No fue posible actualizar el cañón.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No fue posible actualizar el cañón.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar el estado del cañón.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al actualizar el estado del cañón.', 'error');
                     }
                 }, 'Aplicando...');
             });
@@ -1322,16 +1322,16 @@ window.EncargadoApp = (function () {
                         });
                         const data = await res.json();
                         if (res.ok && data.success) {
-                            if (window.MetalNetPC && data.estacion_id) {
-                                window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado);
+                            if (window.LabTIPC && data.estacion_id) {
+                                window.LabTIPC.actualizarVisualPc(data.estacion_id, data.estado);
                             }
                             updateKpis(data.totales);
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No se pudo cambiar el estado de la estación.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No se pudo cambiar el estado de la estación.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al cambiar estado de estación.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al cambiar estado de estación.', 'error');
                     }
                 }, 'Aplicando...');
             });
@@ -1390,12 +1390,12 @@ window.EncargadoApp = (function () {
                                 }
                             }
                             closeSoftwareModal();
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No fue posible guardar el software.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No fue posible guardar el software.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al guardar el software.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al guardar el software.', 'error');
                     }
                 }, 'Guardando...');
             });
@@ -1434,12 +1434,12 @@ window.EncargadoApp = (function () {
                                     (data.canon_activo ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
                             }
                             closeHardwareModal();
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No fue posible guardar las especificaciones.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No fue posible guardar las especificaciones.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar hardware del laboratorio.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al actualizar hardware del laboratorio.', 'error');
                     }
                 }, 'Guardando...');
             });
@@ -1468,8 +1468,8 @@ window.EncargadoApp = (function () {
                             if (data.estacion_id) {
                                 const row = document.getElementById(`enc-oc-row-${data.estacion_id}`);
                                 if (row) row.remove();
-                                if (window.MetalNetPC) {
-                                    window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.nuevo_estado_pc);
+                                if (window.LabTIPC) {
+                                    window.LabTIPC.actualizarVisualPc(data.estacion_id, data.nuevo_estado_pc);
                                 }
                             }
                             if (data.reserva_id) {
@@ -1477,12 +1477,12 @@ window.EncargadoApp = (function () {
                                 if (sRow) sRow.remove();
                             }
                             updateKpis(data.totales);
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No se pudo liberar la reserva.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No se pudo liberar la reserva.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al liberar la reserva.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al liberar la reserva.', 'error');
                     }
                 }, 'Liberando...');
             });
@@ -1517,12 +1517,12 @@ window.EncargadoApp = (function () {
                                     (data.estado === 'aprobado' ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
                             }
                             if (actions) actions.remove();
-                            if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                        } else if (window.MetalNetUI) {
-                            window.MetalNetUI.toast((data && data.message) || 'No fue posible resolver la solicitud.', 'error');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No fue posible resolver la solicitud.', 'error');
                         }
                     } catch (err) {
-                        if (window.MetalNetUI) window.MetalNetUI.toast('Error al resolver solicitud.', 'error');
+                        if (window.LabTIUI) window.LabTIUI.toast('Error al resolver solicitud.', 'error');
                     }
                 }, 'Procesando...');
             });

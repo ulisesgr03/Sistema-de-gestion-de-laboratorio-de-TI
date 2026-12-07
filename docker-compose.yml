@@ -14,16 +14,16 @@ services:
       db:
         condition: service_healthy
     networks:
-      - metalnet_network
+      - laboratorio_ti_network
 
   db:
     image: mariadb:11
     restart: unless-stopped
     environment:
       MARIADB_DATABASE: ${DB_DATABASE:-laboratorios_ti}
-      MARIADB_USER: ${DB_USERNAME:-metalnet_user}
-      MARIADB_PASSWORD: ${DB_PASSWORD:-metalnet_pass}
-      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-metalnet_root_pass}
+      MARIADB_USER: ${DB_USERNAME:-laboratorio_user}
+      MARIADB_PASSWORD: ${DB_PASSWORD:-laboratorio_pass}
+      MARIADB_ROOT_PASSWORD: ${DB_ROOT_PASSWORD:-laboratorio_root_pass}
     volumes:
       - mariadb_data:/var/lib/mysql
     healthcheck:
@@ -33,7 +33,7 @@ services:
       retries: 10
       start_period: 30s
     networks:
-      - metalnet_network
+      - laboratorio_ti_network
 
   phpmyadmin:
     image: phpmyadmin:latest
@@ -47,11 +47,11 @@ services:
       db:
         condition: service_healthy
     networks:
-      - metalnet_network
+      - laboratorio_ti_network
 
 volumes:
   mariadb_data:
 
 networks:
-  metalnet_network:
+  laboratorio_ti_network:
     driver: bridge

@@ -7,7 +7,7 @@
 
 <style>
     /* ===================================================================== */
-    /* MOTOR ARQUITECTÓNICO 3D · METALNET · MATERIALES REALES DE CONSTRUCCIÓN */
+    /* MOTOR ARQUITECTÓNICO 3D · SISTEMA DE GESTIÓN DE LABORATORIO DE TI · MATERIALES REALES DE CONSTRUCCIÓN */
     /* Nivel 1: Edificio Principal WebGL                                     */
     /* Nivel 2: Estructuras 3D Exteriores con Techo Terracota + Hover Card   */
     /* Nivel 3: Interior 3D del Salón con Mesas y 20 Monitores 3D Nítidos    */
@@ -885,7 +885,7 @@
                 <div class="pointer-events-auto inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-white/85 backdrop-blur-md shadow-lg rounded-full border border-[#DCEAE5]/90">
                     <button type="button"
                             id="btn-3d-exterior"
-                            onclick="window.MetalNet3D.showExterior()"
+                            onclick="window.LabTI3D.showExterior()"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 bg-[#0D4A3E] text-white shadow-xs">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/></svg>
                         <span id="btn-3d-exterior-label">Exterior</span>
@@ -893,7 +893,7 @@
 
                     <button type="button"
                             id="btn-3d-pb"
-                            onclick="window.MetalNet3D.setFloor('pb')"
+                            onclick="window.LabTI3D.setFloor('pb')"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 text-[#526E68] hover:text-[#0C3B32] hover:bg-white/70">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
                         <span>Planta Baja</span>
@@ -901,7 +901,7 @@
 
                     <button type="button"
                             id="btn-3d-pa"
-                            onclick="window.MetalNet3D.setFloor('pa')"
+                            onclick="window.LabTI3D.setFloor('pa')"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 text-[#526E68] hover:text-[#0C3B32] hover:bg-white/70">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>
                         <span>Planta Alta</span>
@@ -911,7 +911,7 @@
 
                     <button type="button"
                             id="btn-3d-center"
-                            onclick="window.MetalNet3D.centerCamera()"
+                            onclick="window.LabTI3D.centerCamera()"
                             title="Centrar cámara"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 text-[#0D4A3E] hover:bg-white/80">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
@@ -923,7 +923,7 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button"
                             id="btn-floating-back-level2"
-                            onclick="window.MetalNet3D.closeLabCard()"
+                            onclick="window.LabTI3D.closeLabCard()"
                             class="hidden pointer-events-auto px-4 py-1.5 rounded-full border border-[#A7F3D0] bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold shadow-lg transition cursor-pointer inline-flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                         <span>Volver a laboratorios</span>
@@ -1200,8 +1200,8 @@
 {{-- Motor de Cámara 3D Aislado + Renderizador WebGL Sólido del Campus Universitario --}}
 <script>
     (function () {
-        if (window.MetalNet3D && typeof window.MetalNet3D.destroy === 'function') {
-            window.MetalNet3D.destroy();
+        if (window.LabTI3D && typeof window.LabTI3D.destroy === 'function') {
+            window.LabTI3D.destroy();
         }
         // Aislar estrictamente el motor 3D: NUNCA inicializar en ningún Dashboard privado ni fuera de la vista del Mapa 3D
         if (document.querySelector('meta[name="shell-type"][content="private_dashboard"]')) {
@@ -1228,7 +1228,7 @@
 
         // Geometría prototipo única compartida en memoria para instanciar las 20 PCs y 20 sillas sin recalcular DOM pesado
         const sharedWorkstationProto = workstationTpl && workstationTpl.content ? workstationTpl.content.firstElementChild : null;
-        window.MetalNet3DSharedGeometry = {
+        window.LabTI3DSharedGeometry = {
             instancesPerRoom: 20,
             deskDimensions: [25, 19, 9],
             chairDimensions: [12, 5.5, 4],
@@ -2365,16 +2365,16 @@
         function inspectPc(pcId) {
             document.querySelectorAll('.bm-3d-desk-unit.is-pc-active').forEach(el => el.classList.remove('is-pc-active'));
             document.querySelectorAll(`.bm-3d-desk-unit[data-pc-id="${pcId}"]`).forEach(el => el.classList.add('is-pc-active'));
-            if (window.MetalNetPC && typeof window.MetalNetPC.abrirFicha === 'function') {
-                window.MetalNetPC.abrirFicha(pcId);
+            if (window.LabTIPC && typeof window.LabTIPC.abrirFicha === 'function') {
+                window.LabTIPC.abrirFicha(pcId);
             } else if (window.BM && window.BM.openPcById) {
                 window.BM.openPcById(pcId);
             }
         }
 
         function inspectProjector(labId) {
-            if (window.MetalNetPC && typeof window.MetalNetPC.abrirFichaProyector === 'function') {
-                window.MetalNetPC.abrirFichaProyector(labId);
+            if (window.LabTIPC && typeof window.LabTIPC.abrirFichaProyector === 'function') {
+                window.LabTIPC.abrirFichaProyector(labId);
             }
         }
 
@@ -2471,12 +2471,12 @@
             desk: { color: 0xE5E7EB, roughness: 0.4, metalness: 0.05 },
             servers: { color: 0x1F2937, roughness: 0.4, metalness: 0.4 }
         };
-        window.MetalNet3DMaterials = threeMaterials;
+        window.LabTI3DMaterials = threeMaterials;
 
         initExteriorWebGL();
         renderExteriorWebGL();
 
-        window.MetalNet3D = {
+        window.LabTI3D = {
             showExterior,
             setFloor,
             centerCamera,

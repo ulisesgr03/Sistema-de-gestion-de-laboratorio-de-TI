@@ -148,7 +148,7 @@
                 </span>
                 <button type="button"
                         id="pub-btn-ver-20pcs"
-                        onclick="window.MetalNetPC && window.MetalNetPC.abrirMapa(window.PublicScheduleGrid.getActiveLabId())"
+                        onclick="window.LabTIPC && window.LabTIPC.abrirMapa(window.PublicScheduleGrid.getActiveLabId())"
                         class="px-4 py-2 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0D4A3E] border border-[#DCEAE5] text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
                     <span>Ver Plano de 20 PCs</span>
@@ -370,8 +370,8 @@ window.PublicScheduleGrid = (function () {
             ...info,
             docente_nombre: cleanDocente(info.docente_nombre || (labObj && labObj.docente) || 'Docente Titular')
         };
-        if (window.MetalNetUI && typeof window.MetalNetUI.openClassDrawer === 'function') {
-            window.MetalNetUI.openClassDrawer(payload);
+        if (window.LabTIUI && typeof window.LabTIUI.openClassDrawer === 'function') {
+            window.LabTIUI.openClassDrawer(payload);
             return;
         }
         const drw = document.getElementById('mn-class-drawer');
@@ -411,8 +411,8 @@ window.PublicScheduleGrid = (function () {
         if (btnInspect) {
             btnInspect.onclick = () => {
                 drw.classList.add('hidden');
-                if (window.MetalNetPC && window.MetalNetPC.abrirMapa) {
-                    window.MetalNetPC.abrirMapa(lab.id || 1);
+                if (window.LabTIPC && window.LabTIPC.abrirMapa) {
+                    window.LabTIPC.abrirMapa(lab.id || 1);
                 }
             };
         }
@@ -627,16 +627,16 @@ window.PublicScheduleGrid = (function () {
         const loginUrl = `{{ route('login') }}?motivo=reservar&sala=${encodeURIComponent(lab.codigo)}&dia=${encodeURIComponent(diaNombre)}&hora=${encodeURIComponent(horaIni)}`;
 
         if (IS_GUEST) {
-            if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                window.MetalNetUI.toast('Debes iniciar sesión con tu cuenta institucional para reservar un horario.', 'warning');
+            if (window.LabTIUI && typeof window.LabTIUI.toast === 'function') {
+                window.LabTIUI.toast('Debes iniciar sesión con tu cuenta institucional para reservar un horario.', 'warning');
             }
             const lf = document.getElementById('modal-login-forzoso');
-            if (lf && window.MetalNetUI && typeof window.MetalNetUI.openModal === 'function') {
+            if (lf && window.LabTIUI && typeof window.LabTIUI.openModal === 'function') {
                 const pcEl = document.getElementById('login-forzoso-pc');
                 if (pcEl) pcEl.textContent = `${lab.codigo} · ${diaNombre} (${horaIni} - ${horaFin})`;
                 const lfLink = document.getElementById('lf-ir-login');
                 if (lfLink) lfLink.href = loginUrl;
-                window.MetalNetUI.openModal('modal-login-forzoso');
+                window.LabTIUI.openModal('modal-login-forzoso');
                 return;
             }
             window.location.href = loginUrl;
@@ -725,14 +725,14 @@ window.PublicScheduleGrid = (function () {
                             if (data.message) toastMsg = data.message;
                             RESERVAS_EVENTUALES = data.reservasEventuales || [...RESERVAS_EVENTUALES, data.reserva];
                         } else {
-                            if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                                window.MetalNetUI.toast((data && data.message) || 'No fue posible confirmar la reserva.', 'error');
+                            if (window.LabTIUI && typeof window.LabTIUI.toast === 'function') {
+                                window.LabTIUI.toast((data && data.message) || 'No fue posible confirmar la reserva.', 'error');
                             }
                             return;
                         }
                     } catch (err) {
-                        if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                            window.MetalNetUI.toast('No fue posible completar la reserva. Verifica tu sesión e inténtalo de nuevo.', 'error');
+                        if (window.LabTIUI && typeof window.LabTIUI.toast === 'function') {
+                            window.LabTIUI.toast('No fue posible completar la reserva. Verifica tu sesión e inténtalo de nuevo.', 'error');
                         }
                         return;
                     }
@@ -744,12 +744,12 @@ window.PublicScheduleGrid = (function () {
                     closeReservaModal();
                     renderGrid();
 
-                    if (window.MetalNetUI && typeof window.MetalNetUI.toast === 'function') {
-                        window.MetalNetUI.toast(toastMsg, 'ok');
+                    if (window.LabTIUI && typeof window.LabTIUI.toast === 'function') {
+                        window.LabTIUI.toast(toastMsg, 'ok');
                     }
                 };
-                if (window.MetalNetUI && window.MetalNetUI.withSubmitLock) {
-                    window.MetalNetUI.withSubmitLock(formReserva, runPubRes, 'Confirmando...');
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(formReserva, runPubRes, 'Confirmando...');
                 } else {
                     runPubRes();
                 }

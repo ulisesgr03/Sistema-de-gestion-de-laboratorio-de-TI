@@ -1,5 +1,5 @@
 {{--
-    Capa interactiva global · MetalNet · Laboratorios de Ingeniería en Sistemas.
+    Capa interactiva global · Sistema de Gestión de Laboratorio de TI · Laboratorios de Ingeniería en Sistemas.
     - Tarjeta flotante (hover) y ficha técnica interactiva (modal) de cada computadora (PC-01 a PC-20).
     - Apartar computadora / Reportar fallo en equipo / Cambiar estado o Reparar avería (Admin/Encargado).
     - Modal interactivo de Solicitud de Software / Actualización / Hardware al Administrador.
@@ -653,7 +653,7 @@
 
 {{-- Panel Deslizable (Drawer) de Detalles de Clase, Horario, Software y Cañón --}}
 <div id="mn-class-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-class-title">
-    <div class="absolute inset-0 bg-[#0C3B32]/40 backdrop-blur-xs transition-opacity" onclick="window.MetalNetUI.closeClassDrawer()"></div>
+    <div class="absolute inset-0 bg-[#0C3B32]/40 backdrop-blur-xs transition-opacity" onclick="window.LabTIUI.closeClassDrawer()"></div>
     <aside class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-[#DCEAE5] shadow-2xl flex flex-col justify-between overflow-y-auto p-6 sm:p-7 bm-reveal">
         <div class="space-y-5">
             <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
@@ -665,7 +665,7 @@
                     <h3 id="drawer-class-title" class="text-lg font-black text-[#0C3B32] leading-snug">Conmutación y Redes LAN</h3>
                     <p id="drw-lab-name" class="text-xs font-semibold text-[#526E68] mt-0.5">LAB 1 (L-01) · Redes Cisco y Telecomunicaciones</p>
                 </div>
-                <button type="button" onclick="window.MetalNetUI.closeClassDrawer()" class="w-9 h-9 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#526E68] hover:text-[#0C3B32] flex items-center justify-center cursor-pointer shrink-0">
+                <button type="button" onclick="window.LabTIUI.closeClassDrawer()" class="w-9 h-9 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#526E68] hover:text-[#0C3B32] flex items-center justify-center cursor-pointer shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
                 </button>
             </div>
@@ -705,7 +705,7 @@
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
                 <span>Ver Estado de las 20 PCs</span>
             </button>
-            <button type="button" onclick="window.MetalNetUI.closeClassDrawer()" class="py-2.5 px-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-bold cursor-pointer transition">
+            <button type="button" onclick="window.LabTIUI.closeClassDrawer()" class="py-2.5 px-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-bold cursor-pointer transition">
                 Cerrar
             </button>
         </div>
@@ -813,7 +813,7 @@
         });
     })();
 
-    window.MetalNetUI = (function () {
+    window.LabTIUI = (function () {
         const stack = [];
         const SPINNER_SVG = '<svg class="w-3.5 h-3.5 animate-spin shrink-0 inline-block mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
 
@@ -1082,8 +1082,8 @@
             if (btnInspect) {
                 btnInspect.onclick = () => {
                     closeClassDrawer();
-                    if (window.MetalNetPC && window.MetalNetPC.abrirMapa) {
-                        window.MetalNetPC.abrirMapa(lab.id || info.laboratorio_id || 1);
+                    if (window.LabTIPC && window.LabTIPC.abrirMapa) {
+                        window.LabTIPC.abrirMapa(lab.id || info.laboratorio_id || 1);
                     }
                 };
             }
@@ -1126,7 +1126,7 @@
         if (iconId) { const ic = document.getElementById(iconId); if (ic) ic.classList.toggle('rotate-180'); }
     }
 
-    window.MetalNetPC = (function () {
+    window.LabTIPC = (function () {
         const LABS = window.BM_DATA.labs || [];
         const PCS = {};
         let pcsHydratedCount = 0;
@@ -1399,7 +1399,7 @@
 
             // Renderizar especificaciones locales de inmediato y abrir en nivel raíz z-[9999]
             renderPcHwSwInModal(p);
-            MetalNetUI.openModal('pc-detail-modal');
+            LabTIUI.openModal('pc-detail-modal');
 
             try {
                 await fetchPcDetalle(p.id);
@@ -1418,7 +1418,7 @@
             ocultarPopover(true);
             // Si es Docente en su Dashboard, unificar la reserva hacia el flujo único reactivo de reserva de sala por fecha
             if (window.BM_DATA && window.BM_DATA.userRole === 'docente' && window.DocenteCalendario && typeof window.DocenteCalendario.openQuickReserveForLab === 'function') {
-                MetalNetUI.closeModal('pc-detail-modal');
+                LabTIUI.closeModal('pc-detail-modal');
                 window.DocenteCalendario.openQuickReserveForLab(actual.lab.id);
                 return;
             }
@@ -1427,13 +1427,13 @@
                 $('login-forzoso-pc').textContent = actual.lab.codigo + ' · ' + actual.codigo;
                 const link = $('lf-ir-login');
                 if (link) link.href = window.BM_DATA.urls.login + '?pc=' + encodeURIComponent(actual.id);
-                MetalNetUI.openModal('modal-login-forzoso');
+                LabTIUI.openModal('modal-login-forzoso');
                 return;
             }
             $('reserva-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             const estInput = $('reserva-estacion-id');
             if (estInput) estInput.value = actual.id;
-            MetalNetUI.openModal('modal-reserva-rapida');
+            LabTIUI.openModal('modal-reserva-rapida');
         }
 
         function abrirIncidencia() {
@@ -1442,7 +1442,7 @@
             $('incidencia-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             if ($('inc-sala-input')) $('inc-sala-input').value = actual.lab.codigo;
             if ($('inc-pc-input')) $('inc-pc-input').value = actual.codigo;
-            MetalNetUI.openModal('modal-incidencia-rapida');
+            LabTIUI.openModal('modal-incidencia-rapida');
         }
 
         function filtrar(scope, estado) {
@@ -1531,10 +1531,10 @@
             if (!l) l = LABS[0];
             if (!l) return;
             renderLazyLabPanel(l.id);
-            MetalNetUI.activateTab('mapa-modal', l.id);
+            LabTIUI.activateTab('mapa-modal', l.id);
             const modal = $('modal-mapa-labs');
             filtrar(modal.querySelector('[data-pc-scope]') || modal, filtro);
-            MetalNetUI.openModal('modal-mapa-labs');
+            LabTIUI.openModal('modal-mapa-labs');
             if (pcId) {
                 setTimeout(() => {
                     const t = modal.querySelector('[data-pc-id="' + pcId + '"]');
@@ -1598,7 +1598,7 @@
         }
 
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { ocultarPopover(true); MetalNetUI.closeTop(); }
+            if (e.key === 'Escape') { ocultarPopover(true); LabTIUI.closeTop(); }
         });
 
         function actualizarVisualPc(pcId, nuevoEstado) {
@@ -1621,7 +1621,7 @@
             document.querySelectorAll('.bm-3d-desk-unit[data-pc-id="' + pcId + '"] .bm-3d-monitor').forEach(mon => {
                 mon.className = 'bm-3d-monitor is-' + nuevoEstado;
             });
-            window.dispatchEvent(new CustomEvent('metalnet:pc-updated', { detail: { pcId, estado: nuevoEstado } }));
+            window.dispatchEvent(new CustomEvent('labti:pc-updated', { detail: { pcId, estado: nuevoEstado } }));
         }
 
         function getCsrfToken(formData = null) {
@@ -1635,7 +1635,7 @@
             staffForm.dataset.ajaxBound = '1';
             staffForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                MetalNetUI.withSubmitLock(this, async () => {
+                LabTIUI.withSubmitLock(this, async () => {
                     const formData = new FormData(this);
                     const pcId = formData.get('estacion_id');
                     const nuevoEstado = formData.get('estado');
@@ -1652,13 +1652,13 @@
                         const data = await res.json();
                         if (res.ok && data && data.success) {
                             actualizarVisualPc(data.estacion_id || pcId, data.estado || nuevoEstado);
-                            MetalNetUI.closeModal('pc-detail-modal');
-                            MetalNetUI.toast(data.message || 'Estado de estación actualizado correctamente.', 'ok');
+                            LabTIUI.closeModal('pc-detail-modal');
+                            LabTIUI.toast(data.message || 'Estado de estación actualizado correctamente.', 'ok');
                         } else {
-                            MetalNetUI.toast((data && data.message) || 'Error al actualizar estación.', 'error');
+                            LabTIUI.toast((data && data.message) || 'Error al actualizar estación.', 'error');
                         }
                     } catch (err) {
-                        MetalNetUI.toast('No fue posible actualizar el estado de la estación.', 'error');
+                        LabTIUI.toast('No fue posible actualizar el estado de la estación.', 'error');
                     }
                 }, 'Aplicando...');
             });
@@ -1670,7 +1670,7 @@
             incForm.dataset.ajaxBound = '1';
             incForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                MetalNetUI.withSubmitLock(this, async () => {
+                LabTIUI.withSubmitLock(this, async () => {
                     const formData = new FormData(this);
                     const salaCode = formData.get('sala') || 'L-01';
                     const pcCode = formData.get('pc') || 'PC-01';
@@ -1689,14 +1689,14 @@
                         const data = await res.json();
                         if (res.ok && data && data.success) {
                             actualizarVisualPc(pcIdTarget, 'mantenimiento');
-                            MetalNetUI.closeModal('modal-incidencia-rapida');
-                            MetalNetUI.closeModal('pc-detail-modal');
-                            MetalNetUI.toast(data.message || 'Reporte de falla enviado exitosamente.', 'ok');
+                            LabTIUI.closeModal('modal-incidencia-rapida');
+                            LabTIUI.closeModal('pc-detail-modal');
+                            LabTIUI.toast(data.message || 'Reporte de falla enviado exitosamente.', 'ok');
                         } else {
-                            MetalNetUI.toast((data && data.message) || 'Error al enviar reporte de falla.', 'error');
+                            LabTIUI.toast((data && data.message) || 'Error al enviar reporte de falla.', 'error');
                         }
                     } catch (err) {
-                        MetalNetUI.toast('No fue posible registrar el reporte de falla.', 'error');
+                        LabTIUI.toast('No fue posible registrar el reporte de falla.', 'error');
                     }
                 }, 'Enviando...');
             });
@@ -1708,7 +1708,7 @@
             resForm.dataset.ajaxBound = '1';
             resForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                MetalNetUI.withSubmitLock(this, async () => {
+                LabTIUI.withSubmitLock(this, async () => {
                     const formData = new FormData(this);
                     const pcId = formData.get('estacion_id');
                     const pObj = getPc(pcId);
@@ -1728,14 +1728,14 @@
                         const data = await res.json();
                         if (res.ok && data && data.success) {
                             actualizarVisualPc(data.estacion_id || pcId, 'ocupado');
-                            MetalNetUI.closeModal('modal-reserva-rapida');
-                            MetalNetUI.closeModal('pc-detail-modal');
-                            MetalNetUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
+                            LabTIUI.closeModal('modal-reserva-rapida');
+                            LabTIUI.closeModal('pc-detail-modal');
+                            LabTIUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
                         } else {
-                            MetalNetUI.toast((data && data.message) || 'No fue posible apartar la estación.', 'error');
+                            LabTIUI.toast((data && data.message) || 'No fue posible apartar la estación.', 'error');
                         }
                     } catch (err) {
-                        MetalNetUI.toast('No fue posible procesar la reserva de la estación.', 'error');
+                        LabTIUI.toast('No fue posible procesar la reserva de la estación.', 'error');
                     }
                 }, 'Apartando...');
             });
@@ -1747,7 +1747,7 @@
             solSwForm.dataset.ajaxBound = '1';
             solSwForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                MetalNetUI.withSubmitLock(this, async () => {
+                LabTIUI.withSubmitLock(this, async () => {
                     const formData = new FormData(this);
                     try {
                         const res = await fetch(this.action, {
@@ -1762,13 +1762,13 @@
                         const data = await res.json();
                         if (res.ok && data && data.success) {
                             this.reset();
-                            MetalNetUI.closeModal('modal-solicitar-software');
-                            MetalNetUI.toast(data.message || 'Solicitud enviada correctamente.', 'ok');
+                            LabTIUI.closeModal('modal-solicitar-software');
+                            LabTIUI.toast(data.message || 'Solicitud enviada correctamente.', 'ok');
                         } else {
-                            MetalNetUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
+                            LabTIUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
                         }
                     } catch (err) {
-                        MetalNetUI.toast('Error al enviar la solicitud de recurso.', 'error');
+                        LabTIUI.toast('Error al enviar la solicitud de recurso.', 'error');
                     }
                 }, 'Enviando...');
             });
@@ -1836,13 +1836,13 @@
                         }
                     });
 
-                    MetalNetUI.closeModal('pc-detail-modal');
-                    MetalNetUI.toast(data.message || ('Estación ' + uiPcId + ' liberada y disponible al instante.'), 'ok');
+                    LabTIUI.closeModal('pc-detail-modal');
+                    LabTIUI.toast(data.message || ('Estación ' + uiPcId + ' liberada y disponible al instante.'), 'ok');
                 } else {
-                    MetalNetUI.toast((data && data.message) || 'No fue posible liberar la estación.', 'error');
+                    LabTIUI.toast((data && data.message) || 'No fue posible liberar la estación.', 'error');
                 }
             } catch (err) {
-                MetalNetUI.toast('Error de red al intentar liberar la computadora.', 'error');
+                LabTIUI.toast('Error de red al intentar liberar la computadora.', 'error');
             } finally {
                 if (btnEl) btnEl.disabled = false;
             }
@@ -1927,15 +1927,15 @@
             const btnReport = $('proj-modal-btn-report');
             if (btnReport) {
                 btnReport.onclick = () => {
-                    MetalNetUI.closeModal('projector-detail-modal');
+                    LabTIUI.closeModal('projector-detail-modal');
                     if ($('incidencia-pc-nombre')) $('incidencia-pc-nombre').textContent = l.codigo + ' · CAÑÓN-4K';
                     if ($('inc-sala-input')) $('inc-sala-input').value = l.codigo;
                     if ($('inc-pc-input')) $('inc-pc-input').value = 'CAÑÓN-01';
-                    MetalNetUI.openModal('modal-incidencia-rapida');
+                    LabTIUI.openModal('modal-incidencia-rapida');
                 };
             }
 
-            MetalNetUI.openModal('projector-detail-modal');
+            LabTIUI.openModal('projector-detail-modal');
 
             try {
                 const projData = await fetchProyectorDetalle(l.id);
@@ -1963,7 +1963,7 @@
 
 @unless($isPrivateDashboard)
     // Navegación Instantánea con Prefetch en Memoria (exclusiva del portal público)
-    window.MetalNetNav = (function () {
+    window.LabTINav = (function () {
         const cache = new Map();
         const TTL = 20000;
         let navController = null;
@@ -1990,7 +1990,7 @@
             const promise = fetch(url, {
                 method: 'GET',
                 credentials: 'same-origin',
-                headers: { 'X-MetalNet-Prefetch': '1' }
+                headers: { 'X-LabTI-Prefetch': '1' }
             }).then(r => {
                 if (!r.ok || r.redirected) {
                     cache.delete(url);
@@ -2040,11 +2040,11 @@
                 }
 
                 // Detener y limpiar el motor 3D WebGL antes de cambiar de vista para no consumir CPU/GPU en segundo plano
-                if (window.MetalNet3D && typeof window.MetalNet3D.destroy === 'function') {
-                    window.MetalNet3D.destroy();
+                if (window.LabTI3D && typeof window.LabTI3D.destroy === 'function') {
+                    window.LabTI3D.destroy();
                 }
 
-                while (window.MetalNetUI && window.MetalNetUI.closeTop && window.MetalNetUI.closeTop()) {}
+                while (window.LabTIUI && window.LabTIUI.closeTop && window.LabTIUI.closeTop()) {}
                 document.title = doc.title || document.title;
 
                 if (newHeader && curHeader) {
@@ -2061,7 +2061,7 @@
                 });
 
                 if (push) {
-                    window.history.pushState({ metalnet: true }, '', url);
+                    window.history.pushState({ labti: true }, '', url);
                     window.scrollTo({ top: 0, behavior: 'instant' });
                 }
             } catch (err) {
@@ -2087,7 +2087,7 @@
             navigateTo(window.location.href, false);
         });
 
-        window.addEventListener('metalnet:pc-updated', () => cache.clear());
+        window.addEventListener('labti:pc-updated', () => cache.clear());
 
         return { prefetch, navigateTo, clearCache: () => cache.clear() };
     })();

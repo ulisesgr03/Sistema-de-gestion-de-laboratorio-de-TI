@@ -1,5 +1,5 @@
 {{--
-    Cuadrícula interactiva de estaciones de cómputo (PC-01 a PC-20) · MetalNet.
+    Cuadrícula interactiva de estaciones de cómputo (PC-01 a PC-20) · Sistema de Gestión de Laboratorio de TI.
     Parámetros:
       $lab      Laboratorio del catálogo (App\Support\CatalogoLaboratorios)
       $variant  'full' (tarjetas de estación con monitor + teclado + gabinete) | 'mini' (estaciones compactas con icono visual)
