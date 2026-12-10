@@ -278,7 +278,7 @@
                 <a href="{{ url('/salas') }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 {{ $onSalas ? 'text-[#6EE7B7]' : 'text-[#526E68]' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
                     <span>Laboratorios</span>
-                    <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[11px] font-extrabold" data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span>
+                    <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[11px] font-extrabold" title="Equipos disponibles" data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span>
                 </a>
                 <a href="{{ url('/horarios') }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
@@ -331,6 +331,7 @@
                                 <div class="space-y-2">
                                     @foreach($notifItems as $item)
                                         <a href="{{ $item['url'] }}"
+                                           onclick="this.remove()"
                                            class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] transition">
                                             <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $item['color'] }};"></span>
                                             <div class="min-w-0 flex-1">
@@ -352,7 +353,8 @@
                     </div>
                 @endauth
 
-                <!-- Botón Compacto de Ícono para Cambiar entre Modo Claro y Oscuro -->
+                <!-- Botón Vista de Escritorio en Móviles y Tema Claro/Oscuro -->
+                @include('partials.desktop-view-btn')
                 @include('partials.theme-toggle-btn')
 
                 <!-- Botón de "Acceso" (Vista Pública) o Menú Desplegable Compacto de Perfil (Autenticado) -->
@@ -442,7 +444,7 @@
                         </a>
                         <a href="{{ url('/salas') }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} flex items-center justify-between w-full">
                             <span>Laboratorios</span>
-                            <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[11px] font-extrabold" data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span>
+                            <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[10px] font-extrabold"><span data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span> equipos</span>
                         </a>
                         <a href="{{ url('/horarios') }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} flex items-center gap-2 w-full">
                             <span>Horarios</span>
@@ -450,6 +452,14 @@
                         <a href="{{ url('/software') }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} flex items-center gap-2 w-full">
                             <span>Software</span>
                         </a>
+                        <div class="pt-2 border-t border-[#DCEAE5]">
+                            <button type="button"
+                                    onclick="window.toggleDesktopViewMode()"
+                                    class="js-desktop-view-btn w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center gap-2 text-xs font-extrabold cursor-pointer">
+                                <svg class="w-3.5 h-3.5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                <span class="js-desktop-view-label">Vista de escritorio</span>
+                            </button>
+                        </div>
                     </div>
                 </div>
                 @endguest
@@ -464,16 +474,22 @@
         <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8">
 
             @if(session('success') || session('status'))
-                <div class="mb-6 p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    <span>{{ session('success') ?? session('status') }}</span>
+                <div onclick="this.remove()" title="Presiona para cerrar esta notificación" class="cursor-pointer mb-6 p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-between gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span>{{ session('success') ?? session('status') }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-75">✕</span>
                 </div>
             @endif
 
             @if(session('error'))
-                <div class="mb-6 p-4 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    <span>{{ session('error') }}</span>
+                <div onclick="this.remove()" title="Presiona para cerrar esta notificación" class="cursor-pointer mb-6 p-4 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center justify-between gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <span>{{ session('error') }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-75">✕</span>
                 </div>
             @endif
 

@@ -34,7 +34,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                 <div>
                     <label class="block text-xs font-bold uppercase mb-1 text-outline">Matrícula / Identificador *</label>
-                    <input type="text" name="matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="MN-ALU-2026"
+                    <input type="text" name="matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="SGLTI-ALU-2026"
                            class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface-container-low text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
                 </div>
                 <div>

@@ -63,8 +63,16 @@
                     onclick="window.DocenteCalendario && window.DocenteCalendario.openQuickReserveForLab()"
                     class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#09352C] bg-[#0D4A3E] text-white shadow-xs">
                 <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
-                <span>Apartar Sala (<span id="doc-hdr-reserve-lab">L-01</span>)</span>
+                <span>Solicitar laboratorio (<span id="doc-hdr-reserve-lab">L-01</span>)</span>
             </button>
+        </div>
+    </div>
+
+    {{-- ── INSTRUCCIONES BREVES DE USO PARA DOCENTES ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+        <div class="flex items-start sm:items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
+            <span><strong>1.</strong> Elige el laboratorio (<strong>L-01</strong> a <strong>L-10</strong>) y la fecha en el calendario interactivo. <strong>2.</strong> Haz clic en cualquier bloque verde disponible o en <strong>Solicitar laboratorio</strong> para agendar tu práctica, clase o examen. <strong>3.</strong> Usa <strong>Solicitar Software</strong> para requerir programas adicionales o inspecciona las 20 estaciones abajo.</span>
         </div>
     </div>
 
@@ -112,7 +120,7 @@
             <a href="#mod-docente-calendario"
                data-no-instant="1"
                class="px-5 py-3 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black shrink-0 text-center shadow-xs transition">
-                Seleccionar Fecha y Apartar Sala &darr;
+                Seleccionar Fecha y Solicitar laboratorio &darr;
             </a>
         </div>
     @endif
@@ -222,7 +230,7 @@
             <div class="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                    Libre (Clic para apartar fecha)
+                    Disponible (Clic para solicitar laboratorio)
                 </span>
                 <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
@@ -242,11 +250,11 @@
                 <strong id="doc-cal-lab-name" class="text-sm font-black text-[#0C3B32]">Redes Cisco y Telecomunicaciones</strong>
                 <span id="doc-cal-lab-canon" class="px-2.5 py-0.5 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] font-bold">Cañón 4K Activo</span>
                 <span id="doc-cal-lab-pcs-pill" class="px-2.5 py-0.5 rounded-md border border-[#DCEAE5] bg-white font-mono text-[11px] font-extrabold text-[#0C3B32]">
-                    <span class="text-[#047857]" id="doc-cal-pcs-disp">0</span> disp · <span class="text-[#B45309]" id="doc-cal-pcs-ocup">0</span> ocup · <span class="text-[#BE123C]" id="doc-cal-pcs-mant">0</span> mant
+                    <span class="text-[#047857]" id="doc-cal-pcs-disp">0</span> equipos disponibles · <span class="text-[#B45309]" id="doc-cal-pcs-ocup">0</span> ocupados · <span class="text-[#BE123C]" id="doc-cal-pcs-mant">0</span> revisión
                 </span>
             </div>
             <div class="flex flex-wrap items-center gap-3 font-mono text-xs">
-                <span class="text-[#047857] font-extrabold"><strong id="doc-cal-cnt-free">0</strong> libres (Lun–Sáb)</span>
+                <span class="text-[#047857] font-extrabold"><strong id="doc-cal-cnt-free">0</strong> bloques libres (Lun–Sáb)</span>
                 <span class="text-[#DCEAE5]">|</span>
                 <span class="text-[#B45309] font-extrabold"><strong id="doc-cal-cnt-fixed">0</strong> fijos</span>
                 <span class="text-[#DCEAE5]">|</span>
@@ -254,7 +262,7 @@
                 <button type="button"
                         onclick="window.DocenteCalendario.openQuickReserveForLab()"
                         class="px-3 py-1.5 rounded-lg bg-[#0D4A3E] hover:bg-[#09352C] text-white font-sans text-[11px] font-extrabold cursor-pointer transition">
-                    Reservar Bloque Libre
+                    Solicitar laboratorio
                 </button>
             </div>
         </div>
@@ -452,13 +460,13 @@
                     </div>
                     <div class="flex flex-wrap items-center gap-2">
                         <span class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] font-mono text-[11px] font-extrabold text-[#047857]">
-                            <strong id="doc-ctrl-cnt-disp">0</strong> Libres
+                            <strong id="doc-ctrl-cnt-disp">0</strong> Equipos disponibles
                         </span>
                         <span class="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] font-mono text-[11px] font-extrabold text-[#B45309]">
-                            <strong id="doc-ctrl-cnt-ocup">0</strong> Ocup.
+                            <strong id="doc-ctrl-cnt-ocup">0</strong> Ocupados
                         </span>
                         <span class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] font-mono text-[11px] font-extrabold text-[#BE123C]">
-                            <strong id="doc-ctrl-cnt-mant">0</strong> Rev.
+                            <strong id="doc-ctrl-cnt-mant">0</strong> Revisión
                         </span>
                     </div>
                 </div>
@@ -475,17 +483,17 @@
 </div>
 
 {{-- ======================================================================= --}}
-{{-- MODAL ÚNICO SINCRONIZADO: APARTAR LABORATORIO PARA FECHA Y HORA EXACTA   --}}
+{{-- MODAL ÚNICO SINCRONIZADO: SOLICITAR LABORATORIO PARA FECHA Y HORA EXACTA --}}
 {{-- ======================================================================= --}}
 <div id="modal-docente-reserva-fecha" class="fixed inset-0 z-[90] hidden items-center justify-center p-4 bg-[#0C3B32]/60 backdrop-blur-xs">
     <div class="w-full max-w-lg rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-2xl space-y-5">
         <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
             <div>
                 <span class="px-2.5 py-0.5 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10.5px] font-extrabold uppercase tracking-wider">
-                    Reserva Directa por Fecha y Hora
+                    Solicitud Directa por Fecha y Hora
                 </span>
                 <h3 id="mdrf-title" class="text-lg font-black text-[#0C3B32] mt-1.5">
-                    Apartar L-01 · Viernes 27/11/2026
+                    Solicitar laboratorio L-01 · Viernes 27/11/2026
                 </h3>
                 <p id="mdrf-subtitle" class="text-xs text-[#526E68] mt-0.5">
                     Validado en tiempo real sin choques con horarios fijos ni reservas existentes.
@@ -553,7 +561,7 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Grupo Académico *</label>
-                    <input type="text" name="grupo" id="mdrf-grupo" required value="MN-TI-801"
+                    <input type="text" name="grupo" id="mdrf-grupo" required value="SGLTI-TI-801"
                            class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
                 </div>
             </div>
@@ -565,7 +573,7 @@
                        class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
             </div>
 
-            <div id="mdrf-conflict-alert" class="hidden p-3.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] text-xs font-bold"></div>
+            <div id="mdrf-conflict-alert" onclick="this.classList.add('hidden')" title="Presiona para ocultar" class="hidden cursor-pointer p-3.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] text-xs font-bold"></div>
 
             <div class="pt-3 border-t border-[#DCEAE5] flex items-center justify-end gap-2.5">
                 <button type="button" onclick="window.DocenteCalendario.closeModal()"
@@ -714,7 +722,7 @@ window.DocenteCalendario = (function () {
 
     function checkConflictRange(labId, ymdStr, hIniStr, hFinStr) {
         if (isPastDate(ymdStr)) {
-            return 'No está permitido apartar laboratorios en fechas anteriores a hoy.';
+            return 'No está permitido solicitar laboratorios en fechas anteriores a hoy.';
         }
         const dObj = parseYmd(ymdStr);
         const diaIso = getIsoDay(dObj);
@@ -729,7 +737,7 @@ window.DocenteCalendario = (function () {
         }
 
         if (isPastSlot(ymdStr, hIniStr, hFinStr)) {
-            return 'No es posible apartar un bloque horario que ya transcurrió o inició el día de hoy.';
+            return 'No es posible solicitar un bloque horario que ya transcurrió o inició el día de hoy.';
         }
 
         const fixedConflict = HORARIOS_FIJOS.find(h => {
@@ -821,7 +829,7 @@ window.DocenteCalendario = (function () {
         const diaNom = DIAS_NOMBRES[getIsoDay(dObj)] || 'Lunes';
         const titleEl = document.getElementById('mdrf-title');
         const subEl = document.getElementById('mdrf-subtitle');
-        if (titleEl && lab) titleEl.textContent = `Apartar ${lab.codigo} · ${diaNom} ${formatDmy(dObj)}`;
+        if (titleEl && lab) titleEl.textContent = `Solicitar laboratorio ${lab.codigo} · ${diaNom} ${formatDmy(dObj)}`;
         if (subEl && lab) subEl.textContent = `${lab.nombre} (${hI} a ${hF})`;
 
         if (alertEl) {
@@ -1061,7 +1069,7 @@ window.DocenteCalendario = (function () {
         const mantPcs = Number((lab.conteo && lab.conteo.mantenimiento) ?? lab.mantenimiento ?? 0);
         const pcCountsBadgesHtml = `
             <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white/80 border border-black/5 font-mono text-[9.5px] font-extrabold leading-none">
-                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} disp</span>
+                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} eq. disp.</span>
                 <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
                 <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
             </div>
@@ -1186,7 +1194,7 @@ window.DocenteCalendario = (function () {
                 } else {
                     cntFree++;
                     cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer`;
-                    cell.setAttribute('data-tip', `Clic para apartar ${lab.codigo} el ${wd.nombre} ${wd.dmy} a las ${horaStr}`);
+                    cell.setAttribute('data-tip', `Clic para solicitar laboratorio ${lab.codigo} el ${wd.nombre} ${wd.dmy} a las ${horaStr}`);
                     cell.innerHTML = `
                         <div class="flex items-center justify-between gap-1.5 min-w-0">
                             <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#047857] shrink-0">
@@ -1197,10 +1205,10 @@ window.DocenteCalendario = (function () {
                         </div>
                         ${pcCountsBadgesHtml}
                         <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(wd.shortDate)} · ${dispPcs} Libres</span>
+                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(wd.shortDate)} · ${dispPcs} equipos disp.</span>
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
                                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
-                                <span class="group-hover:underline">Reservar &rarr;</span>
+                                <span class="group-hover:underline">Solicitar &rarr;</span>
                             </span>
                         </div>
                     `;
@@ -1343,9 +1351,9 @@ window.DocenteCalendario = (function () {
                     card.innerHTML = `
                         <div>
                             <span class="font-mono text-xs font-black text-[#047857] block">${esc(horaStr)} - ${esc(finStr)}</span>
-                            <span class="text-[11px] font-bold text-[#0C3B32]">20 PCs Disponibles</span>
+                            <span class="text-[11px] font-bold text-[#0C3B32]">20 Equipos disponibles</span>
                         </div>
-                        <span class="px-3 py-1.5 rounded-lg bg-[#0D4A3E] text-white text-[11px] font-extrabold shrink-0">Apartar</span>
+                        <span class="px-3 py-1.5 rounded-lg bg-[#0D4A3E] text-white text-[11px] font-extrabold shrink-0">Solicitar laboratorio</span>
                     `;
                     card.onclick = () => openReservaModal(activeLabId, selectedDateStr, horaStr);
                 }
@@ -1518,7 +1526,7 @@ window.DocenteCalendario = (function () {
         syncModalHours(ymdStr);
         document.getElementById('mdrf-hora-inicio').value = horaIni;
         document.getElementById('mdrf-hora-fin').value = suggestedEnd;
-        document.getElementById('mdrf-title').textContent = `Apartar ${lab.codigo} · ${diaNom} ${formatDmy(dObj)}`;
+        document.getElementById('mdrf-title').textContent = `Solicitar laboratorio ${lab.codigo} · ${diaNom} ${formatDmy(dObj)}`;
         document.getElementById('mdrf-subtitle').textContent = `${lab.nombre} (${horaIni} a ${suggestedEnd})`;
 
         refreshModalConflictPreview();
@@ -1613,7 +1621,7 @@ window.DocenteCalendario = (function () {
                                 }
                             }
 
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Sala apartada exitosamente.', 'ok');
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Solicitud de laboratorio confirmada exitosamente.', 'ok');
                         } else {
                             const errMsg = (data && data.message) || 'Conflicto de horario detectado.';
                             if (alertEl) {

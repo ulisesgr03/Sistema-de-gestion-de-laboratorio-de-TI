@@ -133,6 +133,94 @@ class PublicController extends Controller
     }
 
     /**
+     * Detalle individual de un laboratorio (/salas/{lab}): equipos disponibles, descripción de los equipos y mapa de 20 PCs.
+     */
+    public function salaDetalle(string $lab): View|RedirectResponse
+    {
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
+        $sala = CatalogoLaboratorios::buscar($lab);
+        if (!$sala) {
+            abort(404, 'Laboratorio no encontrado.');
+        }
+
+        return view('public.sala-detalle', [
+            'sala' => $sala,
+            'laboratorios' => CatalogoLaboratorios::laboratorios(),
+        ]);
+    }
+
+    /**
+     * Apartado independiente de Peticiones de Laboratorio (/salas/{lab}/peticiones).
+     */
+    public function salaPeticiones(string $lab): View|RedirectResponse
+    {
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
+        $sala = CatalogoLaboratorios::buscar($lab);
+        if (!$sala) {
+            abort(404, 'Laboratorio no encontrado.');
+        }
+
+        $labId = (int) $sala['id'];
+        $horariosLab = collect(CatalogoLaboratorios::horariosFijos())
+            ->where('laboratorio_id', $labId)
+            ->values()
+            ->all();
+        $reservasLab = collect(CatalogoLaboratorios::reservasEventuales())
+            ->where('laboratorio_id', $labId)
+            ->values()
+            ->all();
+
+        return view('public.sala-peticiones', [
+            'sala' => $sala,
+            'laboratorios' => CatalogoLaboratorios::laboratorios(),
+            'horariosLab' => $horariosLab,
+            'reservasLab' => $reservasLab,
+            'bloquesHora' => CatalogoLaboratorios::bloquesHorarios(),
+            'diasEscolares' => CatalogoLaboratorios::diasEscolares(),
+        ]);
+    }
+
+    /**
+     * Apartado independiente de Reportes de Fallas de un laboratorio (/salas/{lab}/reportes).
+     */
+    public function salaReportes(Request $request, string $lab): View|RedirectResponse
+    {
+        if ($redirect = $this->redirectIfAuthenticated()) {
+            return $redirect;
+        }
+
+        $sala = CatalogoLaboratorios::buscar($lab);
+        if (!$sala) {
+            abort(404, 'Laboratorio no encontrado.');
+        }
+
+        $incidenciasLab = collect();
+        try {
+            $incidenciasLab = Incidencia::select(['id', 'laboratorio_id', 'equipo_id', 'titulo', 'descripcion', 'prioridad', 'estado', 'created_at'])
+                ->with(['equipo:id,estacion_id', 'equipo.estacion:id,nombre'])
+                ->where('laboratorio_id', (int) $sala['id'])
+                ->where('estado', '!=', 'resuelta')
+                ->orderByDesc('id')
+                ->limit(20)
+                ->get();
+        } catch (\Throwable $e) {
+        }
+
+        return view('public.sala-reportes', [
+            'sala' => $sala,
+            'laboratorios' => CatalogoLaboratorios::laboratorios(),
+            'incidenciasLab' => $incidenciasLab,
+            'pcSeleccionada' => strtoupper(trim((string) $request->query('pc', 'PC-01'))),
+        ]);
+    }
+
+    /**
      * Vista de Horarios (/horarios) con cuadrícula escolar interactiva de Lunes a Sábado (07:00 a 20:00).
      */
     public function horarios(Request $request): View|RedirectResponse
@@ -229,7 +317,7 @@ class PublicController extends Controller
         $materia = trim((string) ($request->input('materia') ?: 'Práctica Libre de Ingeniería'));
         $docenteNombre = trim((string) ($request->input('docente_nombre') ?: $userDb->name));
         $docenteNombre = trim((string) preg_replace('/^[¿?\x{FFFD}\s·•\-]+/u', '', str_replace('¿', '', $docenteNombre))) ?: $userDb->name;
-        $grupo = trim((string) ($request->input('grupo') ?: 'MN-TI-801'));
+        $grupo = trim((string) ($request->input('grupo') ?: 'SGLTI-TI-801'));
         $modalidad = trim((string) ($request->input('modalidad') ?: 'Reservado'));
 
         if (!preg_match('/^\d{2}:\d{2}$/', $horaIni) || !preg_match('/^\d{2}:\d{2}$/', $horaFin)) {
@@ -284,12 +372,20 @@ class PublicController extends Controller
 
         CatalogoLaboratorios::horariosFijos();
 
-        $conflictoFijo = \App\Models\Horario::fijos()
+        $conflictoFijoQuery = \App\Models\Horario::fijos()
             ->where('laboratorio_id', $labId)
             ->where('dia_semana', $diaNum)
             ->where('hora_inicio', '<', $horaFin . ':00')
-            ->where('hora_fin', '>', $horaIni . ':00')
-            ->first();
+            ->where('hora_fin', '>', $horaIni . ':00');
+
+        if (\Illuminate\Support\Facades\Schema::hasColumn('horarios', 'fecha_inicio')) {
+            $fechaDiaStr = $baseDate->format('Y-m-d');
+            $conflictoFijoQuery
+                ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fechaDiaStr))
+                ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fechaDiaStr));
+        }
+
+        $conflictoFijo = $conflictoFijoQuery->first();
 
         if ($conflictoFijo) {
             return response()->json([
@@ -414,7 +510,7 @@ class PublicController extends Controller
         $motivoRaw = $request->input('motivo') ?? $request->input('categoria') ?? 'Hardware';
         $causaRaw = $request->input('causa') ?? $request->input('descripcion') ?? 'Revisión solicitada';
         $nombreRaw = $request->input('nombre') ?? $request->input('reportante_nombre') ?? (Auth::user()->name ?? 'Usuario Gestión de Laboratorios');
-        $matRaw = $request->input('matricula') ?? $request->input('reportante_matricula') ?? (Auth::user()->matricula ?? 'MN-2026');
+        $matRaw = $request->input('matricula') ?? $request->input('reportante_matricula') ?? (Auth::user()->matricula ?? 'SGLTI-2026');
 
         $folioNum = random_int(1000, 9999);
         try {
@@ -452,7 +548,7 @@ class PublicController extends Controller
         CatalogoLaboratorios::clearCache();
         $labInfo = CatalogoLaboratorios::buscar($salaRaw);
         $salaTag = $labInfo ? $labInfo['codigo'] : (string) $salaRaw;
-        $ticket = '#MN-INC-' . date('Ymd') . '-' . sprintf('%04d', $folioNum);
+        $ticket = '#SGLTI-INC-' . date('Ymd') . '-' . sprintf('%04d', $folioNum);
 
         if ($request->expectsJson()) {
             return response()->json([
@@ -462,9 +558,6 @@ class PublicController extends Controller
             ]);
         }
 
-        return back()->with(
-            'status',
-            "Reporte de falla registrado: {$ticket} ({$salaTag} · {$pcRaw})."
-        );
+        return back();
     }
 }

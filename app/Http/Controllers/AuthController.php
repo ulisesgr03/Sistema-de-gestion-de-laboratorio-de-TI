@@ -28,10 +28,10 @@ class AuthController extends Controller
         if ($request->query('motivo') === 'solicitar_software') {
             $swName = $request->query('software');
             $avisoContexto = $swName
-                ? "Para solicitar la instalación o actualización de \"{$swName}\", inicia sesión con tu cuenta de Alumno o Docente (o regístrate)."
-                : 'Debes iniciar sesión con tu cuenta institucional para enviar una solicitud de software o actualización al Administrador.';
+                ? "Para solicitar la instalación o actualización de \"{$swName}\", inicia sesión exclusivamente con una cuenta de Docente."
+                : 'Únicamente los usuarios con rol Docente pueden solicitar instalación o actualización de software.';
         } elseif ($request->query('motivo') === 'reservar') {
-            $avisoContexto = 'Inicia sesión con tu cuenta institucional para reservar estaciones o salas de laboratorio.';
+            $avisoContexto = 'Inicia sesión con tu cuenta institucional para solicitar laboratorios o reservar equipos.';
         }
 
         return view('auth.login', compact('avisoContexto'));
@@ -128,10 +128,7 @@ class AuthController extends Controller
             } catch (\Throwable $e) {
             }
 
-            return redirect()->to($user->dashboardRoute())->with(
-                'success',
-                "Sesión autenticada en Gestión de Laboratorios. Bienvenido, {$user->name} ({$roleLabel})."
-            );
+            return redirect()->to($user->dashboardRoute());
         }
 
         return back()
@@ -201,6 +198,6 @@ class AuthController extends Controller
         $request->session()->invalidate();
         $request->session()->regenerateToken();
 
-        return redirect('/')->with('success', 'Ha cerrado su sesión en Gestión de Laboratorios.');
+        return redirect('/');
     }
 }

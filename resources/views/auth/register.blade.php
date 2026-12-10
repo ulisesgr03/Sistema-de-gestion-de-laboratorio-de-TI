@@ -149,6 +149,7 @@
                 <a href="{{ url('/software') }}" class="px-3.5 py-1.5 rounded-full hover:bg-[#EFF7F4] hover:text-[#0C3B32] transition">Software</a>
             </div>
             <div class="flex items-center gap-2">
+                @include('partials.desktop-view-btn')
                 @include('partials.theme-toggle-btn')
                 <a href="{{ route('login') }}"
                    class="h-9 px-4 rounded-full text-white font-extrabold text-xs flex items-center transition hover:bg-[#09352C] bg-[#0D4A3E] shadow-xs">
@@ -182,11 +183,14 @@
             </div>
 
             @if ($errors->any())
-                <div class="p-3.5 rounded-xl border border-[#FECDD3] text-xs font-bold space-y-1 bg-[#FFF1F2] text-[#BE123C]">
+                <div onclick="this.remove()" title="Presiona para cerrar esta notificación" class="cursor-pointer p-3.5 rounded-xl border border-[#FECDD3] text-xs font-bold space-y-1 bg-[#FFF1F2] text-[#BE123C]">
                     @foreach ($errors->all() as $error)
-                        <p class="flex items-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                            <span>{{ $error }}</span>
+                        <p class="flex items-center justify-between gap-2">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                <span>{{ $error }}</span>
+                            </span>
+                            <span class="text-[10px] font-mono opacity-75 shrink-0">✕</span>
                         </p>
                     @endforeach
                 </div>
@@ -217,7 +221,7 @@
                             Matrícula / ID *
                         </label>
                         <input type="text" id="matricula" name="matricula" value="{{ old('matricula') }}" required
-                               placeholder="MN-ALU-2026"
+                               placeholder="SGLTI-ALU-2026"
                                class="w-full h-11 px-3.5 rounded-xl border border-outline-variant font-mono text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-primary">
                     </div>
                 </div>

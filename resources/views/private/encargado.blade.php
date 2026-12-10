@@ -34,7 +34,7 @@
                     <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
                         Rol Fijo: Encargado de Laboratorio
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'MN-ENC-010' }} · {{ $usuario->email ?? 'encargado@sglti.edu.mx' }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'SGLTI-ENC-001' }} · {{ $usuario->email ?? 'encargado@sglti.edu.mx' }}</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
                     Centro de Operación Técnica, Mantenimiento e Inventario
@@ -59,7 +59,7 @@
                 </span>
                 <div>
                     <span id="enc-kpi-disp" class="text-lg font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Libres</span>
+                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
                 </div>
             </div>
             <div class="px-3.5 py-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] flex items-center gap-2.5">
@@ -98,6 +98,14 @@
                     <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Software</span>
                 </div>
             </div>
+        </div>
+    </div>
+
+    {{-- ── INSTRUCCIONES BREVES DE USO PARA ENCARGADO DE LABORATORIO ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+        <div class="flex items-start sm:items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
+            <span><strong>1.</strong> Atiende o resuelve reportes de fallas en el Centro de Incidencias para restaurar automáticamente los <strong>equipos disponibles</strong>. <strong>2.</strong> En Control Operativo alterna el estado del cañón en 1 clic o presiona cualquier estación (<strong>PC-01</strong> a <strong>PC-20</strong>) para cambiar su estado o liberarla. <strong>3.</strong> Autoriza solicitudes docentes de software y supervisa las peticiones de laboratorio del día.</span>
         </div>
     </div>
 
@@ -353,9 +361,9 @@
                         </div>
                         <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="{{ $labCard['nombre'] }}">{{ $labCard['nombre_corto'] }}</p>
                         <div class="mt-2 flex items-center justify-between font-mono text-[11px] font-bold">
-                            <span class="text-[#047857]"><strong data-lab-free-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['disponible'] }}</strong>L</span>
-                            <span class="text-[#B45309]"><strong data-lab-busy-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['ocupado'] }}</strong>O</span>
-                            <span class="text-[#BE123C]">{{ $labCard['conteo']['mantenimiento'] }}F</span>
+                            <span class="text-[#047857]" title="Equipos disponibles"><strong data-lab-free-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['disponible'] }}</strong> eq.</span>
+                            <span class="text-[#B45309]" title="Equipos ocupados"><strong data-lab-busy-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['ocupado'] }}</strong> ocup.</span>
+                            <span class="text-[#BE123C]" title="En falla / revisión">{{ $labCard['conteo']['mantenimiento'] }} rev.</span>
                         </div>
                     </div>
 
@@ -447,9 +455,9 @@
                                     <span class="px-2 py-0.5 rounded-md border border-[#DCEAE5] bg-white text-[10.5px] font-bold text-[#526E68]">{{ $labItem['planta'] }}</span>
                                 </div>
                                 <div class="flex items-center gap-3 font-mono text-[11.5px]">
-                                    <span class="text-[#047857] font-extrabold">{{ $labItem['conteo']['disponible'] }} Disp.</span>
-                                    <span class="text-[#B45309] font-extrabold">{{ $labItem['conteo']['ocupado'] }} Ocup.</span>
-                                    <span class="text-[#BE123C] font-extrabold">{{ $labItem['conteo']['mantenimiento'] }} No disp.</span>
+                                    <span class="text-[#047857] font-extrabold">{{ $labItem['conteo']['disponible'] }} Equipos disponibles</span>
+                                    <span class="text-[#B45309] font-extrabold">{{ $labItem['conteo']['ocupado'] }} Ocupados</span>
+                                    <span class="text-[#BE123C] font-extrabold">{{ $labItem['conteo']['mantenimiento'] }} No disponibles</span>
                                 </div>
                             </div>
 
@@ -1140,10 +1148,8 @@ window.EncargadoApp = (function () {
             if (res.ok && data.success) {
                 const card = document.getElementById(`enc-sw-card-${id}`);
                 if (card) card.remove();
-                if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
             }
         } catch (err) {
-            if (window.LabTIUI) window.LabTIUI.toast('No se pudo eliminar el software.', 'error');
         }
     }
 
@@ -1246,12 +1252,8 @@ window.EncargadoApp = (function () {
                             }
 
                             closeIncidenciaModal();
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast((data && data.message) || 'Error al actualizar incidencia.', 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al actualizar incidencia.', 'error');
                     }
                 }, 'Guardando...');
             });
@@ -1291,12 +1293,8 @@ window.EncargadoApp = (function () {
                             if (btn) {
                                 btn.textContent = isCanonOn ? 'Apagar Cañón' : 'Activar Cañón';
                             }
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast((data && data.message) || 'No fue posible actualizar el cañón.', 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al actualizar el estado del cañón.', 'error');
                     }
                 }, 'Aplicando...');
             });
@@ -1326,12 +1324,8 @@ window.EncargadoApp = (function () {
                                 window.LabTIPC.actualizarVisualPc(data.estacion_id, data.estado);
                             }
                             updateKpis(data.totales);
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast((data && data.message) || 'No se pudo cambiar el estado de la estación.', 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al cambiar estado de estación.', 'error');
                     }
                 }, 'Aplicando...');
             });
@@ -1390,12 +1384,8 @@ window.EncargadoApp = (function () {
                                 }
                             }
                             closeSoftwareModal();
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast((data && data.message) || 'No fue posible guardar el software.', 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al guardar el software.', 'error');
                     }
                 }, 'Guardando...');
             });
@@ -1434,12 +1424,8 @@ window.EncargadoApp = (function () {
                                     (data.canon_activo ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
                             }
                             closeHardwareModal();
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast((data && data.message) || 'No fue posible guardar las especificaciones.', 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al actualizar hardware del laboratorio.', 'error');
                     }
                 }, 'Guardando...');
             });
@@ -1477,18 +1463,14 @@ window.EncargadoApp = (function () {
                                 if (sRow) sRow.remove();
                             }
                             updateKpis(data.totales);
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast((data && data.message) || 'No se pudo liberar la reserva.', 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al liberar la reserva.', 'error');
                     }
                 }, 'Liberando...');
             });
         });
 
-        // 7. AJAX: Resolver Solicitudes Operativas
+        // 7. AJAX: Resolver Solicitudes Operativas (Notificar únicamente al aprobar/confirmar)
         document.querySelectorAll('.js-ajax-sol-form').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
@@ -1517,12 +1499,11 @@ window.EncargadoApp = (function () {
                                     (data.estado === 'aprobado' ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
                             }
                             if (actions) actions.remove();
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast((data && data.message) || 'No fue posible resolver la solicitud.', 'error');
+                            if (window.LabTIUI && data.estado === 'aprobado') {
+                                window.LabTIUI.toast(data.message || 'Solicitud aprobada correctamente.', 'ok');
+                            }
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al resolver solicitud.', 'error');
                     }
                 }, 'Procesando...');
             });

@@ -32,17 +32,47 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleSeeder::class);
 
         // 1. Crear o actualizar los 4 usuarios semilla oficiales (Admin, Encargado, Docente, Alumno)
-        $adminUser = User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@sglti.edu.mx')],
-            [
+        $adminEmail = env('ADMIN_EMAIL');
+        $adminPassword = env('ADMIN_PASSWORD');
+
+        if (blank($adminEmail) || blank($adminPassword)) {
+            throw new \RuntimeException('Las variables ADMIN_EMAIL y ADMIN_PASSWORD deben estar configuradas en el archivo .env.');
+        }
+
+        // Limpiar matrículas antiguas con prefijo MN- si existían previamente en la base de datos
+        User::where('matricula', 'like', 'MN-%')->get()->each(function (User $legacyUser) {
+            $nuevoCodigo = 'SGLTI-' . substr((string) $legacyUser->matricula, 3);
+            if (!User::where('matricula', $nuevoCodigo)->where('id', '!=', $legacyUser->id)->exists()) {
+                $legacyUser->update(['matricula' => $nuevoCodigo]);
+            }
+        });
+
+        $existingAdmin = User::where('email', $adminEmail)
+            ->orWhere('matricula', 'SGLTI-ADM-001')
+            ->first();
+
+        if ($existingAdmin) {
+            $existingAdmin->update([
+                'email' => $adminEmail,
                 'name' => 'Dr. Alejandro Vance · Admin TI',
-                'matricula' => 'MN-ADM-001',
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'AdminMN2026!')),
+                'matricula' => 'SGLTI-ADM-001',
+                'password' => Hash::make($adminPassword),
                 'activo' => true,
                 'estado' => 'aprobado',
                 'telefono' => '55-8000-0001',
-            ]
-        );
+            ]);
+            $adminUser = $existingAdmin;
+        } else {
+            $adminUser = User::create([
+                'email' => $adminEmail,
+                'name' => 'Dr. Alejandro Vance · Admin TI',
+                'matricula' => 'SGLTI-ADM-001',
+                'password' => Hash::make($adminPassword),
+                'activo' => true,
+                'estado' => 'aprobado',
+                'telefono' => '55-8000-0001',
+            ]);
+        }
         $adminUser->roles()->detach();
         $adminUser->assignRole('admin');
 
@@ -50,8 +80,8 @@ class DatabaseSeeder extends Seeder
             ['email' => env('LAB_MANAGER_EMAIL', 'encargado@sglti.edu.mx')],
             [
                 'name' => 'Ing. Carlos Mendoza · Encargado de Laboratorio',
-                'matricula' => 'MN-ENC-001',
-                'password' => Hash::make(env('LAB_MANAGER_PASSWORD', 'ManagerMN2026!')),
+                'matricula' => 'SGLTI-ENC-001',
+                'password' => Hash::make(env('LAB_MANAGER_PASSWORD', 'ManagerSGLTI2026!')),
                 'activo' => true,
                 'estado' => 'aprobado',
                 'telefono' => '55-8000-0002',
@@ -64,8 +94,8 @@ class DatabaseSeeder extends Seeder
             ['email' => env('TEACHER_EMAIL', 'docente@sglti.edu.mx')],
             [
                 'name' => 'Dr. Fernando Morales · Docente Titular',
-                'matricula' => 'MN-DOC-001',
-                'password' => Hash::make(env('TEACHER_PASSWORD', 'TeacherMN2026!')),
+                'matricula' => 'SGLTI-DOC-001',
+                'password' => Hash::make(env('TEACHER_PASSWORD', 'TeacherSGLTI2026!')),
                 'activo' => true,
                 'estado' => 'aprobado',
                 'telefono' => '55-8000-0003',
@@ -78,8 +108,8 @@ class DatabaseSeeder extends Seeder
             ['email' => env('STUDENT_EMAIL', 'alumno@sglti.edu.mx')],
             [
                 'name' => 'Daniel Freeman · Alumno Ingeniería',
-                'matricula' => 'MN-ALU-2026',
-                'password' => Hash::make(env('STUDENT_PASSWORD', 'StudentMN2026!')),
+                'matricula' => 'SGLTI-ALU-2026',
+                'password' => Hash::make(env('STUDENT_PASSWORD', 'StudentSGLTI2026!')),
                 'activo' => true,
                 'estado' => 'aprobado',
                 'telefono' => '55-8000-0004',
@@ -217,7 +247,7 @@ class DatabaseSeeder extends Seeder
                 ['software_id' => $swModel->id],
                 [
                     'tipo' => $swData['licencia'],
-                    'clave_licencia' => 'MN-LIC-' . strtoupper(substr(md5($swData['nombre']), 0, 8)),
+                    'clave_licencia' => 'SGLTI-LIC-' . strtoupper(substr(md5($swData['nombre']), 0, 8)),
                     'cantidad_licencias' => 200,
                     'fecha_inicio' => '2026-01-01',
                     'fecha_vencimiento' => '2027-12-31',
@@ -234,7 +264,7 @@ class DatabaseSeeder extends Seeder
                 'tipo' => 'Actualización Software · PyTorch 2.5 + CUDA',
             ],
             [
-                'descripcion' => 'Actualización de contenedores JupyterLab y librería PyTorch para práctica de Visión Artificial (Grupo MN-IA-902).',
+                'descripcion' => 'Actualización de contenedores JupyterLab y librería PyTorch para práctica de Visión Artificial (Grupo SGLTI-IA-902).',
                 'estado' => 'pendiente',
             ]
         );
@@ -261,7 +291,7 @@ class DatabaseSeeder extends Seeder
             [
                 'fin' => now()->setTime(11, 0),
                 'estado' => 'aprobada',
-                'motivo' => '[PRÁCTICA] Ruteo WAN y BGP Avanzado · Grupo MN-RED-801 (20 Estaciones)',
+                'motivo' => '[PRÁCTICA] Ruteo WAN y BGP Avanzado · Grupo SGLTI-RED-801 (20 Estaciones)',
             ]
         );
 
@@ -285,7 +315,7 @@ class DatabaseSeeder extends Seeder
                 'titulo' => '[HARDWARE] Fallo de enlace VLAN en PC-10',
             ],
             [
-                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-01-010')->value('id'),
+                'equipo_id' => Equipo::where('codigo_inventario', 'SGLTI-INV-01-010')->value('id'),
                 'reportado_por' => $teacherUser->id,
                 'asignado_a' => $managerUser->id,
                 'descripcion' => 'Estación L-01 · PC-10 no detecta enlace troncal en segunda interfaz Gigabit Intel I225-V.',
@@ -300,7 +330,7 @@ class DatabaseSeeder extends Seeder
                 'titulo' => '[SOFTWARE] Driver NVIDIA CUDA requiere reinicio de demonio en PC-03',
             ],
             [
-                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-04-003')->value('id'),
+                'equipo_id' => Equipo::where('codigo_inventario', 'SGLTI-INV-04-003')->value('id'),
                 'reportado_por' => $studentUser->id,
                 'asignado_a' => $managerUser->id,
                 'descripcion' => 'Al ejecutar entrenamiento distribuido en L-04 · PC-03 aparece mismatch de versión NVML.',
@@ -315,7 +345,7 @@ class DatabaseSeeder extends Seeder
                 'descripcion' => 'Restauración de arranque UEFI y verificación de hipervisor en L-02 · PC-05',
             ],
             [
-                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-02-005')->value('id') ?? 1,
+                'equipo_id' => Equipo::where('codigo_inventario', 'SGLTI-INV-02-005')->value('id') ?? 1,
                 'user_id' => $managerUser->id,
                 'tipo' => 'correctivo',
                 'actividades_realizadas' => 'Reconstrucción de partición EFI, validación de módulo VT-x/EPT en BIOS y pruebas de red.',

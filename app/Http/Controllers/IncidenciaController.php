@@ -67,6 +67,6 @@ class IncidenciaController extends Controller
             ], 201);
         }
 
-        return redirect()->back()->with('success', 'Incidencia registrada con folio #' . $incidencia->id);
+        return redirect()->back();
     }
 }

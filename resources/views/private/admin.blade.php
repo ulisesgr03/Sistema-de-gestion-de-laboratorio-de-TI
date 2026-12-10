@@ -38,7 +38,7 @@
                     <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
                         Rol Fijo: Administrador Central
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'MN-ADM-001' }} · {{ $usuario->email ?? 'admin@sglti.edu.mx' }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'SGLTI-ADM-001' }} · {{ $usuario->email ?? 'admin@sglti.edu.mx' }}</span>
                 </div>
                 <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
                     Gobierno Institucional, Seguridad y Horarios Académicos
@@ -63,7 +63,7 @@
                 </span>
                 <div>
                     <span id="adm-kpi-disp" class="text-lg font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Libres</span>
+                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
                 </div>
             </div>
             <div class="px-3.5 py-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] flex items-center gap-2.5">
@@ -102,6 +102,14 @@
                     <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">Fallas</span>
                 </div>
             </div>
+        </div>
+    </div>
+
+    {{-- ── INSTRUCCIONES BREVES DE USO PARA ADMINISTRADOR ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+        <div class="flex items-start sm:items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
+            <span><strong>1.</strong> Revisa y aprueba las solicitudes de acceso de nuevas cuentas en el módulo izquierdo. <strong>2.</strong> En <strong>Horarios Fijos Docentes</strong> haz clic en cualquier bloque verde para asignar una clase fija o aprueba solicitudes docentes pendientes. <strong>3.</strong> Supervisa <strong>equipos disponibles</strong>, libera estaciones anticipadamente y consulta la bitácora de auditoría.</span>
         </div>
     </div>
 
@@ -433,7 +441,7 @@
                         </div>
                         <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="{{ $labSummary['nombre'] }}">{{ $labSummary['nombre_corto'] }}</p>
                         <div class="pt-2 border-t border-[#DCEAE5] flex items-center justify-between font-mono text-[11px] font-extrabold">
-                            <span class="text-[#047857]"><strong data-lab-free-count="{{ $labSummary['id'] }}">{{ $labSummary['conteo']['disponible'] }}</strong> Libres</span>
+                            <span class="text-[#047857]"><strong data-lab-free-count="{{ $labSummary['id'] }}">{{ $labSummary['conteo']['disponible'] }}</strong> Eq. disp.</span>
                             <span class="text-[#B45309]"><strong data-lab-busy-count="{{ $labSummary['id'] }}">{{ $labSummary['conteo']['ocupado'] }}</strong> Ocup.</span>
                             <span class="text-[#BE123C]">{{ $labSummary['conteo']['mantenimiento'] }} Avería</span>
                         </div>
@@ -739,7 +747,7 @@
                 </div>
                 <div>
                     <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Grupo</label>
-                    <input type="text" name="grupo" id="mah-grupo" value="MN-TI-801"
+                    <input type="text" name="grupo" id="mah-grupo" value="SGLTI-TI-801"
                            class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
                 </div>
             </div>
@@ -899,7 +907,7 @@ window.AdminHorariosCRUD = (function () {
         const mantPcs = Number((lab && lab.conteo && lab.conteo.mantenimiento) ?? (lab && lab.mantenimiento) ?? 0);
         const pcCountsBadgesHtml = `
             <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white/80 border border-black/5 font-mono text-[9.5px] font-extrabold leading-none">
-                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} disp</span>
+                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} eq. disp.</span>
                 <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
                 <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
             </div>
@@ -1005,7 +1013,7 @@ window.AdminHorariosCRUD = (function () {
                         </div>
                         ${pcCountsBadgesHtml}
                         <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} Libres</span>
+                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} equipos disp.</span>
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
                                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
                                 <span class="group-hover:underline">Asignar &rarr;</span>
@@ -1056,7 +1064,7 @@ window.AdminHorariosCRUD = (function () {
         document.getElementById('mah-user-id').value = '';
         document.getElementById('mah-docente-nombre').value = '';
         document.getElementById('mah-materia').value = '';
-        document.getElementById('mah-grupo').value = 'MN-TI-801';
+        document.getElementById('mah-grupo').value = 'SGLTI-TI-801';
         document.getElementById('mah-title').textContent = 'Asignar Nuevo Horario Fijo de Docente';
         document.getElementById('mah-btn-submit').textContent = 'Guardar Horario Fijo';
         document.getElementById('mah-btn-delete').classList.add('hidden');
@@ -1076,7 +1084,7 @@ window.AdminHorariosCRUD = (function () {
         document.getElementById('mah-user-id').value = fijo.user_id || '';
         document.getElementById('mah-docente-nombre').value = fijo.docente_nombre || '';
         document.getElementById('mah-materia').value = fijo.materia || '';
-        document.getElementById('mah-grupo').value = fijo.grupo || 'MN-TI-801';
+        document.getElementById('mah-grupo').value = fijo.grupo || 'SGLTI-TI-801';
         document.getElementById('mah-title').textContent = `Editar Horario Fijo · ${fijo.lab_codigo} (${fijo.dia_nombre})`;
         document.getElementById('mah-btn-submit').textContent = 'Actualizar Horario Fijo';
         document.getElementById('mah-btn-delete').classList.remove('hidden');
@@ -1111,12 +1119,8 @@ window.AdminHorariosCRUD = (function () {
                 if (window.BM_DATA) window.BM_DATA.horariosFijos = HORARIOS_FIJOS;
                 renderGrid();
                 closeModal();
-                if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Horario fijo eliminado.', 'ok');
-            } else {
-                if (window.LabTIUI) window.LabTIUI.toast(data.message || 'No se pudo eliminar el horario.', 'error');
             }
         } catch (err) {
-            if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al eliminar horario.', 'error');
         }
     }
 
@@ -1149,12 +1153,8 @@ window.AdminHorariosCRUD = (function () {
                             activeLabId = Number(formData.get('laboratorio_id')) || activeLabId;
                             closeModal();
                             renderGrid();
-                            if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Horario fijo guardado.', 'ok');
-                        } else {
-                            if (window.LabTIUI) window.LabTIUI.toast((data && data.message) || 'Conflicto de horario detectado.', 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al guardar horario fijo.', 'error');
                     }
                 };
                 if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
@@ -1224,16 +1224,14 @@ window.AdminHorariosCRUD = (function () {
                                     list.prepend(row);
                                 }
                             }
-                            if (window.LabTIUI) {
+                            // Notificar únicamente cuando se confirma/aprueba la solicitud de cuenta
+                            if (window.LabTIUI && data.estado === 'aprobado') {
                                 const tone = data.mail_sent === false ? 'warning' : 'ok';
                                 const duration = data.mail_sent === false ? 6500 : 4200;
-                                window.LabTIUI.toast(esc(data.message || 'Cuenta actualizada.'), tone, duration);
+                                window.LabTIUI.toast(esc(data.message || 'Solicitud de cuenta aprobada.'), tone, duration);
                             }
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast(esc((data && data.message) || 'No fue posible actualizar la cuenta.'), 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al procesar la cuenta.', 'error');
                     }
                 };
                 if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
@@ -1285,12 +1283,8 @@ window.AdminHorariosCRUD = (function () {
                                         ? 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#BE123C] hover:text-white'
                                         : 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] hover:bg-[#0D4A3E] hover:text-white');
                             }
-                            if (window.LabTIUI) window.LabTIUI.toast(esc(data.message), 'ok');
-                        } else if (window.LabTIUI) {
-                            window.LabTIUI.toast(esc((data && data.message) || 'Acción no permitida.'), 'error');
                         }
                     } catch (err) {
-                        if (window.LabTIUI) window.LabTIUI.toast('Error al cambiar estado de la cuenta.', 'error');
                     }
                 };
                 if (window.LabTIUI && window.LabTIUI.withSubmitLock) {

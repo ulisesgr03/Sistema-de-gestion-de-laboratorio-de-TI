@@ -204,91 +204,112 @@
         $roleLabel = $user ? $user->primaryRoleLabel() : 'Usuario';
         $dashboardUrl = $user ? $user->dashboardRoute() : route('panel.operativo');
 
-        // Reutilizar colecciones ya cargadas por el controlador para evitar consultas N+1 o duplicadas en el layout
+        // Notificaciones limitadas estrictamente a: (1) solicitudes realizadas y (2) solicitudes confirmadas/aprobadas
         $notifItems = [];
-        $notifTotal = 0;
 
         if ($user) {
             if ($roleSlug === 'admin') {
                 $cPend = isset($cuentasPendientes) ? (method_exists($cuentasPendientes, 'total') ? $cuentasPendientes->total() : (is_countable($cuentasPendientes) ? count($cuentasPendientes) : 0)) : 0;
-                $cHor  = isset($horariosFijos) ? (is_countable($horariosFijos) ? count($horariosFijos) : 0) : 0;
+                $cHorPend = isset($horariosFijosPendientes) && is_countable($horariosFijosPendientes) ? count($horariosFijosPendientes) : 0;
 
                 if ($cPend > 0) {
                     $notifItems[] = [
-                        'titulo' => $cPend . ' cuenta(s) pendiente(s) de aprobación',
-                        'sub'    => 'Solicitudes de acceso institucional (Alumno, Docente, Encargado)',
+                        'id'     => 'adm-cuenta-pend-' . $cPend,
+                        'titulo' => 'Solicitud realizada: ' . $cPend . ' cuenta(s) por aprobar',
+                        'sub'    => 'Solicitudes de acceso recibidas · Presiona para quitar',
                         'color'  => '#F59E0B',
                         'url'    => '#mod-admin-accesos',
                     ];
                 }
-                if ($cHor > 0) {
+                if ($cHorPend > 0) {
                     $notifItems[] = [
-                        'titulo' => $cHor . ' horario(s) fijo(s) activo(s)',
-                        'sub'    => 'Sincronizados en tiempo real con portal y calendario',
-                        'color'  => '#10B981',
+                        'id'     => 'adm-hf-pend-' . $cHorPend,
+                        'titulo' => 'Solicitud realizada: ' . $cHorPend . ' horario(s) fijo(s) docente(s)',
+                        'sub'    => 'Pendientes de aprobación · Presiona para quitar',
+                        'color'  => '#0284C7',
                         'url'    => '#mod-admin-horarios',
                     ];
                 }
-                $notifTotal = $cPend;
             } elseif ($roleSlug === 'encargado') {
-                $cInc  = $incidenciasAbiertasCount ?? (isset($incidencias) ? $incidencias->whereIn('estado', ['abierta', 'en_revision'])->count() : 0);
                 $cProc = $solicitudesPendientesCount ?? 0;
-
-                if ($cInc > 0) {
-                    $notifItems[] = [
-                        'titulo' => $cInc . ' incidencia(s) técnica(s) activa(s)',
-                        'sub'    => 'Centro de incidencias y mantenimiento',
-                        'color'  => '#F43F5E',
-                        'url'    => '#mod-enc-incidencias',
-                    ];
-                }
                 if ($cProc > 0) {
                     $notifItems[] = [
-                        'titulo' => $cProc . ' solicitud(es) operativa(s) pendiente(s)',
-                        'sub'    => 'Requerimientos de software e infraestructura',
-                        'color'  => '#0284C7',
+                        'id'     => 'enc-sol-pend-' . $cProc,
+                        'titulo' => 'Solicitud realizada: ' . $cProc . ' solicitud(es) de software',
+                        'sub'    => 'Enviadas por docentes · Presiona para quitar',
+                        'color'  => '#F59E0B',
                         'url'    => '#mod-enc-inventario',
                     ];
                 }
-                $notifTotal = $cInc + $cProc;
             } elseif ($roleSlug === 'docente') {
-                $cRes = isset($misReservasSala) ? (method_exists($misReservasSala, 'total') ? $misReservasSala->total() : $misReservasSala->count()) : 0;
-                $cSol = isset($misSolicitudes) ? (method_exists($misSolicitudes, 'total') ? $misSolicitudes->total() : $misSolicitudes->count()) : 0;
-                $notifItems[] = [
-                    'titulo' => $cRes . ' reserva(s) de sala programada(s)',
-                    'sub'    => 'Sesiones académicas y prácticas en tu calendario',
-                    'color'  => '#10B981',
-                    'url'    => '#mod-docente-agenda',
-                ];
-                if ($cSol > 0) {
+                $cHfPend = isset($misHorariosPendientes) && is_countable($misHorariosPendientes) ? count($misHorariosPendientes) : 0;
+                $cHfAprob = isset($misClases) && is_countable($misClases) ? count($misClases) : 0;
+                $resItems = isset($misReservasSala) ? (method_exists($misReservasSala, 'items') ? collect($misReservasSala->items()) : collect($misReservasSala)) : collect();
+                $cResAprob = $resItems->whereIn('estado', ['confirmada', 'aprobada'])->count();
+                $solItems = isset($misSolicitudes) ? (method_exists($misSolicitudes, 'items') ? collect($misSolicitudes->items()) : collect($misSolicitudes)) : collect();
+                $cSolPend = $solItems->where('estado', 'pendiente')->count();
+                $cSolAprob = $solItems->whereIn('estado', ['aprobado', 'aprobada', 'confirmada'])->count();
+
+                if ($cHfPend > 0) {
                     $notifItems[] = [
-                        'titulo' => $cSol . ' solicitud(es) técnica(s) enviada(s)',
-                        'sub'    => 'Seguimiento en tu panel docente',
+                        'id'     => 'doc-hf-pend-' . $cHfPend,
+                        'titulo' => 'Solicitud realizada: ' . $cHfPend . ' bloque(s) de horario fijo',
+                        'sub'    => 'Enviada al Administrador · Presiona para quitar',
+                        'color'  => '#F59E0B',
+                        'url'    => '#mod-docente-agenda',
+                    ];
+                }
+                if ($cHfAprob > 0) {
+                    $notifItems[] = [
+                        'id'     => 'doc-hf-aprob-' . $cHfAprob,
+                        'titulo' => 'Solicitud aprobada: ' . $cHfAprob . ' clase(s) fija(s) confirmada(s)',
+                        'sub'    => 'Publicada en el horario oficial · Presiona para quitar',
+                        'color'  => '#10B981',
+                        'url'    => '#mod-docente-agenda',
+                    ];
+                }
+                if ($cResAprob > 0) {
+                    $notifItems[] = [
+                        'id'     => 'doc-res-aprob-' . $cResAprob,
+                        'titulo' => 'Solicitud confirmada: ' . $cResAprob . ' laboratorio(s) aprobado(s)',
+                        'sub'    => 'Peticiones de laboratorio confirmadas · Presiona para quitar',
+                        'color'  => '#10B981',
+                        'url'    => '#mod-docente-agenda',
+                    ];
+                }
+                if ($cSolPend > 0) {
+                    $notifItems[] = [
+                        'id'     => 'doc-sw-pend-' . $cSolPend,
+                        'titulo' => 'Solicitud realizada: ' . $cSolPend . ' instalación(es) de software',
+                        'sub'    => 'En espera de autorización · Presiona para quitar',
                         'color'  => '#0284C7',
                         'url'    => '#mod-docente-solicitudes',
                     ];
                 }
-                $notifTotal = $cSol > 0 ? $cSol : ($cRes > 0 ? 1 : 0);
-            } else {
-                $cAsig = isset($misReservas) ? (method_exists($misReservas, 'total') ? $misReservas->total() : $misReservas->count()) : 0;
-                $cRep  = isset($misSolicitudes) ? (method_exists($misSolicitudes, 'total') ? $misSolicitudes->total() : $misSolicitudes->count()) : 0;
-                $notifItems[] = [
-                    'titulo' => $cAsig . ' estación(es) apartada(s)',
-                    'sub'    => 'Prácticas individuales en laboratorio',
-                    'color'  => '#10B981',
-                    'url'    => '#mod-alumno-mapa',
-                ];
-                if ($cRep > 0) {
+                if ($cSolAprob > 0) {
                     $notifItems[] = [
-                        'titulo' => $cRep . ' solicitud(es) registrada(s)',
-                        'sub'    => 'Historial en tu dashboard de alumno',
-                        'color'  => '#F59E0B',
+                        'id'     => 'doc-sw-aprob-' . $cSolAprob,
+                        'titulo' => 'Solicitud aprobada: ' . $cSolAprob . ' solicitud(es) de software',
+                        'sub'    => 'Confirmada para laboratorio · Presiona para quitar',
+                        'color'  => '#10B981',
+                        'url'    => '#mod-docente-solicitudes',
+                    ];
+                }
+            } else {
+                $solItems = isset($misSolicitudes) ? (method_exists($misSolicitudes, 'items') ? collect($misSolicitudes->items()) : collect($misSolicitudes)) : collect();
+                $cPcAprob = $solItems->where('tipo', 'reserva_pc')->whereIn('estado', ['aprobado', 'confirmada'])->count();
+                if ($cPcAprob > 0) {
+                    $notifItems[] = [
+                        'id'     => 'alu-pc-aprob-' . $cPcAprob,
+                        'titulo' => 'Solicitud confirmada: ' . $cPcAprob . ' equipo(s) apartado(s)',
+                        'sub'    => 'Reserva de estación confirmada · Presiona para quitar',
+                        'color'  => '#10B981',
                         'url'    => '#mod-alumno-estado',
                     ];
                 }
-                $notifTotal = $cAsig + $cRep;
             }
         }
+        $notifTotal = count($notifItems);
     @endphp
 
     <!-- ======================================================================= -->
@@ -424,37 +445,42 @@
                         @endif
                     </button>
 
-                    <!-- Menú Desplegable de Notificaciones -->
+                    <!-- Menú Desplegable de Notificaciones (Auto-descartables al presionarlas) -->
                     <div id="nav-notif-dropdown"
                          data-nav-dropdown="1"
                          class="hidden gl-dropdown-panel absolute right-0 mt-2 w-80 rounded-2xl p-4 z-50">
                         <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#DCEAE5]">
-                            <span class="text-xs font-extrabold text-[#0C3B32]">Avisos Operativos</span>
+                            <span class="text-xs font-extrabold text-[#0C3B32]">Solicitudes y Confirmaciones</span>
                             <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
                                 {{ $roleLabel }}
                             </span>
                         </div>
-                        @if(count($notifItems) > 0)
-                            <div class="space-y-2">
-                                @foreach($notifItems as $item)
-                                    <a href="{{ $item['url'] }}"
-                                       data-no-instant="1"
-                                       class="flex items-start gap-2.5 p-2.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] transition">
+                        <div id="nav-notif-list" class="space-y-2">
+                            @foreach($notifItems as $item)
+                                <a href="{{ $item['url'] }}"
+                                   data-no-instant="1"
+                                   data-notif-id="{{ $item['id'] }}"
+                                   onclick="window.dismissSgltiNotif(this, '{{ $item['id'] }}')"
+                                   class="js-notif-item flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] transition cursor-pointer">
+                                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
                                         <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $item['color'] }};"></span>
                                         <div class="min-w-0 flex-1">
                                             <p class="text-xs font-extrabold text-[#0C3B32] leading-snug">{{ $item['titulo'] }}</p>
                                             <p class="text-[11px] text-[#526E68] truncate mt-0.5">{{ $item['sub'] }}</p>
                                         </div>
-                                    </a>
-                                @endforeach
-                            </div>
-                        @else
-                            <p class="text-xs text-[#526E68] py-3 text-center">No hay avisos pendientes en este momento.</p>
-                        @endif
+                                    </div>
+                                    <span class="text-[10px] font-mono text-[#526E68] shrink-0">✕</span>
+                                </a>
+                            @endforeach
+                        </div>
+                        <p id="nav-notif-empty" class="{{ count($notifItems) > 0 ? 'hidden' : '' }} text-xs text-[#526E68] py-3 text-center">
+                            No tienes notificaciones de solicitudes ni aprobaciones pendientes.
+                        </p>
                     </div>
                 </div>
 
-                <!-- Botón Compacto de Ícono para Cambiar entre Modo Claro y Oscuro -->
+                <!-- Botón Vista de Escritorio en Móviles y Tema Claro/Oscuro -->
+                @include('partials.desktop-view-btn')
                 @include('partials.theme-toggle-btn')
 
                 <!-- Identificador de Perfil y Rol Fijo -->
@@ -483,29 +509,102 @@
         <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8">
 
             @if(session('success') || session('status'))
-                <div class="mb-6 p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    <span>{{ session('success') ?? session('status') }}</span>
+                <div onclick="this.remove()" title="Presiona para cerrar esta notificación" class="cursor-pointer mb-6 p-4 rounded-2xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-between gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span>{{ session('success') ?? session('status') }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-75">✕</span>
                 </div>
             @endif
 
             @if(session('warning'))
-                <div class="mb-6 p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
-                    <span>{{ session('warning') }}</span>
+                <div onclick="this.remove()" title="Presiona para cerrar esta notificación" class="cursor-pointer mb-6 p-4 rounded-2xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-between gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                        <span>{{ session('warning') }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-75">✕</span>
                 </div>
             @endif
 
             @if(session('error') || $errors->any())
-                <div class="mb-6 p-4 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center gap-3 text-xs font-bold shadow-xs" role="alert">
-                    <svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                    <span>{{ session('error') ?? $errors->first() }}</span>
+                <div onclick="this.remove()" title="Presiona para cerrar esta notificación" class="cursor-pointer mb-6 p-4 rounded-2xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center justify-between gap-3 text-xs font-bold shadow-xs" role="alert">
+                    <div class="flex items-center gap-3">
+                        <svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                        <span>{{ session('error') ?? $errors->first() }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-75">✕</span>
                 </div>
             @endif
 
             @yield('content')
         </div>
     </main>
+
+    <script>
+        (function () {
+            var storageKey = 'sglti_dismissed_notifs_{{ $user ? $user->id : 0 }}';
+            function getDismissed() {
+                try {
+                    return JSON.parse(localStorage.getItem(storageKey) || '[]');
+                } catch (e) {
+                    return [];
+                }
+            }
+            function saveDismissed(list) {
+                try {
+                    localStorage.setItem(storageKey, JSON.stringify(list));
+                } catch (e) {}
+            }
+            function syncNotifBadge() {
+                var remaining = document.querySelectorAll('#nav-notif-list .js-notif-item').length;
+                var counter = document.getElementById('nav-notif-counter');
+                var emptyMsg = document.getElementById('nav-notif-empty');
+                if (counter) {
+                    if (remaining <= 0) {
+                        counter.remove();
+                    } else {
+                        counter.textContent = remaining > 9 ? '9+' : String(remaining);
+                    }
+                }
+                if (emptyMsg) {
+                    emptyMsg.classList.toggle('hidden', remaining > 0);
+                }
+            }
+
+            window.dismissSgltiNotif = function (el, notifId) {
+                if (notifId) {
+                    var dismissed = getDismissed();
+                    if (dismissed.indexOf(notifId) === -1) {
+                        dismissed.push(notifId);
+                        saveDismissed(dismissed);
+                    }
+                }
+                if (el && el.remove) {
+                    el.remove();
+                }
+                syncNotifBadge();
+                var dropdown = document.getElementById('nav-notif-dropdown');
+                if (dropdown && document.querySelectorAll('#nav-notif-list .js-notif-item').length === 0) {
+                    dropdown.classList.add('hidden');
+                }
+            };
+
+            document.addEventListener('DOMContentLoaded', function () {
+                var dismissed = getDismissed();
+                if (dismissed.length > 0) {
+                    document.querySelectorAll('#nav-notif-list .js-notif-item').forEach(function (el) {
+                        var id = el.getAttribute('data-notif-id');
+                        if (id && dismissed.indexOf(id) !== -1) {
+                            el.remove();
+                        }
+                    });
+                    syncNotifBadge();
+                }
+            });
+        })();
+    </script>
 
     <!-- Pie de página privado (Sin enlaces a páginas públicas) -->
     <footer class="w-full bg-white border-t border-[#DCEAE5] mt-auto">

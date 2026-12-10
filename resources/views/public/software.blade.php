@@ -49,6 +49,14 @@
 
 <section class="pb-12">
 
+    {{-- ── INSTRUCCIONES BREVES DE USO ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 mb-5 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+        <div class="flex items-start sm:items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
+            <span>Filtra por categoría o busca cualquier programa, haz clic en su tarjeta para consultar requisitos y versiones, o presiona las etiquetas de sala (ej. <strong>L-01</strong>) para ver sus equipos disponibles. Los <strong>Docentes</strong> pueden solicitar instalación o actualización desde el botón superior.</span>
+        </div>
+    </div>
+
     {{-- ── BARRA DE FILTROS Y BUSCADOR INSTANTÁNEO EN VIVO ──────────────────── --}}
     <div class="rounded-2xl border border-surface-container-highest p-6 mb-6 bg-surface-container-lowest shadow-sm">
         <div class="flex flex-wrap items-center justify-between gap-3">
@@ -195,10 +203,7 @@ function filtrarSoftwareCat(cat, notify = false) {
             ? 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-primary text-white border-primary shadow-xs'
             : 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface';
     });
-    const count = aplicarFiltrosSoftware();
-    if (notify && window.LabTIUI && window.LabTIUI.toast) {
-        window.LabTIUI.toast('Filtro de software: ' + count + ' paquetes visibles.', 'ok', 2200);
-    }
+    aplicarFiltrosSoftware();
 }
 function aplicarFiltrosSoftware() {
     const cat = window.__swCatActual || 'todos';

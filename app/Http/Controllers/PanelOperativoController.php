@@ -166,6 +166,7 @@ class PanelOperativoController extends Controller
             ->get();
 
         $horariosFijos = CatalogoLaboratorios::horariosFijos();
+        $horariosFijosPendientes = CatalogoLaboratorios::horariosFijosPendientes();
         $reservasEventuales = CatalogoLaboratorios::reservasEventuales();
         $bloquesHora = CatalogoLaboratorios::bloquesHorarios();
         $diasEscolares = CatalogoLaboratorios::diasEscolares();
@@ -191,6 +192,7 @@ class PanelOperativoController extends Controller
             'usuarios_activos' => $activosCount,
             'cuentas_pendientes' => $cuentasPendientes->total(),
             'horarios_fijos' => count($horariosFijos),
+            'horarios_pendientes' => count($horariosFijosPendientes),
             'reservas_activas' => count($reservasEventuales),
             'eventos_bitacora' => $bitacoras->total(),
             'incidencias_abiertas' => $totales['mantenimiento'] ?? 0,
@@ -206,6 +208,7 @@ class PanelOperativoController extends Controller
             'cuentasPendientes',
             'docentesRegistrados',
             'horariosFijos',
+            'horariosFijosPendientes',
             'reservasEventuales',
             'bloquesHora',
             'diasEscolares',
@@ -258,7 +261,7 @@ class PanelOperativoController extends Controller
                 Licencia::create([
                     'software_id' => $swModel->id,
                     'tipo' => $swData['licencia'],
-                    'clave_licencia' => 'MN-LIC-' . strtoupper(substr(md5($swData['nombre']), 0, 8)),
+                    'clave_licencia' => 'SGLTI-LIC-' . strtoupper(substr(md5($swData['nombre']), 0, 8)),
                     'cantidad_licencias' => 200,
                     'fecha_inicio' => '2026-01-01',
                     'fecha_vencimiento' => '2027-12-31',
@@ -378,8 +381,13 @@ class PanelOperativoController extends Controller
                 'dia_nombre' => $h['dia_nombre'],
                 'hora_inicio_corto' => $h['hora_inicio'],
                 'hora_fin_corto' => $h['hora_fin'],
+                'fecha_inicio' => $h['fecha_inicio'] ?? null,
+                'fecha_fin' => $h['fecha_fin'] ?? null,
+                'fecha_rango_label' => $h['fecha_rango_label'] ?? 'Permanente',
+                'alcance_periodo' => $h['alcance_periodo'] ?? 'cuatrimestre',
             ]);
 
+        $misHorariosPendientes = CatalogoLaboratorios::horariosFijosPendientes($usuario->id);
         $tieneHorarioFijo = $misClases->isNotEmpty();
 
         $misReservasSala = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
@@ -401,6 +409,7 @@ class PanelOperativoController extends Controller
             'labs',
             'totales',
             'misClases',
+            'misHorariosPendientes',
             'tieneHorarioFijo',
             'misReservasSala',
             'misSolicitudes',
@@ -471,9 +480,19 @@ class PanelOperativoController extends Controller
      */
     public function horariosData(): JsonResponse
     {
+        /** @var User|null $u */
+        $u = Auth::user();
+        $pendientes = [];
+        if ($u && $u->isAdmin()) {
+            $pendientes = CatalogoLaboratorios::horariosFijosPendientes();
+        } elseif ($u && $u->isDocente()) {
+            $pendientes = CatalogoLaboratorios::horariosFijosPendientes($u->id);
+        }
+
         return response()->json([
             'success' => true,
             'horariosFijos' => CatalogoLaboratorios::horariosFijos(),
+            'horariosFijosPendientes' => $pendientes,
             'reservasEventuales' => CatalogoLaboratorios::reservasEventuales(),
             'bloquesHora' => CatalogoLaboratorios::bloquesHorarios(),
             'diasEscolares' => CatalogoLaboratorios::diasEscolares(),
@@ -481,43 +500,72 @@ class PanelOperativoController extends Controller
     }
 
     /**
-     * CRUD Admin: Crea o actualiza un Horario Fijo de Docente en la tabla `horarios` (Lunes a Sábado).
+     * Creación directa de horarios fijos desde Administrador DESHABILITADA por flujo institucional:
+     * Únicamente los Docentes crean solicitudes de horarios fijos y el Administrador las aprueba.
      */
     public function guardarHorarioFijo(Request $request): JsonResponse|RedirectResponse
     {
+        $mensaje = 'La creación directa de horarios fijos por el Administrador está deshabilitada. El Docente debe enviar su solicitud de horario fijo para aprobación.';
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => false,
+                'message' => $mensaje,
+            ], 403);
+        }
+
+        abort(403, $mensaje);
+    }
+
+    /**
+     * Flujo Docente -> Admin: El Docente solicita uno o varios bloques de Horario Fijo permanente
+     * con fecha de inicio, fecha de término y alcance (por cuatrimestre o por días elegidos).
+     * Queda en estado 'pendiente' (activo = false) hasta que el Administrador lo apruebe.
+     */
+    public function solicitarHorarioFijoDocente(Request $request): JsonResponse|RedirectResponse
+    {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (!$user || $user->primaryRoleSlug() !== 'docente') {
+            $msg = 'Únicamente los usuarios con rol Docente pueden solicitar horarios fijos.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 403);
+            }
+            abort(403, $msg);
+        }
+
         if (Laboratorio::count() === 0) {
             CatalogoLaboratorios::asegurarInfraestructuraBase();
         }
 
-        $rawDia = $request->input('dia_semana');
-        if ($rawDia !== null && !is_numeric($rawDia)) {
-            $normDia = mb_strtolower(trim((string) $rawDia));
-            $mapDia = [
-                'lunes' => 1,
-                'martes' => 2,
-                'miercoles' => 3,
-                'miércoles' => 3,
-                'jueves' => 4,
-                'viernes' => 5,
-                'sabado' => 6,
-                'sábado' => 6,
-            ];
-            if (isset($mapDia[$normDia])) {
-                $request->merge(['dia_semana' => $mapDia[$normDia]]);
+        $bloquesInput = $request->input('bloques');
+        if (!is_array($bloquesInput) || empty($bloquesInput)) {
+            if ($request->filled('dia_semana') && $request->filled('hora_inicio') && $request->filled('hora_fin')) {
+                $bloquesInput = [[
+                    'dia_semana' => $request->input('dia_semana'),
+                    'hora_inicio' => $request->input('hora_inicio'),
+                    'hora_fin' => $request->input('hora_fin'),
+                ]];
+                $request->merge(['bloques' => $bloquesInput]);
             }
         }
 
         $validator = Validator::make($request->all(), [
             'laboratorio_id' => ['required', 'integer', 'exists:laboratorios,id'],
-            'dia_semana' => ['required', 'integer', 'between:1,6'],
-            'hora_inicio' => ['required', 'string'],
-            'hora_fin' => ['required', 'string'],
             'materia' => ['required', 'string', 'min:2', 'max:160'],
+            'grupo' => ['nullable', 'string', 'max:50'],
+            'alcance_periodo' => ['required', 'in:cuatrimestre,dias_elegidos'],
+            'fecha_inicio' => ['required', 'date_format:Y-m-d'],
+            'fecha_fin' => ['required', 'date_format:Y-m-d', 'after_or_equal:fecha_inicio'],
+            'bloques' => ['required', 'array', 'min:1'],
         ], [
-            'laboratorio_id.required' => 'Debes seleccionar un laboratorio válido.',
-            'laboratorio_id.exists' => 'El laboratorio seleccionado no existe en el sistema.',
-            'dia_semana.between' => 'El día de la semana debe estar entre Lunes (1) y Sábado (6).',
-            'materia.required' => 'Debe indicar la Materia o Clase para el horario fijo.',
+            'laboratorio_id.required' => 'Selecciona un laboratorio válido.',
+            'laboratorio_id.exists' => 'El laboratorio seleccionado no existe.',
+            'materia.required' => 'Indica el nombre de la materia o clase fija.',
+            'alcance_periodo.in' => 'Elige si la clase fija es por cuatrimestre o por los días seleccionados.',
+            'fecha_inicio.required' => 'La fecha de inicio es obligatoria.',
+            'fecha_fin.required' => 'La fecha de término es obligatoria.',
+            'fecha_fin.after_or_equal' => 'La fecha de término debe ser igual o posterior a la fecha de inicio.',
+            'bloques.required' => 'Selecciona al menos un día y bloque horario en el horario grande.',
         ]);
 
         if ($validator->fails()) {
@@ -528,158 +576,269 @@ class PanelOperativoController extends Controller
             return back()->withErrors($validator)->withInput();
         }
 
-        $horarioId = $request->input('horario_id') ? (int) $request->input('horario_id') : null;
         $labId = (int) $request->input('laboratorio_id');
-        $diaSemana = (int) $request->input('dia_semana');
+        $materia = trim((string) $request->input('materia'));
+        $grupo = trim((string) ($request->input('grupo') ?: 'SGLTI-TI-801'));
+        $alcance = (string) $request->input('alcance_periodo');
+        $fechaInicio = (string) $request->input('fecha_inicio');
+        $fechaFin = (string) $request->input('fecha_fin');
 
-        $horaInicioRaw = trim((string) $request->input('hora_inicio', '07:00'));
-        $horaFinRaw = trim((string) $request->input('hora_fin', '09:00'));
-        $materia = trim((string) $request->input('materia', ''));
-        $grupo = trim((string) ($request->input('grupo') ?: 'MN-TI-801'));
-        $modalidad = trim((string) ($request->input('modalidad') ?: 'Clase Fija'));
-        $userId = $request->input('user_id') ? (int) $request->input('user_id') : null;
-        $docenteNombre = trim((string) $request->input('docente_nombre', ''));
+        // Normalizar y agrupar bloques contiguos por día de la semana (1 = Lunes .. 6 = Sábado)
+        $porDia = [];
+        foreach ($bloquesInput as $b) {
+            if (!is_array($b)) {
+                continue;
+            }
+            $rawDia = $b['dia_semana'] ?? null;
+            if (is_numeric($rawDia)) {
+                $diaInt = (int) $rawDia;
+            } else {
+                $norm = mb_strtolower(trim((string) $rawDia));
+                $diaInt = match ($norm) {
+                    'lunes' => 1,
+                    'martes' => 2,
+                    'miercoles', 'miércoles' => 3,
+                    'jueves' => 4,
+                    'viernes' => 5,
+                    'sabado', 'sábado' => 6,
+                    'domingo' => 7,
+                    default => 0,
+                };
+            }
 
-        if ($userId) {
-            $docenteUser = User::select(['id', 'name'])->find($userId);
-            if (!$docenteUser) {
-                $msg = 'El docente seleccionado no existe en el padrón de usuarios.';
+            if ($diaInt < 1 || $diaInt > 6) {
+                $msg = 'Los horarios fijos solo pueden programarse de Lunes a Sábado (domingo inhábil).';
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => $msg], 422);
                 }
-                return back()->withErrors(['horario' => $msg]);
+                return back()->withErrors(['bloques' => $msg])->withInput();
             }
-            if ($docenteNombre === '') {
-                $docenteNombre = $docenteUser->name;
+
+            $hIni = substr(trim((string) ($b['hora_inicio'] ?? '')), 0, 5);
+            $hFin = substr(trim((string) ($b['hora_fin'] ?? '')), 0, 5);
+            if (!preg_match('/^\d{2}:\d{2}$/', $hIni) || !preg_match('/^\d{2}:\d{2}$/', $hFin) || $hFin <= $hIni) {
+                $msg = 'Uno de los bloques seleccionados tiene un formato de hora inválido.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['bloques' => $msg])->withInput();
             }
+
+            $porDia[$diaInt][] = ['inicio' => $hIni, 'fin' => $hFin];
         }
 
-        if ($materia === '' || $docenteNombre === '') {
-            $msg = 'Debe indicar la Materia/Clase y el Docente titular para el horario fijo.';
+        if (empty($porDia)) {
+            $msg = 'Selecciona al menos un bloque horario válido de Lunes a Sábado.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
-            return back()->withErrors(['horario' => $msg]);
+            return back()->withErrors(['bloques' => $msg])->withInput();
         }
 
-        $hIni = substr($horaInicioRaw, 0, 5);
-        $hFin = substr($horaFinRaw, 0, 5);
-        if (!preg_match('/^\d{2}:\d{2}$/', $hIni) || !preg_match('/^\d{2}:\d{2}$/', $hFin)) {
-            $msg = 'El formato de hora debe ser HH:MM (ej. 07:00 a 09:00).';
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
+        ksort($porDia);
+        $bloquesFusionados = [];
+        foreach ($porDia as $diaInt => $intervalos) {
+            usort($intervalos, fn ($a, $b) => strcmp($a['inicio'], $b['inicio']));
+            $actual = null;
+            foreach ($intervalos as $intv) {
+                if ($actual === null) {
+                    $actual = $intv;
+                } elseif ($intv['inicio'] <= $actual['fin']) {
+                    if ($intv['fin'] > $actual['fin']) {
+                        $actual['fin'] = $intv['fin'];
+                    }
+                } else {
+                    $bloquesFusionados[] = ['dia_semana' => $diaInt, 'hora_inicio' => $actual['inicio'], 'hora_fin' => $actual['fin']];
+                    $actual = $intv;
+                }
             }
-            return back()->withErrors(['horario' => $msg]);
-        }
-
-        if ($hFin <= $hIni) {
-            $msg = 'La hora de fin debe ser posterior a la hora de inicio.';
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
+            if ($actual !== null) {
+                $bloquesFusionados[] = ['dia_semana' => $diaInt, 'hora_inicio' => $actual['inicio'], 'hora_fin' => $actual['fin']];
             }
-            return back()->withErrors(['horario' => $msg]);
         }
 
-        $hIniDb = $hIni . ':00';
-        $hFinDb = $hFin . ':00';
+        $hasFechaCols = \Illuminate\Support\Facades\Schema::hasColumn('horarios', 'fecha_inicio');
+        $labCode = sprintf('L-%02d', $labId);
 
-        CatalogoLaboratorios::horariosFijos();
+        // Validar empalmes contra horarios fijos ya aprobados en ese laboratorio
+        foreach ($bloquesFusionados as $bf) {
+            $qConflicto = Horario::fijos()
+                ->where('laboratorio_id', $labId)
+                ->where('dia_semana', $bf['dia_semana'])
+                ->where('hora_inicio', '<', $bf['hora_fin'] . ':00')
+                ->where('hora_fin', '>', $bf['hora_inicio'] . ':00');
 
-        $conflictoQuery = Horario::fijos()
-            ->where('laboratorio_id', $labId)
-            ->where('dia_semana', $diaSemana)
-            ->where('hora_inicio', '<', $hFinDb)
-            ->where('hora_fin', '>', $hIniDb);
-
-        if ($horarioId) {
-            $conflictoQuery->where('id', '!=', $horarioId);
-        }
-
-        $conflicto = $conflictoQuery->first();
-        if ($conflicto) {
-            $diaLabel = Horario::DIAS_SEMANA[$diaSemana] ?? 'Lunes';
-            $labCode = sprintf('L-%02d', $labId);
-            $msg = "Conflicto de horario en {$labCode} ({$diaLabel} {$conflicto->hora_inicio_corto} - {$conflicto->hora_fin_corto}): ya está asignada la clase fija \"{$conflicto->materia}\" ({$conflicto->docente_label}).";
-            if ($request->expectsJson()) {
-                return response()->json(['success' => false, 'message' => $msg], 422);
+            if ($hasFechaCols) {
+                $qConflicto
+                    ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fechaFin))
+                    ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fechaInicio));
             }
-            return back()->withErrors(['horario' => $msg]);
+
+            $conflicto = $qConflicto->first();
+            if ($conflicto) {
+                $diaLabel = Horario::DIAS_SEMANA[$bf['dia_semana']] ?? 'Lunes';
+                $msg = "Conflicto en {$labCode} ({$diaLabel} {$bf['hora_inicio']} - {$bf['hora_fin']}): ya existe el horario fijo aprobado \"{$conflicto->materia}\" ({$conflicto->docente_label}).";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['bloques' => $msg])->withInput();
+            }
         }
 
-        Laboratorio::firstOrCreate(
-            ['id' => $labId],
-            [
-                'nombre' => sprintf('LAB %d (L-%02d)', $labId, $labId),
-                'ubicacion' => $labId <= 5 ? 'Planta Baja' : 'Planta Alta',
-                'capacidad' => 20,
-                'activo' => true,
-            ]
-        );
+        $lote = 'SGLTI-HF-' . now()->format('YmdHis') . '-' . random_int(100, 999);
+        $creados = [];
+        $hasEstadoCol = \Illuminate\Support\Facades\Schema::hasColumn('horarios', 'estado');
 
-        if ($horarioId) {
-            $horario = Horario::findOrFail($horarioId);
-            $horario->update([
+        foreach ($bloquesFusionados as $bf) {
+            $payload = [
                 'laboratorio_id' => $labId,
-                'user_id' => $userId,
-                'docente_nombre' => $docenteNombre,
+                'user_id' => $user->id,
+                'docente_nombre' => $user->name,
                 'materia' => $materia,
                 'grupo' => $grupo,
-                'modalidad' => $modalidad,
+                'modalidad' => 'Clase Fija',
                 'tipo' => 'horario_fijo',
-                'dia_semana' => $diaSemana,
-                'hora_inicio' => $hIniDb,
-                'hora_fin' => $hFinDb,
-                'activo' => true,
-            ]);
-            $accionMsg = 'actualizado';
-        } else {
-            $horario = Horario::create([
-                'laboratorio_id' => $labId,
-                'user_id' => $userId,
-                'docente_nombre' => $docenteNombre,
-                'materia' => $materia,
-                'grupo' => $grupo,
-                'modalidad' => $modalidad,
-                'tipo' => 'horario_fijo',
-                'dia_semana' => $diaSemana,
-                'hora_inicio' => $hIniDb,
-                'hora_fin' => $hFinDb,
-                'activo' => true,
-            ]);
-            $accionMsg = 'registrado';
+                'dia_semana' => $bf['dia_semana'],
+                'hora_inicio' => $bf['hora_inicio'] . ':00',
+                'hora_fin' => $bf['hora_fin'] . ':00',
+                'activo' => false,
+            ];
+            if ($hasEstadoCol) {
+                $payload['estado'] = 'pendiente';
+                $payload['fecha_inicio'] = $fechaInicio;
+                $payload['fecha_fin'] = $fechaFin;
+                $payload['alcance_periodo'] = $alcance;
+                $payload['solicitud_lote'] = $lote;
+            }
+            $h = Horario::create($payload);
+            $creados[] = $h->id;
         }
 
         CatalogoLaboratorios::clearCache();
-        $labCode = sprintf('L-%02d', $labId);
-        $diaLabel = Horario::DIAS_SEMANA[$diaSemana] ?? 'Lunes';
-        $mensaje = "Horario fijo {$accionMsg} en {$labCode}: {$materia} ({$docenteNombre}) · {$diaLabel} {$hIni} - {$hFin}.";
-
-        $this->registrarBitacora('Horarios Fijos', "Horario fijo {$accionMsg} en {$labCode}", $mensaje, $request);
+        $alcanceLabel = $alcance === 'cuatrimestre' ? 'Por cuatrimestre' : 'Por días elegidos';
+        $mensaje = "Solicitud de horario fijo enviada al Administrador para aprobación: {$materia} ({$grupo}) en {$labCode} · {$alcanceLabel} ({$fechaInicio} al {$fechaFin}).";
+        $this->registrarBitacora('Horarios Fijos', "Solicitud docente de horario fijo en {$labCode}", $mensaje, $request);
 
         if ($request->expectsJson()) {
             return response()->json([
                 'success' => true,
                 'message' => $mensaje,
-                'horario' => [
-                    'id' => (int) $horario->id,
-                    'laboratorio_id' => $labId,
-                    'lab_codigo' => $labCode,
-                    'user_id' => $userId,
-                    'docente_nombre' => $docenteNombre,
-                    'materia' => $materia,
-                    'grupo' => $grupo,
-                    'modalidad' => $modalidad,
-                    'dia_semana' => $diaSemana,
-                    'dia_nombre' => $diaLabel,
-                    'hora_inicio' => $hIni,
-                    'hora_fin' => $hFin,
-                    'rango' => "{$hIni} - {$hFin}",
-                ],
-                'horariosFijos' => CatalogoLaboratorios::horariosFijos(),
+                'solicitud_lote' => $lote,
+                'creados_count' => count($creados),
+                'misHorariosPendientes' => CatalogoLaboratorios::horariosFijosPendientes($user->id),
             ]);
         }
 
         return back()->with('status', $mensaje);
+    }
+
+    /**
+     * Flujo Docente -> Admin: El Administrador aprueba o rechaza una solicitud de horario fijo enviada por un Docente.
+     * Únicamente al aprobar pasa a estado = 'aprobado' y activo = true, quedando visible en el horario oficial.
+     */
+    public function resolverHorarioFijoAdmin(Request $request): JsonResponse|RedirectResponse
+    {
+        $validated = $request->validate([
+            'accion' => ['required', 'in:aprobar,rechazar'],
+            'solicitud_lote' => ['nullable', 'string', 'max:80'],
+            'horario_id' => ['nullable', 'integer'],
+        ]);
+
+        $accion = strtolower($validated['accion']);
+        $lote = trim((string) ($validated['solicitud_lote'] ?? ''));
+        $horarioId = isset($validated['horario_id']) ? (int) $validated['horario_id'] : null;
+
+        if ($lote === '' && !$horarioId) {
+            $msg = 'Debe indicar el identificador o lote de la solicitud de horario fijo.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['horario' => $msg]);
+        }
+
+        $hasEstadoCol = \Illuminate\Support\Facades\Schema::hasColumn('horarios', 'estado');
+        $query = Horario::pendientesAprobacion();
+        if ($lote !== '' && !str_starts_with($lote, 'IND-') && $hasEstadoCol) {
+            $query->where('solicitud_lote', $lote);
+        } elseif ($horarioId) {
+            $query->where('id', $horarioId);
+        } elseif (str_starts_with($lote, 'IND-')) {
+            $query->where('id', (int) str_replace('IND-', '', $lote));
+        }
+
+        $pendientes = $query->orderBy('dia_semana')->orderBy('hora_inicio')->get();
+        if ($pendientes->isEmpty()) {
+            $msg = 'La solicitud de horario fijo ya fue procesada o no existe.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 404);
+            }
+            return back()->withErrors(['horario' => $msg]);
+        }
+
+        $primer = $pendientes->first();
+        $labId = (int) $primer->laboratorio_id;
+        $labCode = sprintf('L-%02d', $labId);
+
+        if ($accion === 'aprobar') {
+            foreach ($pendientes as $p) {
+                $qConf = Horario::fijos()
+                    ->where('laboratorio_id', $p->laboratorio_id)
+                    ->where('dia_semana', $p->dia_semana)
+                    ->where('hora_inicio', '<', $p->hora_fin)
+                    ->where('hora_fin', '>', $p->hora_inicio)
+                    ->where('id', '!=', $p->id);
+
+                if ($hasEstadoCol && $p->fecha_inicio && $p->fecha_fin) {
+                    $fIniStr = $p->fecha_inicio->format('Y-m-d');
+                    $fFinStr = $p->fecha_fin->format('Y-m-d');
+                    $qConf
+                        ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fFinStr))
+                        ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fIniStr));
+                }
+
+                $conf = $qConf->first();
+                if ($conf) {
+                    $msg = "No se puede aprobar: conflicto en {$labCode} ({$p->dia_nombre} {$p->hora_inicio_corto}-{$p->hora_fin_corto}) con \"{$conf->materia}\" ({$conf->docente_label}).";
+                    if ($request->expectsJson()) {
+                        return response()->json(['success' => false, 'message' => $msg], 422);
+                    }
+                    return back()->withErrors(['horario' => $msg]);
+                }
+            }
+
+            foreach ($pendientes as $p) {
+                $upd = ['activo' => true];
+                if ($hasEstadoCol) {
+                    $upd['estado'] = 'aprobado';
+                }
+                $p->update($upd);
+            }
+            $mensaje = "Horario fijo aprobado y publicado en el horario oficial ({$labCode} · {$primer->materia} · {$primer->docente_label}).";
+        } else {
+            foreach ($pendientes as $p) {
+                $upd = ['activo' => false];
+                if ($hasEstadoCol) {
+                    $upd['estado'] = 'rechazado';
+                }
+                $p->update($upd);
+            }
+            $mensaje = "Solicitud de horario fijo rechazada ({$labCode} · {$primer->materia} · {$primer->docente_label}).";
+        }
+
+        CatalogoLaboratorios::clearCache();
+        $this->registrarBitacora('Horarios Fijos', ucfirst($accion) . " solicitud horario fijo en {$labCode}", $mensaje, $request);
+
+        if ($request->expectsJson()) {
+            return response()->json([
+                'success' => true,
+                'accion' => $accion,
+                'message' => $mensaje,
+                'horariosFijos' => CatalogoLaboratorios::horariosFijos(),
+                'horariosFijosPendientes' => CatalogoLaboratorios::horariosFijosPendientes(),
+            ]);
+        }
+
+        return $accion === 'aprobar' ? back()->with('status', $mensaje) : back();
     }
 
     /**
@@ -706,7 +865,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return back();
     }
 
     /**
@@ -800,7 +959,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', "Estación {$labCode} · {$codigoPc} actualizada a estado: " . ucfirst($estado) . ".");
+        return back();
     }
 
     /**
@@ -950,7 +1109,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return back();
     }
 
     /**
@@ -1003,7 +1162,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return back();
     }
 
     /**
@@ -1083,7 +1242,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return back();
     }
 
     /**
@@ -1142,7 +1301,7 @@ class PanelOperativoController extends Controller
             ['software_id' => $sw->id],
             [
                 'tipo' => $licenciaTipo,
-                'clave_licencia' => 'MN-LIC-' . strtoupper(substr(md5($sw->nombre . $sw->id), 0, 8)),
+                'clave_licencia' => 'SGLTI-LIC-' . strtoupper(substr(md5($sw->nombre . $sw->id), 0, 8)),
                 'cantidad_licencias' => $cantidadLicencias,
                 'fecha_inicio' => now()->startOfYear(),
                 'fecha_vencimiento' => now()->addYear()->endOfYear(),
@@ -1173,7 +1332,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return back();
     }
 
     /**
@@ -1198,7 +1357,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return back();
     }
 
     /**
@@ -1241,7 +1400,7 @@ class PanelOperativoController extends Controller
                 ]);
             }
 
-            return back()->with('status', $mensaje);
+            return back();
         }
 
         // Liberar estación individual (por ID o código LAB1-PC01)
@@ -1325,7 +1484,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return back();
     }
 
     /**
@@ -1480,7 +1639,7 @@ class PanelOperativoController extends Controller
             ]);
         }
 
-        return back()->with('status', $mensaje);
+        return $estadoFinal === 'aprobado' ? back()->with('status', $mensaje) : back();
     }
 
     /**
@@ -1672,12 +1831,20 @@ class PanelOperativoController extends Controller
             // Verificar también choque con clase fija en curso (Lunes a Sábado)
             $diaIsoActual = (int) $ahora->dayOfWeekIso;
             if ($diaIsoActual >= 1 && $diaIsoActual <= 6 && $user->hasRole('alumno')) {
-                $claseFijaActiva = Horario::fijos()
+                $claseFijaQuery = Horario::fijos()
                     ->where('laboratorio_id', $labId)
                     ->where('dia_semana', $diaIsoActual)
                     ->where('hora_inicio', '<=', $ahora->format('H:i:s'))
-                    ->where('hora_fin', '>', $ahora->format('H:i:s'))
-                    ->first();
+                    ->where('hora_fin', '>', $ahora->format('H:i:s'));
+
+                if (\Illuminate\Support\Facades\Schema::hasColumn('horarios', 'fecha_inicio')) {
+                    $hoyStr = $ahora->format('Y-m-d');
+                    $claseFijaQuery
+                        ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $hoyStr))
+                        ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $hoyStr));
+                }
+
+                $claseFijaActiva = $claseFijaQuery->first();
 
                 if ($claseFijaActiva) {
                     $msg = "No es posible apartar estaciones individuales: se imparte la clase fija \"{$claseFijaActiva->materia}\" en L-" . sprintf('%02d', $labId) . ".";
@@ -1774,7 +1941,7 @@ class PanelOperativoController extends Controller
             'laboratorio_id.exists' => 'El laboratorio seleccionado no existe en el sistema.',
             'fecha.required' => 'La fecha de reserva es obligatoria.',
             'fecha.date_format' => 'Selecciona una fecha válida con formato AAAA-MM-DD.',
-            'fecha.after_or_equal' => 'No se permite apartar laboratorios en fechas pasadas. Elige hoy o una fecha futura.',
+            'fecha.after_or_equal' => 'No se permite solicitar laboratorios en fechas pasadas. Elige hoy o una fecha futura.',
         ]);
 
         if ($validator->fails()) {
@@ -1803,7 +1970,7 @@ class PanelOperativoController extends Controller
             $materia = 'Práctica de Ingeniería';
         }
         if ($grupo === '') {
-            $grupo = 'MN-TI-801';
+            $grupo = 'SGLTI-TI-801';
         }
 
         /** @var User $user */
@@ -1861,7 +2028,7 @@ class PanelOperativoController extends Controller
 
         // Bloquear estrictamente horas pasadas o ya iniciadas si la fecha es hoy
         if ($baseDate->isToday() && ($inicio->lt(now()->startOfMinute()) || $fin->lte(now()))) {
-            $msg = 'No es posible apartar un bloque horario que ya transcurrió o inició el día de hoy.';
+            $msg = 'No es posible solicitar un bloque horario que ya transcurrió o inició el día de hoy.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
@@ -1901,13 +2068,21 @@ class PanelOperativoController extends Controller
                 return back()->withErrors(['reserva' => $msg])->withInput();
             }
 
-            // 2. Validar choque con Horario Fijo en ese laboratorio y día (Lunes a Sábado)
-            $conflictoFijo = Horario::fijos()
+            // 2. Validar choque con Horario Fijo aprobado en ese laboratorio y día (Lunes a Sábado)
+            $conflictoFijoQuery = Horario::fijos()
                 ->where('laboratorio_id', $labId)
                 ->where('dia_semana', $diaSemanaIso)
                 ->where('hora_inicio', '<', $hFinStr . ':00')
-                ->where('hora_fin', '>', $hIniStr . ':00')
-                ->first();
+                ->where('hora_fin', '>', $hIniStr . ':00');
+
+            if (\Illuminate\Support\Facades\Schema::hasColumn('horarios', 'fecha_inicio')) {
+                $fechaStr = $baseDate->format('Y-m-d');
+                $conflictoFijoQuery
+                    ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fechaStr))
+                    ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fechaStr));
+            }
+
+            $conflictoFijo = $conflictoFijoQuery->first();
 
             if ($conflictoFijo) {
                 $labCode = sprintf('L-%02d', $labId);
@@ -2039,26 +2214,36 @@ class PanelOperativoController extends Controller
     }
 
     /**
-     * Registra una solicitud de Software (instalación / actualización), Red o Préstamo de Hardware/Periféricos.
+     * Registra una solicitud de Software (instalación / actualización) — EXCLUSIVO para el rol Docente.
      */
     public function solicitarRecurso(Request $request): JsonResponse|RedirectResponse
     {
+        /** @var User|null $user */
+        $user = Auth::user();
+        if (!$user || $user->primaryRoleSlug() !== 'docente') {
+            $mensaje = 'Acceso restringido: Únicamente los usuarios con rol Docente pueden solicitar instalación o actualización de software.';
+            if ($request->expectsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => $mensaje,
+                ], 403);
+            }
+            abort(403, $mensaje);
+        }
+
         $tipoRaw = strtolower(trim((string) ($request->input('tipo') ?? $request->input('categoria_solicitud') ?? 'software')));
         $salaRaw = trim((string) ($request->input('sala') ?? $request->input('laboratorio_id') ?? 'L-01'));
         $recurso = trim((string) ($request->input('recurso') ?? $request->input('recurso_nombre') ?? 'Paquete Técnico'));
         $descripcion = trim((string) ($request->input('descripcion') ?? $request->input('justificacion') ?? 'Solicitud académica'));
 
-        /** @var User|null $user */
-        $user = Auth::user() ?: User::first();
-
         $labInfo = CatalogoLaboratorios::buscar($salaRaw);
         $labId = $labInfo ? $labInfo['id'] : 1;
 
         $proceso = Proceso::create([
-            'user_id' => $user ? $user->id : 1,
+            'user_id' => $user->id,
             'laboratorio_id' => $labId,
-            'tipo' => str_contains($tipoRaw, 'hard') ? 'prestamo_hardware' : (str_contains($tipoRaw, 'mesa') ? 'asignacion_mesa' : 'instalacion_software'),
-            'descripcion' => "[{$salaRaw}] {$recurso}: {$descripcion} (Solicitado por " . ($user ? "{$user->name} · {$user->primaryRoleLabel()}" : 'Visitante') . ")",
+            'tipo' => 'instalacion_software',
+            'descripcion' => "[{$salaRaw}] {$recurso}: {$descripcion} (Solicitado por {$user->name} · Docente)",
             'estado' => 'pendiente',
         ]);
 
@@ -2215,6 +2400,10 @@ class PanelOperativoController extends Controller
                     'activo' => (bool) $targetUser->activo,
                 ],
             ]);
+        }
+
+        if (!in_array($accion, ['aprobar', 'aprobado'], true)) {
+            return back();
         }
 
         if ($mailSent === false) {

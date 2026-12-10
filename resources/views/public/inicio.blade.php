@@ -96,14 +96,14 @@
                 </span>
             </div>
 
-            {{-- Planta Baja (LAB 1 a LAB 5) --}}
+            {{-- Planta Baja (Lab 1 a Lab 5) --}}
             <div>
                 <div class="flex items-center justify-between mb-2.5 px-0.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
                         Planta Baja
                     </span>
                     <span class="text-[10px] font-mono font-bold text-[#047857]">
-                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaBajaList)) }} libres
+                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaBajaList)) }} equipos disponibles
                     </span>
                 </div>
                 <div class="space-y-2">
@@ -143,14 +143,14 @@
                 </div>
             </div>
 
-            {{-- Planta Alta (LAB 6 a LAB 10) --}}
+            {{-- Planta Alta (Lab 6 a Lab 10) --}}
             <div class="pt-4 border-t border-[#DCEAE5]">
                 <div class="flex items-center justify-between mb-2.5 px-0.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
                         Planta Alta
                     </span>
                     <span class="text-[10px] font-mono font-bold text-[#047857]">
-                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaAltaList)) }} libres
+                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaAltaList)) }} equipos disponibles
                     </span>
                 </div>
                 <div class="space-y-2">
@@ -201,8 +201,8 @@
                          role="progressbar"
                          aria-label="Ocupación total del edificio: {{ $pctOcupacionGlobal }}%">
                         <div class="h-full bg-[#F59E0B]" style="width: {{ $pctOcupacionGlobal }}%;" title="{{ $ocupadasEdificio }} en uso"></div>
-                        <div class="h-full bg-[#10B981]" style="width: {{ $pctLibresGlobal }}%;" title="{{ $libresEdificio }} disponibles"></div>
-                        <div class="h-full bg-[#F43F5E]" style="width: {{ $pctMantGlobal }}%;" title="{{ $mantEdificio }} no disponibles"></div>
+                        <div class="h-full bg-[#10B981]" style="width: {{ $pctLibresGlobal }}%;" title="{{ $libresEdificio }} equipos disponibles"></div>
+                        <div class="h-full bg-[#F43F5E]" style="width: {{ $pctMantGlobal }}%;" title="{{ $mantEdificio }} equipos no disponibles"></div>
                     </div>
                 </div>
             </div>
@@ -231,11 +231,11 @@
                     </span>
                 </div>
 
-                {{-- Estaciones Disponibles (Verde Menta) --}}
+                {{-- Equipos Disponibles (Verde Menta) --}}
                 <a href="{{ route('public.salas') }}"
                    class="p-6 rounded-2xl border border-[#A7F3D0] bg-white text-left transition hover:border-[#047857] shadow-xs flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#047857]">Disponibles</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#047857]">Equipos disponibles</span>
                         <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#047857]" data-total-count="disponible">{{ $totales['disponible'] }}</span>
                     </div>
                     <span class="w-11 h-11 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0">
@@ -268,6 +268,14 @@
                 </a>
             </div>
         </section>
+
+        {{-- Instrucciones breves de uso del Mapa 3D y Solicitudes --}}
+        <div class="rounded-2xl border border-[#DCEAE5] bg-white px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Cómo usar</span>
+                <span><strong>1.</strong> Haz clic en el edificio exterior o elige <strong>Planta Baja / Planta Alta</strong> y presiona cualquier laboratorio para desplegar su ficha e interior 3D. <strong>2.</strong> Haz clic sobre cualquier PC (<strong>01</strong> a <strong>20</strong>) o el cañón para ver su información detallada. <strong>3.</strong> Para <strong>Solicitar laboratorio</strong>, entra a <a href="{{ route('public.salas') }}" class="text-[#0D4A3E] font-extrabold hover:underline">Laboratorios</a> o <a href="{{ url('/horarios') }}" class="text-[#0D4A3E] font-extrabold hover:underline">Horarios</a> e inicia sesión con tu cuenta institucional.</span>
+            </div>
+        </div>
 
         {{-- Lienzo Interactivo del Mapa 3D --}}
         @include('partials.estructura-bm-3d', ['labs' => $labs])

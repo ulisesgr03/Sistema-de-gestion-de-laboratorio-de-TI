@@ -17,10 +17,15 @@ use Illuminate\Support\Facades\Route;
 Route::get('/', [PublicController::class, 'index'])->name('home');
 Route::get('/inicio', [PublicController::class, 'index'])->name('inicio');
 Route::get('/salas', [PublicController::class, 'salas'])->name('public.salas');
+Route::get('/salas/{lab}', [PublicController::class, 'salaDetalle'])->name('public.salas.detalle');
+Route::get('/salas/{lab}/peticiones', [PublicController::class, 'salaPeticiones'])->name('public.salas.peticiones');
+Route::get('/salas/{lab}/reportes', [PublicController::class, 'salaReportes'])->name('public.salas.reportes');
 Route::get('/horarios', [PublicController::class, 'horarios'])->name('public.horarios');
 Route::post('/horarios/reservar', [PublicController::class, 'reservarHorario'])->middleware('auth')->name('public.horarios.reservar');
 Route::get('/software', [PublicController::class, 'software'])->name('software.index');
-Route::post('/software/solicitar', [PanelOperativoController::class, 'solicitarRecurso'])->name('software.solicitar');
+Route::post('/software/solicitar', [PanelOperativoController::class, 'solicitarRecurso'])
+    ->middleware(['auth', 'role:docente'])
+    ->name('software.solicitar');
 
 // Reporte de averías / fallos
 Route::get('/reportar-averia', [PublicController::class, 'reportarAveria'])->name('public.averia');
@@ -80,13 +85,17 @@ Route::middleware('auth')->group(function () {
         ->middleware('role:admin')
         ->name('panel.usuario-estado');
 
-    // CRUD en tiempo real de Horarios Fijos de Docentes (Admin)
+    // Horarios Fijos de Docentes (Flujo Docente -> Aprobación Admin)
     Route::get('/panel/horarios-data', [PanelOperativoController::class, 'horariosData'])
         ->name('panel.horarios.data');
 
     Route::post('/panel/horarios-fijos', [PanelOperativoController::class, 'guardarHorarioFijo'])
         ->middleware('role:admin')
         ->name('panel.horarios-fijos.store');
+
+    Route::post('/panel/admin/horarios-fijos/resolver', [PanelOperativoController::class, 'resolverHorarioFijoAdmin'])
+        ->middleware('role:admin')
+        ->name('panel.admin.horarios-fijos.resolver');
 
     Route::post('/panel/horarios-fijos/{id}/eliminar', [PanelOperativoController::class, 'eliminarHorarioFijo'])
         ->middleware('role:admin')
@@ -135,6 +144,10 @@ Route::middleware('auth')->group(function () {
     // ==========================================
     // ACCIONES DE DOCENTE Y ALUMNO
     // ==========================================
+    Route::post('/panel/docente/horarios-fijos/solicitar', [PanelOperativoController::class, 'solicitarHorarioFijoDocente'])
+        ->middleware('role:docente')
+        ->name('panel.docente.horarios-fijos.solicitar');
+
     Route::post('/panel/reservar-sala', [PanelOperativoController::class, 'reservarSala'])
         ->middleware('role:docente,admin')
         ->name('panel.reservar-sala');
@@ -144,7 +157,7 @@ Route::middleware('auth')->group(function () {
         ->name('panel.reservar-pc');
 
     Route::post('/panel/solicitar-recurso', [PanelOperativoController::class, 'solicitarRecurso'])
-        ->middleware('role:alumno,docente,encargado,admin')
+        ->middleware('role:docente')
         ->name('panel.solicitar-recurso');
 
     // Redirecciones internas seguras hacia el Dashboard privado correspondiente

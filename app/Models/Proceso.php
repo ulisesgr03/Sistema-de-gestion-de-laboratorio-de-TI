@@ -32,7 +32,7 @@ class Proceso extends Model
 
     public function getFolioAttribute(): string
     {
-        return 'MN-SOL-' . sprintf('%04d', $this->id ?? 1);
+        return 'SGLTI-SOL-' . sprintf('%04d', $this->id ?? 1);
     }
 
     public function getTituloAttribute(): string

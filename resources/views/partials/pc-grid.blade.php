@@ -28,7 +28,7 @@
             };
         @endphp
         @php
-            $tipDetalle = $pc['detalle'] ?? ('IP: ' . ($pc['ip'] ?? '192.168.10.101'));
+            $tipDetalle = $pc['detalle'] ?? $estadoLabelUi;
             $tipText = ($labData['codigo'] ?? 'LAB') . ' · ' . $pc['codigo'] . ' — ' . $estadoLabelUi . ' (' . $tipDetalle . ')';
         @endphp
         <button type="button"

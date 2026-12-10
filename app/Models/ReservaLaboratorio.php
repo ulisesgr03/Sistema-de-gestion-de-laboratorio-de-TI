@@ -66,7 +66,7 @@ class ReservaLaboratorio extends Model
         if (preg_match('/Grupo\s+([A-Z0-9\-]+)/iu', (string) ($this->attributes['motivo'] ?? ''), $matches)) {
             return $matches[1];
         }
-        return 'MN-TI-801';
+        return 'SGLTI-TI-801';
     }
 
     public function getInicioEnAttribute()

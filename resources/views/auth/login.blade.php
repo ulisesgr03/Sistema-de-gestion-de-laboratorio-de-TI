@@ -150,6 +150,7 @@
                 <a href="{{ url('/software') }}" class="px-3.5 py-1.5 rounded-full hover:bg-[#EFF7F4] hover:text-[#0C3B32] transition">Software</a>
             </div>
             <div class="flex items-center gap-2">
+                @include('partials.desktop-view-btn')
                 @include('partials.theme-toggle-btn')
                 <a href="{{ route('register') }}"
                    class="h-9 px-4 rounded-full bg-[#0D4A3E] hover:bg-[#09352C] text-xs font-extrabold flex items-center transition text-white shadow-xs">
@@ -187,21 +188,24 @@
             </div>
 
             @if(session('status') || session('success'))
-                <div class="p-3.5 rounded-xl border border-[#A7F3D0] text-xs font-bold flex items-start gap-2.5 bg-[#ECFDF5] text-[#047857]" role="alert">
-                    <svg class="w-4 h-4 shrink-0 mt-0.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    <span>{{ session('status') ?? session('success') }}</span>
+                <div onclick="this.remove()" title="Clic para ocultar notificación" class="cursor-pointer p-3.5 rounded-xl border border-[#A7F3D0] text-xs font-bold flex items-start justify-between gap-2.5 bg-[#ECFDF5] text-[#047857]" role="alert">
+                    <div class="flex items-start gap-2.5">
+                        <svg class="w-4 h-4 shrink-0 mt-0.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                        <span>{{ session('status') ?? session('success') }}</span>
+                    </div>
+                    <span class="text-[10px] font-mono opacity-75 shrink-0">✕</span>
                 </div>
             @endif
 
             @if(!empty($avisoContexto))
-                <div class="p-3.5 rounded-xl border border-[#FDE68A] text-xs flex items-start gap-2.5 bg-[#FFFBEB] text-[#B45309]">
+                <div onclick="this.remove()" class="cursor-pointer p-3.5 rounded-xl border border-[#FDE68A] text-xs flex items-start gap-2.5 bg-[#FFFBEB] text-[#B45309]">
                     <svg class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
                     <span>{{ $avisoContexto }}</span>
                 </div>
             @endif
 
             @if ($errors->any())
-                <div class="p-3.5 rounded-xl border border-[#FECDD3] text-xs font-bold space-y-1 bg-[#FFF1F2] text-[#BE123C]">
+                <div onclick="this.remove()" class="cursor-pointer p-3.5 rounded-xl border border-[#FECDD3] text-xs font-bold space-y-1 bg-[#FFF1F2] text-[#BE123C]">
                     @foreach ($errors->all() as $error)
                         <p class="flex items-center gap-2">
                             <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
@@ -222,7 +226,7 @@
                            name="identifier"
                            value="{{ old('identifier') }}"
                            required
-                           placeholder="usuario@sglti.edu.mx o MN-ALU-2026"
+                           placeholder="usuario@sglti.edu.mx o SGLTI-ALU-2026"
                            class="w-full h-11 px-4 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
                 </div>
 
@@ -254,42 +258,6 @@
                     <span>Autenticar e Ingresar a mi Panel</span>
                 </button>
             </form>
-
-            {{-- Selector Rápido de Credenciales Semilla (.env) para Pruebas de los 4 Roles --}}
-            <div class="pt-4 border-t border-surface-container-highest">
-                <div class="flex items-center justify-between mb-2">
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-outline">
-                        Cuentas Semilla Institucionales (4 Roles)
-                    </span>
-                    <span class="text-[10px] font-mono font-bold text-primary">Clic para rellenar</span>
-                </div>
-                <div class="grid grid-cols-2 gap-2">
-                    <button type="button"
-                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.student_email', 'alumno@sglti.edu.mx') }}', '{{ config('app.demo_accounts.student_password', 'StudentMN2026!') }}')"
-                            class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
-                        <span class="text-[10px] font-mono font-bold uppercase block text-primary">Alumno</span>
-                        <span class="text-[11px] font-semibold truncate block text-on-surface">{{ config('app.demo_accounts.student_email', 'alumno@sglti.edu.mx') }}</span>
-                    </button>
-                    <button type="button"
-                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.teacher_email', 'docente@sglti.edu.mx') }}', '{{ config('app.demo_accounts.teacher_password', 'TeacherMN2026!') }}')"
-                            class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
-                        <span class="text-[10px] font-mono font-bold uppercase block text-status-occupied">Docente</span>
-                        <span class="text-[11px] font-semibold truncate block text-on-surface">{{ config('app.demo_accounts.teacher_email', 'docente@sglti.edu.mx') }}</span>
-                    </button>
-                    <button type="button"
-                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.manager_email', 'encargado@sglti.edu.mx') }}', '{{ config('app.demo_accounts.manager_password', 'ManagerMN2026!') }}')"
-                            class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
-                        <span class="text-[10px] font-mono font-bold uppercase block text-[#0284C7]">Encargado de Lab</span>
-                        <span class="text-[11px] font-semibold truncate block text-on-surface">{{ config('app.demo_accounts.manager_email', 'encargado@sglti.edu.mx') }}</span>
-                    </button>
-                    <button type="button"
-                            onclick="fillRoleCredentials('{{ config('app.demo_accounts.admin_email', 'admin@sglti.edu.mx') }}', '{{ config('app.demo_accounts.admin_password', 'AdminMN2026!') }}')"
-                            class="p-2.5 rounded-xl border border-surface-container-highest text-left transition cursor-pointer hover:border-primary hover:bg-surface-container bg-surface-container-low">
-                        <span class="text-[10px] font-mono font-bold uppercase block text-primary">Administrador</span>
-                        <span class="text-[11px] font-semibold truncate block text-on-surface">{{ config('app.demo_accounts.admin_email', 'admin@sglti.edu.mx') }}</span>
-                    </button>
-                </div>
-            </div>
         </div>
     </main>
 
@@ -298,12 +266,5 @@
         <span class="mx-2 text-outline-variant">·</span>
         <span>{{ config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas') }}</span>
     </footer>
-
-    <script>
-        function fillRoleCredentials(email, password) {
-            document.getElementById('identifier').value = email;
-            document.getElementById('password').value = password;
-        }
-    </script>
 </body>
 </html>

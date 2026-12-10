@@ -265,9 +265,11 @@
         transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* En Nivel 3 (interior abierto), se retira la cubierta exterior para mostrar el salón por dentro */
+    /* En Nivel 3 (interior abierto), se retira por completo la cubierta exterior para mostrar el salón por dentro sin interferencia de clics 3D */
     .bm-3d-room.is-interior-open .bm-3d-lab-ext-box {
         opacity: 0;
+        visibility: hidden;
+        display: none;
         pointer-events: none;
         transform: translateZ(116px) scale(0.96);
     }
@@ -487,12 +489,14 @@
         flex-direction: column;
         justify-content: space-between;
         transform-style: preserve-3d;
+        visibility: hidden;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.25s ease;
         position: relative;
+        z-index: 20;
     }
     .bm-3d-room.is-interior-open .bm-3d-room-interior {
+        visibility: visible;
         opacity: 1;
         pointer-events: auto;
     }
@@ -623,13 +627,18 @@
 
     /* Plano elevado único por bloque de mesas */
     .bm-3d-desks-plane {
+        position: relative;
+        z-index: 25;
         transform: translateZ(9px);
+        transform-style: preserve-3d;
+        pointer-events: auto;
         backface-visibility: hidden;
     }
 
     /* Mobiliario compartido/instanciado: Mesas 3D con tablero laminado claro y estructura metálica antracita */
     .bm-3d-desk-unit {
         position: relative;
+        z-index: 30;
         width: 25px;
         height: 19px;
         margin: 0 auto 7px auto;
@@ -641,14 +650,20 @@
         align-items: center;
         justify-content: space-between;
         padding: 1px 2px;
-        contain: layout style;
+        cursor: pointer;
+        pointer-events: auto;
         backface-visibility: hidden;
         transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .bm-3d-desk-unit::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
     }
     .bm-3d-desk-unit:hover,
     .bm-3d-desk-unit.is-pc-active {
         transform: translateY(-3px) scale(1.25);
-        z-index: 35;
+        z-index: 40;
         border-color: #0D4A3E;
         box-shadow: 0 6px 14px rgba(12, 59, 50, 0.45);
     }
@@ -930,15 +945,16 @@
                     </button>
 
                     <div class="pointer-events-auto inline-flex items-center gap-3 px-3.5 py-1.5 bg-white/85 backdrop-blur-md shadow-lg rounded-full border border-[#DCEAE5]/90 text-[11px] font-extrabold text-[#0C3B32]">
-                        <span class="inline-flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1.5" title="Equipos disponibles">
                             <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                            <span class="text-[#047857] hidden sm:inline">Equipos disponibles:</span>
                             <span class="font-mono text-[#047857]" data-total-count="disponible">{{ $totales3d['disponible'] ?? 88 }}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1.5" title="Equipos ocupados">
                             <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
                             <span class="font-mono text-[#B45309]" data-total-count="ocupado">{{ $totales3d['ocupado'] ?? 96 }}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1.5" title="Equipos en revisión">
                             <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
                             <span class="font-mono text-[#BE123C]" data-total-count="mantenimiento">{{ $totales3d['mantenimiento'] ?? 16 }}</span>
                         </span>
@@ -969,7 +985,7 @@
                 <div class="p-2.5 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5] mb-2.5 space-y-0.5 text-[11px]">
                     <div class="flex items-center justify-between gap-2">
                         <span id="bm-hov-session-badge" class="text-[9.5px] font-extrabold uppercase tracking-wider text-[#0D4A3E]">Sesión Actual</span>
-                        <span id="bm-hov-grupo" class="font-mono text-[10.5px] font-extrabold text-[#B45309]">MN-RED-401</span>
+                        <span id="bm-hov-grupo" class="font-mono text-[10.5px] font-extrabold text-[#B45309]">SGLTI-RED-401</span>
                     </div>
                     <p id="bm-hov-materia" class="font-extrabold text-[#0C3B32] truncate">Conmutación y Enrutamiento</p>
                     <p id="bm-hov-docente" class="text-[10.5px] font-semibold text-[#526E68] truncate">Dr. Fernando Morales</p>
@@ -983,7 +999,7 @@
                     </div>
                     <div class="p-1.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]">
                         <span id="bm-hov-free" class="font-mono text-sm font-black block leading-none text-[#047857]">18</span>
-                        <span class="text-[8.5px] font-extrabold uppercase text-[#047857] mt-1 block">Disp.</span>
+                        <span class="text-[8px] font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
                     </div>
                     <div class="p-1.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]">
                         <span id="bm-hov-busy" class="font-mono text-sm font-black block leading-none text-[#B45309]">2</span>
@@ -1020,7 +1036,7 @@
             </div>
 
             {{-- ── NIVEL 2 (ESTRUCTURAS 3D CON TECHO) Y NIVEL 3 (INTERIOR 3D DEL SALÓN CON MESAS Y 20 PCs) ── --}}
-            <div id="bm-3d-scene-container" class="hidden space-y-16 bm-ext-transition">
+            <div id="bm-3d-scene-container" class="hidden space-y-16 bm-ext-transition" style="transform-style: preserve-3d;">
                 @foreach([
                     ['key' => 'pb', 'titulo' => 'PLANTA BAJA', 'labs' => $plantaBajaLabs, 'util' => 'C.E / S.E'],
                     ['key' => 'pa', 'titulo' => 'PLANTA ALTA', 'labs' => $plantaAltaLabs, 'util' => 'SITE IDF'],
@@ -1084,8 +1100,8 @@
                                         <div class="bm-3d-lab-ext-roof {{ $roofVariantCls }}">
                                             <div class="w-full flex items-center justify-between px-1">
                                                 <span class="w-2.5 h-2.5 rounded-full" style="background: {{ $dotRoom }}; box-shadow: 0 0 8px {{ $dotRoom }};"></span>
-                                                <span class="px-2 py-0.5 rounded bg-[#1F2937]/85 text-[#F8FAFC] font-mono text-[9.5px] font-extrabold border border-[#9CA3AF]/60">
-                                                    {{ $libresRoom }}/{{ $totalRoom }} LIBRES
+                                                <span class="px-2 py-0.5 rounded bg-[#1F2937]/85 text-[#F8FAFC] font-mono text-[9px] font-extrabold border border-[#9CA3AF]/60">
+                                                    {{ $libresRoom }}/{{ $totalRoom }} EQUIPOS DISP.
                                                 </span>
                                             </div>
 
@@ -1166,6 +1182,94 @@
                 @endforeach
             </div>
         </div>
+
+        {{-- ── FICHA DESPLEGABLE DEL LABORATORIO SELECCIONADO EN EL MODELO 3D (NIVEL 3) ── --}}
+        <div id="bm-3d-selected-lab-panel" class="hidden border-t border-[#DCEAE5] bg-white p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3.5 border-b border-[#DCEAE5]">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="bm-sel-code" class="px-3 py-1 rounded-lg bg-[#0D4A3E] text-white font-mono text-xs font-black">LAB 1 · L-01</span>
+                        <span id="bm-sel-floor" class="px-2.5 py-0.5 rounded-md bg-[#F8FBFA] text-[#526E68] border border-[#DCEAE5] text-[11px] font-extrabold">Planta Baja</span>
+                        <button type="button" id="bm-sel-canon-btn" class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-[11px] font-extrabold cursor-pointer hover:opacity-90 transition">
+                            Cañón 4K Activo
+                        </button>
+                        <span id="bm-sel-session-badge" class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-[11px] font-extrabold">
+                            Práctica Libre Abierta
+                        </span>
+                    </div>
+                    <h3 id="bm-sel-name" class="text-base sm:text-lg font-black text-[#0C3B32] mt-1.5">Redes Cisco y Telecomunicaciones</h3>
+                    <p class="text-xs text-[#526E68] mt-0.5">
+                        <strong class="text-[#0D4A3E]">Interacción 3D activa:</strong> Haz clic sobre cualquiera de las <strong class="text-[#0C3B32]">20 computadoras (PC-01 a PC-20)</strong> o en el <strong class="text-[#0C3B32]">cañón</strong> dentro del salón 3D superior para abrir su ficha técnica.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a id="bm-sel-request-link"
+                       href="{{ url('/salas/L-01/peticiones') }}"
+                       class="px-4 py-2 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black inline-flex items-center gap-1.5 transition shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Solicitar laboratorio</span>
+                    </a>
+                    <button type="button"
+                            id="bm-sel-open-grid-btn"
+                            class="px-3.5 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
+                        <svg class="w-3.5 h-3.5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        <span>Ver 20 equipos en cuadrícula</span>
+                    </button>
+                    <a id="bm-sel-detail-link"
+                       href="{{ url('/salas/L-01') }}"
+                       class="px-3.5 py-2 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#F8FBFA] text-[#526E68] hover:text-[#0C3B32] text-xs font-bold inline-flex items-center gap-1 transition">
+                        <span>Ficha de sala</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <button type="button"
+                            onclick="window.LabTI3D.closeLabCard()"
+                            class="px-3 py-2 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#FFF1F2] text-[#526E68] hover:text-[#BE123C] text-xs font-extrabold cursor-pointer transition"
+                            title="Cerrar vista interior del laboratorio">
+                        &times; Cerrar
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+                {{-- Contadores de Equipos --}}
+                <div class="md:col-span-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="p-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-center">
+                        <span id="bm-sel-free" class="font-mono text-base font-black text-[#047857] block leading-none">18</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#047857] mt-1 block">Equipos disponibles</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-center">
+                        <span id="bm-sel-busy" class="font-mono text-base font-black text-[#B45309] block leading-none">2</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#B45309] mt-1 block">Ocupados</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-center">
+                        <span id="bm-sel-down" class="font-mono text-base font-black text-[#BE123C] block leading-none">0</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#BE123C] mt-1 block">En revisión</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-center">
+                        <span id="bm-sel-cap" class="font-mono text-base font-black text-[#0C3B32] block leading-none">20</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#526E68] mt-1 block">Total equipos</span>
+                    </div>
+                </div>
+
+                {{-- Sesión Actual y Docente --}}
+                <div class="md:col-span-3 p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E]">Sesión Actual</span>
+                        <span id="bm-sel-grupo" class="font-mono text-[10.5px] font-extrabold text-[#B45309]">SGLTI-RED-401</span>
+                    </div>
+                    <p id="bm-sel-materia" class="font-extrabold text-[#0C3B32] truncate">Conmutación y Enrutamiento</p>
+                    <p id="bm-sel-docente" class="text-[11px] font-semibold text-[#526E68] truncate">Docente: Coordinación de Sistemas</p>
+                </div>
+
+                {{-- Equipamiento y Software Principal --}}
+                <div class="md:col-span-4 p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-1.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Equipamiento y Software Instalado</span>
+                    <p id="bm-sel-hardware" class="text-[11px] font-semibold text-[#0C3B32] line-clamp-2"></p>
+                    <div id="bm-sel-software" class="flex flex-wrap gap-1 pt-0.5"></div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -1218,6 +1322,7 @@
 
         const cursorTooltip = document.getElementById('bm-ext-cursor-tooltip');
         const hoverCard = document.getElementById('bm-3d-lab-hover-card');
+        const selectedLabPanel = document.getElementById('bm-3d-selected-lab-panel');
         const floatingBackLevel2Btn = document.getElementById('btn-floating-back-level2');
         const extBtn = document.getElementById('btn-3d-exterior');
         const sceneContainer = document.getElementById('bm-3d-scene-container');
@@ -1225,6 +1330,17 @@
         const paEl = document.getElementById('bm-3d-floor-pa');
         const roomTpl = document.getElementById('bm-3d-shared-room-tpl');
         const workstationTpl = document.getElementById('bm-3d-shared-workstation-tpl');
+
+        const LOCAL_3D_LABS = @json(array_values($labs3d ?? []));
+        if (!window.BM_DATA) window.BM_DATA = {};
+        if (!Array.isArray(window.BM_DATA.labs) || !window.BM_DATA.labs.length) {
+            window.BM_DATA.labs = LOCAL_3D_LABS;
+        }
+        function getLabsData() {
+            return (window.BM_DATA && Array.isArray(window.BM_DATA.labs) && window.BM_DATA.labs.length)
+                ? window.BM_DATA.labs
+                : LOCAL_3D_LABS;
+        }
 
         // Geometría prototipo única compartida en memoria para instanciar las 20 PCs y 20 sillas sin recalcular DOM pesado
         const sharedWorkstationProto = workstationTpl && workstationTpl.content ? workstationTpl.content.firstElementChild : null;
@@ -1248,6 +1364,9 @@
         let dragMoved = false;
         let dragDist = 0;
         let downTime = 0;
+        let downTarget = null;
+        let downTargetTime = 0;
+        let lastHandledClickAt = 0;
         let startX = 0;
         let startY = 0;
 
@@ -1895,7 +2014,7 @@
 
         function populateLabHoverCard(labId) {
             if (!hoverCard) return false;
-            const labsData = (window.BM_DATA && window.BM_DATA.labs) || [];
+            const labsData = getLabsData();
             const lab = labsData.find(l => String(l.id) === String(labId) || String(l.codigo) === String(labId));
             if (!lab) return false;
 
@@ -1991,6 +2110,99 @@
             if (hoverCard) hoverCard.classList.remove('is-visible');
         }
 
+        function hideSelectedLabPanel() {
+            if (selectedLabPanel) {
+                selectedLabPanel.classList.add('hidden');
+            }
+        }
+
+        function populateSelectedLabPanel(lab) {
+            if (!selectedLabPanel || !lab) return;
+            const pcsArr = Array.isArray(lab.pcs) ? lab.pcs : [];
+            const totalCap = pcsArr.length || 20;
+            const freeCnt = pcsArr.length
+                ? pcsArr.filter(p => p.estado === 'disponible' || p.estado === 'libre').length
+                : (lab.conteo ? lab.conteo.disponible : (lab.libres ?? 0));
+            const downCnt = pcsArr.length
+                ? pcsArr.filter(p => p.estado === 'mantenimiento').length
+                : (lab.conteo ? lab.conteo.mantenimiento : (lab.mantenimiento ?? 0));
+            const busyCnt = pcsArr.length
+                ? Math.max(0, totalCap - freeCnt - downCnt)
+                : (lab.conteo ? lab.conteo.ocupado : (lab.ocupadas ?? 0));
+
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setTxt('bm-sel-code', `${lab.etiqueta || lab.etiqueta_mapa || ('LAB ' + lab.id)} · ${lab.codigo}`);
+            setTxt('bm-sel-floor', lab.planta || 'Planta Baja');
+            setTxt('bm-sel-name', lab.nombre || lab.corto || ('Laboratorio ' + lab.codigo));
+            setTxt('bm-sel-free', freeCnt);
+            setTxt('bm-sel-busy', busyCnt);
+            setTxt('bm-sel-down', downCnt);
+            setTxt('bm-sel-cap', totalCap);
+            setTxt('bm-sel-grupo', lab.grupo || 'Abierto');
+            setTxt('bm-sel-materia', lab.asignatura || 'Práctica Abierta de Ingeniería');
+            setTxt('bm-sel-docente', 'Docente: ' + (lab.docente || 'Coordinación de Sistemas'));
+
+            const canonBtn = document.getElementById('bm-sel-canon-btn');
+            if (canonBtn) {
+                canonBtn.textContent = lab.canon ? (lab.canon_estado || 'Cañón 4K Activo') : 'Sin Cañón';
+                canonBtn.className = 'px-2.5 py-0.5 rounded-md border text-[11px] font-extrabold cursor-pointer hover:opacity-90 transition ' +
+                    (lab.canon
+                        ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
+                        : 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]');
+                canonBtn.onclick = () => inspectProjector(lab.id);
+            }
+
+            const sesBadge = document.getElementById('bm-sel-session-badge');
+            if (sesBadge) {
+                sesBadge.textContent = lab.en_sesion_docente ? (lab.badge || 'En Clase / Sesión Activa') : 'Práctica Libre Abierta';
+                sesBadge.className = 'px-2.5 py-0.5 rounded-md border text-[11px] font-extrabold ' +
+                    (lab.en_sesion_docente
+                        ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
+                        : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]');
+            }
+
+            const hwEl = document.getElementById('bm-sel-hardware');
+            if (hwEl) {
+                const hwList = Array.isArray(lab.hardware_lista) && lab.hardware_lista.length
+                    ? lab.hardware_lista
+                    : (Array.isArray(lab.hardware) ? lab.hardware : []);
+                hwEl.textContent = lab.descripcion_equipo || hwList.join(' · ') || '20 estaciones de trabajo institucionales configuradas en red.';
+            }
+
+            const swWrap = document.getElementById('bm-sel-software');
+            if (swWrap) {
+                const swArr = Array.isArray(lab.software)
+                    ? lab.software
+                    : (Array.isArray(lab.software_lista) ? lab.software_lista : []);
+                swWrap.innerHTML = swArr.slice(0, 6).map(s =>
+                    `<span class="px-2 py-0.5 rounded-md bg-white border border-[#DCEAE5] text-[10px] font-bold text-[#0C3B32]">${escHtml(s)}</span>`
+                ).join('');
+            }
+
+            const reqLink = document.getElementById('bm-sel-request-link');
+            if (reqLink) {
+                reqLink.href = `/salas/${encodeURIComponent(lab.codigo)}/peticiones`;
+            }
+            const detLink = document.getElementById('bm-sel-detail-link');
+            if (detLink) {
+                detLink.href = `/salas/${encodeURIComponent(lab.codigo)}`;
+            }
+            const gridBtn = document.getElementById('bm-sel-open-grid-btn');
+            if (gridBtn) {
+                gridBtn.onclick = () => {
+                    if (window.LabTIPC && typeof window.LabTIPC.abrirMapa === 'function') {
+                        window.LabTIPC.abrirMapa(lab.id);
+                    }
+                };
+            }
+
+            selectedLabPanel.classList.remove('hidden');
+        }
+
         // Instanciador ligero bajo demanda para Nivel 3: mantiene como máximo 20 sillas y 20 PCs en escena (60 FPS)
         function unmountRoomInteriors(keepLabId = null) {
             document.querySelectorAll('.bm-3d-room-interior[data-interior-lab]').forEach(container => {
@@ -2054,7 +2266,7 @@
                 const busyCnt = lab.conteo ? lab.conteo.ocupado : (lab.ocupadas ?? 0);
                 footer.innerHTML = lab.en_sesion_docente
                     ? `<span class="font-bold text-status-occupied truncate">En Clase</span><span class="font-bold text-status-occupied shrink-0">${busyCnt} Ocup</span>`
-                    : `<span class="font-bold text-status-available">${freeCnt} Libres</span><span class="text-status-occupied font-bold">${busyCnt} Ocup</span>`;
+                    : `<span class="font-bold text-status-available">${freeCnt} Equipos disp.</span><span class="text-status-occupied font-bold">${busyCnt} Ocup</span>`;
             }
 
             container.textContent = '';
@@ -2103,9 +2315,59 @@
             }
         }
 
+        function handleSceneActivation(primaryTarget, fallbackTarget = null) {
+            const now = performance.now();
+            if (now - lastHandledClickAt < 140) return true;
+
+            const activeFallback = (fallbackTarget && (now - downTargetTime < 800)) ? fallbackTarget : null;
+            const resolveClosest = (selector) => {
+                if (primaryTarget && typeof primaryTarget.closest === 'function') {
+                    const found = primaryTarget.closest(selector);
+                    if (found) return found;
+                }
+                if (activeFallback && typeof activeFallback.closest === 'function') {
+                    const found = activeFallback.closest(selector);
+                    if (found) return found;
+                }
+                return null;
+            };
+
+            const projEl = resolveClosest('.bm-3d-projector[data-projector-lab-id]');
+            if (projEl) {
+                lastHandledClickAt = now;
+                downTarget = null;
+                inspectProjector(projEl.getAttribute('data-projector-lab-id'));
+                return true;
+            }
+
+            const deskEl = resolveClosest('.bm-3d-desk-unit[data-pc-id]');
+            if (deskEl) {
+                lastHandledClickAt = now;
+                downTarget = null;
+                inspectPc(deskEl.getAttribute('data-pc-id'), deskEl.getAttribute('data-lab-id'));
+                return true;
+            }
+
+            const roomEl = resolveClosest('.bm-3d-room[data-3d-lab-id]');
+            if (roomEl) {
+                lastHandledClickAt = now;
+                downTarget = null;
+                openLabCard(roomEl.getAttribute('data-3d-lab-id'));
+                return true;
+            }
+
+            return false;
+        }
+
         if (viewport) {
             viewport.addEventListener('pointerdown', (e) => {
-                if (e.target.closest('button, a, .bm-3d-projector')) return;
+                downTarget = e.target;
+                downTargetTime = performance.now();
+                if (e.target.closest('button, a, #bm-3d-selected-lab-panel, .bm-3d-projector, .bm-3d-desk-unit')) {
+                    dragging = false;
+                    dragMoved = false;
+                    return;
+                }
                 dragging = true;
                 dragMoved = false;
                 dragDist = 0;
@@ -2128,15 +2390,19 @@
                 const dx = e.clientX - startX;
                 const dy = e.clientY - startY;
                 dragDist += Math.hypot(dx, dy);
+                startX = e.clientX;
+                startY = e.clientY;
 
-                if (!dragMoved && dragDist > 5) {
+                // No rotar el rig 3D antes de confirmar arrastre real (> 6px), evitando que los clics fallen
+                if (!dragMoved) {
+                    if (dragDist <= 6) {
+                        return;
+                    }
                     dragMoved = true;
                     viewport.classList.add('is-dragging');
                     if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
                     hideLabHoverCard();
                 }
-                startX = e.clientX;
-                startY = e.clientY;
 
                 const maxZ = isExteriorMode ? 165 : 55;
                 tgt.rotZ = Math.max(-maxZ, Math.min(maxZ, tgt.rotZ + dx * 0.34));
@@ -2145,14 +2411,15 @@
             }, { passive: true, signal: sig });
 
             const stopDrag = (e) => {
+                const savedDownTarget = downTarget;
                 if (!dragging) return;
                 dragging = false;
                 viewport.classList.remove('is-dragging');
 
                 const elapsed = performance.now() - downTime;
-                const wasCleanClick = !dragMoved && dragDist <= 5 && elapsed < 500;
+                const wasCleanClick = !dragMoved && dragDist <= 6 && elapsed < 650;
 
-                if (wasCleanClick && isExteriorMode && e && e.target === extCanvas) {
+                if (wasCleanClick && isExteriorMode && e && (e.target === extCanvas || savedDownTarget === extCanvas)) {
                     const hit = raycastBuilding(e.clientX, e.clientY);
                     if (hit) {
                         if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
@@ -2163,8 +2430,12 @@
                     }
                 }
 
+                if (wasCleanClick && !isExteriorMode) {
+                    handleSceneActivation(e && e.target, savedDownTarget);
+                }
+
                 if (dragMoved) {
-                    setTimeout(() => { dragMoved = false; }, 50);
+                    setTimeout(() => { dragMoved = false; }, 60);
                 }
             };
             window.addEventListener('pointerup', stopDrag, { passive: true, signal: sig });
@@ -2196,28 +2467,21 @@
             if (isExteriorMode) renderExteriorWebGL();
         }, { signal: sig });
 
+        window.addEventListener('labti:pc-updated', () => {
+            if (activeInteriorLabId) {
+                const activeLab = getLabsData().find(l => String(l.id) === String(activeInteriorLabId));
+                if (activeLab) populateSelectedLabPanel(activeLab);
+            }
+        }, { signal: sig });
+
         if (sceneContainer) {
             sceneContainer.addEventListener('click', (e) => {
                 if (dragMoved) {
                     e.stopPropagation();
                     return;
                 }
-                const projEl = e.target.closest('.bm-3d-projector[data-projector-lab-id]');
-                if (projEl) {
+                if (handleSceneActivation(e.target, downTarget)) {
                     e.stopPropagation();
-                    inspectProjector(projEl.getAttribute('data-projector-lab-id'));
-                    return;
-                }
-                const deskEl = e.target.closest('.bm-3d-desk-unit[data-pc-id]');
-                if (deskEl) {
-                    e.stopPropagation();
-                    inspectPc(deskEl.getAttribute('data-pc-id'), deskEl.getAttribute('data-lab-id'));
-                    return;
-                }
-                const roomEl = e.target.closest('.bm-3d-room[data-3d-lab-id]');
-                if (roomEl) {
-                    e.stopPropagation();
-                    openLabCard(roomEl.getAttribute('data-3d-lab-id'));
                 }
             }, { signal: sig });
         }
@@ -2268,6 +2532,7 @@
 
         function showExterior() {
             hideLabHoverCard();
+            hideSelectedLabPanel();
             if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
             hoverBuilding = false;
             activeInteriorLabId = null;
@@ -2293,6 +2558,7 @@
         function setFloor(mode) {
             if (!pbEl || !paEl) return;
             hideLabHoverCard();
+            hideSelectedLabPanel();
             if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
             hoverBuilding = false;
             activeInteriorLabId = null;
@@ -2321,9 +2587,9 @@
             startLerp();
         }
 
-        // NIVEL 3: Enfoca el salón seleccionado en 3D e instancia sus 20 sillas y 20 PCs (SIN abrir ningún drawer lateral)
+        // NIVEL 3: Enfoca el salón seleccionado en 3D, instancia sus 20 sillas y 20 PCs y despliega su ficha informativa
         function openLabCard(labId) {
-            const labsData = (window.BM_DATA && window.BM_DATA.labs) || [];
+            const labsData = getLabsData();
             const lab = labsData.find(l => String(l.id) === String(labId) || String(l.codigo) === String(labId));
             if (!lab) return;
 
@@ -2339,6 +2605,7 @@
             }
 
             mountRoomInterior(lab);
+            populateSelectedLabPanel(lab);
 
             activeInteriorLabId = lab.id;
             let roomIdx = 0;
@@ -2362,11 +2629,11 @@
             startLerp();
         }
 
-        function inspectPc(pcId) {
+        function inspectPc(pcId, labId = null) {
             document.querySelectorAll('.bm-3d-desk-unit.is-pc-active').forEach(el => el.classList.remove('is-pc-active'));
             document.querySelectorAll(`.bm-3d-desk-unit[data-pc-id="${pcId}"]`).forEach(el => el.classList.add('is-pc-active'));
             if (window.LabTIPC && typeof window.LabTIPC.abrirFicha === 'function') {
-                window.LabTIPC.abrirFicha(pcId);
+                window.LabTIPC.abrirFicha(pcId, labId || activeInteriorLabId);
             } else if (window.BM && window.BM.openPcById) {
                 window.BM.openPcById(pcId);
             }
@@ -2380,6 +2647,7 @@
 
         function closeLabCard() {
             hideLabHoverCard();
+            hideSelectedLabPanel();
             activeInteriorLabId = null;
             unmountRoomInteriors();
             document.querySelectorAll('.bm-3d-room').forEach(r => {

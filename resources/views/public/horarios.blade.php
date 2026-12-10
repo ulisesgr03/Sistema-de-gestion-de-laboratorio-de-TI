@@ -83,6 +83,14 @@
         </div>
     </div>
 
+    {{-- ── INSTRUCCIONES BREVES DE USO Y PETICIÓN DE LABORATORIOS ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+        <div class="flex items-start sm:items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
+            <span><strong>1.</strong> Elige un laboratorio (<strong>L-01</strong> a <strong>L-10</strong>) en el selector superior. <strong>2.</strong> Haz clic en cualquier bloque verde disponible para <strong>Solicitar laboratorio</strong> en ese horario (requiere sesión iniciada). <strong>3.</strong> Presiona cualquier bloque ocupado para consultar la materia, docente, grupo y equipos instalados.</span>
+        </div>
+    </div>
+
     {{-- ── BARRA DE SELECTOR RÁPIDO DE LOS 10 LABORATORIOS (SIN RECARGAR PÁGINA) ── --}}
     <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs space-y-5">
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
@@ -107,7 +115,7 @@
             <div class="flex flex-wrap items-center gap-3 self-start xl:self-center shrink-0">
                 <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-xs font-extrabold">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                    Hora Disponible (Clic para reservar)
+                    Hora Disponible (Clic para solicitar laboratorio)
                 </span>
                 <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-extrabold">
                     <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
@@ -137,11 +145,11 @@
             </div>
             <div class="flex flex-wrap items-center gap-2.5">
                 <div id="pub-lab-pcs-summary" class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5] text-[11px] font-mono font-extrabold">
-                    <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-2 h-2 rounded-full bg-[#10B981]"></span><span id="pub-lab-cnt-disp">0</span> disp</span>
+                    <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-2 h-2 rounded-full bg-[#10B981]"></span><span id="pub-lab-cnt-disp">0</span> equipos disponibles</span>
                     <span class="text-[#DCEAE5]">·</span>
-                    <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span><span id="pub-lab-cnt-ocup">0</span> ocup</span>
+                    <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span><span id="pub-lab-cnt-ocup">0</span> ocupados</span>
                     <span class="text-[#DCEAE5]">·</span>
-                    <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span><span id="pub-lab-cnt-mant">0</span> aver/mant</span>
+                    <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span><span id="pub-lab-cnt-mant">0</span> en revisión</span>
                 </div>
                 <span id="pub-lab-canon" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]">
                     Cañón 4K Activo
@@ -260,7 +268,7 @@
                 <div>
                     <label for="mpr-input-grupo" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Grupo *</label>
                     <input type="text" name="grupo" id="mpr-input-grupo" required
-                           value="MN-TI-801"
+                           value="SGLTI-TI-801"
                            class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
                 </div>
                 <div>
@@ -398,7 +406,7 @@ window.PublicScheduleGrid = (function () {
         if (labNameEl) labNameEl.textContent = (lab.nombre || lab.nombre_corto || 'Laboratorio') + ' · ' + (lab.ubicacion || 'Campus TI');
         if (docenteEl) docenteEl.textContent = payload.docente_nombre;
         if (horarioEl) horarioEl.textContent = (payload.dia_nombre || 'Lunes') + ' · ' + (payload.rango || `${payload.hora_inicio} - ${payload.hora_fin}`);
-        if (grupoEl) grupoEl.textContent = 'Grupo ' + (payload.grupo || 'MN-TI-801') + ' · ' + (payload.modalidad || 'Clase Fija');
+        if (grupoEl) grupoEl.textContent = 'Grupo ' + (payload.grupo || 'SGLTI-TI-801') + ' · ' + (payload.modalidad || 'Clase Fija');
         if (canonEl) canonEl.textContent = lab.canon ? (lab.canon_estado || 'Cañón 4K Activo') : 'Sin Cañón Fijo';
         if (swEl) {
             const swArr = toArrayList(lab.software_lista || lab.software);
@@ -460,9 +468,9 @@ window.PublicScheduleGrid = (function () {
 
         const pcCountsBadgesHtml = `
             <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white/80 border border-black/5 font-mono text-[9.5px] font-extrabold leading-none">
-                <span class="inline-flex items-center gap-1 text-[#047857]" title="PCs disponibles en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} disp</span>
-                <span class="inline-flex items-center gap-1 text-[#B45309]" title="PCs ocupadas en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
-                <span class="inline-flex items-center gap-1 text-[#BE123C]" title="PCs averiadas / en mantenimiento en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
+                <span class="inline-flex items-center gap-1 text-[#047857]" title="Equipos disponibles en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} eq. disp.</span>
+                <span class="inline-flex items-center gap-1 text-[#B45309]" title="Equipos ocupados en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
+                <span class="inline-flex items-center gap-1 text-[#BE123C]" title="Equipos en revisión en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
             </div>
         `;
 
@@ -592,10 +600,10 @@ window.PublicScheduleGrid = (function () {
                         </div>
                         ${pcCountsBadgesHtml}
                         <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} Libres</span>
+                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} equipos disp.</span>
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
                                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
-                                <span class="group-hover:underline">Reservar &rarr;</span>
+                                <span class="group-hover:underline">Solicitar &rarr;</span>
                             </span>
                         </div>
                     `;

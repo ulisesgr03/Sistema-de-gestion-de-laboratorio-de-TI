@@ -6,9 +6,73 @@
             document.documentElement.setAttribute('data-theme', mode);
             document.documentElement.classList.toggle('dark', mode === 'dark');
         } catch (e) {}
+
+        window.applyDesktopViewportMode = function (enabled) {
+            var html = document.documentElement;
+            html.setAttribute('data-desktop-view', enabled ? '1' : '0');
+            var meta = document.querySelector('meta[name="viewport"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.setAttribute('name', 'viewport');
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute('content', enabled ? 'width=1280, user-scalable=yes' : 'width=device-width, initial-scale=1.0');
+            document.querySelectorAll('.js-desktop-view-label').forEach(function (el) {
+                el.textContent = enabled ? 'Vista móvil' : 'Vista de escritorio';
+            });
+            document.querySelectorAll('.js-desktop-view-btn').forEach(function (btn) {
+                btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                btn.classList.toggle('is-desktop-active', !!enabled);
+            });
+        };
+
+        window.toggleDesktopViewMode = function () {
+            var current = document.documentElement.getAttribute('data-desktop-view') === '1';
+            var next = !current;
+            try {
+                localStorage.setItem('sglti_desktop_view', next ? '1' : '0');
+            } catch (e) {}
+            window.applyDesktopViewportMode(next);
+        };
+
+        try {
+            if (localStorage.getItem('sglti_desktop_view') === '1') {
+                window.applyDesktopViewportMode(true);
+            }
+        } catch (e) {}
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var isDesktopForced = document.documentElement.getAttribute('data-desktop-view') === '1';
+            window.applyDesktopViewportMode(isDesktopForced);
+        });
     })();
 </script>
 <style>
+    html[data-desktop-view="1"] body {
+        min-width: 1280px !important;
+        overflow-x: auto;
+    }
+    .js-desktop-view-btn.is-desktop-active {
+        background-color: #0D4A3E !important;
+        border-color: #0D4A3E !important;
+        color: #FFFFFF !important;
+    }
+    .js-desktop-view-btn.is-desktop-active svg {
+        color: #6EE7B7 !important;
+    }
+    html[data-theme="dark"] .js-desktop-view-btn:not(.is-desktop-active) {
+        background-color: #152923 !important;
+        border-color: #234239 !important;
+        color: #E8F5F1 !important;
+    }
+    html[data-theme="dark"] .js-desktop-view-btn:not(.is-desktop-active) svg {
+        color: #6EE7B7 !important;
+    }
+    html[data-theme="dark"] .js-desktop-view-btn.is-desktop-active {
+        background-color: #147A64 !important;
+        border-color: #10B981 !important;
+        color: #FFFFFF !important;
+    }
     /* ===================================================================== */
     /* PATRÓN DE PUNTOS SUTIL Y BARRA DE NAVEGACIÓN SUPERIOR (TOP NAVBAR)    */
     /* ===================================================================== */
