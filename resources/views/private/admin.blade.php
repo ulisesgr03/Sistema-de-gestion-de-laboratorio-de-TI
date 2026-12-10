@@ -109,7 +109,7 @@
     <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
         <div class="flex items-start sm:items-center gap-2.5">
             <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
-            <span><strong>1.</strong> Revisa y aprueba las solicitudes de acceso de nuevas cuentas en el módulo izquierdo. <strong>2.</strong> En <strong>Horarios Fijos Docentes</strong> haz clic en cualquier bloque verde para asignar una clase fija o aprueba solicitudes docentes pendientes. <strong>3.</strong> Supervisa <strong>equipos disponibles</strong>, libera estaciones anticipadamente y consulta la bitácora de auditoría.</span>
+            <span><strong>1.</strong> Revisa y aprueba las solicitudes de acceso de nuevas cuentas en el módulo izquierdo. <strong>2.</strong> En <strong>Horarios Fijos Docentes</strong> aprueba o rechaza las solicitudes de clase fija enviadas por los docentes. <strong>3.</strong> Supervisa <strong>equipos disponibles</strong>, libera estaciones anticipadamente y consulta la bitácora de auditoría.</span>
         </div>
     </div>
 
@@ -324,20 +324,39 @@
                     Horarios Fijos de Docentes y Disponibilidad Semanal
                 </h2>
                 <p class="text-xs text-[#526E68] mt-0.5">
-                    Haz clic en cualquier bloque verde (<strong class="text-[#047857]">Disponible</strong>) para asignar una clase fija en 2 clics, o haz clic sobre una clase en ámbar (<strong class="text-[#B45309]">Clase Fija</strong>) para editarla o eliminarla.
+                    Los horarios fijos los crean los Docentes desde su panel. Aquí solo apruebas o rechazas sus solicitudes; al aprobarlas quedan visibles en el horario oficial (bloques en ámbar). Puedes eliminar una clase fija haciendo clic sobre ella.
                 </p>
-            </div>
-
-            <div class="flex flex-wrap items-center gap-3 shrink-0">
-                <button type="button"
-                        onclick="window.AdminHorariosCRUD.openCreateModal()"
-                        class="px-5 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black inline-flex items-center gap-2 cursor-pointer transition shadow-xs">
-                    <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                    <span>Asignar Nuevo Horario Fijo</span>
-                </button>
             </div>
         </div>
 
+        {{-- Solicitudes de horario fijo enviadas por Docentes pendientes de aprobación --}}
+        @php $pendHorarios = collect($horariosFijosPendientes ?? [])->groupBy('solicitud_lote'); @endphp
+        <div id="adm-horarios-pendientes" class="rounded-2xl border border-[#FDE68A] bg-[#FFFBEB]/60 p-5 space-y-3">
+            <div class="flex items-center justify-between gap-3">
+                <h3 class="text-sm font-black text-[#B45309]">Solicitudes de Horario Fijo Pendientes</h3>
+                <span class="px-3 py-1 rounded-xl border border-[#FDE68A] bg-white font-mono text-xs font-extrabold text-[#B45309]">{{ $pendHorarios->count() }}</span>
+            </div>
+            @forelse($pendHorarios as $lote => $bloques)
+                @php $b0 = $bloques->first(); @endphp
+                <div class="p-4 rounded-xl border border-[#FDE68A] bg-white flex flex-wrap items-center justify-between gap-3 text-xs">
+                    <div class="min-w-0 flex-1 space-y-1">
+                        <p class="font-extrabold text-sm text-[#0C3B32]">{{ $b0['materia'] }} <span class="font-mono text-[11px] text-[#526E68]">· {{ $b0['grupo'] }}</span></p>
+                        <p class="text-[#526E68]">{{ $b0['docente_nombre'] }} · {{ $b0['lab_codigo'] }} · {{ $b0['alcance_label'] }} · {{ $b0['fecha_rango_label'] }}</p>
+                        <p class="font-mono text-[11px] text-[#0D4A3E]">
+                            @foreach($bloques as $bl){{ $bl['dia_nombre'] }} {{ $bl['rango'] }}@if(!$loop->last) · @endif @endforeach
+                        </p>
+                    </div>
+                    <form method="POST" action="{{ route('panel.admin.horarios-fijos.resolver') }}" class="flex items-center gap-2 shrink-0">
+                        @csrf
+                        <input type="hidden" name="solicitud_lote" value="{{ $lote }}">
+                        <button type="submit" name="accion" value="aprobar" class="px-3.5 py-1.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] hover:bg-[#0D4A3E] hover:text-white font-extrabold text-[11px] cursor-pointer transition">Aprobar</button>
+                        <button type="submit" name="accion" value="rechazar" class="px-3.5 py-1.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C] hover:bg-[#BE123C] hover:text-white font-extrabold text-[11px] cursor-pointer transition">Rechazar</button>
+                    </form>
+                </div>
+            @empty
+                <p class="text-xs text-[#526E68]">No hay solicitudes de horario fijo pendientes.</p>
+            @endforelse
+        </div>
         {{-- Selector Rápido de los 10 Laboratorios (L-01 a L-10) sin recargar la página + Leyenda Pastel --}}
         <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
             <div class="flex flex-wrap items-center gap-2" id="adm-schedule-lab-tabs">
@@ -373,7 +392,7 @@
         <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] flex flex-wrap items-center justify-between gap-3 text-xs">
             <div class="flex flex-wrap items-center gap-2.5">
                 <span id="adm-sched-lab-code" class="px-3 py-1 rounded-lg bg-[#0D4A3E] text-white font-mono font-extrabold">L-01</span>
-                <strong id="adm-sched-lab-name" class="text-sm font-black text-[#0C3B32]">Redes Cisco y Telecomunicaciones</strong>
+                <strong id="adm-sched-lab-name" class="text-sm font-black text-[#0C3B32]">Lab 1</strong>
                 <span id="adm-sched-lab-canon" class="px-2.5 py-0.5 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] font-bold">Cañón 4K Activo</span>
             </div>
             <div class="flex items-center gap-3 font-mono text-xs">
@@ -647,131 +666,6 @@
     </section>
 </div>
 
-{{-- ======================================================================= --}}
-{{-- MODAL CRUD: CREAR / EDITAR / ELIMINAR HORARIO FIJO DE DOCENTE           --}}
-{{-- ======================================================================= --}}
-<div id="modal-admin-horario-fijo" class="fixed inset-0 z-50 hidden items-center justify-center p-4 bg-[#0C3B32]/60 backdrop-blur-xs">
-    <div class="w-full max-w-lg rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-2xl space-y-5">
-        <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
-            <div>
-                <span id="mah-badge" class="px-2.5 py-0.5 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-[10.5px] font-extrabold uppercase tracking-wider">
-                    Módulo de Horarios Fijos
-                </span>
-                <h3 id="mah-title" class="text-lg font-black text-[#0C3B32] mt-1.5">
-                    Asignar Horario Fijo de Docente
-                </h3>
-                <p class="text-xs text-[#526E68] mt-0.5">
-                    Se sincroniza automáticamente con la vista pública y con el calendario de docentes.
-                </p>
-            </div>
-            <button type="button" onclick="window.AdminHorariosCRUD.closeModal()"
-                    class="w-8 h-8 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#526E68] flex items-center justify-center cursor-pointer">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
-            </button>
-        </div>
-
-        <form id="form-admin-horario-fijo" method="POST" action="{{ route('panel.horarios-fijos.store') }}" class="space-y-4">
-            @csrf
-            <input type="hidden" name="horario_id" id="mah-horario-id" value="">
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Laboratorio (L-01 a L-10) *</label>
-                    <select name="laboratorio_id" id="mah-lab-id" required
-                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
-                        @foreach($labsList as $l)
-                            <option value="{{ $l['id'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Día de la Semana *</label>
-                    <select name="dia_semana" id="mah-dia-semana" required
-                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
-                        @foreach($diasMap as $dNum => $dNom)
-                            <option value="{{ $dNum }}">{{ $dNom }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-2 gap-3.5">
-                <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Hora de Inicio *</label>
-                    <select name="hora_inicio" id="mah-hora-inicio" required
-                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-extrabold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
-                        @foreach($horas as $h)
-                            <option value="{{ $h }}">{{ $h }}</option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Hora de Fin *</label>
-                    <select name="hora_fin" id="mah-hora-fin" required
-                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-extrabold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
-                        @foreach(['08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00','21:00'] as $hFin)
-                            <option value="{{ $hFin }}">{{ $hFin }}</option>
-                        @endforeach
-                    </select>
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3.5">
-                <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Docente Registrado (Opcional)</label>
-                    <select name="user_id" id="mah-user-id"
-                            onchange="window.AdminHorariosCRUD.syncDocenteName(this)"
-                            class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
-                        <option value="">--Escribir nombre manual--</option>
-                        @foreach($docentesList as $docItem)
-                            <option value="{{ $docItem->id }}" data-doc-name="{{ $docItem->name }}">
-                                {{ $docItem->name }} ({{ $docItem->matricula }})
-                            </option>
-                        @endforeach
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Nombre del Docente *</label>
-                    <input type="text" name="docente_nombre" id="mah-docente-nombre" required
-                           placeholder="Ej. Mtro. Carlos Mendoza"
-                           class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
-                </div>
-            </div>
-
-            <div class="grid grid-cols-1 sm:grid-cols-3 gap-3.5">
-                <div class="sm:col-span-2">
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Materia / Clase *</label>
-                    <input type="text" name="materia" id="mah-materia" required
-                           placeholder="Ej. Enrutamiento y Conmutación WAN (CCNA)"
-                           class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
-                </div>
-                <div>
-                    <label class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Grupo</label>
-                    <input type="text" name="grupo" id="mah-grupo" value="SGLTI-TI-801"
-                           class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
-                </div>
-            </div>
-
-            <div class="flex flex-wrap items-center justify-between gap-2.5 pt-3 border-t border-[#DCEAE5]">
-                <button type="button" id="mah-btn-delete"
-                        onclick="window.AdminHorariosCRUD.deleteCurrent()"
-                        class="hidden px-4 py-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white text-xs font-extrabold cursor-pointer transition">
-                    Eliminar Horario Fijo
-                </button>
-                <div class="flex items-center gap-2 ml-auto">
-                    <button type="button" onclick="window.AdminHorariosCRUD.closeModal()"
-                            class="px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-xs font-bold text-[#526E68] cursor-pointer">
-                        Cancelar
-                    </button>
-                    <button type="submit" id="mah-btn-submit"
-                            class="px-5 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black cursor-pointer transition shadow-xs">
-                        Guardar Horario Fijo
-                    </button>
-                </div>
-            </div>
-        </form>
-    </div>
-</div>
 @endsection
 
 @push('scripts')
@@ -947,7 +841,7 @@ window.AdminHorariosCRUD = (function () {
                     const docenteLimpio = cleanDocente(fijo.docente_nombre);
                     const rangoTxt = fijo.rango || `${horaStr} - ${finStr}`;
                     cell.className = `group ${BASE_CARD_CLASSES} bg-[#FFFBEB] border border-[#FDE68A] hover:border-amber-400 hover:-translate-y-1 hover:shadow-md cursor-pointer`;
-                    cell.setAttribute('data-tip', `Clic para editar o eliminar horario fijo: ${fijo.materia} (${docenteLimpio})`);
+                    cell.setAttribute('data-tip', `Clic para eliminar horario fijo: ${fijo.materia} (${docenteLimpio})`);
                     cell.innerHTML = `
                         <div class="flex items-center justify-between gap-1.5 min-w-0">
                             <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-[#FDE68A] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">
@@ -965,7 +859,7 @@ window.AdminHorariosCRUD = (function () {
                                 <svg class="w-3.5 h-3.5 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
                                 <span class="font-bold text-[#B45309] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
                             </div>
-                            <span class="font-extrabold text-[#0D4A3E] group-hover:underline shrink-0">Editar</span>
+                            <span class="font-extrabold text-[#BE123C] group-hover:underline shrink-0">Eliminar</span>
                         </div>
                     `;
                     cell.onclick = () => openEditModal({ ...fijo, docente_nombre: docenteLimpio });
@@ -1001,8 +895,8 @@ window.AdminHorariosCRUD = (function () {
                     };
                 } else {
                     cntFree++;
-                    cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer`;
-                    cell.setAttribute('data-tip', `Clic para asignar clase fija en ${lab.codigo} · ${dia.nombre} ${horaStr}`);
+                    cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] cursor-default`;
+                    cell.setAttribute('data-tip', `Bloque disponible en ${lab.codigo} · ${dia.nombre} ${horaStr}`);
                     cell.innerHTML = `
                         <div class="flex items-center justify-between gap-1.5 min-w-0">
                             <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#047857] shrink-0">
@@ -1014,13 +908,8 @@ window.AdminHorariosCRUD = (function () {
                         ${pcCountsBadgesHtml}
                         <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
                             <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} equipos disp.</span>
-                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
-                                <span class="group-hover:underline">Asignar &rarr;</span>
-                            </span>
                         </div>
                     `;
-                    cell.onclick = () => openCreateModal(activeLabId, dia.num, horaStr);
                 }
 
                 row.appendChild(cell);
@@ -1045,61 +934,14 @@ window.AdminHorariosCRUD = (function () {
         renderGrid();
     }
 
-    function syncDocenteName(selectEl) {
-        const opt = selectEl.options[selectEl.selectedIndex];
-        const docName = opt ? opt.getAttribute('data-doc-name') : '';
-        const input = document.getElementById('mah-docente-nombre');
-        if (docName && input) {
-            input.value = docName;
-        }
-    }
-
-    function openCreateModal(labId = null, diaNum = 1, horaIni = '07:00') {
-        editingId = null;
-        document.getElementById('mah-horario-id').value = '';
-        document.getElementById('mah-lab-id').value = labId || activeLabId;
-        document.getElementById('mah-dia-semana').value = diaNum || 1;
-        document.getElementById('mah-hora-inicio').value = horaIni || '07:00';
-        document.getElementById('mah-hora-fin').value = nextHourLabel(horaIni || '07:00', 2);
-        document.getElementById('mah-user-id').value = '';
-        document.getElementById('mah-docente-nombre').value = '';
-        document.getElementById('mah-materia').value = '';
-        document.getElementById('mah-grupo').value = 'SGLTI-TI-801';
-        document.getElementById('mah-title').textContent = 'Asignar Nuevo Horario Fijo de Docente';
-        document.getElementById('mah-btn-submit').textContent = 'Guardar Horario Fijo';
-        document.getElementById('mah-btn-delete').classList.add('hidden');
-
-        const modal = document.getElementById('modal-admin-horario-fijo');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
-    }
-
     function openEditModal(fijo) {
+        if (!fijo || !fijo.id) return;
+        if (!window.confirm(`¿Eliminar el horario fijo "${fijo.materia}" (${fijo.dia_nombre} ${fijo.hora_inicio}-${fijo.hora_fin})?`)) return;
         editingId = fijo.id;
-        document.getElementById('mah-horario-id').value = fijo.id;
-        document.getElementById('mah-lab-id').value = fijo.laboratorio_id;
-        document.getElementById('mah-dia-semana').value = fijo.dia_semana;
-        document.getElementById('mah-hora-inicio').value = fijo.hora_inicio;
-        document.getElementById('mah-hora-fin').value = fijo.hora_fin;
-        document.getElementById('mah-user-id').value = fijo.user_id || '';
-        document.getElementById('mah-docente-nombre').value = fijo.docente_nombre || '';
-        document.getElementById('mah-materia').value = fijo.materia || '';
-        document.getElementById('mah-grupo').value = fijo.grupo || 'SGLTI-TI-801';
-        document.getElementById('mah-title').textContent = `Editar Horario Fijo · ${fijo.lab_codigo} (${fijo.dia_nombre})`;
-        document.getElementById('mah-btn-submit').textContent = 'Actualizar Horario Fijo';
-        document.getElementById('mah-btn-delete').classList.remove('hidden');
-
-        const modal = document.getElementById('modal-admin-horario-fijo');
-        modal.classList.remove('hidden');
-        modal.classList.add('flex');
+        deleteCurrent();
     }
 
-    function closeModal() {
-        const modal = document.getElementById('modal-admin-horario-fijo');
-        if (!modal) return;
-        modal.classList.add('hidden');
-        modal.classList.remove('flex');
-    }
+    function closeModal() {}
 
     async function deleteCurrent() {
         if (!editingId) return;
@@ -1118,7 +960,6 @@ window.AdminHorariosCRUD = (function () {
                 HORARIOS_FIJOS = data.horariosFijos || HORARIOS_FIJOS.filter(h => Number(h.id) !== Number(editingId));
                 if (window.BM_DATA) window.BM_DATA.horariosFijos = HORARIOS_FIJOS;
                 renderGrid();
-                closeModal();
             }
         } catch (err) {
         }
@@ -1127,43 +968,6 @@ window.AdminHorariosCRUD = (function () {
     function initAdminView() {
         renderGrid();
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
-
-        // Submit AJAX de Crear/Editar Horario Fijo con bloqueo anti-doble clic
-        const form = document.getElementById('form-admin-horario-fijo');
-        if (form && form.dataset.ajaxBound !== '1') {
-            form.dataset.ajaxBound = '1';
-            form.addEventListener('submit', function (e) {
-                e.preventDefault();
-                const runSave = async () => {
-                    const formData = new FormData(form);
-                    try {
-                        const res = await fetch(form.action, {
-                            method: 'POST',
-                            body: formData,
-                            headers: {
-                                'X-CSRF-TOKEN': token || formData.get('_token') || '',
-                                'X-Requested-With': 'XMLHttpRequest',
-                                'Accept': 'application/json'
-                            }
-                        });
-                        const data = await res.json();
-                        if (res.ok && data.success) {
-                            HORARIOS_FIJOS = data.horariosFijos || HORARIOS_FIJOS;
-                            if (window.BM_DATA) window.BM_DATA.horariosFijos = HORARIOS_FIJOS;
-                            activeLabId = Number(formData.get('laboratorio_id')) || activeLabId;
-                            closeModal();
-                            renderGrid();
-                        }
-                    } catch (err) {
-                    }
-                };
-                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
-                    window.LabTIUI.withSubmitLock(form, runSave, 'Guardando...');
-                } else {
-                    runSave();
-                }
-            });
-        }
 
         // Submit AJAX para Aceptar / Rechazar Cuentas Pendientes (Rol Fijo + Notificación SMTP Real)
         document.querySelectorAll('.js-ajax-account-form').forEach(f => {
@@ -1302,7 +1106,7 @@ window.AdminHorariosCRUD = (function () {
         initAdminView();
     }
 
-    return { selectLab, renderGrid, openCreateModal, openEditModal, closeModal, deleteCurrent, syncDocenteName };
+    return { selectLab, renderGrid, openEditModal, closeModal, deleteCurrent };
 })();
 </script>
 @endpush

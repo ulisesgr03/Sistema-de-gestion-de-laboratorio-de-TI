@@ -247,7 +247,7 @@
         <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] flex flex-wrap items-center justify-between gap-3 text-xs">
             <div class="flex flex-wrap items-center gap-2.5">
                 <span id="doc-cal-lab-code" class="px-3 py-1 rounded-lg bg-[#0D4A3E] text-white font-mono font-extrabold">L-01</span>
-                <strong id="doc-cal-lab-name" class="text-sm font-black text-[#0C3B32]">Redes Cisco y Telecomunicaciones</strong>
+                <strong id="doc-cal-lab-name" class="text-sm font-black text-[#0C3B32]">Lab 1</strong>
                 <span id="doc-cal-lab-canon" class="px-2.5 py-0.5 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] font-bold">Cañón 4K Activo</span>
                 <span id="doc-cal-lab-pcs-pill" class="px-2.5 py-0.5 rounded-md border border-[#DCEAE5] bg-white font-mono text-[11px] font-extrabold text-[#0C3B32]">
                     <span class="text-[#047857]" id="doc-cal-pcs-disp">0</span> equipos disponibles · <span class="text-[#B45309]" id="doc-cal-pcs-ocup">0</span> ocupados · <span class="text-[#BE123C]" id="doc-cal-pcs-mant">0</span> revisión
@@ -278,6 +278,66 @@
             </div>
         </div>
 
+        {{-- ── CLASE FIJA PERMANENTE: seleccion directa en el horario grande + envio al Administrador ── --}}
+        <div id="doc-fijo-panel" class="p-5 sm:p-6 rounded-2xl border border-[#FDE68A] bg-[#FFFBEB]/60 space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="text-[10.5px] font-extrabold uppercase tracking-wider block text-[#B45309]">Horario Fijo Permanente</span>
+                    <h3 class="text-base font-black text-[#0C3B32]">Solicitar clase fija (requiere aprobación del Administrador)</h3>
+                    <p class="text-xs text-[#526E68] mt-0.5">Activa el modo de selección, marca en el horario grande los días y bloques de tu clase y envía la solicitud. Solo se publica en el horario oficial cuando el Administrador la acepta.</p>
+                </div>
+                <button type="button" id="doc-fijo-toggle" onclick="window.DocenteCalendario.toggleModoFijo()"
+                        class="px-4 py-2.5 rounded-xl border border-[#FDE68A] bg-white text-[#B45309] hover:bg-[#FFFBEB] text-xs font-black cursor-pointer transition">
+                    Seleccionar bloques para clase fija
+                </button>
+            </div>
+
+            <form id="doc-fijo-form" class="hidden space-y-4" onsubmit="event.preventDefault(); window.DocenteCalendario.enviarHorarioFijo();">
+                <div class="flex flex-wrap items-center gap-2 text-xs">
+                    <span class="px-2.5 py-1 rounded-lg bg-[#0D4A3E] text-white font-mono font-extrabold" id="doc-fijo-lab">L-01</span>
+                    <span class="font-bold text-[#0C3B32]"><strong id="doc-fijo-count">0</strong> bloque(s) seleccionado(s)</span>
+                    <button type="button" onclick="window.DocenteCalendario.limpiarSeleccionFijo()" class="px-2.5 py-1 rounded-lg border border-[#DCEAE5] bg-white text-[11px] font-bold text-[#526E68] cursor-pointer hover:bg-[#EFF7F4]">Limpiar selección</button>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                    <div class="lg:col-span-2">
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Materia / Clase *</label>
+                        <input type="text" id="doc-fijo-materia" required minlength="2" maxlength="160" placeholder="Ej. Redes de Computadoras"
+                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Grupo</label>
+                        <input type="text" id="doc-fijo-grupo" maxlength="50" placeholder="SGLTI-TI-801"
+                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Alcance *</label>
+                        <select id="doc-fijo-alcance" onchange="window.DocenteCalendario.onAlcanceChange(this.value)"
+                                class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
+                            <option value="cuatrimestre">Por cuatrimestre</option>
+                            <option value="dias_elegidos">Por los días que elegí</option>
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Fecha de inicio *</label>
+                        <input type="date" id="doc-fijo-inicio" required
+                               class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Fecha de término *</label>
+                        <input type="date" id="doc-fijo-fin" required
+                               class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
+                    </div>
+                    <div class="sm:col-span-2 flex items-end">
+                        <button type="submit" id="doc-fijo-submit"
+                                class="w-full h-10 rounded-xl text-xs font-black cursor-pointer transition hover:bg-[#09352C] bg-[#0D4A3E] text-white shadow-xs">
+                            Enviar solicitud al Administrador
+                        </button>
+                    </div>
+                </div>
+            </form>
+
+            <div id="doc-fijo-pendientes" class="space-y-2"></div>
+        </div>
         {{-- VISTA 2: CALENDARIO MENSUAL INTERACTIVO + BLOQUES DEL DÍA SELECCIONADO --}}
         <div id="doc-cal-month-container" class="hidden grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
             {{-- Cuadrícula Mensual (7 cols: Lun a Sáb hábiles, Dom inhábil) --}}
@@ -602,6 +662,9 @@ window.DocenteCalendario = (function () {
     });
     const HORAS = @json($horas);
     const CURRENT_USER_ID = Number(@json($usuario->id ?? 0));
+    let modoFijo = false;
+    const fijoSel = new Set();
+    let PENDIENTES_FIJOS = @json($misHorariosPendientes ?? []);
     const CURRENT_USER_NAME = String(@json($usuario->name ?? '')).toLowerCase();
     const TODAY_YMD = @json(now()->format('Y-m-d'));
     const SERVER_NOW_MINUTES = Number(@json((int) now()->hour * 60 + (int) now()->minute));
@@ -1171,7 +1234,7 @@ window.DocenteCalendario = (function () {
                             window.LabTIUI.openClassDrawer({ ...reserva, docente_nombre: docenteLimpio, tipo: 'eventual' });
                         }
                     };
-                } else if (pastSlot) {
+                } else if (pastSlot && !modoFijo) {
                     // Bloqueado estrictamente por fecha u hora pasada
                     const motivoPasado = wd.isPast ? 'Fecha pasada' : 'Hora pasada';
                     cell.className = `${BASE_CARD_CLASSES} bg-slate-100 border border-slate-200 text-slate-400 opacity-60 cursor-not-allowed select-none`;
@@ -1212,7 +1275,22 @@ window.DocenteCalendario = (function () {
                             </span>
                         </div>
                     `;
-                    cell.onclick = () => openReservaModal(activeLabId, wd.ymd, horaStr);
+                    if (modoFijo) {
+                        const keyFijo = `${activeLabId}|${wd.iso}|${horaStr}`;
+                        const seleccionado = fijoSel.has(keyFijo);
+                        if (seleccionado) {
+                            cell.classList.add('ring-4', 'ring-[#0D4A3E]', 'bg-[#A7F3D0]');
+                        }
+                        cell.setAttribute('data-tip', `${seleccionado ? 'Quitar' : 'Agregar'} ${wd.nombre} ${horaStr} a la clase fija`);
+                        const lblSel = cell.querySelector('.group-hover\\:underline');
+                        if (lblSel) lblSel.textContent = seleccionado ? 'Seleccionado ✓' : 'Elegir';
+                        cell.onclick = () => {
+                            if (fijoSel.has(keyFijo)) fijoSel.delete(keyFijo); else fijoSel.add(keyFijo);
+                            renderAll();
+                        };
+                    } else {
+                        cell.onclick = () => openReservaModal(activeLabId, wd.ymd, horaStr);
+                    }
                 }
 
                 row.appendChild(cell);
@@ -1228,8 +1306,127 @@ window.DocenteCalendario = (function () {
         if (elFree) elFree.textContent = cntFree;
         if (elFixed) elFixed.textContent = cntFixed;
         if (elRes) elRes.textContent = cntRes;
+        actualizarPanelFijo();
     }
 
+    function fijoSeleccionActiva() {
+        return Array.from(fijoSel).filter(k => k.split('|')[0] === String(activeLabId));
+    }
+
+    function labCodeActivo() {
+        const lab = LABS.find(l => Number(l.id) === Number(activeLabId));
+        return lab ? lab.codigo : 'L-' + String(activeLabId).padStart(2, '0');
+    }
+
+    function renderPendientesFijos() {
+        const box = document.getElementById('doc-fijo-pendientes');
+        if (!box) return;
+        const lotes = {};
+        (PENDIENTES_FIJOS || []).forEach(p => {
+            const k = p.solicitud_lote || ('IND-' + p.id);
+            (lotes[k] = lotes[k] || []).push(p);
+        });
+        const keys = Object.keys(lotes);
+        if (!keys.length) { box.innerHTML = ''; return; }
+        box.innerHTML = '<p class="text-[11px] font-extrabold uppercase tracking-wider text-[#B45309]">Mis solicitudes pendientes de aprobación</p>' + keys.map(k => {
+            const b = lotes[k]; const f = b[0];
+            const bloques = b.map(x => `${esc(x.dia_nombre)} ${esc(x.rango)}`).join(' · ');
+            return `<div class="p-3 rounded-xl border border-[#FDE68A] bg-white text-xs flex flex-wrap items-center justify-between gap-2">
+                <div class="min-w-0"><p class="font-extrabold text-[#0C3B32]">${esc(f.materia)} · ${esc(f.lab_codigo)} · ${esc(f.alcance_label)}</p>
+                <p class="font-mono text-[11px] text-[#526E68]">${esc(f.fecha_rango_label)} — ${bloques}</p></div>
+                <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">Pendiente</span></div>`;
+        }).join('');
+    }
+
+    function actualizarPanelFijo() {
+        const form = document.getElementById('doc-fijo-form');
+        const btn = document.getElementById('doc-fijo-toggle');
+        if (form) form.classList.toggle('hidden', !modoFijo);
+        if (btn) btn.textContent = modoFijo ? 'Cancelar selección de clase fija' : 'Seleccionar bloques para clase fija';
+        const cnt = document.getElementById('doc-fijo-count');
+        if (cnt) cnt.textContent = fijoSeleccionActiva().length;
+        const lab = document.getElementById('doc-fijo-lab');
+        if (lab) lab.textContent = labCodeActivo();
+        renderPendientesFijos();
+    }
+
+    function toggleModoFijo() {
+        modoFijo = !modoFijo;
+        if (!modoFijo) fijoSel.clear();
+        else {
+            if (viewMode && viewMode !== 'week' && typeof setViewMode === 'function') setViewMode('week');
+            onAlcanceChange(document.getElementById('doc-fijo-alcance')?.value || 'cuatrimestre');
+        }
+        renderAll();
+    }
+
+    function limpiarSeleccionFijo() {
+        Array.from(fijoSel).forEach(k => { if (k.split('|')[0] === String(activeLabId)) fijoSel.delete(k); });
+        renderAll();
+    }
+
+    function onAlcanceChange(valor) {
+        const ini = document.getElementById('doc-fijo-inicio');
+        const fin = document.getElementById('doc-fijo-fin');
+        if (valor === 'cuatrimestre' && ini && fin && !ini.value && !fin.value) {
+            const d0 = new Date(TODAY_YMD + 'T00:00:00');
+            const d1 = new Date(d0.getTime() + 16 * 7 * 86400000);
+            const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
+            ini.value = fmt(d0);
+            fin.value = fmt(d1);
+        }
+    }
+
+    async function enviarHorarioFijo() {
+        const sel = fijoSeleccionActiva();
+        if (!sel.length) {
+            if (window.LabTIUI) window.LabTIUI.toast('Selecciona al menos un bloque en el horario grande.', 'warning');
+            return;
+        }
+        const bloques = sel.map(k => {
+            const parts = k.split('|');
+            return { dia_semana: Number(parts[1]), hora_inicio: parts[2], hora_fin: nextHourLabel(parts[2], 1) };
+        });
+        const payload = {
+            laboratorio_id: Number(activeLabId),
+            materia: (document.getElementById('doc-fijo-materia').value || '').trim(),
+            grupo: (document.getElementById('doc-fijo-grupo').value || '').trim(),
+            alcance_periodo: document.getElementById('doc-fijo-alcance').value,
+            fecha_inicio: document.getElementById('doc-fijo-inicio').value,
+            fecha_fin: document.getElementById('doc-fijo-fin').value,
+            bloques: bloques
+        };
+        const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const submitBtn = document.getElementById('doc-fijo-submit');
+        if (submitBtn) submitBtn.disabled = true;
+        try {
+            const res = await fetch(@json(route('panel.docente.horarios-fijos.solicitar')), {
+                method: 'POST',
+                headers: {
+                    'Content-Type': 'application/json',
+                    'X-CSRF-TOKEN': token,
+                    'X-Requested-With': 'XMLHttpRequest',
+                    'Accept': 'application/json'
+                },
+                body: JSON.stringify(payload)
+            });
+            const data = await res.json();
+            if (res.ok && data.success) {
+                PENDIENTES_FIJOS = data.misHorariosPendientes || PENDIENTES_FIJOS;
+                modoFijo = false;
+                fijoSel.clear();
+                document.getElementById('doc-fijo-form').reset();
+                renderAll();
+                if (window.LabTIUI) window.LabTIUI.toast(data.message || 'Solicitud enviada al Administrador.', 'ok');
+            } else if (window.LabTIUI) {
+                window.LabTIUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
+            }
+        } catch (err) {
+            if (window.LabTIUI) window.LabTIUI.toast('Error de red al enviar la solicitud de horario fijo.', 'error');
+        } finally {
+            if (submitBtn) submitBtn.disabled = false;
+        }
+    }
     function renderMonthView(lab) {
         const selDate = parseYmd(selectedDateStr);
         const year = selDate.getFullYear();
@@ -1706,6 +1903,10 @@ window.DocenteCalendario = (function () {
         openReservaModal,
         closeModal,
         syncModalHours,
+        toggleModoFijo,
+        limpiarSeleccionFijo,
+        onAlcanceChange,
+        enviarHorarioFijo,
         renderAll
     };
 })();

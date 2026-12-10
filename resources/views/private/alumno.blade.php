@@ -43,12 +43,6 @@
 
         <div class="relative z-10 flex flex-wrap items-center gap-3">
             <button type="button"
-                    onclick="window.LabTIUI && window.LabTIUI.abrirSolicitudSoftware('')"
-                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#EFF7F4] border border-[#DCEAE5] bg-[#F8FBFA] text-[#0C3B32]">
-                <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-                <span>Solicitar Software / Kit</span>
-            </button>
-            <button type="button"
                     onclick="window.LabTIUI && window.LabTIUI.openModal('modal-incidencia-rapida')"
                     class="px-4 py-2.5 rounded-xl border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#FFE4E6] bg-[#FFF1F2] text-[#BE123C]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
@@ -134,47 +128,6 @@
 
         {{-- Columna Derecha (5 cols): Estado en Tiempo Real de Mis Reservas, Solicitudes y Reportes --}}
         <div id="mod-alumno-estado" class="lg:col-span-5 space-y-7">
-            <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
-                <h3 class="text-base font-black text-[#0C3B32] flex items-center gap-2 pb-3 border-b border-[#DCEAE5]">
-                    <svg class="w-5 h-5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                    <span>Solicitar Software, Hardware o Mesa de Trabajo</span>
-                </h3>
-                <form id="form-alumno-recurso" method="POST" action="{{ route('panel.solicitar-recurso') }}" class="space-y-3.5">
-                    @csrf
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[10.5px] font-extrabold uppercase mb-1 text-[#526E68]">Categoría</label>
-                            <select name="tipo"
-                                    class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                                <option value="Software">Instalación / Update Software</option>
-                                <option value="Hardware">Préstamo Kit Hardware</option>
-                                <option value="Mesa">Asignación Mesa Trabajo</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10.5px] font-extrabold uppercase mb-1 text-[#526E68]">Sala</label>
-                            <select name="sala"
-                                    class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                                @foreach($labsList as $l)
-                                    <option value="{{ $l['codigo'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <input type="text" name="recurso" required placeholder="Ej. Kit Arduino Mega + Analizador Lógico o PyTorch 2.6"
-                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                    </div>
-                    <div>
-                        <input type="text" name="descripcion" required placeholder="Detalle o justificación académica..."
-                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                    </div>
-                    <button type="submit"
-                            class="w-full py-2.5 rounded-xl text-xs font-black cursor-pointer transition hover:bg-[#09352C] shadow-xs bg-[#0D4A3E] text-white">
-                        Enviar Solicitud en Tiempo Real
-                    </button>
-                </form>
-            </div>
 
             {{-- Estado en Tiempo Real de Mis Solicitudes y Reservas --}}
             <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
@@ -212,11 +165,6 @@
                                 <line x1="44" y1="88" x2="76" y2="88" stroke="#0D4A3E" stroke-width="3" stroke-linecap="round"/>
                             </svg>
                             <p class="text-xs font-extrabold text-[#0C3B32]">Sin solicitudes pendientes</p>
-                            <button type="button"
-                                    onclick="window.LabTIUI && window.LabTIUI.abrirSolicitudSoftware('')"
-                                    class="px-3.5 py-1.5 rounded-full bg-[#0D4A3E] text-white text-[11px] font-extrabold hover:bg-[#09352C] hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
-                                Nueva solicitud
-                            </button>
                         </div>
                     @endforelse
                 </div>

@@ -91,13 +91,16 @@ Route::middleware('auth')->group(function () {
 
     Route::post('/panel/horarios-fijos', [PanelOperativoController::class, 'guardarHorarioFijo'])
         ->middleware('role:admin')
+        ->middleware('role:admin')
         ->name('panel.horarios-fijos.store');
 
     Route::post('/panel/admin/horarios-fijos/resolver', [PanelOperativoController::class, 'resolverHorarioFijoAdmin'])
         ->middleware('role:admin')
+        ->middleware('role:admin')
         ->name('panel.admin.horarios-fijos.resolver');
 
     Route::post('/panel/horarios-fijos/{id}/eliminar', [PanelOperativoController::class, 'eliminarHorarioFijo'])
+        ->middleware('role:admin')
         ->middleware('role:admin')
         ->name('panel.horarios-fijos.destroy');
 
@@ -146,6 +149,7 @@ Route::middleware('auth')->group(function () {
     // ==========================================
     Route::post('/panel/docente/horarios-fijos/solicitar', [PanelOperativoController::class, 'solicitarHorarioFijoDocente'])
         ->middleware('role:docente')
+        ->middleware('role:docente')
         ->name('panel.docente.horarios-fijos.solicitar');
 
     Route::post('/panel/reservar-sala', [PanelOperativoController::class, 'reservarSala'])
@@ -157,6 +161,7 @@ Route::middleware('auth')->group(function () {
         ->name('panel.reservar-pc');
 
     Route::post('/panel/solicitar-recurso', [PanelOperativoController::class, 'solicitarRecurso'])
+        ->middleware('role:docente')
         ->middleware('role:docente')
         ->name('panel.solicitar-recurso');
 
