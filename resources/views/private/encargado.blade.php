@@ -143,6 +143,17 @@
                 <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
                     Centro de Incidencias y Historial de Mantenimiento
                 </h2>
+                <form method="GET" action="{{ route('panel.encargado.incidencias') }}" class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <input type="text" name="q_inc" value="{{ $qInc ?? '' }}" placeholder="Buscar incidencia por título o detalle..."
+                           class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                    <select name="est_inc" class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#0C3B32]">
+                        <option value="">Todos los estados</option>
+                        <option value="abierta" {{ ($estInc ?? '') === 'abierta' ? 'selected' : '' }}>Abierta</option>
+                        <option value="en_revision" {{ ($estInc ?? '') === 'en_revision' ? 'selected' : '' }}>En revisión</option>
+                        <option value="resuelta" {{ ($estInc ?? '') === 'resuelta' ? 'selected' : '' }}>Resuelta</option>
+                    </select>
+                    <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#0D4A3E] text-white font-extrabold cursor-pointer">Filtrar</button>
+                </form>
             </div>
 
             <div class="flex flex-wrap items-center gap-3 shrink-0">
@@ -663,6 +674,118 @@
                 @endif
             </div>
         </div>
+
+        {{-- CONTROL DE LICENCIAS E INSTALACIONES POR EQUIPO / LABORATORIO --}}
+        <div class="pt-6 border-t border-[#DCEAE5] grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="p-5 rounded-2xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-4">
+                <h3 class="text-sm font-black text-[#0C3B32]">Control de Licencias de Software</h3>
+                <form method="POST" action="{{ route('panel.encargado.licencia.store') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    @csrf
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Software *</label>
+                        <select name="software_id" required class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            @foreach($softwareList as $swOpt)
+                                <option value="{{ $swOpt->id }}">{{ $swOpt->nombre }} ({{ $swOpt->version }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Tipo de Licencia *</label>
+                        <input type="text" name="tipo" required value="Académica / Volumen" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-semibold text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Clave de Licencia *</label>
+                        <input type="text" name="clave_licencia" required placeholder="SGLTI-LIC-2026" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono font-bold text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Cantidad *</label>
+                        <input type="number" name="cantidad_licencias" required min="1" value="200" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono font-bold text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Inicio *</label>
+                        <input type="date" name="fecha_inicio" required value="{{ now()->format('Y-m-d') }}" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Vencimiento</label>
+                        <input type="date" name="fecha_vencimiento" value="{{ now()->addYear()->format('Y-m-d') }}" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Estado *</label>
+                        <select name="estado" class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            <option value="activa">Activa</option>
+                            <option value="por_vencer">Por vencer</option>
+                            <option value="vencida">Vencida</option>
+                            <option value="suspendida">Suspendida</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full h-9 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white font-extrabold cursor-pointer transition">Guardar Licencia</button>
+                    </div>
+                </form>
+
+                <div class="space-y-2 pt-2 border-t border-[#DCEAE5]">
+                    @forelse($licenciasLista ?? [] as $lic)
+                        <div class="p-2.5 rounded-xl bg-white border border-[#DCEAE5] flex items-center justify-between gap-2 text-[11px]">
+                            <div class="min-w-0">
+                                <strong class="text-[#0C3B32] block truncate">{{ optional($lic->software)->nombre ?? 'Software' }}</strong>
+                                <span class="font-mono text-[#526E68]">{{ $lic->clave_licencia }} · {{ $lic->cantidad_licencias }} lic.</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold uppercase text-[10px]">{{ $lic->estado }}</span>
+                        </div>
+                    @empty
+                        <p class="text-xs text-[#526E68] text-center py-2">Sin licencias registradas.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-4">
+                <h3 class="text-sm font-black text-[#0C3B32]">Instalaciones de Software por Laboratorio</h3>
+                <form method="POST" action="{{ route('panel.encargado.instalacion.store') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    @csrf
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Software *</label>
+                        <select name="software_id" required class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            @foreach($softwareList as $swOpt)
+                                <option value="{{ $swOpt->id }}">{{ $swOpt->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Laboratorio *</label>
+                        <select name="laboratorio_id" required class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            @foreach($labsList as $lOpt)
+                                <option value="{{ $lOpt['id'] }}">{{ $lOpt['codigo'] }} · {{ $lOpt['nombre_corto'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Estado *</label>
+                        <select name="estado" class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            <option value="instalado">Instalado</option>
+                            <option value="actualizado">Actualizado</option>
+                            <option value="pendiente">Pendiente</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full h-9 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white font-extrabold cursor-pointer transition">Registrar Instalación</button>
+                    </div>
+                </form>
+
+                <div class="space-y-2 pt-2 border-t border-[#DCEAE5] max-h-52 overflow-y-auto">
+                    @forelse($instalacionesLista ?? [] as $inst)
+                        <div class="p-2.5 rounded-xl bg-white border border-[#DCEAE5] flex items-center justify-between gap-2 text-[11px]">
+                            <div class="min-w-0">
+                                <strong class="text-[#0C3B32] block truncate">{{ optional($inst->software)->nombre ?? 'Software' }}</strong>
+                                <span class="font-mono text-[#526E68]">{{ optional($inst->equipo)->codigo_inventario ?? 'Equipo' }}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD] font-extrabold uppercase text-[10px]">{{ $inst->estado }}</span>
+                        </div>
+                    @empty
+                        <p class="text-xs text-[#526E68] text-center py-2">Sin instalaciones individuales registradas aún.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
     </section>
     @endif
 
@@ -681,6 +804,17 @@
                 <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
                     Supervisión de Reservas del Día (Docentes y Alumnos)
                 </h2>
+                <form method="GET" action="{{ route('panel.encargado.reservas') }}" class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <input type="text" name="q_res" value="{{ $qRes ?? '' }}" placeholder="Buscar reserva por materia o motivo..."
+                           class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                    <select name="est_res" class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#0C3B32]">
+                        <option value="">Todos los estados</option>
+                        <option value="confirmada" {{ ($estRes ?? '') === 'confirmada' ? 'selected' : '' }}>Confirmada</option>
+                        <option value="aprobada" {{ ($estRes ?? '') === 'aprobada' ? 'selected' : '' }}>Aprobada</option>
+                        <option value="pendiente" {{ ($estRes ?? '') === 'pendiente' ? 'selected' : '' }}>Pendiente</option>
+                    </select>
+                    <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#0D4A3E] text-white font-extrabold cursor-pointer">Filtrar</button>
+                </form>
                 <p class="text-xs text-[#526E68] mt-0.5">
                     Supervisa las estaciones ocupadas y las reservas de sala programadas. Si un equipo presenta falla técnica durante una práctica, libéralo o márcalo en mantenimiento con un clic.
                 </p>

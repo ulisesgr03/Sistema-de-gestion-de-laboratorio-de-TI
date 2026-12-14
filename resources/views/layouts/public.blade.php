@@ -235,6 +235,8 @@
             $onSalas = request()->routeIs('public.salas*') || request()->is('salas*');
             $onHorarios = request()->routeIs('public.horarios*') || request()->is('horarios*');
             $onSoftware = request()->routeIs('software.*') || request()->is('software*');
+            $onContacto = request()->routeIs('public.contacto*') || request()->is('contacto*');
+            $onPrivacidad = request()->routeIs('public.privacidad*') || request()->is('aviso-de-privacidad*');
             $totalesNav = $bmTotales ?? ['disponible' => 88];
 
             $authUser = Auth::user();
@@ -286,6 +288,10 @@
                 <a href="{{ url('/software') }}" aria-current="{{ $onSoftware ? 'page' : 'false' }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                     <span>Software</span>
+                </a>
+                <a href="{{ route('public.contacto') }}" aria-current="{{ $onContacto ? 'page' : 'false' }}" class="mn-pill-link {{ $onContacto ? 'is-active' : '' }} inline-flex items-center gap-1.5">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 4h16c1.1 0 2 .9 2 2v12c0 1.1-.9 2-2 2H4c-1.1 0-2-.9-2-2V6c0-1.1.9-2 2-2z"/><polyline points="22,6 12,13 2,6"/></svg>
+                    <span>Contacto</span>
                 </a>
             </nav>
 
@@ -451,6 +457,12 @@
                         <a href="{{ url('/software') }}" aria-current="{{ $onSoftware ? 'page' : 'false' }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} flex items-center gap-2 w-full">
                             <span>Software</span>
                         </a>
+                        <a href="{{ route('public.contacto') }}" aria-current="{{ $onContacto ? 'page' : 'false' }}" class="mn-pill-link {{ $onContacto ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                            <span>Contacto</span>
+                        </a>
+                        <a href="{{ route('public.privacidad') }}" aria-current="{{ $onPrivacidad ? 'page' : 'false' }}" class="mn-pill-link {{ $onPrivacidad ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                            <span>Aviso de privacidad</span>
+                        </a>
                         @auth
                             <a href="{{ $authUser->dashboardRoute() }}" class="mn-pill-link flex items-center gap-2 w-full">
                                 <span>Mi Panel ({{ $authRoleLabel }})</span>
@@ -515,13 +527,15 @@
                 </div>
                 <span>Gestión de Laboratorios · LABORATORIOS DE INGENIERÍA</span>
             </div>
-            <div class="flex items-center gap-3">
+            <div class="flex flex-wrap items-center gap-3">
+                <a href="{{ route('public.contacto') }}" class="text-on-surface-variant font-semibold hover:text-primary">Contacto</a>
+                <span class="text-outline-variant">|</span>
+                <a href="{{ route('public.privacidad') }}" class="text-on-surface-variant font-semibold hover:text-primary">Aviso de privacidad</a>
+                <span class="text-outline-variant">|</span>
                 @auth
                     <a href="{{ Auth::user()->dashboardRoute() }}" class="text-primary font-bold hover:underline">Ir a mi Dashboard ({{ Auth::user()->primaryRoleLabel() }})</a>
                 @else
-                    <a href="{{ url('/') }}" class="text-primary font-semibold hover:underline">Volver al Inicio (Mapa 3D)</a>
-                    <span class="text-outline-variant">|</span>
-                    <button type="button" data-open-map="1" class="text-on-surface-variant font-semibold hover:text-primary cursor-pointer">200 Estaciones</button>
+                    <a href="{{ url('/') }}" class="text-primary font-semibold hover:underline">Inicio</a>
                     <span class="text-outline-variant">|</span>
                     <a href="{{ url('/login') }}" class="text-on-surface-variant font-semibold hover:text-primary">Iniciar Sesión</a>
                     <span class="text-outline-variant">|</span>

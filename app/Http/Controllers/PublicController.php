@@ -735,4 +735,52 @@ class PublicController extends Controller
 
         return back();
     }
+
+    /**
+     * Página pública de Contacto.
+     */
+    public function contacto(): View
+    {
+        return view('public.contacto');
+    }
+
+    /**
+     * Procesa el formulario público de Contacto y registra trazabilidad en bitácora.
+     */
+    public function enviarContacto(Request $request): RedirectResponse
+    {
+        $validated = $request->validate([
+            'nombre' => ['required', 'string', 'max:150'],
+            'correo' => ['required', 'email', 'max:150'],
+            'asunto' => ['required', 'string', 'max:160'],
+            'mensaje' => ['required', 'string', 'max:1200'],
+        ], [
+            'nombre.required' => 'Ingresa tu nombre completo.',
+            'correo.email' => 'Ingresa un correo electrónico válido.',
+            'asunto.required' => 'Indica el asunto de tu mensaje.',
+            'mensaje.required' => 'Escribe tu mensaje antes de enviarlo.',
+        ]);
+
+        try {
+            \App\Models\Bitacora::create([
+                'user_id' => Auth::id(),
+                'modulo' => 'Contacto Público',
+                'accion' => 'Mensaje recibido: ' . $validated['asunto'],
+                'detalle' => "Remitente: {$validated['nombre']} ({$validated['correo']}) | " . mb_substr($validated['mensaje'], 0, 220),
+                'direccion_ip' => $request->ip() ?: '127.0.0.1',
+                'fecha' => now(),
+            ]);
+        } catch (\Throwable $e) {
+        }
+
+        return back()->with('status', 'Tu mensaje fue recibido correctamente por la Coordinación de Laboratorios de TI.');
+    }
+
+    /**
+     * Página pública de Aviso de Privacidad.
+     */
+    public function privacidad(): View
+    {
+        return view('public.privacidad');
+    }
 }

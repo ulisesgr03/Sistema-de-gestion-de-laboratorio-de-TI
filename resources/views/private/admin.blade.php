@@ -294,12 +294,31 @@
                 </div>
             </div>
 
+            {{-- Barra de búsqueda y filtro de servidor + opción ver desactivados (SoftDeletes) --}}
+            <form method="GET" action="{{ route('panel.admin.accesos') }}" class="flex flex-wrap items-center gap-2 text-xs">
+                <input type="text" name="q_usr" value="{{ $qUsr ?? '' }}" placeholder="Buscar por nombre, correo o matrícula..."
+                       class="flex-1 min-w-[180px] h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                <select name="rol_usr" class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#0C3B32]">
+                    <option value="">Todos los roles</option>
+                    <option value="admin" {{ ($rolUsr ?? '') === 'admin' ? 'selected' : '' }}>Administrador</option>
+                    <option value="encargado" {{ ($rolUsr ?? '') === 'encargado' ? 'selected' : '' }}>Encargado</option>
+                    <option value="docente" {{ ($rolUsr ?? '') === 'docente' ? 'selected' : '' }}>Docente</option>
+                    <option value="alumno" {{ ($rolUsr ?? '') === 'alumno' ? 'selected' : '' }}>Alumno</option>
+                </select>
+                <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#526E68] cursor-pointer">
+                    <input type="checkbox" name="ver_bajas_usr" value="1" {{ !empty($verBajasUsr) ? 'checked' : '' }} class="rounded">
+                    <span>Ver bajas</span>
+                </label>
+                <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#0D4A3E] text-white font-extrabold cursor-pointer">Buscar</button>
+            </form>
+
             <div id="adm-approved-users-list" class="space-y-3 max-h-[430px] overflow-y-auto pr-1">
-                @foreach($usuariosList as $usr)
+                @forelse($usuariosList as $usr)
                     @php
                         $usrRoleSlug = $usr->primaryRoleSlug();
                         $usrRoleLabel = $usr->primaryRoleLabel();
-                        $isActivo = (bool) ($usr->activo ?? true) && $usr->estado === 'aprobado';
+                        $isTrashed = method_exists($usr, 'trashed') && $usr->trashed();
+                        $isActivo = !$isTrashed && (bool) ($usr->activo ?? true) && $usr->estado === 'aprobado';
                         $roleBadgeCls = match($usrRoleSlug) {
                             'admin'     => 'bg-[#0D4A3E] text-white border-[#0D4A3E]',
                             'encargado' => 'bg-[#F0F9FF] text-[#0284C7] border-[#BAE6FD]',
@@ -340,6 +359,21 @@
                                         {{ $isActivo ? 'Desactivar' : 'Activar' }}
                                     </button>
                                 </form>
+                                @if($isTrashed)
+                                    <form method="POST" action="{{ route('panel.admin.restore', ['entidad' => 'usuario', 'id' => $usr->id]) }}">
+                                        @csrf
+                                        <button type="submit" class="px-3 py-1.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] hover:bg-[#047857] text-[#047857] hover:text-white font-extrabold text-[11px] cursor-pointer transition">
+                                            Reactivar
+                                        </button>
+                                    </form>
+                                @elseif($usr->id !== ($usuario->id ?? 0))
+                                    <form method="POST" action="{{ route('panel.admin.soft-delete', ['entidad' => 'usuario', 'id' => $usr->id]) }}" onsubmit="return confirm('¿Aplicar baja lógica a esta cuenta? Podrás reactivarla después.');">
+                                        @csrf
+                                        <button type="submit" class="px-3 py-1.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white font-extrabold text-[11px] cursor-pointer transition">
+                                            Baja lógica
+                                        </button>
+                                    </form>
+                                @endif
                             @else
                                 <span class="px-3 py-1.5 rounded-xl border border-[#DCEAE5] bg-white text-[#526E68] text-[10.5px] font-bold">
                                     Protegido
@@ -347,7 +381,11 @@
                             @endif
                         </div>
                     </div>
-                @endforeach
+                @empty
+                    <div class="p-6 rounded-xl border border-dashed border-[#DCEAE5] bg-[#F8FBFA] text-center text-xs text-[#526E68]">
+                        No se encontraron cuentas con los criterios de búsqueda seleccionados.
+                    </div>
+                @endforelse
             </div>
 
             @if(method_exists($usuariosList, 'hasPages') && $usuariosList->hasPages())
@@ -676,13 +714,217 @@
                 </div>
             </div>
         </div>
+        {{-- Listado Paginado de Laboratorios y Equipos con Búsqueda y Desactivación Lógica (SoftDeletes) --}}
+        <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
+            <div class="flex flex-col md:flex-row md:items-center justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32]">Inventario Paginado de Equipos y Baja Lógica (SoftDeletes)</h2>
+                    <p class="text-xs text-[#526E68] mt-0.5">Filtra equipos por código, modelo o estado y desactiva o reactiva registros sin pérdida de historial.</p>
+                </div>
+                <form method="GET" action="{{ route('panel.admin.equipos') }}" class="flex flex-wrap items-center gap-2 text-xs">
+                    <input type="text" name="q_eq" value="{{ $qEq ?? '' }}" placeholder="Buscar equipo o inventario..."
+                           class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                    <select name="est_eq" class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#0C3B32]">
+                        <option value="">Todos los estados</option>
+                        <option value="disponible" {{ ($estEq ?? '') === 'disponible' ? 'selected' : '' }}>Disponible</option>
+                        <option value="ocupado" {{ ($estEq ?? '') === 'ocupado' ? 'selected' : '' }}>Ocupado</option>
+                        <option value="mantenimiento" {{ ($estEq ?? '') === 'mantenimiento' ? 'selected' : '' }}>Mantenimiento</option>
+                    </select>
+                    <label class="inline-flex items-center gap-1.5 px-2.5 h-9 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#526E68] cursor-pointer">
+                        <input type="checkbox" name="ver_bajas_eq" value="1" {{ !empty($verBajasEq) ? 'checked' : '' }} class="rounded">
+                        <span>Ver bajas</span>
+                    </label>
+                    <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#0D4A3E] text-white font-extrabold cursor-pointer">Filtrar</button>
+                </form>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="border-b border-[#DCEAE5] text-[10.5px] uppercase text-[#526E68]">
+                            <th class="py-2.5 px-3">Inventario</th>
+                            <th class="py-2.5 px-3">Laboratorio / PC</th>
+                            <th class="py-2.5 px-3">Estado</th>
+                            <th class="py-2.5 px-3 text-right">Acción</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#DCEAE5]/70">
+                        @forelse($equiposPaginados ?? [] as $eqRow)
+                            <tr class="hover:bg-[#F8FBFA]">
+                                <td class="py-2.5 px-3 font-mono font-extrabold text-[#0D4A3E]">{{ $eqRow->codigo_inventario }}</td>
+                                <td class="py-2.5 px-3 font-bold text-[#0C3B32]">{{ $eqRow->nombre }}</td>
+                                <td class="py-2.5 px-3">
+                                    @if($eqRow->trashed())
+                                        <span class="px-2 py-0.5 rounded-md bg-slate-100 text-slate-500 border border-slate-300 font-bold uppercase text-[10px]">Desactivado</span>
+                                    @else
+                                        <span class="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-bold uppercase text-[10px]">{{ $eqRow->estado }}</span>
+                                    @endif
+                                </td>
+                                <td class="py-2.5 px-3 text-right">
+                                    @if($eqRow->trashed())
+                                        <form method="POST" action="{{ route('panel.admin.restore', ['entidad' => 'equipo', 'id' => $eqRow->id]) }}" class="inline">
+                                            @csrf
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#047857] text-[#047857] hover:text-white border border-[#A7F3D0] font-extrabold text-[11px] cursor-pointer transition">Reactivar</button>
+                                        </form>
+                                    @else
+                                        <form method="POST" action="{{ route('panel.admin.soft-delete', ['entidad' => 'equipo', 'id' => $eqRow->id]) }}" class="inline">
+                                            @csrf
+                                            <button type="submit" class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white border border-[#FECDD3] font-extrabold text-[11px] cursor-pointer transition">Desactivar</button>
+                                        </form>
+                                    @endif
+                                </td>
+                            </tr>
+                        @empty
+                            <tr>
+                                <td colspan="4" class="py-6 text-center text-xs text-[#526E68]">No se encontraron equipos con los filtros aplicados.</td>
+                            </tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+            @if(isset($equiposPaginados) && method_exists($equiposPaginados, 'hasPages') && $equiposPaginados->hasPages())
+                <div class="pt-3 border-t border-[#DCEAE5]">{{ $equiposPaginados->links() }}</div>
+            @endif
+        </div>
     </section>
     @endif
 
     @if($seccion === 'indicadores')
+    @php
+        $ind = $indicadoresReporte ?? [
+            'horas_uso_total' => 0,
+            'pct_disponibilidad' => 0,
+            'total_reservas' => 0,
+            'incidencias_abiertas' => 0,
+            'incidencias_en_revision' => 0,
+            'incidencias_resueltas' => 0,
+            'total_mantenimientos' => 0,
+            'por_laboratorio' => [],
+        ];
+    @endphp
     <section id="mod-admin-bitacora" class="space-y-6">
+        {{-- DISPONIBILIDAD, INDICADORES Y EXPORTACIÓN CSV / PDF --}}
+        <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-extrabold uppercase tracking-wider">
+                        Disponibilidad e Indicadores
+                    </span>
+                    <h2 class="text-lg font-black text-[#0C3B32] mt-1">Métricas del Sistema y Exportación de Reportes</h2>
+                </div>
+                <div class="flex flex-wrap items-center gap-2">
+                    <a href="{{ route('panel.admin.export.csv', ['tipo' => 'indicadores']) }}"
+                       class="px-3.5 py-2 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition shadow-xs">
+                        <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" y1="15" x2="12" y2="3"/></svg>
+                        <span>Exportar CSV</span>
+                    </a>
+                    <a href="{{ route('panel.admin.export.pdf', ['tipo' => 'indicadores']) }}"
+                       class="px-3.5 py-2 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/></svg>
+                        <span>Exportar PDF</span>
+                    </a>
+                    <a href="{{ route('panel.admin.export.csv', ['tipo' => 'bitacora']) }}"
+                       class="px-3 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold transition">
+                        Bitácora CSV
+                    </a>
+                    <a href="{{ route('panel.admin.export.pdf', ['tipo' => 'equipos']) }}"
+                       class="px-3 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold transition">
+                        Equipos PDF
+                    </a>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-2 lg:grid-cols-4 gap-4 font-mono">
+                <div class="p-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]">
+                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] block">Disponibilidad Global</span>
+                    <span class="text-2xl font-black text-[#047857] mt-1 block">{{ $ind['pct_disponibilidad'] }}%</span>
+                </div>
+                <div class="p-4 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF]">
+                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] block">Horas de Uso Acumuladas</span>
+                    <span class="text-2xl font-black text-[#0284C7] mt-1 block">{{ $ind['horas_uso_total'] }} h</span>
+                </div>
+                <div class="p-4 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]">
+                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] block">Total de Reservas</span>
+                    <span class="text-2xl font-black text-[#B45309] mt-1 block">{{ $ind['total_reservas'] }}</span>
+                </div>
+                <div class="p-4 rounded-xl border border-[#FECDD3] bg-[#FFF1F2]">
+                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] block">Incidencias / Mant.</span>
+                    <span class="text-2xl font-black text-[#BE123C] mt-1 block">{{ $ind['incidencias_abiertas'] + $ind['incidencias_en_revision'] }} / {{ $ind['total_mantenimientos'] }}</span>
+                </div>
+            </div>
+
+            <div class="overflow-x-auto">
+                <table class="w-full text-left text-xs">
+                    <thead>
+                        <tr class="border-b border-[#DCEAE5] text-[10.5px] uppercase text-[#526E68]">
+                            <th class="py-2.5 px-3">Laboratorio</th>
+                            <th class="py-2.5 px-3">PCs</th>
+                            <th class="py-2.5 px-3">% Disp.</th>
+                            <th class="py-2.5 px-3">Horas Uso</th>
+                            <th class="py-2.5 px-3">Reservas</th>
+                            <th class="py-2.5 px-3">Inc. Abiertas</th>
+                        </tr>
+                    </thead>
+                    <tbody class="divide-y divide-[#DCEAE5]/70">
+                        @forelse($ind['por_laboratorio'] as $rowLab)
+                            <tr class="hover:bg-[#F8FBFA]">
+                                <td class="py-2.5 px-3 font-extrabold text-[#0C3B32]">{{ $rowLab['codigo'] }} · {{ $rowLab['nombre'] }}</td>
+                                <td class="py-2.5 px-3 font-mono">{{ $rowLab['disponibles'] }}/{{ $rowLab['total_pcs'] }}</td>
+                                <td class="py-2.5 px-3 font-mono font-bold text-[#047857]">{{ $rowLab['pct_disponibilidad'] }}%</td>
+                                <td class="py-2.5 px-3 font-mono font-bold text-[#0284C7]">{{ $rowLab['horas_uso'] }} h</td>
+                                <td class="py-2.5 px-3 font-mono">{{ $rowLab['total_reservas'] }}</td>
+                                <td class="py-2.5 px-3 font-mono text-[#BE123C]">{{ $rowLab['incidencias_abiertas'] }}</td>
+                            </tr>
+                        @empty
+                            <tr><td colspan="6" class="py-5 text-center text-[#526E68]">No hay indicadores registrados todavía.</td></tr>
+                        @endforelse
+                    </tbody>
+                </table>
+            </div>
+        </div>
+
+        {{-- IMPORTACIÓN MASIVA POR CSV (EQUIPOS O USUARIOS) --}}
+        <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
+            <div class="pb-3 border-b border-[#DCEAE5]">
+                <h2 class="text-base font-black text-[#0C3B32]">Importación Masiva mediante Archivo CSV</h2>
+                <p class="text-xs text-[#526E68] mt-0.5">
+                    Columnas para <strong>Equipos</strong>: <code class="font-mono">laboratorio_id,estacion,codigo_inventario,nombre,marca,modelo,estado</code> ·
+                    Para <strong>Usuarios</strong>: <code class="font-mono">name,email,matricula,rol,password,telefono</code> (mín. 8 caracteres).
+                </p>
+            </div>
+            <form method="POST" action="{{ route('panel.admin.import.csv') }}" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">
+                @csrf
+                <div>
+                    <label for="csv-entidad" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Tipo de Carga *</label>
+                    <select id="csv-entidad" name="entidad" required class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32]">
+                        <option value="equipos">Equipos / PCs</option>
+                        <option value="usuarios">Usuarios Institucionales</option>
+                    </select>
+                </div>
+                <div>
+                    <label for="csv-archivo" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Archivo CSV *</label>
+                    <input type="file" id="csv-archivo" name="archivo_csv" accept=".csv,.txt" required
+                           class="w-full h-10 px-3 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs text-[#0C3B32]">
+                </div>
+                <div>
+                    <button type="submit"
+                            class="w-full h-10 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition shadow-xs">
+                        <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="17 8 12 3 7 8"/><line x1="12" y1="3" x2="12" y2="15"/></svg>
+                        <span>Importar CSV</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
         {{-- Tabla de Bitácora Institucional y Auditoría de Seguridad --}}
         <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
+            <form method="GET" action="{{ route('panel.admin.indicadores') }}" class="flex flex-wrap items-center gap-2 text-xs">
+                <input type="text" name="q_bit" value="{{ $qBit ?? '' }}" placeholder="Buscar en bitácora por acción o módulo..."
+                       class="flex-1 min-w-[200px] h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                <input type="text" name="mod_bit" value="{{ $modBit ?? '' }}" placeholder="Módulo (ej. Seguridad)"
+                       class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32]">
+                <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#0D4A3E] text-white font-extrabold cursor-pointer">Buscar</button>
+            </form>
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
                 <div>
                     <div class="flex items-center gap-2 mb-1">

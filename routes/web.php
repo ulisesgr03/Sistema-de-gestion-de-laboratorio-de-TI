@@ -1,5 +1,6 @@
 <?php
 
+use App\Http\Controllers\AdminReportesController;
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\PanelOperativoController;
 use App\Http\Controllers\PublicController;
@@ -31,6 +32,11 @@ Route::post('/software/solicitar', [PanelOperativoController::class, 'solicitarR
 Route::get('/reportar-averia', [PublicController::class, 'reportarAveria'])->name('public.averia');
 Route::post('/reportar-averia', [PublicController::class, 'guardarAveria'])->name('public.averia.store');
 
+// Secciones públicas institucionales: Contacto y Aviso de privacidad
+Route::get('/contacto', [PublicController::class, 'contacto'])->name('public.contacto');
+Route::post('/contacto', [PublicController::class, 'enviarContacto'])->name('public.contacto.store');
+Route::get('/aviso-de-privacidad', [PublicController::class, 'privacidad'])->name('public.privacidad');
+
 // Endpoints AJAX de Carga Bajo Demanda (Lazy Data) para Hardware/Software de una PC y Proyector de sala
 Route::get('/api/pc-detalle/{pcId}', [PublicController::class, 'pcDetalle'])->name('api.pc.detalle');
 Route::get('/api/pc-disponibilidad-semanal/{pcId}', [PublicController::class, 'pcDisponibilidadSemanal'])->name('api.pc.disponibilidad-semanal');
@@ -44,6 +50,10 @@ Route::middleware('guest')->group(function () {
     Route::post('/login', [AuthController::class, 'login']);
     Route::get('/register', [AuthController::class, 'showRegisterForm'])->name('register');
     Route::post('/register', [AuthController::class, 'register']);
+    Route::get('/forgot-password', [AuthController::class, 'showForgotPasswordForm'])->name('password.request');
+    Route::post('/forgot-password', [AuthController::class, 'sendResetLinkEmail'])->middleware('throttle:5,1')->name('password.email');
+    Route::get('/reset-password/{token}', [AuthController::class, 'showResetPasswordForm'])->name('password.reset');
+    Route::post('/reset-password', [AuthController::class, 'resetPassword'])->middleware('throttle:5,1')->name('password.update');
 });
 
 Route::post('/logout', [AuthController::class, 'logout'])->name('logout');
@@ -144,6 +154,33 @@ Route::middleware('auth')->group(function () {
     Route::post('/panel/admin/laboratorios', [PanelOperativoController::class, 'crearLaboratorio'])
         ->middleware('role:admin')
         ->name('panel.admin.laboratorios.store');
+
+    // Desactivación lógica (SoftDeletes) y reactivación (Admin)
+    Route::post('/panel/admin/desactivar/{entidad}/{id}', [AdminReportesController::class, 'desactivarRegistro'])
+        ->middleware('role:admin')
+        ->name('panel.admin.soft-delete');
+    Route::post('/panel/admin/reactivar/{entidad}/{id}', [AdminReportesController::class, 'reactivarRegistro'])
+        ->middleware('role:admin')
+        ->name('panel.admin.restore');
+
+    // Exportación CSV / PDF e Importación CSV (Admin)
+    Route::get('/panel/admin/reportes/exportar-csv', [AdminReportesController::class, 'exportarCsv'])
+        ->middleware('role:admin')
+        ->name('panel.admin.export.csv');
+    Route::get('/panel/admin/reportes/exportar-pdf', [AdminReportesController::class, 'exportarPdf'])
+        ->middleware('role:admin')
+        ->name('panel.admin.export.pdf');
+    Route::post('/panel/admin/importar-csv', [AdminReportesController::class, 'importarCsv'])
+        ->middleware('role:admin')
+        ->name('panel.admin.import.csv');
+
+    // Control de licencias e instalaciones de software (Encargado y Admin)
+    Route::post('/panel/encargado/licencia', [AdminReportesController::class, 'guardarLicencia'])
+        ->middleware('role:encargado,admin')
+        ->name('panel.encargado.licencia.store');
+    Route::post('/panel/encargado/instalacion', [AdminReportesController::class, 'registrarInstalacion'])
+        ->middleware('role:encargado,admin')
+        ->name('panel.encargado.instalacion.store');
 
     // Registro de prácticas académicas con docente y recursos asignados
     Route::post('/panel/practicas', [PanelOperativoController::class, 'registrarPractica'])

@@ -153,9 +153,27 @@ class PanelOperativoController extends Controller
         $labs = $labsResumen;
         $totales = CatalogoLaboratorios::totales();
 
-        $usuarios = User::select(['id', 'name', 'email', 'matricula', 'activo', 'estado'])
+        $qUsr = trim((string) request()->query('q_usr', ''));
+        $rolUsr = trim((string) request()->query('rol_usr', ''));
+        $verBajasUsr = request()->boolean('ver_bajas_usr');
+
+        $usuariosQuery = ($verBajasUsr ? User::withTrashed() : User::query())
+            ->select(['id', 'name', 'email', 'matricula', 'activo', 'estado', 'deleted_at'])
             ->with('roles:id,nombre')
-            ->where('estado', 'aprobado')
+            ->where('estado', 'aprobado');
+
+        if ($qUsr !== '') {
+            $usuariosQuery->where(function ($q) use ($qUsr) {
+                $q->where('name', 'like', "%{$qUsr}%")
+                  ->orWhere('email', 'like', "%{$qUsr}%")
+                  ->orWhere('matricula', 'like', "%{$qUsr}%");
+            });
+        }
+        if ($rolUsr !== '') {
+            $usuariosQuery->whereHas('roles', fn ($q) => $q->whereRaw('LOWER(nombre) = ?', [strtolower($rolUsr)]));
+        }
+
+        $usuarios = $usuariosQuery
             ->orderBy('id')
             ->paginate(15, ['*'], 'usr_page')
             ->withQueryString();
@@ -180,11 +198,43 @@ class PanelOperativoController extends Controller
         $bloquesHora = CatalogoLaboratorios::bloquesHorarios();
         $diasEscolares = CatalogoLaboratorios::diasEscolares();
 
-        $bitacoras = Bitacora::select(['id', 'user_id', 'accion', 'modulo', 'direccion_ip', 'created_at'])
-            ->with('usuario:id,name,matricula')
+        $qBit = trim((string) request()->query('q_bit', ''));
+        $modBit = trim((string) request()->query('mod_bit', ''));
+        $bitacorasQuery = Bitacora::select(['id', 'user_id', 'accion', 'modulo', 'direccion_ip', 'created_at'])
+            ->with('usuario:id,name,matricula');
+        if ($qBit !== '') {
+            $bitacorasQuery->where(function ($q) use ($qBit) {
+                $q->where('accion', 'like', "%{$qBit}%")
+                  ->orWhere('modulo', 'like', "%{$qBit}%")
+                  ->orWhere('detalle', 'like', "%{$qBit}%");
+            });
+        }
+        if ($modBit !== '') {
+            $bitacorasQuery->where('modulo', 'like', "%{$modBit}%");
+        }
+        $bitacoras = $bitacorasQuery
             ->orderByDesc('id')
             ->paginate(15, ['*'], 'bit_page')
             ->withQueryString();
+
+        $qEq = trim((string) request()->query('q_eq', ''));
+        $estEq = trim((string) request()->query('est_eq', ''));
+        $verBajasEq = request()->boolean('ver_bajas_eq');
+        $equiposQuery = ($verBajasEq ? Equipo::withTrashed() : Equipo::query())
+            ->with(['estacion:id,laboratorio_id,nombre', 'estacion.laboratorio:id,nombre']);
+        if ($qEq !== '') {
+            $equiposQuery->where(function ($q) use ($qEq) {
+                $q->where('codigo_inventario', 'like', "%{$qEq}%")
+                  ->orWhere('nombre', 'like', "%{$qEq}%")
+                  ->orWhere('modelo', 'like', "%{$qEq}%");
+            });
+        }
+        if ($estEq !== '') {
+            $equiposQuery->where('estado', $estEq);
+        }
+        $equiposPaginados = $equiposQuery->orderBy('id')->paginate(12, ['*'], 'eq_page')->withQueryString();
+        $labsGestion = Laboratorio::withTrashed()->orderBy('id')->paginate(10, ['*'], 'lab_page')->withQueryString();
+        $indicadoresReporte = AdminReportesController::calcularIndicadores();
 
         $estacionesOcupadasHoy = $this->obtenerEstacionesOcupadasSupervision();
 
@@ -225,7 +275,18 @@ class PanelOperativoController extends Controller
             'bitacoras',
             'kpisSistema',
             'estacionesOcupadasHoy',
-            'reservasSalasHoy'
+            'reservasSalasHoy',
+            'equiposPaginados',
+            'labsGestion',
+            'indicadoresReporte',
+            'qUsr',
+            'rolUsr',
+            'verBajasUsr',
+            'qBit',
+            'modBit',
+            'qEq',
+            'estEq',
+            'verBajasEq'
         ));
     }
 
@@ -290,12 +351,24 @@ class PanelOperativoController extends Controller
                 ->withQueryString();
         }
 
-        $incidencias = Incidencia::select(['id', 'laboratorio_id', 'equipo_id', 'reportado_por', 'titulo', 'descripcion', 'prioridad', 'estado'])
+        $qInc = trim((string) request()->query('q_inc', ''));
+        $estInc = trim((string) request()->query('est_inc', ''));
+        $incQuery = Incidencia::select(['id', 'laboratorio_id', 'equipo_id', 'reportado_por', 'titulo', 'descripcion', 'prioridad', 'estado'])
             ->with([
                 'equipo:id,estacion_id',
                 'equipo.estacion:id,nombre',
                 'usuario:id,name',
-            ])
+            ]);
+        if ($qInc !== '') {
+            $incQuery->where(function ($q) use ($qInc) {
+                $q->where('titulo', 'like', "%{$qInc}%")
+                  ->orWhere('descripcion', 'like', "%{$qInc}%");
+            });
+        }
+        if ($estInc !== '') {
+            $incQuery->where('estado', $estInc);
+        }
+        $incidencias = $incQuery
             ->orderByRaw("CASE WHEN estado = 'abierta' THEN 1 WHEN estado = 'en_revision' THEN 2 ELSE 3 END")
             ->orderByDesc('id')
             ->paginate(15, ['*'], 'inc_page')
@@ -318,9 +391,18 @@ class PanelOperativoController extends Controller
             ->paginate(15, ['*'], 'sol_page')
             ->withQueryString();
 
-        $reservasSalasHoy = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
+        $qRes = trim((string) request()->query('q_res', ''));
+        $estRes = trim((string) request()->query('est_res', ''));
+        $resQuery = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
             ->with('usuario:id,name')
-            ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+            ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente']);
+        if ($qRes !== '') {
+            $resQuery->where('motivo', 'like', "%{$qRes}%");
+        }
+        if ($estRes !== '') {
+            $resQuery->where('estado', $estRes);
+        }
+        $reservasSalasHoy = $resQuery
             ->orderByDesc('inicio')
             ->paginate(15, ['*'], 'rs_page')
             ->withQueryString();
@@ -329,6 +411,8 @@ class PanelOperativoController extends Controller
 
         $incidenciasAbiertasCount = Incidencia::where('estado', '!=', 'resuelta')->count();
         $solicitudesPendientesCount = Proceso::where('estado', 'pendiente')->where('tipo', '!=', 'reserva_pc')->count();
+        $licenciasLista = Licencia::with('software:id,nombre,version')->orderBy('id')->paginate(10, ['*'], 'lic_page')->withQueryString();
+        $instalacionesLista = \App\Models\InstalacionSoftware::with(['software:id,nombre', 'equipo:id,codigo_inventario,estacion_id', 'equipo.estacion:id,laboratorio_id,nombre'])->orderByDesc('id')->paginate(10, ['*'], 'inst_page')->withQueryString();
 
         return view('private.encargado', compact(
             'seccion',
@@ -344,7 +428,13 @@ class PanelOperativoController extends Controller
             'solicitudesOperativas',
             'solicitudesPendientesCount',
             'reservasSalasHoy',
-            'estacionesOcupadasHoy'
+            'estacionesOcupadasHoy',
+            'licenciasLista',
+            'instalacionesLista',
+            'qInc',
+            'estInc',
+            'qRes',
+            'estRes'
         ));
     }
 

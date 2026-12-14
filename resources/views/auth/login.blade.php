@@ -242,14 +242,19 @@
                            class="w-full h-11 px-4 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
                 </div>
 
-                <div class="flex items-center justify-between text-xs text-on-surface-variant">
+                <div class="flex flex-wrap items-center justify-between gap-2 text-xs text-on-surface-variant">
                     <label class="inline-flex items-center gap-2 cursor-pointer select-none">
                         <input type="checkbox" name="remember" class="rounded accent-[#0D4A3E]">
                         <span>Mantener sesión</span>
                     </label>
-                    <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">
-                        Crear nueva cuenta
-                    </a>
+                    <div class="flex items-center gap-3">
+                        <a href="{{ route('password.request') }}" class="font-bold text-on-surface-variant hover:text-primary hover:underline">
+                            ¿Olvidaste tu contraseña?
+                        </a>
+                        <a href="{{ route('register') }}" class="font-bold text-primary hover:underline">
+                            Crear cuenta
+                        </a>
+                    </div>
                 </div>
 
                 <button type="submit"
