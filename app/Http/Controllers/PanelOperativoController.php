@@ -131,12 +131,17 @@ class PanelOperativoController extends Controller
      * - Liberación Anticipada de PCs y Supervisión
      * - Bitácora de Auditoría y Resumen Global
      */
-    public function admin(): View|RedirectResponse
+    public function admin(string $seccion = 'resumen'): View|RedirectResponse
     {
         /** @var User $usuario */
         $usuario = Auth::user();
         if (!$usuario->isAdmin()) {
             return redirect()->to($usuario->dashboardRoute());
+        }
+
+        $seccionesValidas = ['resumen', 'accesos', 'horarios', 'equipos', 'indicadores'];
+        if (!in_array($seccion, $seccionesValidas, true)) {
+            $seccion = 'resumen';
         }
 
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
@@ -199,6 +204,7 @@ class PanelOperativoController extends Controller
         ];
 
         return view('private.admin', compact(
+            'seccion',
             'usuario',
             'laboratorios',
             'labsResumen',
@@ -227,12 +233,17 @@ class PanelOperativoController extends Controller
      * - Inventario de Hardware y Software (CRUD programas, licencias y specs técnicas)
      * - Supervisión de Reservas del Día (Liberar estación por falla técnica)
      */
-    public function encargado(): View|RedirectResponse
+    public function encargado(string $seccion = 'resumen'): View|RedirectResponse
     {
         /** @var User $usuario */
         $usuario = Auth::user();
         if ($usuario->primaryRoleSlug() !== 'encargado') {
             return redirect()->to($usuario->dashboardRoute());
+        }
+
+        $seccionesValidas = ['resumen', 'incidencias', 'equipos', 'software', 'reservas'];
+        if (!in_array($seccion, $seccionesValidas, true)) {
+            $seccion = 'resumen';
         }
 
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
@@ -316,6 +327,7 @@ class PanelOperativoController extends Controller
         $solicitudesPendientesCount = Proceso::where('estado', 'pendiente')->where('tipo', '!=', 'reserva_pc')->count();
 
         return view('private.encargado', compact(
+            'seccion',
             'usuario',
             'laboratorios',
             'labsResumen',
@@ -335,12 +347,17 @@ class PanelOperativoController extends Controller
     /**
      * 3. Panel Privado del Docente / Maestro (role:docente)
      */
-    public function docente(): View|RedirectResponse
+    public function docente(string $seccion = 'resumen'): View|RedirectResponse
     {
         /** @var User $usuario */
         $usuario = Auth::user();
         if ($usuario->primaryRoleSlug() !== 'docente') {
             return redirect()->to($usuario->dashboardRoute());
+        }
+
+        $seccionesValidas = ['resumen', 'horarios', 'practicas', 'software'];
+        if (!in_array($seccion, $seccionesValidas, true)) {
+            $seccion = 'resumen';
         }
 
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
@@ -403,6 +420,7 @@ class PanelOperativoController extends Controller
             ->withQueryString();
 
         return view('private.docente', compact(
+            'seccion',
             'usuario',
             'laboratorios',
             'labsResumen',
@@ -423,12 +441,17 @@ class PanelOperativoController extends Controller
     /**
      * 4. Panel Privado del Alumno (role:alumno)
      */
-    public function alumno(): View|RedirectResponse
+    public function alumno(string $seccion = 'resumen'): View|RedirectResponse
     {
         /** @var User $usuario */
         $usuario = Auth::user();
         if ($usuario->primaryRoleSlug() !== 'alumno') {
             return redirect()->to($usuario->dashboardRoute());
+        }
+
+        $seccionesValidas = ['resumen', 'equipos', 'practicas'];
+        if (!in_array($seccion, $seccionesValidas, true)) {
+            $seccion = 'resumen';
         }
 
         $labsResumen = CatalogoLaboratorios::resumenSalasLigero();
@@ -460,6 +483,7 @@ class PanelOperativoController extends Controller
         $diasEscolares = CatalogoLaboratorios::diasEscolares();
 
         return view('private.alumno', compact(
+            'seccion',
             'usuario',
             'laboratorios',
             'labsResumen',

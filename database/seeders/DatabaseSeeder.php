@@ -32,8 +32,8 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleSeeder::class);
 
         // 1. Crear o actualizar los 4 usuarios semilla oficiales (Admin, Encargado, Docente, Alumno)
-        $adminEmail = env('ADMIN_EMAIL');
-        $adminPassword = env('ADMIN_PASSWORD');
+        $adminEmail = trim((string) config('sglti.seed_users.admin.email'));
+        $adminPassword = (string) config('sglti.seed_users.admin.password');
 
         if (blank($adminEmail) || blank($adminPassword)) {
             throw new \RuntimeException('Las variables ADMIN_EMAIL y ADMIN_PASSWORD deben estar configuradas en el archivo .env.');
@@ -47,76 +47,92 @@ class DatabaseSeeder extends Seeder
             }
         });
 
-        $existingAdmin = User::where('email', $adminEmail)
-            ->orWhere('matricula', 'SGLTI-ADM-001')
-            ->first();
+        $upsertSeedUser = function (
+            string $email,
+            string $password,
+            string $name,
+            string $matricula,
+            string $telefono,
+            string $role
+        ): User {
+            $normalizedEmail = strtolower(trim($email));
+            $existing = User::where('email', $normalizedEmail)
+                ->orWhere('matricula', $matricula)
+                ->first();
 
-        if ($existingAdmin) {
-            $existingAdmin->update([
-                'email' => $adminEmail,
-                'name' => 'Dr. Alejandro Vance · Admin TI',
-                'matricula' => 'SGLTI-ADM-001',
-                'password' => Hash::make($adminPassword),
+            $payload = [
+                'email' => $normalizedEmail,
+                'name' => $name,
+                'matricula' => $matricula,
+                'password' => Hash::make($password),
                 'activo' => true,
                 'estado' => 'aprobado',
-                'telefono' => '55-8000-0001',
-            ]);
-            $adminUser = $existingAdmin;
-        } else {
-            $adminUser = User::create([
-                'email' => $adminEmail,
-                'name' => 'Dr. Alejandro Vance · Admin TI',
-                'matricula' => 'SGLTI-ADM-001',
-                'password' => Hash::make($adminPassword),
-                'activo' => true,
-                'estado' => 'aprobado',
-                'telefono' => '55-8000-0001',
-            ]);
+                'telefono' => $telefono,
+            ];
+
+            if ($existing) {
+                $existing->update($payload);
+                $user = $existing;
+            } else {
+                $user = User::create($payload);
+            }
+
+            $user->roles()->detach();
+            $user->assignRole($role);
+
+            return $user;
+        };
+
+        $adminUser = $upsertSeedUser(
+            $adminEmail,
+            $adminPassword,
+            'Dr. Alejandro Vance · Admin TI',
+            'SGLTI-ADM-001',
+            '55-8000-0001',
+            'admin'
+        );
+
+        $managerEmail = trim((string) config('sglti.seed_users.encargado.email', 'encargado@sglti.edu.mx'));
+        $managerPassword = (string) config('sglti.seed_users.encargado.password');
+        if (blank($managerPassword)) {
+            throw new \RuntimeException('La variable LAB_MANAGER_PASSWORD debe estar configurada en el archivo .env.');
         }
-        $adminUser->roles()->detach();
-        $adminUser->assignRole('admin');
-
-        $managerUser = User::updateOrCreate(
-            ['email' => env('LAB_MANAGER_EMAIL', 'encargado@sglti.edu.mx')],
-            [
-                'name' => 'Ing. Carlos Mendoza · Encargado de Laboratorio',
-                'matricula' => 'SGLTI-ENC-001',
-                'password' => Hash::make(env('LAB_MANAGER_PASSWORD', 'ManagerSGLTI2026!')),
-                'activo' => true,
-                'estado' => 'aprobado',
-                'telefono' => '55-8000-0002',
-            ]
+        $managerUser = $upsertSeedUser(
+            $managerEmail,
+            $managerPassword,
+            'Ing. Carlos Mendoza · Encargado de Laboratorio',
+            'SGLTI-ENC-001',
+            '55-8000-0002',
+            'encargado'
         );
-        $managerUser->roles()->detach();
-        $managerUser->assignRole('encargado');
 
-        $teacherUser = User::updateOrCreate(
-            ['email' => env('TEACHER_EMAIL', 'docente@sglti.edu.mx')],
-            [
-                'name' => 'Dr. Fernando Morales · Docente Titular',
-                'matricula' => 'SGLTI-DOC-001',
-                'password' => Hash::make(env('TEACHER_PASSWORD', 'TeacherSGLTI2026!')),
-                'activo' => true,
-                'estado' => 'aprobado',
-                'telefono' => '55-8000-0003',
-            ]
+        $teacherEmail = trim((string) config('sglti.seed_users.docente.email', 'docente@sglti.edu.mx'));
+        $teacherPassword = (string) config('sglti.seed_users.docente.password');
+        if (blank($teacherPassword)) {
+            throw new \RuntimeException('La variable TEACHER_PASSWORD debe estar configurada en el archivo .env.');
+        }
+        $teacherUser = $upsertSeedUser(
+            $teacherEmail,
+            $teacherPassword,
+            'Dr. Fernando Morales · Docente Titular',
+            'SGLTI-DOC-001',
+            '55-8000-0003',
+            'docente'
         );
-        $teacherUser->roles()->detach();
-        $teacherUser->assignRole('docente');
 
-        $studentUser = User::updateOrCreate(
-            ['email' => env('STUDENT_EMAIL', 'alumno@sglti.edu.mx')],
-            [
-                'name' => 'Daniel Freeman · Alumno Ingeniería',
-                'matricula' => 'SGLTI-ALU-2026',
-                'password' => Hash::make(env('STUDENT_PASSWORD', 'StudentSGLTI2026!')),
-                'activo' => true,
-                'estado' => 'aprobado',
-                'telefono' => '55-8000-0004',
-            ]
+        $studentEmail = trim((string) config('sglti.seed_users.alumno.email', 'alumno@sglti.edu.mx'));
+        $studentPassword = (string) config('sglti.seed_users.alumno.password');
+        if (blank($studentPassword)) {
+            throw new \RuntimeException('La variable STUDENT_PASSWORD debe estar configurada en el archivo .env.');
+        }
+        $studentUser = $upsertSeedUser(
+            $studentEmail,
+            $studentPassword,
+            'Daniel Freeman · Alumno Ingeniería',
+            'SGLTI-ALU-2026',
+            '55-8000-0004',
+            'alumno'
         );
-        $studentUser->roles()->detach();
-        $studentUser->assignRole('alumno');
 
         // 2. Poblar los 10 Laboratorios y sus 20 Estaciones por Laboratorio (200 PCs)
         CatalogoLaboratorios::clearCache();

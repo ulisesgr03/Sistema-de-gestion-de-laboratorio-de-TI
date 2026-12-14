@@ -54,24 +54,78 @@ Route::middleware('auth')->group(function () {
     // Enrutador automático exclusivo según el rol fijo del usuario autenticado
     Route::get('/panel-operativo', [PanelOperativoController::class, 'index'])->name('panel.operativo');
 
-    // 1. Panel Privado del Administrador (role:admin)
+    // 1. Panel Privado del Administrador (role:admin) — Separado por páginas independientes
     Route::get('/panel/admin', [PanelOperativoController::class, 'admin'])
         ->middleware('role:admin')
+        ->defaults('seccion', 'resumen')
         ->name('panel.admin');
+    Route::get('/panel/admin/accesos', [PanelOperativoController::class, 'admin'])
+        ->middleware('role:admin')
+        ->defaults('seccion', 'accesos')
+        ->name('panel.admin.accesos');
+    Route::get('/panel/admin/horarios', [PanelOperativoController::class, 'admin'])
+        ->middleware('role:admin')
+        ->defaults('seccion', 'horarios')
+        ->name('panel.admin.horarios');
+    Route::get('/panel/admin/equipos', [PanelOperativoController::class, 'admin'])
+        ->middleware('role:admin')
+        ->defaults('seccion', 'equipos')
+        ->name('panel.admin.equipos');
+    Route::get('/panel/admin/indicadores', [PanelOperativoController::class, 'admin'])
+        ->middleware('role:admin')
+        ->defaults('seccion', 'indicadores')
+        ->name('panel.admin.indicadores');
 
-    // 2. Panel Privado del Encargado de Laboratorio (role:encargado)
+    // 2. Panel Privado del Encargado de Laboratorio (role:encargado) — Separado por páginas independientes
     Route::get('/panel/encargado', [PanelOperativoController::class, 'encargado'])
         ->middleware('role:encargado')
+        ->defaults('seccion', 'resumen')
         ->name('panel.encargado');
+    Route::get('/panel/encargado/incidencias', [PanelOperativoController::class, 'encargado'])
+        ->middleware('role:encargado')
+        ->defaults('seccion', 'incidencias')
+        ->name('panel.encargado.incidencias');
+    Route::get('/panel/encargado/equipos', [PanelOperativoController::class, 'encargado'])
+        ->middleware('role:encargado')
+        ->defaults('seccion', 'equipos')
+        ->name('panel.encargado.equipos');
+    Route::get('/panel/encargado/software', [PanelOperativoController::class, 'encargado'])
+        ->middleware('role:encargado')
+        ->defaults('seccion', 'software')
+        ->name('panel.encargado.software');
+    Route::get('/panel/encargado/reservas', [PanelOperativoController::class, 'encargado'])
+        ->middleware('role:encargado')
+        ->defaults('seccion', 'reservas')
+        ->name('panel.encargado.reservas');
 
-    // 3. Panel Privado del Docente / Maestro (role:docente)
+    // 3. Panel Privado del Docente / Maestro (role:docente) — Separado por páginas independientes
     Route::get('/panel/docente', [PanelOperativoController::class, 'docente'])
         ->middleware('role:docente')
+        ->defaults('seccion', 'resumen')
         ->name('panel.docente');
+    Route::get('/panel/docente/horarios', [PanelOperativoController::class, 'docente'])
+        ->middleware('role:docente')
+        ->defaults('seccion', 'horarios')
+        ->name('panel.docente.horarios');
+    Route::get('/panel/docente/practicas', [PanelOperativoController::class, 'docente'])
+        ->middleware('role:docente')
+        ->defaults('seccion', 'practicas')
+        ->name('panel.docente.practicas');
+    Route::get('/panel/docente/software', [PanelOperativoController::class, 'docente'])
+        ->middleware('role:docente')
+        ->defaults('seccion', 'software')
+        ->name('panel.docente.software');
 
-    // 4. Panel Privado del Alumno (role:alumno)
+    // 4. Panel Privado del Alumno (role:alumno) — Separado por páginas independientes
     Route::get('/panel/alumno', [PanelOperativoController::class, 'alumno'])
+        ->defaults('seccion', 'resumen')
         ->name('panel.alumno');
+    Route::get('/panel/alumno/equipos', [PanelOperativoController::class, 'alumno'])
+        ->defaults('seccion', 'equipos')
+        ->name('panel.alumno.equipos');
+    Route::get('/panel/alumno/practicas', [PanelOperativoController::class, 'alumno'])
+        ->defaults('seccion', 'practicas')
+        ->name('panel.alumno.practicas');
 
     // ==========================================
     // ACCIONES DE ADMINISTRADOR (GESTIÓN INSTITUCIONAL Y SEGURIDAD)

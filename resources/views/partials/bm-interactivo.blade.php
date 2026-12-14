@@ -1348,7 +1348,33 @@
         }
 
         async function abrirFicha(id, fallbackLabId = null) {
-            const p = (id ? getPc(id, fallbackLabId) : null) || actual;
+            let p = (id ? getPc(id, fallbackLabId) : null) || actual;
+            if (!p && id) {
+                const normId = normalizePcId(id, fallbackLabId);
+                const m = normId.match(/^LAB(\d+)-PC(\d+)$/i);
+                const inferredLabId = m ? parseInt(m[1], 10) : (parseInt(fallbackLabId, 10) || 1);
+                const inferredNum = m ? String(parseInt(m[2], 10)).padStart(2, '0') : '01';
+                const labRef = getLabs().find(l => Number(l.id) === inferredLabId) || {
+                    id: inferredLabId,
+                    codigo: 'L-' + String(inferredLabId).padStart(2, '0'),
+                    nombre: 'Laboratorio ' + inferredLabId,
+                    ubicacion: 'Edificio de Laboratorios de TI',
+                    hardware: [],
+                    software: []
+                };
+                p = {
+                    id: normId,
+                    numero: inferredNum,
+                    codigo: 'PC-' + inferredNum,
+                    inventario: 'SGLTI-INV-' + String(inferredLabId).padStart(2, '0') + '-' + String(parseInt(inferredNum, 10)).padStart(3, '0'),
+                    estado: 'disponible',
+                    detalle: 'Cargando información de estación...',
+                    lab: labRef,
+                    hw: labRef.hw_detallado || {},
+                    sw_versiones: labRef.software || []
+                };
+                PCS[p.id] = p;
+            }
             if (!p) return;
             actual = p;
             ocultarPopover(true);

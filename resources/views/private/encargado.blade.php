@@ -4,6 +4,7 @@
 
 @section('content')
 @php
+    $seccion = $seccion ?? 'resumen';
     $labsList = $laboratorios ?? $bmLabs ?? [];
     $incidenciasList = $incidencias ?? collect();
     $mantenimientosList = $mantenimientos ?? collect();
@@ -11,104 +12,123 @@
     $solicitudesList = $solicitudesOperativas ?? collect();
     $reservasSalasList = $reservasSalasHoy ?? collect();
     $estacionesOcupadasList = $estacionesOcupadasHoy ?? collect();
+    $swTotalCount = method_exists($softwareList, 'total') ? $softwareList->total() : $softwareList->count();
+    $titulosSeccion = [
+        'resumen' => 'Resumen Operativo',
+        'incidencias' => 'Incidencias y Mantenimiento',
+        'equipos' => 'Laboratorios y Equipos',
+        'software' => 'Software y Licencias',
+        'reservas' => 'Supervisión de Reservas',
+    ];
 @endphp
 
-<div class="space-y-8">
+<div class="space-y-6">
     {{-- ======================================================================= --}}
-    {{-- CABECERA OPERATIVA DEL ENCARGADO CON ILUSTRACIÓN SVG Y KPIS PASTEL      --}}
+    {{-- CABECERA LIMPIA DEL ENCARGADO DE LABORATORIO                            --}}
     {{-- ======================================================================= --}}
-    <div class="relative overflow-hidden p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-6 bg-white shadow-xs">
-        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-72 h-52 opacity-20 text-[#10B981]" viewBox="0 0 280 200" fill="none" aria-hidden="true">
-            <rect x="130" y="28" width="120" height="82" rx="10" stroke="#0D4A3E" stroke-width="2.4" fill="#A7F3D0" fill-opacity="0.35"/>
-            <circle cx="80" cy="64" r="6" fill="#10B981"/>
-            <circle cx="96" cy="134" r="5" fill="#0D4A3E"/>
-            <path d="M80 64 L130 68 M96 134 L146 110" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4"/>
-        </svg>
-
-        <div class="relative z-10 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-4 bg-white shadow-xs">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </div>
-            <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
-                        Rol Fijo: Encargado de Laboratorio
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
+                        Encargado de Laboratorio
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'SGLTI-ENC-001' }} · {{ $usuario->email ?? 'encargado@sglti.edu.mx' }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->matricula ?? 'SGLTI-ENC-001' }}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
-                    Centro de Operación Técnica, Mantenimiento e Inventario
+                <h1 class="text-lg sm:text-2xl font-black mt-1 text-[#0C3B32] leading-tight">
+                    {{ $titulosSeccion[$seccion] ?? 'Resumen Operativo' }}
                 </h1>
             </div>
         </div>
 
-        {{-- KPIs Operativos con contenedores SVG pastel w-11 h-11 --}}
-        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono">
-            <div class="px-3.5 py-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-[#EFF7F4] text-[#0D4A3E] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
-                </span>
-                <div>
-                    <span class="text-lg font-black block leading-none text-[#0C3B32]">{{ $totales['labs'] ?? 10 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#526E68] mt-1 block">Salas</span>
-                </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono w-full lg:w-auto">
+            <div class="px-3 py-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]">
+                <span id="enc-kpi-disp" class="text-base font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#047857] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-disp" class="text-lg font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]">
+                <span id="enc-kpi-ocup" class="text-base font-black block leading-none text-[#B45309]">{{ $totales['ocupado'] ?? 96 }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] mt-1 block">En uso</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#B45309] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-ocup" class="text-lg font-black block leading-none text-[#B45309]">{{ $totales['ocupado'] ?? 96 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] mt-1 block">En Uso</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2]">
+                <span id="enc-kpi-incidencias" class="text-base font-black block leading-none text-[#BE123C]">{{ $incidenciasAbiertasCount ?? 0 }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">Incidencias</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#BE123C] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-mant" class="text-lg font-black block leading-none text-[#BE123C]">{{ $totales['mantenimiento'] ?? 16 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">En Falla</span>
-                </div>
-            </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#BE123C] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-incidencias" class="text-lg font-black block leading-none text-[#BE123C]">{{ $incidenciasAbiertasCount ?? 0 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">Tickets</span>
-                </div>
-            </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#0284C7] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-software" class="text-lg font-black block leading-none text-[#0284C7]">{{ method_exists($softwareList, 'total') ? $softwareList->total() : $softwareList->count() }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Software</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF]">
+                <span id="enc-kpi-software" class="text-base font-black block leading-none text-[#0284C7]">{{ $swTotalCount }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Software</span>
             </div>
         </div>
     </div>
 
-    {{-- ── INSTRUCCIONES BREVES DE USO PARA ENCARGADO DE LABORATORIO ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
-        <div class="flex items-start sm:items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
-            <span><strong>1.</strong> Atiende o resuelve reportes de fallas en el Centro de Incidencias para restaurar automáticamente los <strong>equipos disponibles</strong>. <strong>2.</strong> En Control Operativo alterna el estado del cañón en 1 clic o presiona cualquier estación (<strong>PC-01</strong> a <strong>PC-20</strong>) para cambiar su estado o liberarla. <strong>3.</strong> Autoriza solicitudes docentes de software y supervisa las peticiones de laboratorio del día.</span>
-        </div>
-    </div>
+    @if($seccion === 'resumen')
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <a href="{{ route('panel.encargado.incidencias') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]">
+                        {{ $incidenciasAbiertasCount ?? 0 }} abiertas
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Incidencias y Mantenimiento</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Atender tickets de avería, registrar mantenimientos y restaurar equipos en falla.</p>
+                </div>
+            </a>
 
+            <a href="{{ route('panel.encargado.equipos') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                        {{ $totales['labs'] ?? 10 }} labs · 200 PCs
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Laboratorios y Equipos</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Control operativo de estaciones, cañones 4K y actualización rápida de estado por PC.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.encargado.software') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                        {{ $solicitudesPendientesCount ?? 0 }} solicitudes
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Software y Licencias</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Administrar programas instalados, licencias, hardware de salas y peticiones docentes.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.encargado.reservas') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                        {{ $totales['ocupado'] ?? 0 }} en uso
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Horarios y Reservas</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Supervisar reservas activas del día y liberar estaciones anticipadamente.</p>
+                </div>
+            </a>
+        </section>
+    @endif
+
+    @if($seccion === 'incidencias')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 1: CENTRO DE INCIDENCIAS Y HISTORIAL DE MANTENIMIENTO            --}}
     {{-- ======================================================================= --}}
@@ -325,7 +345,9 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if($seccion === 'equipos')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 2: CONTROL OPERATIVO DE LABORATORIOS (10 LABS / 200 PCS + CAÑÓN) --}}
     {{-- ======================================================================= --}}
@@ -474,7 +496,9 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if($seccion === 'software')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 3: INVENTARIO DE HARDWARE Y SOFTWARE (CRUD COMPLETO)             --}}
     {{-- ======================================================================= --}}
@@ -640,7 +664,9 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if($seccion === 'reservas')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 4: SUPERVISIÓN DE RESERVAS DEL DÍA Y LIBERACIÓN DE ESTACIONES    --}}
     {{-- ======================================================================= --}}
@@ -785,6 +811,7 @@
             </div>
         </div>
     </section>
+    @endif
 </div>
 
 {{-- ======================================================================= --}}

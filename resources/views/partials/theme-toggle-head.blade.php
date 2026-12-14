@@ -439,4 +439,12 @@
             });
         }
     });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            document.querySelectorAll('[data-nav-dropdown]').forEach(function (el) {
+                el.classList.add('hidden');
+            });
+        }
+    });
 </script>

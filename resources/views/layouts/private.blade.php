@@ -151,6 +151,7 @@
             background-color: var(--surface);
             color: var(--on-surface);
             font-family: 'Alegreya Sans', 'Work Sans', sans-serif;
+            overflow-x: clip;
         }
 
         ::-webkit-scrollbar { width: 7px; height: 7px; }
@@ -216,18 +217,18 @@
                     $notifItems[] = [
                         'id'     => 'adm-cuenta-pend-' . $cPend,
                         'titulo' => 'Solicitud realizada: ' . $cPend . ' cuenta(s) por aprobar',
-                        'sub'    => 'Solicitudes de acceso recibidas · Presiona para quitar',
+                        'sub'    => 'Solicitudes de acceso recibidas · Presiona para abrir',
                         'color'  => '#F59E0B',
-                        'url'    => '#mod-admin-accesos',
+                        'url'    => route('panel.admin.accesos'),
                     ];
                 }
                 if ($cHorPend > 0) {
                     $notifItems[] = [
                         'id'     => 'adm-hf-pend-' . $cHorPend,
                         'titulo' => 'Solicitud realizada: ' . $cHorPend . ' horario(s) fijo(s) docente(s)',
-                        'sub'    => 'Pendientes de aprobación · Presiona para quitar',
+                        'sub'    => 'Pendientes de aprobación · Presiona para abrir',
                         'color'  => '#0284C7',
-                        'url'    => '#mod-admin-horarios',
+                        'url'    => route('panel.admin.horarios'),
                     ];
                 }
             } elseif ($roleSlug === 'encargado') {
@@ -236,9 +237,9 @@
                     $notifItems[] = [
                         'id'     => 'enc-sol-pend-' . $cProc,
                         'titulo' => 'Solicitud realizada: ' . $cProc . ' solicitud(es) de software',
-                        'sub'    => 'Enviadas por docentes · Presiona para quitar',
+                        'sub'    => 'Enviadas por docentes · Presiona para abrir',
                         'color'  => '#F59E0B',
-                        'url'    => '#mod-enc-inventario',
+                        'url'    => route('panel.encargado.software'),
                     ];
                 }
             } elseif ($roleSlug === 'docente') {
@@ -254,45 +255,45 @@
                     $notifItems[] = [
                         'id'     => 'doc-hf-pend-' . $cHfPend,
                         'titulo' => 'Solicitud realizada: ' . $cHfPend . ' bloque(s) de horario fijo',
-                        'sub'    => 'Enviada al Administrador · Presiona para quitar',
+                        'sub'    => 'Enviada al Administrador · Presiona para abrir',
                         'color'  => '#F59E0B',
-                        'url'    => '#mod-docente-agenda',
+                        'url'    => route('panel.docente.practicas'),
                     ];
                 }
                 if ($cHfAprob > 0) {
                     $notifItems[] = [
                         'id'     => 'doc-hf-aprob-' . $cHfAprob,
                         'titulo' => 'Solicitud aprobada: ' . $cHfAprob . ' clase(s) fija(s) confirmada(s)',
-                        'sub'    => 'Publicada en el horario oficial · Presiona para quitar',
+                        'sub'    => 'Publicada en el horario oficial · Presiona para abrir',
                         'color'  => '#10B981',
-                        'url'    => '#mod-docente-agenda',
+                        'url'    => route('panel.docente.practicas'),
                     ];
                 }
                 if ($cResAprob > 0) {
                     $notifItems[] = [
                         'id'     => 'doc-res-aprob-' . $cResAprob,
                         'titulo' => 'Solicitud confirmada: ' . $cResAprob . ' laboratorio(s) aprobado(s)',
-                        'sub'    => 'Peticiones de laboratorio confirmadas · Presiona para quitar',
+                        'sub'    => 'Peticiones de laboratorio confirmadas · Presiona para abrir',
                         'color'  => '#10B981',
-                        'url'    => '#mod-docente-agenda',
+                        'url'    => route('panel.docente.practicas'),
                     ];
                 }
                 if ($cSolPend > 0) {
                     $notifItems[] = [
                         'id'     => 'doc-sw-pend-' . $cSolPend,
                         'titulo' => 'Solicitud realizada: ' . $cSolPend . ' instalación(es) de software',
-                        'sub'    => 'En espera de autorización · Presiona para quitar',
+                        'sub'    => 'En espera de autorización · Presiona para abrir',
                         'color'  => '#0284C7',
-                        'url'    => '#mod-docente-solicitudes',
+                        'url'    => route('panel.docente.software'),
                     ];
                 }
                 if ($cSolAprob > 0) {
                     $notifItems[] = [
                         'id'     => 'doc-sw-aprob-' . $cSolAprob,
                         'titulo' => 'Solicitud aprobada: ' . $cSolAprob . ' solicitud(es) de software',
-                        'sub'    => 'Confirmada para laboratorio · Presiona para quitar',
+                        'sub'    => 'Confirmada para laboratorio · Presiona para abrir',
                         'color'  => '#10B981',
-                        'url'    => '#mod-docente-solicitudes',
+                        'url'    => route('panel.docente.software'),
                     ];
                 }
             } else {
@@ -302,9 +303,9 @@
                     $notifItems[] = [
                         'id'     => 'alu-pc-aprob-' . $cPcAprob,
                         'titulo' => 'Solicitud confirmada: ' . $cPcAprob . ' equipo(s) apartado(s)',
-                        'sub'    => 'Reserva de estación confirmada · Presiona para quitar',
+                        'sub'    => 'Reserva de estación confirmada · Presiona para abrir',
                         'color'  => '#10B981',
-                        'url'    => '#mod-alumno-estado',
+                        'url'    => route('panel.alumno.practicas'),
                     ];
                 }
             }
@@ -337,78 +338,57 @@
                 </div>
             </a>
 
-            <!-- 2. ZONA CENTRO (Módulos Exclusivos del Dashboard según el Rol · Sin Enlaces Públicos) -->
-            <nav aria-label="Módulos del Dashboard" class="hidden md:flex items-center justify-center gap-2">
-                @if($roleSlug === 'admin')
-                    <a href="#mod-admin-accesos" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-                        <span>Solicitudes de Acceso</span>
-                        @php
-                            $navPendCount = isset($cuentasPendientes) ? (method_exists($cuentasPendientes, 'total') ? $cuentasPendientes->total() : $cuentasPendientes->count()) : 0;
-                        @endphp
-                        @if($navPendCount > 0)
-                            <span id="nav-badge-pendientes" class="px-2 py-0.5 rounded-full bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A] font-mono text-[10.5px] font-black">{{ $navPendCount }}</span>
+            @php
+                $navPendCount = isset($cuentasPendientes) ? (method_exists($cuentasPendientes, 'total') ? $cuentasPendientes->total() : $cuentasPendientes->count()) : 0;
+                $navLinks = match ($roleSlug) {
+                    'admin' => [
+                        ['route' => 'panel.admin', 'label' => 'Resumen', 'active' => request()->routeIs('panel.admin'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.admin.accesos', 'label' => 'Accesos', 'active' => request()->routeIs('panel.admin.accesos'), 'badge' => $navPendCount > 0 ? $navPendCount : null, 'badgeId' => 'nav-badge-pendientes'],
+                        ['route' => 'panel.admin.horarios', 'label' => 'Horarios', 'active' => request()->routeIs('panel.admin.horarios'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.admin.equipos', 'label' => 'Equipos', 'active' => request()->routeIs('panel.admin.equipos'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.admin.indicadores', 'label' => 'Indicadores', 'active' => request()->routeIs('panel.admin.indicadores'), 'badge' => null, 'badgeId' => null],
+                    ],
+                    'encargado' => [
+                        ['route' => 'panel.encargado', 'label' => 'Resumen', 'active' => request()->routeIs('panel.encargado'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.encargado.incidencias', 'label' => 'Incidencias', 'active' => request()->routeIs('panel.encargado.incidencias'), 'badge' => ($incidenciasAbiertasCount ?? 0) > 0 ? $incidenciasAbiertasCount : null, 'badgeId' => 'nav-badge-incidencias'],
+                        ['route' => 'panel.encargado.equipos', 'label' => 'Equipos', 'active' => request()->routeIs('panel.encargado.equipos'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.encargado.software', 'label' => 'Software', 'active' => request()->routeIs('panel.encargado.software'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.encargado.reservas', 'label' => 'Reservas', 'active' => request()->routeIs('panel.encargado.reservas'), 'badge' => null, 'badgeId' => null],
+                    ],
+                    'docente' => [
+                        ['route' => 'panel.docente', 'label' => 'Resumen', 'active' => request()->routeIs('panel.docente'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.docente.horarios', 'label' => 'Horarios y Reservas', 'active' => request()->routeIs('panel.docente.horarios'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.docente.practicas', 'label' => 'Prácticas y Clases', 'active' => request()->routeIs('panel.docente.practicas'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.docente.software', 'label' => 'Software', 'active' => request()->routeIs('panel.docente.software'), 'badge' => null, 'badgeId' => null],
+                    ],
+                    default => [
+                        ['route' => 'panel.alumno', 'label' => 'Resumen', 'active' => request()->routeIs('panel.alumno'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.alumno.equipos', 'label' => 'Apartar PC', 'active' => request()->routeIs('panel.alumno.equipos'), 'badge' => null, 'badgeId' => null],
+                        ['route' => 'panel.alumno.practicas', 'label' => 'Mis Prácticas', 'active' => request()->routeIs('panel.alumno.practicas'), 'badge' => null, 'badgeId' => null],
+                    ],
+                };
+            @endphp
+
+            <!-- 2. ZONA CENTRO (Módulos por Página Independiente con Estado Activo Dinámico) -->
+            <nav aria-label="Módulos del Dashboard" class="hidden lg:flex items-center justify-center gap-1.5">
+                @foreach($navLinks as $nl)
+                    <a href="{{ route($nl['route']) }}"
+                       data-no-instant="1"
+                       aria-current="{{ $nl['active'] ? 'page' : 'false' }}"
+                       class="mn-pill-link {{ $nl['active'] ? 'is-active' : '' }} inline-flex items-center gap-1.5">
+                        <span>{{ $nl['label'] }}</span>
+                        @if($nl['badge'] !== null)
+                            <span @if($nl['badgeId']) id="{{ $nl['badgeId'] }}" @endif class="px-2 py-0.5 rounded-full {{ $nl['active'] ? 'bg-white/20 text-white' : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]' }} font-mono text-[10px] font-black">{{ $nl['badge'] }}</span>
                         @endif
                     </a>
-                    <a href="#mod-admin-cuentas" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                        <span>Cuentas Institucionales</span>
-                    </a>
-                    <a href="#mod-admin-horarios" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <span>Horarios Fijos Docentes</span>
-                    </a>
-                    <a href="#mod-admin-bitacora" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#526E68]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 20h9"/><path d="M16.5 3.5a2.121 2.121 0 0 1 3 3L7 19l-4 1 1-4L16.5 3.5z"/></svg>
-                        <span>Bitácora y Resumen</span>
-                    </a>
-                @elseif($roleSlug === 'encargado')
-                    <a href="#mod-enc-incidencias" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                        <span>Incidencias y Mantenimiento</span>
-                        @if(($incidenciasAbiertasCount ?? 0) > 0)
-                            <span id="nav-badge-incidencias" class="px-2 py-0.5 rounded-full bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3] font-mono text-[10.5px] font-black">{{ $incidenciasAbiertasCount }}</span>
-                        @endif
-                    </a>
-                    <a href="#mod-enc-control" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
-                        <span>Control 10 Labs / 200 PCs</span>
-                    </a>
-                    <a href="#mod-enc-inventario" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                        <span>Inventario HW y Software</span>
-                    </a>
-                    <a href="#mod-enc-reservas" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span>Supervisión de Reservas</span>
-                    </a>
-                @elseif($roleSlug === 'docente')
-                    <a href="#mod-docente-calendario" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                        <span>Calendario Interactivo</span>
-                    </a>
-                    <a href="#mod-docente-agenda" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span>Mis Clases y Reservas</span>
-                    </a>
-                    <a href="#mod-docente-solicitudes" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                        <span>Requerimientos de Sala</span>
-                    </a>
-                @else
-                    <a href="#mod-alumno-mapa" data-no-instant="1" class="mn-pill-link is-active inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
-                        <span>Apartar Computadora</span>
-                    </a>
-                    <a href="#mod-alumno-horarios" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span>Horarios Semanales</span>
-                    </a>
-                    <a href="#mod-alumno-estado" data-no-instant="1" class="mn-pill-link inline-flex items-center gap-1.5">
-                        <svg class="w-3.5 h-3.5 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                        <span>Mis Solicitudes y Reportes</span>
-                    </a>
-                @endif
+                @endforeach
+                <a href="{{ url('/') }}"
+                   data-no-instant="1"
+                   class="mn-pill-link inline-flex items-center gap-1.5"
+                   title="Ir al Portal Público">
+                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
+                    <span>Portal Público</span>
+                </a>
             </nav>
 
             <!-- 3. ZONA DERECHA (Herramientas Operativas y Botón Directo de Cerrar Sesión) -->
@@ -491,7 +471,7 @@
                 </div>
 
                 <!-- Botón Directo de Cerrar Sesión (Redirige a la vista pública al salir) -->
-                <form method="POST" action="{{ route('logout') }}" class="inline-flex">
+                <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline-flex">
                     @csrf
                     <button type="submit"
                             class="h-9 px-3.5 rounded-full bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
@@ -500,6 +480,54 @@
                         <span>Cerrar sesión</span>
                     </button>
                 </form>
+
+                <!-- Menú Hamburguesa Funcional para Móvil y Tablet -->
+                <div class="relative lg:hidden">
+                    <button type="button"
+                            data-nav-dropdown-trigger="1"
+                            onclick="window.toggleNavDropdown('nav-private-mobile-dropdown', event)"
+                            aria-label="Abrir menú de navegación"
+                            aria-controls="nav-private-mobile-dropdown"
+                            class="w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center cursor-pointer"
+                            title="Menú de navegación">
+                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                    </button>
+
+                    <div id="nav-private-mobile-dropdown"
+                         data-nav-dropdown="1"
+                         class="hidden gl-dropdown-panel absolute right-0 mt-2 w-64 rounded-2xl p-3 z-50 space-y-1.5">
+                        <div class="px-2 pb-2 mb-1 border-b border-[#DCEAE5]">
+                            <p class="text-xs font-extrabold text-[#0C3B32] truncate">{{ $user ? $user->name : 'Usuario' }}</p>
+                            <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">{{ $roleLabel }}</p>
+                        </div>
+                        @foreach($navLinks as $nl)
+                            <a href="{{ route($nl['route']) }}"
+                               data-no-instant="1"
+                               aria-current="{{ $nl['active'] ? 'page' : 'false' }}"
+                               class="mn-pill-link {{ $nl['active'] ? 'is-active' : '' }} flex items-center justify-between w-full">
+                                <span>{{ $nl['label'] }}</span>
+                                @if($nl['badge'] !== null)
+                                    <span class="px-2 py-0.5 rounded-full {{ $nl['active'] ? 'bg-white/20 text-white' : 'bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]' }} font-mono text-[10px] font-black">{{ $nl['badge'] }}</span>
+                                @endif
+                            </a>
+                        @endforeach
+                        <a href="{{ url('/') }}"
+                           data-no-instant="1"
+                           class="mn-pill-link flex items-center gap-2 w-full">
+                            <span>Portal Público</span>
+                        </a>
+                        <div class="pt-2 border-t border-[#DCEAE5]">
+                            <form method="POST" action="{{ route('logout') }}">
+                                @csrf
+                                <button type="submit"
+                                        class="w-full h-9 px-3 rounded-xl bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white border border-[#FECDD3] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition-colors">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                                    <span>Cerrar sesión</span>
+                                </button>
+                            </form>
+                        </div>
+                    </div>
+                </div>
             </div>
         </div>
     </header>

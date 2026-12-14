@@ -78,6 +78,84 @@
     }
 </style>
 
+{{-- ── PRESENTACIÓN CLARA: A QUIÉN ESTÁ DIRIGIDO EL SISTEMA ── --}}
+<section class="mb-6 rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs space-y-5" aria-label="Información del sistema y perfiles de usuario">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
+        <div class="space-y-1">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-extrabold uppercase tracking-wider text-[#047857]">
+                Portal Institucional de Laboratorios de TI
+            </span>
+            <h1 class="text-xl sm:text-2xl font-black text-[#0C3B32] tracking-tight">
+                Sistema de Gestión de Laboratorios de Ingeniería en Sistemas
+            </h1>
+            <p class="text-xs sm:text-sm text-[#526E68] max-w-3xl">
+                Consulta en tiempo real la disponibilidad de los 10 laboratorios, sus 200 estaciones de cómputo, horarios semanales y software instalado. Inicia sesión únicamente cuando necesites apartar una PC, solicitar una sala o administrar recursos.
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            @auth
+                <a href="{{ Auth::user()->dashboardRoute() }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 transition shadow-xs">
+                    <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                    <span>Ir a mi Panel ({{ Auth::user()->primaryRoleLabel() }})</span>
+                </a>
+            @else
+                <a href="{{ route('login', ['motivo' => 'reservar']) }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 transition shadow-xs">
+                    <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Iniciar Sesión para Reservar</span>
+                </a>
+            @endauth
+            <a href="{{ route('public.salas') }}"
+               class="px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-2 transition">
+                <span>Ver Laboratorios</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#0C3B32]">Alumnos</h2>
+            </div>
+            <p class="text-xs text-[#526E68] leading-relaxed">Consulta equipos libres, aparta una computadora para prácticas individuales y reporta fallas técnicas.</p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#0C3B32]">Docentes</h2>
+            </div>
+            <p class="text-xs text-[#526E68] leading-relaxed">Solicita laboratorios para clases o exámenes, gestiona horarios fijos y pide software especializado.</p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#0C3B32]">Encargados de Laboratorio</h2>
+            </div>
+            <p class="text-xs text-[#526E68] leading-relaxed">Atiende incidencias, controla estaciones y proyectores, actualiza software y supervisa reservas.</p>
+        </div>
+
+        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-[#EFF7F4] border border-[#DCEAE5] text-[#0D4A3E] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#0C3B32]">Administradores</h2>
+            </div>
+            <p class="text-xs text-[#526E68] leading-relaxed">Aprueba cuentas institucionales, autoriza horarios fijos docentes y audita la bitácora del sistema.</p>
+        </div>
+    </div>
+</section>
+
 {{-- ── LAYOUT ANCHO DE 3 COLUMNAS EN ESCRITORIOS GRANDES (Grid 12 Columnas en xl:) ── --}}
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
 

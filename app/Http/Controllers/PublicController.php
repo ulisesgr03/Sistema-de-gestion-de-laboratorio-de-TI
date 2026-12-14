@@ -15,27 +15,11 @@ use Illuminate\View\View;
 class PublicController extends Controller
 {
     /**
-     * Si el usuario tiene sesión iniciada, lo mantiene exclusivamente en su Dashboard privado según su rol.
-     */
-    private function redirectIfAuthenticated(): ?RedirectResponse
-    {
-        if (Auth::check()) {
-            /** @var User $user */
-            $user = Auth::user();
-            return redirect()->to($user->dashboardRoute());
-        }
-        return null;
-    }
-
-    /**
-     * Portal Principal · Mapa Arquitectónico 3D (10 Laboratorios en 2 Niveles) — Solo Visitantes.
+     * Portal Principal · Mapa Arquitectónico 3D (10 Laboratorios en 2 Niveles).
+     * Siempre accesible en `/` como entrada pública del sistema.
      */
     public function index(): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         $laboratoriosDetallados = CatalogoLaboratorios::laboratorios();
         $totales = CatalogoLaboratorios::totales();
         $totalLabs = $totales['labs'] ?? 10;
@@ -95,10 +79,6 @@ class PublicController extends Controller
      */
     public function salas(Request $request): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         $busqueda = trim((string) $request->query('q', ''));
         $edificio = trim((string) $request->query('edificio', ''));
 
@@ -137,10 +117,6 @@ class PublicController extends Controller
      */
     public function salaDetalle(string $lab): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         $sala = CatalogoLaboratorios::buscar($lab);
         if (!$sala) {
             abort(404, 'Laboratorio no encontrado.');
@@ -157,10 +133,6 @@ class PublicController extends Controller
      */
     public function salaPeticiones(string $lab): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         $sala = CatalogoLaboratorios::buscar($lab);
         if (!$sala) {
             abort(404, 'Laboratorio no encontrado.');
@@ -191,10 +163,6 @@ class PublicController extends Controller
      */
     public function salaReportes(Request $request, string $lab): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         $sala = CatalogoLaboratorios::buscar($lab);
         if (!$sala) {
             abort(404, 'Laboratorio no encontrado.');
@@ -225,10 +193,6 @@ class PublicController extends Controller
      */
     public function horarios(Request $request): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         $diasSemana = ['Lunes', 'Martes', 'Miércoles', 'Jueves', 'Viernes', 'Sábado'];
         $diaParam = (string) $request->query('dia', 'Lunes');
         $mapDias = [
@@ -453,10 +417,6 @@ class PublicController extends Controller
      */
     public function software(Request $request): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         $busqueda = trim((string) $request->query('q', ''));
         $categoria = trim((string) $request->query('categoria', ''));
 
@@ -489,10 +449,6 @@ class PublicController extends Controller
      */
     public function reportarAveria(Request $request): View|RedirectResponse
     {
-        if ($redirect = $this->redirectIfAuthenticated()) {
-            return $redirect;
-        }
-
         return view('public.reportar-averia', [
             'salas' => CatalogoLaboratorios::laboratorios(),
             'salaSeleccionada' => $request->query('sala', 'L-01'),

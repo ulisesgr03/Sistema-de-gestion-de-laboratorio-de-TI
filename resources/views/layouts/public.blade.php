@@ -165,10 +165,11 @@
             --state-down-text: #BE123C;
         }
 
-        body {
+        html, body {
             background-color: var(--surface);
             color: var(--on-surface);
             font-family: 'Alegreya Sans', 'Work Sans', sans-serif;
+            overflow-x: clip;
         }
 
         /* Enlaces rápidos y accesibilidad */
@@ -230,11 +231,10 @@
     <!-- ======================================================================= -->
     <header class="sticky top-0 left-0 right-0 z-30 mn-pill-navbar">
         @php
-            $isRoute = fn($pattern) => request()->is($pattern) || request()->routeIs($pattern);
-            $onInicio = $isRoute('/') || $isRoute('inicio*');
-            $onSalas = $isRoute('salas*');
-            $onHorarios = $isRoute('horarios*');
-            $onSoftware = $isRoute('software*');
+            $onInicio = request()->routeIs('home', 'inicio') || request()->is('/') || request()->is('inicio');
+            $onSalas = request()->routeIs('public.salas*') || request()->is('salas*');
+            $onHorarios = request()->routeIs('public.horarios*') || request()->is('horarios*');
+            $onSoftware = request()->routeIs('software.*') || request()->is('software*');
             $totalesNav = $bmTotales ?? ['disponible' => 88];
 
             $authUser = Auth::user();
@@ -246,9 +246,9 @@
 
         <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
             <!-- 1. ZONA IZQUIERDA (Identidad Institucional) -->
-            <a href="{{ $authUser ? $authUser->dashboardRoute() : url('/') }}"
+            <a href="{{ url('/') }}"
                class="flex items-center gap-3 hover:opacity-95 transition-all shrink-0"
-               title="Gestión de Laboratorios">
+               title="Gestión de Laboratorios · Inicio">
                 <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
                         <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
@@ -268,28 +268,26 @@
                 </div>
             </a>
 
-            <!-- 2. ZONA CENTRO (Navegación Principal Tipo Píldora · Solo Visitantes sin sesión iniciada) -->
-            @guest
+            <!-- 2. ZONA CENTRO (Navegación Principal Tipo Píldora · Siempre Visible con Estado Activo) -->
             <nav class="hidden md:flex items-center justify-center gap-2" aria-label="Navegación Principal">
-                <a href="{{ url('/') }}" class="mn-pill-link {{ $onInicio ? 'is-active' : '' }} inline-flex items-center gap-1.5">
+                <a href="{{ url('/') }}" aria-current="{{ $onInicio ? 'page' : 'false' }}" class="mn-pill-link {{ $onInicio ? 'is-active' : '' }} inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 {{ $onInicio ? 'text-white' : 'text-[#0284C7]' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" y1="22.08" x2="12" y2="12"/></svg>
                     <span>Mapa 3D</span>
                 </a>
-                <a href="{{ url('/salas') }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} inline-flex items-center gap-1.5">
+                <a href="{{ url('/salas') }}" aria-current="{{ $onSalas ? 'page' : 'false' }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5 {{ $onSalas ? 'text-[#6EE7B7]' : 'text-[#526E68]' }}" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
                     <span>Laboratorios</span>
                     <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[11px] font-extrabold" title="Equipos disponibles" data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span>
                 </a>
-                <a href="{{ url('/horarios') }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} inline-flex items-center gap-1.5">
+                <a href="{{ url('/horarios') }}" aria-current="{{ $onHorarios ? 'page' : 'false' }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
                     <span>Horarios</span>
                 </a>
-                <a href="{{ url('/software') }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} inline-flex items-center gap-1.5">
+                <a href="{{ url('/software') }}" aria-current="{{ $onSoftware ? 'page' : 'false' }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} inline-flex items-center gap-1.5">
                     <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
                     <span>Software</span>
                 </a>
             </nav>
-            @endguest
 
             <!-- 3. ZONA DERECHA (Utilidades Clave Compactas) -->
             <div class="flex items-center gap-2 shrink-0">
@@ -425,12 +423,13 @@
                     </a>
                 @endauth
 
-                <!-- Botón Menú Hamburguesa Desplegable (Solo en Móvil / Pantallas Pequeñas · Visitantes) -->
-                @guest
+                <!-- Botón Menú Hamburguesa Desplegable (Móvil / Tablet · Visitantes y Usuarios) -->
                 <div class="relative md:hidden">
                     <button type="button"
                             data-nav-dropdown-trigger="1"
                             onclick="window.toggleNavDropdown('nav-mobile-dropdown', event)"
+                            aria-label="Abrir menú de navegación"
+                            aria-controls="nav-mobile-dropdown"
                             class="w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center cursor-pointer"
                             title="Menú de navegación">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
@@ -439,19 +438,24 @@
                     <div id="nav-mobile-dropdown"
                          data-nav-dropdown="1"
                          class="hidden gl-dropdown-panel absolute right-0 mt-2 w-64 rounded-2xl p-3 z-50 space-y-1.5">
-                        <a href="{{ url('/') }}" class="mn-pill-link {{ $onInicio ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                        <a href="{{ url('/') }}" aria-current="{{ $onInicio ? 'page' : 'false' }}" class="mn-pill-link {{ $onInicio ? 'is-active' : '' }} flex items-center gap-2 w-full">
                             <span>Mapa 3D</span>
                         </a>
-                        <a href="{{ url('/salas') }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} flex items-center justify-between w-full">
+                        <a href="{{ url('/salas') }}" aria-current="{{ $onSalas ? 'page' : 'false' }}" class="mn-pill-link {{ $onSalas ? 'is-active' : '' }} flex items-center justify-between w-full">
                             <span>Laboratorios</span>
                             <span class="px-2 py-0.5 rounded-full {{ $onSalas ? 'bg-[#10B981]/25 text-[#A7F3D0]' : 'bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]' }} font-mono text-[10px] font-extrabold"><span data-total-count="disponible">{{ $totalesNav['disponible'] ?? 88 }}</span> equipos</span>
                         </a>
-                        <a href="{{ url('/horarios') }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                        <a href="{{ url('/horarios') }}" aria-current="{{ $onHorarios ? 'page' : 'false' }}" class="mn-pill-link {{ $onHorarios ? 'is-active' : '' }} flex items-center gap-2 w-full">
                             <span>Horarios</span>
                         </a>
-                        <a href="{{ url('/software') }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} flex items-center gap-2 w-full">
+                        <a href="{{ url('/software') }}" aria-current="{{ $onSoftware ? 'page' : 'false' }}" class="mn-pill-link {{ $onSoftware ? 'is-active' : '' }} flex items-center gap-2 w-full">
                             <span>Software</span>
                         </a>
+                        @auth
+                            <a href="{{ $authUser->dashboardRoute() }}" class="mn-pill-link flex items-center gap-2 w-full">
+                                <span>Mi Panel ({{ $authRoleLabel }})</span>
+                            </a>
+                        @endauth
                         <div class="pt-2 border-t border-[#DCEAE5]">
                             <button type="button"
                                     onclick="window.toggleDesktopViewMode()"
@@ -462,7 +466,6 @@
                         </div>
                     </div>
                 </div>
-                @endguest
             </div>
         </div>
     </header>

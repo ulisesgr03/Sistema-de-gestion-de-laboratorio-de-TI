@@ -2241,14 +2241,35 @@
 
             for (let i = 0; i < pcs.length && i < 20; i++) {
                 const pc = pcs[i];
+                const numPad = String(parseInt(pc.numero, 10) || (i + 1)).padStart(2, '0');
+                const canonicalPcId = pc.id || `LAB${lab.id}-PC${numPad}`;
+                const pcCode = pc.codigo || `PC-${numPad}`;
                 const instance = sharedWorkstationProto.cloneNode(true);
-                instance.setAttribute('data-pc-id', pc.id);
+                instance.setAttribute('data-pc-id', canonicalPcId);
                 instance.setAttribute('data-lab-id', String(lab.id));
-                instance.title = `${pc.codigo} (${pc.estado})`;
+                instance.setAttribute('role', 'button');
+                instance.setAttribute('tabindex', '0');
+                instance.setAttribute('aria-label', `${lab.codigo || ('L-' + String(lab.id).padStart(2, '0'))} ${pcCode} (${pc.estado || 'disponible'})`);
+                instance.title = `${pcCode} (${pc.estado || 'disponible'}) · Clic para ver hardware y software`;
+                instance.addEventListener('click', (evt) => {
+                    evt.preventDefault();
+                    evt.stopPropagation();
+                    const now = performance.now();
+                    if (now - lastHandledClickAt < 140) return;
+                    lastHandledClickAt = now;
+                    inspectPc(canonicalPcId, String(lab.id));
+                });
+                instance.addEventListener('keydown', (evt) => {
+                    if (evt.key === 'Enter' || evt.key === ' ') {
+                        evt.preventDefault();
+                        evt.stopPropagation();
+                        inspectPc(canonicalPcId, String(lab.id));
+                    }
+                });
                 const mon = instance.querySelector('.bm-3d-monitor');
                 if (mon) {
                     mon.className = `bm-3d-monitor is-${pc.estado || 'disponible'}`;
-                    mon.textContent = pc.numero;
+                    mon.textContent = pc.numero || numPad;
                 }
                 if (i < 10) {
                     topFrag.appendChild(instance);
@@ -2315,11 +2336,15 @@
             }
         }
 
-        function handleSceneActivation(primaryTarget, fallbackTarget = null) {
+        function handleSceneActivation(primaryTarget, fallbackTarget = null, clientX = null, clientY = null) {
             const now = performance.now();
             if (now - lastHandledClickAt < 140) return true;
 
-            const activeFallback = (fallbackTarget && (now - downTargetTime < 800)) ? fallbackTarget : null;
+            const activeFallback = (fallbackTarget && (now - downTargetTime < 900)) ? fallbackTarget : null;
+            const pointEls = (typeof clientX === 'number' && typeof clientY === 'number' && typeof document.elementsFromPoint === 'function')
+                ? document.elementsFromPoint(clientX, clientY)
+                : [];
+
             const resolveClosest = (selector) => {
                 if (primaryTarget && typeof primaryTarget.closest === 'function') {
                     const found = primaryTarget.closest(selector);
@@ -2328,6 +2353,13 @@
                 if (activeFallback && typeof activeFallback.closest === 'function') {
                     const found = activeFallback.closest(selector);
                     if (found) return found;
+                }
+                for (let i = 0; i < pointEls.length; i++) {
+                    const el = pointEls[i];
+                    if (el && typeof el.closest === 'function') {
+                        const found = el.closest(selector);
+                        if (found) return found;
+                    }
                 }
                 return null;
             };
@@ -2359,10 +2391,15 @@
             return false;
         }
 
+        let downClientX = 0;
+        let downClientY = 0;
+
         if (viewport) {
             viewport.addEventListener('pointerdown', (e) => {
                 downTarget = e.target;
                 downTargetTime = performance.now();
+                downClientX = e.clientX;
+                downClientY = e.clientY;
                 if (e.target.closest('button, a, #bm-3d-selected-lab-panel, .bm-3d-projector, .bm-3d-desk-unit')) {
                     dragging = false;
                     dragMoved = false;
@@ -2412,7 +2449,18 @@
 
             const stopDrag = (e) => {
                 const savedDownTarget = downTarget;
-                if (!dragging) return;
+                const moveDelta = e ? Math.hypot((e.clientX || 0) - downClientX, (e.clientY || 0) - downClientY) : 0;
+
+                if (!dragging) {
+                    if (!isExteriorMode && savedDownTarget && moveDelta <= 12) {
+                        const hitInteractive = (savedDownTarget.closest && savedDownTarget.closest('.bm-3d-desk-unit[data-pc-id], .bm-3d-projector[data-projector-lab-id]'))
+                            || (e && e.target && e.target.closest && e.target.closest('.bm-3d-desk-unit[data-pc-id], .bm-3d-projector[data-projector-lab-id]'));
+                        if (hitInteractive) {
+                            handleSceneActivation(e && e.target, savedDownTarget, e ? e.clientX : null, e ? e.clientY : null);
+                        }
+                    }
+                    return;
+                }
                 dragging = false;
                 viewport.classList.remove('is-dragging');
 
@@ -2431,7 +2479,7 @@
                 }
 
                 if (wasCleanClick && !isExteriorMode) {
-                    handleSceneActivation(e && e.target, savedDownTarget);
+                    handleSceneActivation(e && e.target, savedDownTarget, e ? e.clientX : null, e ? e.clientY : null);
                 }
 
                 if (dragMoved) {
@@ -2480,7 +2528,7 @@
                     e.stopPropagation();
                     return;
                 }
-                if (handleSceneActivation(e.target, downTarget)) {
+                if (handleSceneActivation(e.target, downTarget, e.clientX, e.clientY)) {
                     e.stopPropagation();
                 }
             }, { signal: sig });

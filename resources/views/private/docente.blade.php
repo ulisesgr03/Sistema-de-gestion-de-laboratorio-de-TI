@@ -4,6 +4,7 @@
 
 @section('content')
 @php
+    $seccion = $seccion ?? 'resumen';
     $labsList = $laboratorios ?? $bmLabs ?? [];
     $misClasesList = $misClases ?? collect();
     $misReservasSalaList = $misReservasSala ?? collect();
@@ -13,118 +14,132 @@
     $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
     $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
     $hasFixed = $tieneHorarioFijo ?? $misClasesList->isNotEmpty();
+    $resCount = method_exists($misReservasSalaList, 'total') ? $misReservasSalaList->total() : $misReservasSalaList->count();
+    $solCount = method_exists($misSolicitudesList, 'total') ? $misSolicitudesList->total() : $misSolicitudesList->count();
+    $titulosSeccion = [
+        'resumen' => 'Resumen Académico',
+        'horarios' => 'Horarios y Reservas de Laboratorio',
+        'practicas' => 'Mis Prácticas y Clases Asignadas',
+        'software' => 'Software y Requerimientos de Sala',
+    ];
 @endphp
 
-<div class="space-y-8">
-    {{-- ── CABECERA DEL DOCENTE CON ILUSTRACIÓN VECTORIAL SVG ── --}}
-    <div class="relative overflow-hidden p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-6 bg-white shadow-xs">
-        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-72 h-52 opacity-20 text-[#10B981]" viewBox="0 0 280 200" fill="none" aria-hidden="true">
-            <rect x="130" y="28" width="120" height="82" rx="10" stroke="#0D4A3E" stroke-width="2.4" fill="#A7F3D0" fill-opacity="0.35"/>
-            <line x1="166" y1="110" x2="214" y2="110" stroke="#0D4A3E" stroke-width="3" stroke-linecap="round"/>
-            <circle cx="80" cy="64" r="6" fill="#10B981"/>
-            <circle cx="96" cy="134" r="5" fill="#0D4A3E"/>
-            <path d="M80 64 L130 68 M96 134 L146 110" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4"/>
-        </svg>
-
-        <div class="relative z-10 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
+<div class="space-y-6">
+    {{-- ── CABECERA LIMPIA DEL DOCENTE ── --}}
+    <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-4 bg-white shadow-xs">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
             </div>
-            <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
-                        Rol Fijo: Docente
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
+                        Docente
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? $usuario->email }}</span>
-                    @if($hasFixed)
-                        <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-[10.5px] font-extrabold">
-                            {{ $misClasesList->count() }} Horario(s) Fijo(s) Asignado(s)
-                        </span>
-                    @else
-                        <span class="px-2.5 py-0.5 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] text-[#0284C7] text-[10.5px] font-extrabold">
-                            Modalidad: Reserva Dinámica por Fecha
-                        </span>
-                    @endif
+                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->matricula ?? $usuario->email }}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
-                    Consola Académica y Calendario de Laboratorios · {{ $usuario->name }}
+                <h1 class="text-lg sm:text-2xl font-black mt-1 text-[#0C3B32] leading-tight">
+                    {{ $titulosSeccion[$seccion] ?? 'Resumen Académico' }}
                 </h1>
             </div>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
             <button type="button"
                     onclick="window.LabTIUI && window.LabTIUI.abrirSolicitudSoftware('', 'Software', window.DocenteCalendario ? window.DocenteCalendario.getActiveLabCode() : 'L-01')"
-                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#EFF7F4] border border-[#DCEAE5] bg-[#F8FBFA] text-[#0C3B32]">
+                    class="px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition hover:bg-[#EFF7F4] border border-[#DCEAE5] bg-[#F8FBFA] text-[#0C3B32]">
                 <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
                 <span>Solicitar Software (<span id="doc-hdr-lab-code">L-01</span>)</span>
             </button>
             <button type="button"
                     onclick="window.DocenteCalendario && window.DocenteCalendario.openQuickReserveForLab()"
-                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#09352C] bg-[#0D4A3E] text-white shadow-xs">
+                    class="px-3.5 py-2 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition hover:bg-[#09352C] bg-[#0D4A3E] text-white shadow-xs">
                 <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
                 <span>Solicitar laboratorio (<span id="doc-hdr-reserve-lab">L-01</span>)</span>
             </button>
         </div>
     </div>
 
-    {{-- ── INSTRUCCIONES BREVES DE USO PARA DOCENTES ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
-        <div class="flex items-start sm:items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
-            <span><strong>1.</strong> Elige el laboratorio (<strong>L-01</strong> a <strong>L-10</strong>) y la fecha en el calendario interactivo. <strong>2.</strong> Haz clic en cualquier bloque verde disponible o en <strong>Solicitar laboratorio</strong> para agendar tu práctica, clase o examen. <strong>3.</strong> Usa <strong>Solicitar Software</strong> para requerir programas adicionales o inspecciona las 20 estaciones abajo.</span>
-        </div>
-    </div>
-
-    {{-- ── BANNER INTELIGENTE SEGÚN SI EL DOCENTE TIENE O NO HORARIOS FIJOS ── --}}
-    @if($hasFixed)
-        <div class="p-6 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/75 shadow-2xs space-y-4">
-            <div class="flex flex-wrap items-center justify-between gap-3">
-                <div class="flex items-center gap-2.5">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                    <h2 class="text-sm sm:text-base font-black text-[#0C3B32]">
-                        Tus Horarios Fijos Semanales ({{ $misClasesList->count() }})
-                    </h2>
-                </div>
-            </div>
-            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-6">
-                @foreach($misClasesList as $cl)
-                    @php
-                        $labCod = sprintf('L-%02d', (int)($cl->laboratorio_id ?? 1));
-                    @endphp
-                    <div class="p-4 rounded-xl bg-white border border-[#A7F3D0] shadow-2xs flex flex-col justify-between gap-2">
-                        <div class="flex items-center justify-between gap-2">
-                            <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-xs font-extrabold">{{ $labCod }}</span>
-                            <span class="font-mono text-xs font-extrabold text-[#047857]">{{ $cl->dia_nombre }} · {{ $cl->hora_inicio_corto }} - {{ $cl->hora_fin_corto }}</span>
-                        </div>
-                        <div>
-                            <p class="text-xs font-black text-[#0C3B32] leading-snug">{{ $cl->materia }}</p>
-                            <span class="text-[11px] font-mono font-bold text-[#526E68]">Grupo {{ $cl->grupo }} · Clase Fija</span>
-                        </div>
-                    </div>
-                @endforeach
-            </div>
-        </div>
-    @else
-        <div class="p-6 rounded-2xl border border-[#BAE6FD] bg-[#F0F9FF] shadow-2xs flex flex-col md:flex-row md:items-center justify-between gap-4">
-            <div class="space-y-1">
-                <div class="flex items-center gap-2">
-                    <span class="px-2.5 py-0.5 rounded-md bg-[#0284C7] text-white text-[10px] font-extrabold uppercase tracking-wider">
-                        Reservas por Fecha
+    @if($seccion === 'resumen')
+        {{-- TARJETAS DE ACCESO A CADA MÓDULO DEL DOCENTE --}}
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <a href="{{ route('panel.docente.horarios') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                        10 salas
                     </span>
                 </div>
-                <h2 class="text-base sm:text-lg font-black text-[#0C3B32]">
-                    Reserva cualquier laboratorio por fecha y bloque horario
-                </h2>
-            </div>
-            <a href="#mod-docente-calendario"
-               data-no-instant="1"
-               class="px-5 py-3 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black shrink-0 text-center shadow-xs transition">
-                Seleccionar Fecha y Solicitar laboratorio &darr;
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Horarios y Reservas</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Reservar laboratorios por fecha exacta, solicitar horario fijo y supervisar las 20 estaciones.</p>
+                </div>
             </a>
-        </div>
+
+            <a href="{{ route('panel.docente.practicas') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                        {{ $misClasesList->count() }} fijas · {{ $resCount }} reservas
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Prácticas y Clases</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Consultar tus clases fijas asignadas, solicitudes pendientes y prácticas agendadas.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.docente.software') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                        {{ $solCount }} requerimientos
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Software y Requerimientos</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Solicitar instalación de software, VLAN o hardware pre-sesión y dar seguimiento.</p>
+                </div>
+            </a>
+        </section>
+
+        @if($hasFixed)
+            <section class="p-6 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/75 shadow-2xs space-y-4">
+                <div class="flex flex-wrap items-center justify-between gap-3">
+                    <div class="flex items-center gap-2.5">
+                        <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+                        <h2 class="text-sm sm:text-base font-black text-[#0C3B32]">
+                            Tus Horarios Fijos Semanales ({{ $misClasesList->count() }})
+                        </h2>
+                    </div>
+                    <a href="{{ route('panel.docente.practicas') }}" class="text-xs font-extrabold text-[#0D4A3E] hover:underline">Ver agenda completa &rarr;</a>
+                </div>
+                <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+                    @foreach($misClasesList as $cl)
+                        @php $labCod = sprintf('L-%02d', (int)($cl->laboratorio_id ?? 1)); @endphp
+                        <div class="p-4 rounded-xl bg-white border border-[#A7F3D0] shadow-2xs flex flex-col justify-between gap-2">
+                            <div class="flex items-center justify-between gap-2">
+                                <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-xs font-extrabold">{{ $labCod }}</span>
+                                <span class="font-mono text-xs font-extrabold text-[#047857]">{{ $cl->dia_nombre }} · {{ $cl->hora_inicio_corto }} - {{ $cl->hora_fin_corto }}</span>
+                            </div>
+                            <div>
+                                <p class="text-xs font-black text-[#0C3B32] leading-snug">{{ $cl->materia }}</p>
+                                <span class="text-[11px] font-mono font-bold text-[#526E68]">Grupo {{ $cl->grupo }} · Clase Fija</span>
+                            </div>
+                        </div>
+                    @endforeach
+                </div>
+            </section>
+        @endif
     @endif
 
+    @if($seccion === 'horarios')
     {{-- ======================================================================= --}}
     {{-- MÓDULO PRINCIPAL: CALENDARIO MENSUAL / SEMANAL INTERACTIVO DE DOCENTES  --}}
     {{-- ======================================================================= --}}
@@ -376,14 +391,13 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if($seccion === 'practicas')
     {{-- ======================================================================= --}}
-    {{-- MÓDULO SECUNDARIO: MIS RESERVAS DE SALA Y REQUERIMIENTOS TÉCNICOS       --}}
+    {{-- MÓDULO: MIS PRÁCTICAS, CLASES FIJAS Y RESERVAS POR FECHA                --}}
     {{-- ======================================================================= --}}
-    <div class="grid grid-cols-1 lg:grid-cols-12 gap-7 items-start">
-
-        {{-- Columna Izquierda (6 cols): Agenda de Salas Reservadas y Clases Fijas --}}
-        <div id="mod-docente-agenda" class="lg:col-span-6 space-y-7">
+    <div id="mod-docente-agenda" class="space-y-6">
             <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
                 <div class="flex items-center justify-between pb-4 border-b border-[#DCEAE5]">
                     <div>
@@ -453,9 +467,13 @@
                 @endif
             </div>
         </div>
+    @endif
 
-        {{-- Columna Derecha (6 cols): Requerimientos Técnicos Pre-Sesión y Control de Grupo --}}
-        <div id="mod-docente-solicitudes" class="lg:col-span-6 space-y-7">
+    @if($seccion === 'software')
+    {{-- ======================================================================= --}}
+    {{-- MÓDULO: SOFTWARE Y REQUERIMIENTOS TÉCNICOS PRE-SESIÓN                   --}}
+    {{-- ======================================================================= --}}
+    <div id="mod-docente-solicitudes" class="space-y-6">
             <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
                 <div class="pb-3 border-b border-[#DCEAE5]">
                     <span class="text-[10.5px] font-extrabold uppercase tracking-wider block text-[#0D4A3E]">Soporte a la Docencia</span>
@@ -538,8 +556,7 @@
                 <div id="doc-ctrl-pcs-grid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-5 gap-2.5 text-xs"></div>
             </div>
         </div>
-
-    </div>
+    @endif
 </div>
 
 {{-- ======================================================================= --}}

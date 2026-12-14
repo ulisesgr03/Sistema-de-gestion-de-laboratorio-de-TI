@@ -4,6 +4,7 @@
 
 @section('content')
 @php
+    $seccion = $seccion ?? 'resumen';
     $labsList = $laboratorios ?? $bmLabs ?? [];
     $usuariosList = $usuarios ?? collect();
     $cuentasPendientesList = $cuentasPendientes ?? collect();
@@ -14,105 +15,154 @@
     $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
     $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
     $kpis = $kpisSistema ?? [];
+    $titulosSeccion = [
+        'resumen' => 'Resumen Ejecutivo',
+        'accesos' => 'Cuentas y Solicitudes de Acceso',
+        'horarios' => 'Horarios Fijos y Reservas',
+        'equipos' => 'Laboratorios y Equipos',
+        'indicadores' => 'Indicadores y Bitácora',
+    ];
 @endphp
 
-<div class="space-y-8">
+<div class="space-y-6">
     {{-- ======================================================================= --}}
-    {{-- CABECERA INSTITUCIONAL CON ILUSTRACIÓN SVG Y KPIS CON ÍCONOS PASTEL     --}}
+    {{-- CABECERA LIMPIA DE ADMINISTRADOR                                        --}}
     {{-- ======================================================================= --}}
-    <div class="relative overflow-hidden p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-6 bg-white shadow-xs">
-        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-72 h-52 opacity-20 text-[#10B981]" viewBox="0 0 280 200" fill="none" aria-hidden="true">
-            <path d="M180 24 L240 46 V102 C240 142 212 172 180 184 C148 172 120 142 120 102 V46 L180 24 Z" stroke="#0D4A3E" stroke-width="2.5" fill="#A7F3D0" fill-opacity="0.35"/>
-            <polyline points="158 104 174 120 206 88" stroke="#10B981" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/>
-            <circle cx="76" cy="54" r="6" fill="#10B981"/>
-            <circle cx="58" cy="128" r="5" fill="#0D4A3E"/>
-            <path d="M76 54 L120 68 M58 128 L124 114" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4"/>
-        </svg>
-
-        <div class="relative z-10 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+    <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-4 bg-white shadow-xs">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
             </div>
-            <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
-                        Rol Fijo: Administrador Central
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
+                        Administrador
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'SGLTI-ADM-001' }} · {{ $usuario->email ?? 'admin@sglti.edu.mx' }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->matricula ?? 'SGLTI-ADM-001' }}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
-                    Gobierno Institucional, Seguridad y Horarios Académicos
+                <h1 class="text-lg sm:text-2xl font-black mt-1 text-[#0C3B32] leading-tight">
+                    {{ $titulosSeccion[$seccion] ?? 'Resumen Ejecutivo' }}
                 </h1>
             </div>
         </div>
 
-        {{-- KPIs Globales del Sistema con contenedores SVG pastel w-11 h-11 --}}
-        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono">
-            <div class="px-3.5 py-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-[#EFF7F4] text-[#0D4A3E] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
-                </span>
-                <div>
-                    <span class="text-lg font-black block leading-none text-[#0C3B32]">{{ $totales['labs'] ?? 10 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#526E68] mt-1 block">Salas</span>
-                </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono w-full lg:w-auto">
+            <div class="px-3 py-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]">
+                <span id="adm-kpi-disp" class="text-base font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#047857] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                </span>
-                <div>
-                    <span id="adm-kpi-disp" class="text-lg font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]">
+                <span id="adm-kpi-pendientes" class="text-base font-black block leading-none text-[#B45309]">{{ $kpis['cuentas_pendientes'] ?? $cuentasPendientesList->count() }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] mt-1 block">Pendientes</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#B45309] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                </span>
-                <div>
-                    <span id="adm-kpi-pendientes" class="text-lg font-black block leading-none text-[#B45309]">{{ $kpis['cuentas_pendientes'] ?? $cuentasPendientesList->count() }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] mt-1 block">Pendientes</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF]">
+                <span id="adm-kpi-horarios" class="text-base font-black block leading-none text-[#0284C7]">{{ count($fijos) }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Clases fijas</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#0D4A3E] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M17 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="9" cy="7" r="4"/></svg>
-                </span>
-                <div>
-                    <span id="adm-kpi-usuarios" class="text-lg font-black block leading-none text-[#0D4A3E]">{{ $kpis['usuarios_activos'] ?? $usuariosList->count() }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#0D4A3E] mt-1 block">Cuentas</span>
-                </div>
-            </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#0284C7] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                </span>
-                <div>
-                    <span id="adm-kpi-horarios" class="text-lg font-black block leading-none text-[#0284C7]">{{ count($fijos) }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Clases</span>
-                </div>
-            </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#BE123C] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>
-                </span>
-                <div>
-                    <span class="text-lg font-black block leading-none text-[#BE123C]">{{ $kpis['incidencias_abiertas'] ?? ($totales['mantenimiento'] ?? 0) }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">Fallas</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2]">
+                <span class="text-base font-black block leading-none text-[#BE123C]">{{ $kpis['incidencias_abiertas'] ?? ($totales['mantenimiento'] ?? 0) }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">En revisión</span>
             </div>
         </div>
     </div>
 
-    {{-- ── INSTRUCCIONES BREVES DE USO PARA ADMINISTRADOR ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
-        <div class="flex items-start sm:items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
-            <span><strong>1.</strong> Revisa y aprueba las solicitudes de acceso de nuevas cuentas en el módulo izquierdo. <strong>2.</strong> En <strong>Horarios Fijos Docentes</strong> aprueba o rechaza las solicitudes de clase fija enviadas por los docentes. <strong>3.</strong> Supervisa <strong>equipos disponibles</strong>, libera estaciones anticipadamente y consulta la bitácora de auditoría.</span>
-        </div>
-    </div>
+    @if($seccion === 'resumen')
+        {{-- TARJETAS DE ACCESO A CADA MÓDULO PRIVADO --}}
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <a href="{{ route('panel.admin.accesos') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                        {{ $kpis['cuentas_pendientes'] ?? 0 }} pendientes
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Cuentas y Accesos</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Aprobar nuevas cuentas institucionales y administrar usuarios activos ({{ $kpis['usuarios_activos'] ?? 0 }}).</p>
+                </div>
+            </a>
 
+            <a href="{{ route('panel.admin.horarios') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                        {{ count($fijos) }} fijos
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Horarios y Reservas</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Aprobar horarios fijos solicitados por docentes y supervisar bloques de Lunes a Sábado.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.admin.equipos') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                        {{ $totales['labs'] ?? 10 }} salas
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Laboratorios y Equipos</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Supervisar estaciones ocupadas y liberar equipos de forma anticipada en 1 clic.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.admin.indicadores') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#EFF7F4] border border-[#DCEAE5] text-[#0D4A3E] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M3 3v18h18"/><path d="M18 17V9"/><path d="M13 17V5"/><path d="M8 17v-3"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#EFF7F4] text-[#0D4A3E] border border-[#DCEAE5]">
+                        {{ $kpis['eventos_bitacora'] ?? 0 }} eventos
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Indicadores y Bitácora</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Consultar métricas institucionales y trazabilidad completa de auditoría.</p>
+                </div>
+            </a>
+        </section>
+
+        {{-- RESUMEN EJECUTIVO DE INFRAESTRUCTURA --}}
+        <section class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
+            <div class="flex flex-wrap items-center justify-between gap-3 pb-3 border-b border-[#DCEAE5]">
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32]">Panorama Rápido de Capacidad (L-01 a L-10)</h2>
+                    <p class="text-xs text-[#526E68] mt-0.5">Estado consolidado de las 200 estaciones de cómputo institucionales.</p>
+                </div>
+                <a href="{{ route('panel.admin.equipos') }}" class="px-3.5 py-1.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] text-xs font-extrabold text-[#0D4A3E] transition">
+                    Gestionar equipos &rarr;
+                </a>
+            </div>
+            <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-5 gap-4">
+                @foreach($labsList as $labSummary)
+                    <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+                        <div class="flex items-center justify-between gap-2">
+                            <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-xs font-extrabold">{{ $labSummary['codigo'] }}</span>
+                            <span class="px-2 py-0.5 rounded-md border text-[10px] font-extrabold {{ $labSummary['canon'] ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]' }}">
+                                {{ $labSummary['canon'] ? 'Cañón' : 'Sin Cañón' }}
+                            </span>
+                        </div>
+                        <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="{{ $labSummary['nombre'] }}">{{ $labSummary['nombre_corto'] }}</p>
+                        <div class="pt-2 border-t border-[#DCEAE5] flex items-center justify-between font-mono text-[11px] font-extrabold">
+                            <span class="text-[#047857]">{{ $labSummary['conteo']['disponible'] }} disp.</span>
+                            <span class="text-[#B45309]">{{ $labSummary['conteo']['ocupado'] }} ocup.</span>
+                            <span class="text-[#BE123C]">{{ $labSummary['conteo']['mantenimiento'] }} rev.</span>
+                        </div>
+                    </div>
+                @endforeach
+            </div>
+        </section>
+    @endif
+
+    @if($seccion === 'accesos')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 1 Y 2: SOLICITUDES DE ACCESO Y CUENTAS INSTITUCIONALES           --}}
     {{-- ======================================================================= --}}
@@ -307,7 +357,9 @@
             @endif
         </section>
     </div>
+    @endif
 
+    @if($seccion === 'horarios')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 3: HORARIOS FIJOS DE DOCENTES (CUADRÍCULA REDONDEADA + CRUD)     --}}
     {{-- ======================================================================= --}}
@@ -432,11 +484,13 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if($seccion === 'equipos')
     {{-- ======================================================================= --}}
-    {{-- MÓDULO 4: BITÁCORA DE AUDITORÍA Y RESUMEN GLOBAL DEL SISTEMA            --}}
+    {{-- MÓDULO 4: LABORATORIOS Y LIBERACIÓN ANTICIPADA DE EQUIPOS               --}}
     {{-- ======================================================================= --}}
-    <section id="mod-admin-bitacora" class="space-y-7">
+    <section id="mod-admin-equipos" class="space-y-7">
         {{-- Resumen Global de Disponibilidad de los 10 Laboratorios --}}
         <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
@@ -561,7 +615,11 @@
                 </div>
             </div>
         </div>
+    </section>
+    @endif
 
+    @if($seccion === 'indicadores')
+    <section id="mod-admin-bitacora" class="space-y-6">
         {{-- Tabla de Bitácora Institucional y Auditoría de Seguridad --}}
         <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
             <div class="flex flex-col md:flex-row md:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
@@ -664,6 +722,7 @@
             @endif
         </div>
     </section>
+    @endif
 </div>
 
 @endsection

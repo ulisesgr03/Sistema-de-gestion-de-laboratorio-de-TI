@@ -4,68 +4,106 @@
 
 @section('content')
 @php
+    $seccion = $seccion ?? 'resumen';
     $labsList = $laboratorios ?? $bmLabs ?? [];
     $misReservasList = $misReservas ?? collect();
     $misSolicitudesList = $misSolicitudes ?? collect();
     $misIncidenciasList = $misIncidencias ?? collect();
-    $fijos = $horariosFijos ?? $bmHorariosFijosJs ?? [];
-    $eventuales = $reservasEventuales ?? $bmReservasEventualesJs ?? [];
-    $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
-    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
+    $solTotal = method_exists($misSolicitudesList, 'total') ? $misSolicitudesList->total() : $misSolicitudesList->count();
+    $incTotal = method_exists($misIncidenciasList, 'total') ? $misIncidenciasList->total() : $misIncidenciasList->count();
+    $titulosSeccion = [
+        'resumen' => 'Resumen del Alumno',
+        'equipos' => 'Apartar Computadora',
+        'practicas' => 'Mis Prácticas y Reportes',
+    ];
 @endphp
 
-<div class="space-y-8">
-    {{-- ── ENCABEZADO Y ACCIONES RÁPIDAS DEL ALUMNO CON ILUSTRACIÓN VECTORIAL SVG ── --}}
-    <div class="relative overflow-hidden p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-6 bg-white shadow-xs">
-        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-72 h-52 opacity-20 text-[#10B981]" viewBox="0 0 280 200" fill="none" aria-hidden="true">
-            <rect x="132" y="30" width="118" height="78" rx="10" stroke="#0D4A3E" stroke-width="2.4" fill="#A7F3D0" fill-opacity="0.35"/>
-            <circle cx="80" cy="64" r="6" fill="#10B981"/>
-            <circle cx="96" cy="134" r="5" fill="#0D4A3E"/>
-            <path d="M80 64 L132 68 M96 134 L148 108" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4"/>
-        </svg>
-
-        <div class="relative z-10 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+<div class="space-y-6">
+    {{-- ── CABECERA LIMPIA DEL ALUMNO ── --}}
+    <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-4 bg-white shadow-xs">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
             </div>
-            <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
-                        Rol Fijo: Alumno
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
+                        Alumno
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? $usuario->email }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->matricula ?? $usuario->email }}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
-                    Estación de Prácticas Libres y Horarios · {{ $usuario->name }}
+                <h1 class="text-lg sm:text-2xl font-black mt-1 text-[#0C3B32] leading-tight">
+                    {{ $titulosSeccion[$seccion] ?? 'Resumen del Alumno' }}
                 </h1>
             </div>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
             <button type="button"
                     onclick="window.LabTIUI && window.LabTIUI.openModal('modal-incidencia-rapida')"
-                    class="px-4 py-2.5 rounded-xl border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#FFE4E6] bg-[#FFF1F2] text-[#BE123C]">
+                    class="px-4 py-2 rounded-xl border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition hover:bg-[#FFE4E6] bg-[#FFF1F2] text-[#BE123C]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
                 <span>Reportar Falla en PC</span>
             </button>
         </div>
     </div>
 
-    {{-- ── INSTRUCCIONES BREVES DE USO PARA ALUMNOS ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
-        <div class="flex items-start sm:items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
-            <span><strong>1.</strong> Elige una pestaña de laboratorio (<strong>L-01</strong> a <strong>L-10</strong>) para consultar sus <strong>equipos disponibles</strong>. <strong>2.</strong> Haz clic en cualquier equipo verde (<strong>PC-01</strong> a <strong>PC-20</strong>) para ver su descripción y apartarlo en horario libre. <strong>3.</strong> En la columna derecha solicita préstamo de kits/mesas o consulta el estado de tus solicitudes.</span>
-        </div>
-    </div>
+    @if($seccion === 'resumen')
+        {{-- TARJETAS DE ACCESO RÁPIDO (SIN DUPLICAR HORARIOS PÚBLICOS) --}}
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <a href="{{ route('panel.alumno.equipos') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                        {{ $totales['disponible'] ?? 88 }} disponibles
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Apartar Computadora</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Selecciona un laboratorio (L-01 a L-10) y reserva una estación disponible para tu práctica libre.</p>
+                </div>
+            </a>
 
+            <a href="{{ route('panel.alumno.practicas') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                        {{ $solTotal }} solicitudes · {{ $incTotal }} fallas
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Mis Prácticas y Reportes</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Consulta el estado de tus equipos apartados, préstamos activos y reportes de avería.</p>
+                </div>
+            </a>
+
+            <a href="{{ url('/horarios') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                        L–Sáb · 07–20h
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Horarios y Catálogo Público</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Consulta horarios semanales, software instalado y el Mapa 3D directamente en el portal público.</p>
+                </div>
+            </a>
+        </section>
+    @endif
+
+    @if($seccion === 'equipos')
     {{-- ======================================================================= --}}
-    {{-- MÓDULO 1: APARTAR COMPUTADORA INDIVIDUAL Y SOLICITUDES EN TIEMPO REAL   --}}
+    {{-- MÓDULO: APARTAR COMPUTADORA INDIVIDUAL                                  --}}
     {{-- ======================================================================= --}}
-    <div id="mod-alumno-mapa" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {{-- Columna Izquierda (7 cols): Mapa Visual de Selección de Computadora --}}
-        <div class="lg:col-span-7 space-y-6">
-            <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
+    <div id="mod-alumno-mapa" class="space-y-6">
+        <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
                     <div>
                         <span class="text-[10.5px] font-extrabold uppercase tracking-wider block text-[#0D4A3E]">Selección Visual Interactiva</span>
@@ -125,9 +163,13 @@
                 </div>
             </div>
         </div>
+    @endif
 
-        {{-- Columna Derecha (5 cols): Estado en Tiempo Real de Mis Reservas, Solicitudes y Reportes --}}
-        <div id="mod-alumno-estado" class="lg:col-span-5 space-y-7">
+    @if($seccion === 'practicas')
+    {{-- ======================================================================= --}}
+    {{-- MÓDULO: MIS PRÁCTICAS, SOLICITUDES Y REPORTES DE FALLA                  --}}
+    {{-- ======================================================================= --}}
+    <div id="mod-alumno-estado" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
             {{-- Estado en Tiempo Real de Mis Solicitudes y Reservas --}}
             <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
@@ -200,78 +242,7 @@
                 @endif
             </div>
         </div>
-    </div>
-
-    {{-- ======================================================================= --}}
-    {{-- MÓDULO 2: HORARIOS SEMANALES INTERACTIVOS EN BLOQUES REDONDEADOS        --}}
-    {{-- ======================================================================= --}}
-    <section id="mod-alumno-horarios" class="rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-xs space-y-6">
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
-            <div>
-                <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Consulta en Tiempo Real</span>
-                <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
-                    Horarios Semanales de Laboratorios (Lunes a Sábado · 07:00 a 20:00)
-                </h2>
-                <p class="text-xs text-[#526E68] mt-0.5">
-                    Verifica en qué horas cada laboratorio está libre de clases fijas para acudir a realizar tus prácticas individuales.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                    Hora Disponible para Práctica Libre
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
-                    Clase Fija de Docente
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
-                    Reserva Eventual
-                </span>
-            </div>
-        </div>
-
-        {{-- Selector Rápido L-01 a L-10 --}}
-        <div class="flex flex-wrap items-center gap-2" id="alu-sched-lab-tabs">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0D4A3E] mr-1">Sala:</span>
-            @foreach($labsList as $idx => $l)
-                <button type="button"
-                        data-alu-sched-lab="{{ $l['id'] }}"
-                        onclick="window.AlumnoHorariosGrid.selectLab({{ $l['id'] }})"
-                        class="px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer flex items-center gap-1.5 {{ $idx === 0 ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-xs' : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:border-[#A7F3D0]' }}">
-                    <span>{{ $l['codigo'] }}</span>
-                    <span class="text-[10px] font-sans font-bold opacity-80 hidden md:inline">· {{ Str::limit($l['nombre_corto'], 15) }}</span>
-                </button>
-            @endforeach
-        </div>
-
-        {{-- Cuadrícula Escolar Redondeada (Lunes a Sábado) --}}
-        <div class="overflow-x-auto pb-2">
-            <div class="min-w-[1160px] space-y-4">
-                <div class="grid grid-cols-7 gap-3.5 items-stretch">
-                    <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
-                        <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <div class="text-left">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block leading-none">HORA</span>
-                            <span class="text-xs font-black font-mono text-[#0D4A3E] mt-0.5 block leading-none">07–20h</span>
-                        </div>
-                    </div>
-                    @foreach($diasMap as $diaNum => $diaNombre)
-                        <div class="rounded-2xl bg-[#0D4A3E] text-white px-3.5 py-3.5 flex items-center justify-between shadow-2xs">
-                            <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">DÍA {{ $diaNum }}</span>
-                                <span class="text-sm font-black truncate block">{{ $diaNombre }}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[10.5px] font-bold shrink-0">L–S</span>
-                        </div>
-                    @endforeach
-                </div>
-
-                <div id="alu-schedule-grid-body" class="space-y-4"></div>
-            </div>
-        </div>
-    </section>
+    @endif
 </div>
 @endsection
 
