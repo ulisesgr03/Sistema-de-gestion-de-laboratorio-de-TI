@@ -81,18 +81,18 @@
                 </div>
             </a>
 
-            <a href="{{ url('/horarios') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+            <a href="{{ url('/') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
                 <div class="flex items-start justify-between gap-3">
                     <span class="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
                     </span>
                     <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
-                        L–Sáb · 07–20h
+                        Mapa 3D
                     </span>
                 </div>
                 <div>
-                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Horarios y Catálogo Público</h2>
-                    <p class="text-xs text-[#526E68] mt-1">Consulta horarios semanales, software instalado y el Mapa 3D directamente en el portal público.</p>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Portal de Laboratorios</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Explora el Mapa 3D, las salas disponibles y el software instalado en cada laboratorio.</p>
                 </div>
             </a>
         </section>

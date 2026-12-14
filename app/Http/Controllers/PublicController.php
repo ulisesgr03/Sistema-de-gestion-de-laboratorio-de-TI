@@ -5,11 +5,15 @@ namespace App\Http\Controllers;
 use App\Models\Estacion;
 use App\Models\Incidencia;
 use App\Models\Laboratorio;
+use App\Models\ReservaEstacion;
 use App\Models\User;
 use App\Support\CatalogoLaboratorios;
+use Carbon\Carbon;
 use Illuminate\Http\RedirectResponse;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Schema;
 use Illuminate\View\View;
 
 class PublicController extends Controller
@@ -52,6 +56,175 @@ class PublicController extends Controller
         return response()->json([
             'success' => true,
             'pc' => $detalle,
+        ]);
+    }
+
+    /**
+     * Endpoint AJAX: Disponibilidad semanal (Lunes a Sábado) de una PC específica para elegir día y hora.
+     */
+    public function pcDisponibilidadSemanal(Request $request, string $pcId)
+    {
+        $normId = CatalogoLaboratorios::normalizarPcId($pcId) ?? strtoupper(trim($pcId));
+        if (!preg_match('/^LAB(\d+)-PC(\d+)$/i', $normId, $m)) {
+            return response()->json([
+                'success' => false,
+                'message' => 'Identificador de PC inválido.',
+            ], 422);
+        }
+
+        $labId = (int) $m[1];
+        $pcNum = (int) $m[2];
+        $codigoPc = sprintf('PC-%02d', $pcNum);
+
+        $estacion = Estacion::where('laboratorio_id', $labId)
+            ->where('nombre', $codigoPc)
+            ->first();
+
+        $tieneIncidenciaCritica = false;
+        if ($estacion) {
+            $equipoIds = \App\Models\Equipo::where('estacion_id', $estacion->id)->pluck('id');
+            $tieneIncidenciaCritica = Incidencia::where('estado', '!=', 'resuelta')
+                ->whereIn('prioridad', ['alta', 'critica'])
+                ->where(function ($q) use ($labId, $equipoIds) {
+                    if ($equipoIds->isNotEmpty()) {
+                        $q->whereIn('equipo_id', $equipoIds);
+                    }
+                    $q->orWhere(function ($q2) use ($labId) {
+                        $q2->where('laboratorio_id', $labId)->whereNull('equipo_id');
+                    });
+                })
+                ->exists();
+        }
+
+        $enMantenimiento = ($estacion && $estacion->estado === 'mantenimiento') || $tieneIncidenciaCritica;
+
+        $semanaInicioParam = trim((string) $request->query('semana_inicio', ''));
+        try {
+            $monday = ($semanaInicioParam !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $semanaInicioParam))
+                ? Carbon::createFromFormat('Y-m-d', $semanaInicioParam)->startOfWeek(Carbon::MONDAY)
+                : now()->startOfWeek(Carbon::MONDAY);
+        } catch (\Throwable $e) {
+            $monday = now()->startOfWeek(Carbon::MONDAY);
+        }
+
+        $diasNombres = [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
+        $diasCortos = [1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', 6 => 'Sáb'];
+        $bloques = ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+
+        $horariosFijos = \App\Models\Horario::fijos()
+            ->where('laboratorio_id', $labId)
+            ->get();
+
+        $saturdayEnd = $monday->copy()->addDays(5)->endOfDay();
+        $reservasLab = \App\Models\ReservaLaboratorio::where('laboratorio_id', $labId)
+            ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+            ->where('inicio', '<=', $saturdayEnd)
+            ->where('fin', '>=', $monday->copy()->startOfDay())
+            ->get();
+
+        $reservasPc = collect();
+        if ($estacion && Schema::hasTable('reservas_estacion')) {
+            $reservasPc = ReservaEstacion::where('estacion_id', $estacion->id)
+                ->whereBetween('fecha', [$monday->format('Y-m-d'), $monday->copy()->addDays(5)->format('Y-m-d')])
+                ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+                ->get();
+        }
+
+        $dias = [];
+        for ($d = 1; $d <= 6; $d++) {
+            $fechaObj = $monday->copy()->addDays($d - 1);
+            $fechaStr = $fechaObj->format('Y-m-d');
+            $esPasado = $fechaObj->lt(now()->startOfDay());
+
+            $slots = [];
+            $libresDia = 0;
+            $ocupadosDia = 0;
+
+            foreach ($bloques as $horaIni) {
+                $hInt = (int) substr($horaIni, 0, 2);
+                $horaFin = sprintf('%02d:00', $hInt + 1);
+                $slotStart = $fechaObj->copy()->setTime($hInt, 0, 0);
+                $slotEnd = $fechaObj->copy()->setTime($hInt + 1, 0, 0);
+
+                $estadoSlot = 'libre';
+                $motivoSlot = 'Disponible para apartar';
+
+                if ($enMantenimiento) {
+                    $estadoSlot = 'mantenimiento';
+                    $motivoSlot = $tieneIncidenciaCritica ? 'Bloqueada por incidencia crítica activa' : 'En mantenimiento técnico';
+                } elseif ($esPasado || ($fechaObj->isToday() && $slotEnd->lte(now()))) {
+                    $estadoSlot = 'pasado';
+                    $motivoSlot = 'Horario transcurrido';
+                } else {
+                    $fijo = $horariosFijos->first(function ($h) use ($d, $horaIni, $horaFin) {
+                        return (int) $h->dia_semana === $d
+                            && substr((string) $h->hora_inicio, 0, 5) < $horaFin
+                            && substr((string) $h->hora_fin, 0, 5) > $horaIni;
+                    });
+                    if ($fijo) {
+                        $estadoSlot = 'ocupado';
+                        $motivoSlot = 'Clase fija: ' . ($fijo->materia ?: 'Sesión académica');
+                    } else {
+                        $resL = $reservasLab->first(function ($r) use ($slotStart, $slotEnd) {
+                            return $r->inicio < $slotEnd && $r->fin > $slotStart && !str_starts_with((string) ($r->motivo ?? ''), '[ESTACIÓN');
+                        });
+                        if ($resL) {
+                            $estadoSlot = 'ocupado';
+                            $motivoSlot = 'Laboratorio reservado';
+                        } else {
+                            $resP = $reservasPc->first(function ($rp) use ($fechaStr, $horaIni, $horaFin) {
+                                $rpFecha = $rp->fecha instanceof Carbon ? $rp->fecha->format('Y-m-d') : substr((string) $rp->fecha, 0, 10);
+                                return $rpFecha === $fechaStr
+                                    && substr((string) $rp->hora_inicio, 0, 5) < $horaFin
+                                    && substr((string) $rp->hora_fin, 0, 5) > $horaIni;
+                            });
+                            if ($resP) {
+                                $estadoSlot = 'ocupado';
+                                $motivoSlot = 'PC apartada (' . substr((string) $resP->hora_inicio, 0, 5) . ' - ' . substr((string) $resP->hora_fin, 0, 5) . ')';
+                            }
+                        }
+                    }
+                }
+
+                if ($estadoSlot === 'libre') {
+                    $libresDia++;
+                } elseif ($estadoSlot === 'ocupado') {
+                    $ocupadosDia++;
+                }
+
+                $slots[] = [
+                    'hora_inicio' => $horaIni,
+                    'hora_fin' => $horaFin,
+                    'estado' => $estadoSlot,
+                    'motivo' => $motivoSlot,
+                ];
+            }
+
+            $dias[] = [
+                'dia_semana' => $d,
+                'dia_nombre' => $diasNombres[$d],
+                'dia_corto' => $diasCortos[$d],
+                'fecha' => $fechaStr,
+                'fecha_corta' => $fechaObj->format('d/m'),
+                'es_pasado' => $esPasado,
+                'es_hoy' => $fechaObj->isToday(),
+                'libres' => $libresDia,
+                'ocupados' => $ocupadosDia,
+                'en_mantenimiento' => $enMantenimiento,
+                'slots' => $slots,
+            ];
+        }
+
+        return response()->json([
+            'success' => true,
+            'pc_id' => $normId,
+            'laboratorio_id' => $labId,
+            'codigo_pc' => $codigoPc,
+            'en_mantenimiento' => $enMantenimiento,
+            'incidencia_critica' => $tieneIncidenciaCritica,
+            'semana_inicio' => $monday->format('Y-m-d'),
+            'semana_fin' => $monday->copy()->addDays(5)->format('Y-m-d'),
+            'dias' => $dias,
         ]);
     }
 
@@ -336,52 +509,98 @@ class PublicController extends Controller
 
         CatalogoLaboratorios::horariosFijos();
 
-        $conflictoFijoQuery = \App\Models\Horario::fijos()
-            ->where('laboratorio_id', $labId)
-            ->where('dia_semana', $diaNum)
-            ->where('hora_inicio', '<', $horaFin . ':00')
-            ->where('hora_fin', '>', $horaIni . ':00');
+        $txResult = DB::transaction(function () use (
+            $labId,
+            $diaNum,
+            $diaNombre,
+            $horaIni,
+            $horaFin,
+            $baseDate,
+            $inicio,
+            $fin,
+            $labCode,
+            $rango,
+            $modalidad,
+            $materia,
+            $grupo,
+            $docenteNombre,
+            $userDb
+        ) {
+            // Bloqueo pesimista a nivel de fila para evitar reservas simultáneas por segundos de diferencia
+            $labLocked = Laboratorio::where('id', $labId)->lockForUpdate()->first();
+            if (!$labLocked || !$labLocked->activo) {
+                return ['error' => 'El laboratorio seleccionado no se encuentra activo.', 'status' => 422];
+            }
 
-        if (\Illuminate\Support\Facades\Schema::hasColumn('horarios', 'fecha_inicio')) {
-            $fechaDiaStr = $baseDate->format('Y-m-d');
-            $conflictoFijoQuery
-                ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fechaDiaStr))
-                ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fechaDiaStr));
-        }
+            // Verificar si existe incidencia crítica de laboratorio abierto o mantenimiento total
+            $incidenciaCriticaLab = Incidencia::where('laboratorio_id', $labId)
+                ->whereNull('equipo_id')
+                ->where('estado', '!=', 'resuelta')
+                ->whereIn('prioridad', ['alta', 'critica'])
+                ->lockForUpdate()
+                ->exists();
+            if ($incidenciaCriticaLab) {
+                return ['error' => "El laboratorio {$labCode} tiene una incidencia crítica activa y no puede reservarse hasta ser liberado.", 'status' => 422];
+            }
 
-        $conflictoFijo = $conflictoFijoQuery->first();
+            $conflictoFijoQuery = \App\Models\Horario::fijos()
+                ->where('laboratorio_id', $labId)
+                ->where('dia_semana', $diaNum)
+                ->where('hora_inicio', '<', $horaFin . ':00')
+                ->where('hora_fin', '>', $horaIni . ':00')
+                ->lockForUpdate();
 
-        if ($conflictoFijo) {
+            if (Schema::hasColumn('horarios', 'fecha_inicio')) {
+                $fechaDiaStr = $baseDate->format('Y-m-d');
+                $conflictoFijoQuery
+                    ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fechaDiaStr))
+                    ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fechaDiaStr));
+            }
+
+            $conflictoFijo = $conflictoFijoQuery->first();
+            if ($conflictoFijo) {
+                return [
+                    'error' => "Conflicto con Horario Fijo en {$labCode}: El bloque {$diaNombre} ({$rango}) está ocupado por \"{$conflictoFijo->materia}\".",
+                    'status' => 422,
+                ];
+            }
+
+            $conflictoReserva = \App\Models\ReservaLaboratorio::where('laboratorio_id', $labId)
+                ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+                ->where('inicio', '<', $fin)
+                ->where('fin', '>', $inicio)
+                ->lockForUpdate()
+                ->get()
+                ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
+
+            if ($conflictoReserva) {
+                return [
+                    'error' => "Este bloque horario en {$labCode} ya fue reservado por otro usuario ({$conflictoReserva->materia}). Elige otro horario disponible.",
+                    'status' => 409,
+                ];
+            }
+
+            $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$rango}) · Docente: {$docenteNombre}";
+            $resModel = \App\Models\ReservaLaboratorio::create([
+                'laboratorio_id' => $labId,
+                'user_id' => $userDb->id,
+                'inicio' => $inicio,
+                'fin' => $fin,
+                'estado' => 'confirmada',
+                'motivo' => $motivo,
+            ]);
+
+            return ['reserva_id' => (int) $resModel->id];
+        });
+
+        if (isset($txResult['error'])) {
             return response()->json([
                 'success' => false,
-                'message' => "Conflicto con Horario Fijo en {$labCode}: El bloque {$diaNombre} ({$rango}) está ocupado por \"{$conflictoFijo->materia}\".",
-            ], 422);
+                'message' => $txResult['error'],
+            ], $txResult['status'] ?? 422);
         }
 
-        $conflictoReserva = \App\Models\ReservaLaboratorio::where('laboratorio_id', $labId)
-            ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
-            ->where('inicio', '<', $fin)
-            ->where('fin', '>', $inicio)
-            ->get()
-            ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
-
-        if ($conflictoReserva) {
-            return response()->json([
-                'success' => false,
-                'message' => "Conflicto de Reserva en {$labCode}: Ya existe una reserva programada en ese horario ({$conflictoReserva->materia}).",
-            ], 422);
-        }
-
-        $motivo = "[{$modalidad}] {$materia} · Grupo {$grupo} ({$diaNombre} {$inicio->format('d/m/Y')} {$rango}) · Docente: {$docenteNombre}";
-        $resModel = \App\Models\ReservaLaboratorio::create([
-            'laboratorio_id' => $labId,
-            'user_id' => $userDb->id,
-            'inicio' => $inicio,
-            'fin' => $fin,
-            'estado' => 'confirmada',
-            'motivo' => $motivo,
-        ]);
-        $reservaId = (int) $resModel->id;
+        $reservaId = $txResult['reserva_id'];
 
         CatalogoLaboratorios::clearCache();
 

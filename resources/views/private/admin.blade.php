@@ -456,31 +456,34 @@
             </div>
         </div>
 
-        {{-- Cuadrícula Escolar Moderna Redondeada (Lunes a Sábado · 07:00 a 20:00) --}}
-        <div class="overflow-x-auto pb-2">
-            <div class="min-w-[1160px] space-y-4">
-                {{-- Encabezados de Días en Píldoras Redondeadas --}}
-                <div class="grid grid-cols-7 gap-3.5 items-stretch">
-                    <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
-                        <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <div class="text-left">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block leading-none">HORA</span>
-                            <span class="text-xs font-black font-mono text-[#0D4A3E] mt-0.5 block leading-none">07–20h</span>
-                        </div>
-                    </div>
-                    @foreach($diasMap as $diaNum => $diaNombre)
-                        <div class="rounded-2xl bg-[#0D4A3E] text-white px-3.5 py-3.5 flex items-center justify-between shadow-2xs">
-                            <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">DÍA {{ $diaNum }}</span>
-                                <span class="text-sm font-black truncate block">{{ $diaNombre }}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[10.5px] font-bold shrink-0">L–S</span>
-                        </div>
-                    @endforeach
+        {{-- Cuadrícula Escolar Compacta sin Scroll Horizontal (L-V en móvil / L-S en escritorio) --}}
+        <div class="space-y-2 pb-2">
+            {{-- Encabezados de Días --}}
+            <div class="grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch">
+                <div class="rounded-xl bg-[#EFF7F4] border border-[#DCEAE5] py-2 px-1 flex items-center justify-center text-center">
+                    <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
                 </div>
+                @foreach($diasMap as $diaNum => $diaNombre)
+                    @php
+                        $cortoAdm = match ((int)$diaNum) { 1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', default => 'Sáb' };
+                    @endphp
+                    <div class="{{ (int)$diaNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center rounded-xl bg-[#0D4A3E] text-white py-2 px-1 text-center">
+                        <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $cortoAdm }}</span>
+                        <span class="hidden md:block text-xs font-black leading-none">{{ $diaNombre }}</span>
+                    </div>
+                @endforeach
+            </div>
 
-                {{-- Cuerpo de Celdas Independientes Redondeadas --}}
-                <div id="adm-schedule-grid-body" class="space-y-4"></div>
+            {{-- Cuerpo de Celdas Compactas --}}
+            <div id="adm-schedule-grid-body" class="space-y-1 sm:space-y-2"></div>
+
+            {{-- Leyenda de colores abajo --}}
+            <div class="pt-3 mt-2 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[11px] font-bold text-[#526E68]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span><span>Clase Fija / Aprobado</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span><span>Reserva Docente</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span><span>Pendiente</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F43F5E]"></span><span>Mantenimiento</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span><span>Libre</span></span>
             </div>
         </div>
     </section>
@@ -488,10 +491,68 @@
 
     @if($seccion === 'equipos')
     {{-- ======================================================================= --}}
-    {{-- MÓDULO 4: LABORATORIOS Y LIBERACIÓN ANTICIPADA DE EQUIPOS               --}}
+    {{-- MÓDULO 4: ALTA DINÁMICA DE LABORATORIOS Y LIBERACIÓN DE EQUIPOS         --}}
     {{-- ======================================================================= --}}
-    <section id="mod-admin-equipos" class="space-y-7">
-        {{-- Resumen Global de Disponibilidad de los 10 Laboratorios --}}
+    <section id="mod-admin-equipos" class="space-y-6">
+        {{-- Formulario de Alta Dinámica de 1 o más Laboratorios con cantidad configurable de PCs --}}
+        <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
+            <div class="pb-3 border-b border-[#DCEAE5] flex flex-wrap items-center justify-between gap-3">
+                <div>
+                    <span class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-[10px] font-extrabold uppercase tracking-wider">
+                        Expansión de Infraestructura
+                    </span>
+                    <h2 class="text-lg font-black text-[#0C3B32] mt-1">Dar de Alta Nuevos Laboratorios y Configurar PCs</h2>
+                    <p class="text-xs text-[#526E68] mt-0.5">Crea 1 o más laboratorios nuevos y define cuántas estaciones de cómputo (PCs) tendrá cada sala.</p>
+                </div>
+            </div>
+
+            <form method="POST" action="{{ route('panel.admin.laboratorios.store') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                @csrf
+                <div>
+                    <label for="new-lab-nombre" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Nombre del Laboratorio *</label>
+                    <input type="text" id="new-lab-nombre" name="nombre" required placeholder="Ej. Laboratorio de Nube y DevOps"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div>
+                    <label for="new-lab-ubicacion" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Ubicación / Planta *</label>
+                    <input type="text" id="new-lab-ubicacion" name="ubicacion" required placeholder="Ej. Planta Alta · Edificio B"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div>
+                    <label for="new-lab-pcs" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Cantidad de PCs por Lab *</label>
+                    <input type="number" id="new-lab-pcs" name="cantidad_pcs" required min="1" max="60" value="20"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-extrabold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div>
+                    <label for="new-lab-qty" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Laboratorios a crear</label>
+                    <input type="number" id="new-lab-qty" name="cantidad_labs" min="1" max="10" value="1"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-extrabold text-[#0D4A3E] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="new-lab-hw" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Especificaciones de Hardware</label>
+                    <input type="text" id="new-lab-hw" name="hardware_especificaciones" value="Intel Core i7-13700, 32GB DDR5, 1TB SSD NVMe"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="new-lab-sw" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Software Instalado</label>
+                    <input type="text" id="new-lab-sw" name="software_instalado" value="VS Code, Git, Docker, Python 3"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div class="sm:col-span-2 lg:col-span-4 flex flex-wrap items-center justify-between gap-3 pt-1">
+                    <label class="inline-flex items-center gap-2 text-xs font-bold text-[#0C3B32] cursor-pointer">
+                        <input type="checkbox" name="canon_activo" value="1" checked class="rounded border-[#DCEAE5] text-[#0D4A3E]">
+                        <span>Incluye Proyector / Cañón 4K Activo</span>
+                    </label>
+                    <button type="submit"
+                            class="px-5 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition shadow-xs">
+                        <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Crear Laboratorio(s)</span>
+                    </button>
+                </div>
+            </form>
+        </div>
+
+        {{-- Resumen Global de Disponibilidad de los Laboratorios --}}
         <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
             <div class="flex flex-wrap items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
                 <div>
@@ -865,27 +926,26 @@ window.AdminHorariosCRUD = (function () {
                 <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
             </div>
         `;
-        const BASE_CARD_CLASSES = 'h-[148px] min-h-[148px] max-h-[148px] p-3.5 rounded-2xl flex flex-col justify-between overflow-hidden transition-all duration-200';
+        const BASE_CARD_CLASSES = 'min-h-[46px] sm:min-h-[58px] p-1 sm:p-2 rounded-xl flex-col items-center justify-center text-center overflow-hidden transition-all duration-150';
+        const shortNameAdm = (doc, mat) => {
+            const c = cleanDocente(doc).replace(/^(Dr\.|Dra\.|Ing\.|Mtro\.|Mtra\.|Lic\.|Prof\.)\s*/i, '').trim();
+            const parts = c.split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) return parts[parts.length - 1];
+            if (parts.length === 1 && parts[0].length <= 12) return parts[0];
+            const m = String(mat || 'Clase').trim();
+            return m.length > 10 ? m.slice(0, 10) + '…' : m;
+        };
 
         HORAS.forEach(horaStr => {
             const finStr = nextHourLabel(horaStr, 1);
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-7 gap-3.5 items-stretch';
+            row.className = 'grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch';
 
             const timePill = document.createElement('div');
-            timePill.className = `${BASE_CARD_CLASSES} bg-[#F8FBFA] border border-[#DCEAE5] text-center shadow-2xs`;
+            timePill.className = 'min-h-[46px] sm:min-h-[58px] rounded-xl bg-[#F8FBFA] border border-[#DCEAE5] flex flex-col items-center justify-center px-0.5 text-center';
             timePill.innerHTML = `
-                <div class="flex items-center justify-center gap-1.5 text-[#0D4A3E]">
-                    <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] truncate">HORARIO</span>
-                </div>
-                <div class="flex flex-col items-center justify-center">
-                    <span class="font-mono text-base font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
-                    <span class="font-mono text-[11px] font-bold text-[#526E68] mt-1">a ${esc(finStr)}</span>
-                </div>
-                <span class="px-2 py-0.5 rounded-md bg-white/80 border border-[#DCEAE5] font-mono text-[10px] font-extrabold text-[#0D4A3E] mx-auto">
-                    60 min
-                </span>
+                <span class="font-mono text-[10px] sm:text-xs font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
+                <span class="hidden sm:block font-mono text-[9px] font-bold text-[#526E68] mt-0.5 leading-none">${esc(finStr)}</span>
             `;
             row.appendChild(timePill);
 
@@ -894,58 +954,30 @@ window.AdminHorariosCRUD = (function () {
                 const fijo = labFijos.find(h => Number(h.dia_semana) === Number(dia.num) && target >= toMin(h.hora_inicio) && target < toMin(h.hora_fin));
                 const eventual = !fijo ? labEventuales.find(r => Number(r.dia_semana) === Number(dia.num) && target >= toMin(r.hora_inicio) && target < toMin(r.hora_fin)) : null;
                 const cell = document.createElement('div');
+                const hideSat = Number(dia.num) === 6 ? 'hidden md:flex' : 'flex';
 
                 if (fijo) {
                     cntFixed++;
                     const docenteLimpio = cleanDocente(fijo.docente_nombre);
-                    const rangoTxt = fijo.rango || `${horaStr} - ${finStr}`;
-                    cell.className = `group ${BASE_CARD_CLASSES} bg-[#FFFBEB] border border-[#FDE68A] hover:border-amber-400 hover:-translate-y-1 hover:shadow-md cursor-pointer`;
+                    const shortTxt = shortNameAdm(docenteLimpio, fijo.materia);
+                    cell.className = `group ${hideSat} ${BASE_CARD_CLASSES} bg-[#FFFBEB] border border-[#FDE68A] hover:border-amber-400 cursor-pointer`;
                     cell.setAttribute('data-tip', `Clic para eliminar horario fijo: ${fijo.materia} (${docenteLimpio})`);
                     cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-[#FDE68A] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                <span>CLASE FIJA</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#B45309] truncate">${esc(rangoTxt)}</span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(fijo.materia)}">${esc(fijo.materia)}</p>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#FDE68A]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
-                            <div class="flex items-center gap-1 text-[#B45309] min-w-0 flex-1">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-bold text-[#B45309] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
-                            </div>
-                            <span class="font-extrabold text-[#BE123C] group-hover:underline shrink-0">Eliminar</span>
-                        </div>
+                        <span class="text-[9.5px] sm:text-[11px] font-black text-[#0C3B32] leading-tight truncate w-full">${esc(shortTxt)}</span>
+                        <span class="hidden sm:block text-[9.5px] font-bold text-[#B45309] truncate w-full mt-0.5">${esc(fijo.materia)}</span>
                     `;
                     cell.onclick = () => openEditModal({ ...fijo, docente_nombre: docenteLimpio });
                 } else if (eventual) {
                     cntEventual++;
                     const docenteLimpio = cleanDocente(eventual.docente_nombre);
-                    const rangoTxt = eventual.rango || `${horaStr} - ${finStr}`;
-                    cell.className = `${BASE_CARD_CLASSES} bg-[#F0F9FF] border border-[#BAE6FD] hover:-translate-y-1 hover:shadow-md hover:border-sky-400 cursor-pointer`;
+                    const isPend = String(eventual.estado || '').toLowerCase() === 'pendiente';
+                    const shortTxt = isPend ? 'Pendiente' : shortNameAdm(docenteLimpio, eventual.materia);
+                    cell.className = isPend
+                        ? `${hideSat} ${BASE_CARD_CLASSES} bg-[#F5F3FF] border border-[#DDD6FE] text-[#6D28D9] cursor-pointer`
+                        : `${hideSat} ${BASE_CARD_CLASSES} bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] cursor-pointer`;
                     cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-[#BAE6FD] text-[#0284C7] text-[10px] font-extrabold uppercase shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                                <span>${esc(eventual.modalidad || 'Reservado')}</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#0284C7] truncate">${esc(rangoTxt)}</span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(eventual.materia)}">${esc(eventual.materia)}</p>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#BAE6FD]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
-                            <div class="flex items-center gap-1 text-[#0284C7] min-w-0 flex-1">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-bold text-[#0284C7] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
-                            </div>
-                            <span class="font-mono text-[10px] font-bold text-[#0284C7] shrink-0">${esc(eventual.grupo)}</span>
-                        </div>
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
+                        <span class="hidden sm:block text-[9.5px] font-bold opacity-85 truncate w-full mt-0.5">${esc(eventual.materia)}</span>
                     `;
                     cell.onclick = () => {
                         if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
@@ -954,21 +986,8 @@ window.AdminHorariosCRUD = (function () {
                     };
                 } else {
                     cntFree++;
-                    cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] cursor-default`;
-                    cell.setAttribute('data-tip', `Bloque disponible en ${lab.codigo} · ${dia.nombre} ${horaStr}`);
-                    cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#047857] shrink-0">
-                                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
-                                <span>Disponible</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#047857]/85 truncate">${esc(horaStr)}-${esc(finStr)}</span>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} equipos disp.</span>
-                        </div>
-                    `;
+                    cell.className = `${hideSat} ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]`;
+                    cell.innerHTML = `<span class="text-[9.5px] sm:text-[11px] font-extrabold leading-none">Libre</span>`;
                 }
 
                 row.appendChild(cell);

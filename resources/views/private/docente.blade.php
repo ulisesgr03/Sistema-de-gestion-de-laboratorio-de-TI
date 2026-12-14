@@ -282,14 +282,42 @@
             </div>
         </div>
 
-        {{-- VISTA 1: CUADRÍCULA SEMANAL EN BLOQUES REDONDEADOS CON FECHAS EXACTAS (LUNES A SÁBADO) --}}
-        <div id="doc-cal-week-container" class="overflow-x-auto pb-2">
-            <div class="min-w-[1160px] space-y-4">
-                {{-- Encabezados de Días con Fecha Exacta (Lunes a Sábado) --}}
-                <div id="doc-cal-week-headers" class="grid grid-cols-7 gap-3.5 items-stretch"></div>
+        {{-- VISTA 1: CUADRÍCULA SEMANAL COMPACTA SIN SCROLL HORIZONTAL (L-V MÓVIL / L-S ESCRITORIO) --}}
+        <div id="doc-cal-week-container" class="space-y-2 pb-2">
+            {{-- Encabezados de Días con Fecha Exacta --}}
+            <div id="doc-cal-week-headers" class="grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch"></div>
 
-                {{-- Celdas de Bloques de Hora (07:00 a 20:00) --}}
-                <div id="doc-cal-week-body" class="space-y-4"></div>
+            {{-- Celdas Compactas de Bloques de Hora (07:00 a 20:00) --}}
+            <div id="doc-cal-week-body" class="space-y-1 sm:space-y-2"></div>
+
+            {{-- Leyenda de colores abajo del calendario --}}
+            <div class="pt-3 mt-2 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[11px] font-bold text-[#526E68]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span><span>Clase Fija / Aprobado</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span><span>Reserva Docente</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span><span>Pendiente</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F43F5E]"></span><span>Mantenimiento</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span><span>Libre</span></span>
+            </div>
+
+            {{-- Acciones accesibles debajo del calendario --}}
+            <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                <div class="flex flex-wrap items-center gap-2">
+                    <button type="button"
+                            onclick="window.DocenteCalendario && window.DocenteCalendario.openQuickReserveForLab()"
+                            class="px-4 py-2 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition shadow-xs">
+                        <span>+ Solicitar Laboratorio</span>
+                    </button>
+                    <a href="#doc-control-lab-panel"
+                       class="px-4 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0D4A3E] text-xs font-extrabold inline-flex items-center gap-1.5 transition">
+                        <span>Ver disponibilidad de PCs</span>
+                    </a>
+                </div>
+                <button type="button"
+                        onclick="window.toggleDesktopViewMode && window.toggleDesktopViewMode()"
+                        class="js-desktop-view-btn px-3.5 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
+                    <svg class="w-3.5 h-3.5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                    <span class="js-desktop-view-label">Activar vista de escritorio</span>
+                </button>
             </div>
         </div>
 
@@ -395,9 +423,75 @@
 
     @if($seccion === 'practicas')
     {{-- ======================================================================= --}}
-    {{-- MÓDULO: MIS PRÁCTICAS, CLASES FIJAS Y RESERVAS POR FECHA                --}}
+    {{-- MÓDULO: REGISTRO DE PRÁCTICAS CON RECURSOS ASIGNADOS Y AGENDA DOCENTE   --}}
     {{-- ======================================================================= --}}
     <div id="mod-docente-agenda" class="space-y-6">
+        {{-- Registro de Práctica Académica con Docente Responsable y Recursos/Equipos Asignados --}}
+        <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
+            <div class="pb-3 border-b border-[#DCEAE5]">
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#047857] block">Control Académico de Prácticas</span>
+                <h2 class="text-lg font-black text-[#0C3B32]">Registrar Práctica con Recursos y Equipos Asignados</h2>
+            </div>
+
+            <form method="POST" action="{{ route('panel.practicas.store') }}" class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-3.5">
+                @csrf
+                <div>
+                    <label for="prac-lab" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Laboratorio *</label>
+                    <select id="prac-lab" name="laboratorio_id" required class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                        @foreach($labsList as $l)
+                            <option value="{{ $l['id'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }}</option>
+                        @endforeach
+                    </select>
+                </div>
+                <div>
+                    <label for="prac-nombre" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Nombre de la Práctica *</label>
+                    <input type="text" id="prac-nombre" name="nombre" required placeholder="Ej. Configuración de VLANs"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div>
+                    <label for="prac-inicio" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Inicio *</label>
+                    <input type="datetime-local" id="prac-inicio" name="fecha_inicio" required value="{{ now()->addHour()->format('Y-m-d\TH:00') }}"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div>
+                    <label for="prac-fin" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Término *</label>
+                    <input type="datetime-local" id="prac-fin" name="fecha_fin" required value="{{ now()->addHours(3)->format('Y-m-d\TH:00') }}"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono font-bold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div class="sm:col-span-2">
+                    <label for="prac-recursos" class="block text-[11px] font-extrabold uppercase text-[#526E68] mb-1">Recursos / Equipos Asignados *</label>
+                    <input type="text" id="prac-recursos" name="recursos_asignados" required placeholder="Ej. PC-01 a PC-20, Proyector 4K, Switches Cisco 2960"
+                           class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                </div>
+                <div class="sm:col-span-2 flex items-end justify-end">
+                    <button type="submit"
+                            class="w-full sm:w-auto px-5 h-10 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition shadow-xs">
+                        <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span>Registrar Práctica</span>
+                    </button>
+                </div>
+            </form>
+
+            @if(isset($misPracticas) && $misPracticas->isNotEmpty())
+                <div class="pt-4 border-t border-[#DCEAE5] space-y-2.5">
+                    <h3 class="text-xs font-extrabold uppercase tracking-wider text-[#526E68]">Prácticas Registradas ({{ $misPracticas->count() }})</h3>
+                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3">
+                        @foreach($misPracticas as $pr)
+                            <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs space-y-1">
+                                <div class="flex items-center justify-between gap-2">
+                                    <span class="font-black text-[#0C3B32] truncate">{{ $pr->nombre }}</span>
+                                    <span class="px-2 py-0.5 rounded-md bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] font-mono text-[10px] font-extrabold uppercase shrink-0">{{ $pr->estado }}</span>
+                                </div>
+                                <p class="text-[11px] text-[#526E68]">{{ $pr->descripcion }}</p>
+                                <p class="font-mono text-[10.5px] font-bold text-[#0D4A3E]">
+                                    Responsable: {{ optional($pr->usuario)->name ?? $usuario->name }} · {{ optional($pr->laboratorio)->nombre ?? ('L-' . sprintf('%02d', $pr->laboratorio_id)) }}
+                                </p>
+                            </div>
+                        @endforeach
+                    </div>
+                </div>
+            @endif
+        </div>
             <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
                 <div class="flex items-center justify-between pb-4 border-b border-[#DCEAE5]">
                     <div>
@@ -1100,37 +1194,29 @@ window.DocenteCalendario = (function () {
         const headersEl = document.getElementById('doc-cal-week-headers');
         if (headersEl) {
             headersEl.innerHTML = `
-                <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
-                    <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <div class="text-left">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block leading-none">HORA</span>
-                        <span class="text-xs font-black font-mono text-[#0D4A3E] mt-0.5 block leading-none">07–20h</span>
-                    </div>
+                <div class="rounded-xl bg-[#EFF7F4] border border-[#DCEAE5] py-2 px-1 flex items-center justify-center text-center">
+                    <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
                 </div>
             ` + weekDays.map(wd => {
+                const hideSat = Number(wd.iso) === 6 ? 'hidden md:flex' : 'flex';
+                const shortName = wd.nombre.slice(0, 3);
                 if (wd.isPast) {
                     return `
-                        <button type="button"
-                                disabled
-                                data-tip="Día pasado bloqueado (${wd.dmy})"
-                                class="rounded-2xl px-3.5 py-3.5 flex items-center justify-between text-left bg-slate-200 text-slate-500 border border-slate-300 opacity-65 cursor-not-allowed select-none">
-                            <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-slate-500 block">BLOQUEADO</span>
-                                <span class="text-sm font-black truncate block">${esc(wd.nombre)}</span>
-                            </div>
-                            <span class="px-2 py-1 rounded-lg bg-slate-300/70 text-slate-600 font-mono text-xs font-extrabold shrink-0">${esc(wd.shortDate)}</span>
+                        <button type="button" disabled
+                                class="${hideSat} flex-col items-center justify-center rounded-xl py-2 px-1 text-center bg-slate-200 text-slate-500 border border-slate-300 opacity-65 cursor-not-allowed select-none">
+                            <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">${esc(shortName)}</span>
+                            <span class="hidden md:block text-xs font-black leading-none">${esc(wd.nombre)}</span>
+                            <span class="font-mono text-[9px] sm:text-[10px] mt-0.5 leading-none">${esc(wd.shortDate)}</span>
                         </button>
                     `;
                 }
                 return `
                     <button type="button"
                             onclick="window.DocenteCalendario.setDate('${wd.ymd}')"
-                            class="rounded-2xl px-3.5 py-3.5 flex items-center justify-between text-left transition cursor-pointer shadow-2xs ${wd.isSelected ? 'bg-[#0D4A3E] text-white ring-2 ring-[#10B981]' : 'bg-[#0D4A3E]/90 hover:bg-[#0D4A3E] text-white'}">
-                        <div class="min-w-0">
-                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">${wd.isSelected ? 'ACTIVO' : 'DÍA ' + wd.iso}</span>
-                            <span class="text-sm font-black truncate block">${esc(wd.nombre)}</span>
-                        </div>
-                        <span class="px-2 py-1 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-xs font-extrabold shrink-0">${esc(wd.shortDate)}</span>
+                            class="${hideSat} flex-col items-center justify-center rounded-xl py-2 px-1 text-center transition cursor-pointer ${wd.isSelected ? 'bg-[#0D4A3E] text-white ring-2 ring-[#10B981]' : 'bg-[#0D4A3E]/90 hover:bg-[#0D4A3E] text-white'}">
+                        <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">${esc(shortName)}</span>
+                        <span class="hidden md:block text-xs font-black leading-none">${esc(wd.nombre)}</span>
+                        <span class="font-mono text-[9px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none">${esc(wd.shortDate)}</span>
                     </button>
                 `;
             }).join('');
@@ -1154,27 +1240,26 @@ window.DocenteCalendario = (function () {
                 <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
             </div>
         `;
-        const BASE_CARD_CLASSES = 'h-[148px] min-h-[148px] max-h-[148px] p-3 rounded-2xl flex flex-col justify-between overflow-hidden transition-all duration-200';
+        const BASE_CARD_CLASSES = 'min-h-[46px] sm:min-h-[60px] p-1 sm:p-2 rounded-xl flex-col items-center justify-center text-center overflow-hidden transition-all duration-150';
+        const shortNameDoc = (doc, mat) => {
+            const c = cleanDocente(doc).replace(/^(Dr\.|Dra\.|Ing\.|Mtro\.|Mtra\.|Lic\.|Prof\.)\s*/i, '').trim();
+            const parts = c.split(/\s+/).filter(Boolean);
+            if (parts.length >= 2) return parts[parts.length - 1];
+            if (parts.length === 1 && parts[0].length <= 12) return parts[0];
+            const m = String(mat || 'Clase').trim();
+            return m.length > 10 ? m.slice(0, 10) + '…' : m;
+        };
 
         HORAS.forEach(horaStr => {
             const finStr = nextHourLabel(horaStr, 1);
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-7 gap-3.5 items-stretch';
+            row.className = 'grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch';
 
             const timePill = document.createElement('div');
-            timePill.className = `${BASE_CARD_CLASSES} bg-[#F2F8F6] border border-[#DCEAE5] text-center shadow-2xs`;
+            timePill.className = 'min-h-[46px] sm:min-h-[60px] rounded-xl bg-[#F2F8F6] border border-[#DCEAE5] flex flex-col items-center justify-center px-0.5 text-center';
             timePill.innerHTML = `
-                <div class="flex items-center justify-center gap-1.5 text-[#0D4A3E]">
-                    <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] truncate">HORARIO</span>
-                </div>
-                <div class="flex flex-col items-center justify-center">
-                    <span class="font-mono text-base font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
-                    <span class="font-mono text-[11px] font-bold text-[#526E68] mt-1">a ${esc(finStr)}</span>
-                </div>
-                <span class="px-2 py-0.5 rounded-md bg-white/80 border border-[#DCEAE5] font-mono text-[10px] font-extrabold text-[#0D4A3E] mx-auto">
-                    60 min
-                </span>
+                <span class="font-mono text-[10px] sm:text-xs font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
+                <span class="hidden sm:block font-mono text-[9px] font-bold text-[#526E68] mt-0.5 leading-none">${esc(finStr)}</span>
             `;
             row.appendChild(timePill);
 
@@ -1185,34 +1270,19 @@ window.DocenteCalendario = (function () {
                 const reserva = !fijo ? labReservas.find(r => String(r.fecha) === String(wd.ymd) && timeToMinutes(r.hora_inicio) < slotEnd && timeToMinutes(r.hora_fin) > slotStart) : null;
                 const pastSlot = isPastSlot(wd.ymd, horaStr, finStr);
                 const cell = document.createElement('div');
+                const hideSat = Number(wd.iso) === 6 ? 'hidden md:flex' : 'flex';
 
                 if (fijo) {
                     cntFixed++;
                     const esMia = isOwnFixedClass(fijo);
                     const docenteLimpio = cleanDocente(fijo.docente_nombre);
-                    const rangoTxt = fijo.rango || `${horaStr} - ${finStr}`;
-                    cell.className = `${BASE_CARD_CLASSES} bg-[#FFFBEB] border hover:-translate-y-1 hover:shadow-md cursor-pointer ` +
+                    const shortTxt = shortNameDoc(docenteLimpio, fijo.materia);
+                    cell.className = `${hideSat} ${BASE_CARD_CLASSES} bg-[#FFFBEB] border cursor-pointer ` +
                         (esMia ? 'border-[#0D4A3E] ring-1 ring-[#0D4A3E]/30' : 'border-[#FDE68A] hover:border-amber-400');
                     cell.setAttribute('data-tip', `${esMia ? 'Tu Clase Fija' : 'CLASE FIJA'}: ${fijo.materia} · ${docenteLimpio}`);
                     cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md text-[10px] font-extrabold uppercase shrink-0 ${esMia ? 'bg-[#0D4A3E] text-white' : 'bg-white/85 border border-[#FDE68A] text-[#B45309]'}">
-                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                <span>CLASE FIJA</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#B45309] truncate">${esc(rangoTxt)}</span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(fijo.materia)}">${esc(fijo.materia)}</p>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#FDE68A]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
-                            <div class="flex items-center gap-1 text-[#B45309] min-w-0 flex-1">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-bold text-[#B45309] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
-                            </div>
-                            <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#B45309] shrink-0">${esc(fijo.grupo)}</span>
-                        </div>
+                        <span class="text-[9.5px] sm:text-[11px] font-black text-[#0C3B32] leading-tight truncate w-full">${esc(shortTxt)}</span>
+                        <span class="hidden sm:block text-[9.5px] font-bold text-[#B45309] truncate w-full mt-0.5">${esc(fijo.materia)}</span>
                     `;
                     cell.onclick = () => {
                         if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
@@ -1221,30 +1291,16 @@ window.DocenteCalendario = (function () {
                     };
                 } else if (reserva) {
                     cntRes++;
-                    const esMiReserva = Number(reserva.user_id) === CURRENT_USER_ID;
                     const docenteLimpio = cleanDocente(reserva.docente_nombre);
-                    const rangoTxt = reserva.rango || `${horaStr} - ${finStr}`;
-                    cell.className = `${BASE_CARD_CLASSES} bg-[#F0F9FF] border border-[#BAE6FD] hover:-translate-y-1 hover:shadow-md hover:border-sky-400 cursor-pointer`;
+                    const isPend = String(reserva.estado || '').toLowerCase() === 'pendiente';
+                    const shortTxt = isPend ? 'Pendiente' : shortNameDoc(docenteLimpio, reserva.materia);
+                    cell.className = isPend
+                        ? `${hideSat} ${BASE_CARD_CLASSES} bg-[#F5F3FF] border border-[#DDD6FE] text-[#6D28D9] cursor-pointer`
+                        : `${hideSat} ${BASE_CARD_CLASSES} bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] cursor-pointer`;
                     cell.setAttribute('data-tip', `Reservado el ${wd.dmy}: ${reserva.materia} (${docenteLimpio})`);
                     cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-[#BAE6FD] text-[#0284C7] text-[10px] font-extrabold uppercase shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                                <span>${esMiReserva ? 'Mi Reserva' : esc(reserva.modalidad || 'Reservado')}</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#0284C7] truncate">${esc(rangoTxt)}</span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(reserva.materia)}">${esc(reserva.materia)}</p>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#BAE6FD]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
-                            <div class="flex items-center gap-1 text-[#0284C7] min-w-0 flex-1">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-bold text-[#0284C7] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
-                            </div>
-                            <span class="font-mono text-[10px] font-bold px-1.5 py-0.5 rounded bg-white/75 text-[#0284C7] shrink-0">${esc(wd.shortDate)}</span>
-                        </div>
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
+                        <span class="hidden sm:block text-[9.5px] font-bold opacity-85 truncate w-full mt-0.5">${esc(reserva.materia)}</span>
                     `;
                     cell.onclick = () => {
                         if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
@@ -1252,46 +1308,14 @@ window.DocenteCalendario = (function () {
                         }
                     };
                 } else if (pastSlot && !modoFijo) {
-                    // Bloqueado estrictamente por fecha u hora pasada
-                    const motivoPasado = wd.isPast ? 'Fecha pasada' : 'Hora pasada';
-                    cell.className = `${BASE_CARD_CLASSES} bg-slate-100 border border-slate-200 text-slate-400 opacity-60 cursor-not-allowed select-none`;
+                    cell.className = `${hideSat} ${BASE_CARD_CLASSES} bg-slate-100 border border-slate-200 text-slate-400 opacity-60 cursor-not-allowed select-none`;
                     cell.setAttribute('aria-disabled', 'true');
-                    cell.setAttribute('data-tip', `Bloque cerrado (${motivoPasado} · ${wd.dmy} ${horaStr})`);
-                    cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1 text-[10px] font-extrabold uppercase text-slate-500 shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-slate-400" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                <span>${esc(motivoPasado)}</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-slate-400 truncate">${esc(horaStr)}-${esc(finStr)}</span>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-slate-200 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-slate-400 truncate">${esc(wd.shortDate)}</span>
-                            <span class="text-[10.5px] font-bold text-slate-400 shrink-0">Cerrado</span>
-                        </div>
-                    `;
+                    cell.innerHTML = `<span class="text-[9px] font-bold">—</span>`;
                 } else {
                     cntFree++;
-                    cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer`;
+                    cell.className = `group ${hideSat} ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] hover:bg-[#D1FAE5] hover:border-emerald-400 cursor-pointer`;
                     cell.setAttribute('data-tip', `Clic para solicitar laboratorio ${lab.codigo} el ${wd.nombre} ${wd.dmy} a las ${horaStr}`);
-                    cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#047857] shrink-0">
-                                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
-                                <span>Disponible</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#047857]/85 truncate">${esc(horaStr)}-${esc(finStr)}</span>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(wd.shortDate)} · ${dispPcs} equipos disp.</span>
-                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
-                                <span class="group-hover:underline">Solicitar &rarr;</span>
-                            </span>
-                        </div>
-                    `;
+                    cell.innerHTML = `<span class="text-[9.5px] sm:text-[11px] font-extrabold leading-none">Libre</span>`;
                     if (modoFijo) {
                         const keyFijo = `${activeLabId}|${wd.iso}|${horaStr}`;
                         const seleccionado = fijoSel.has(keyFijo);

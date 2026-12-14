@@ -360,6 +360,21 @@
                 <div class="p-3 flex flex-wrap gap-1.5" id="modal-pc-software"></div>
             </div>
 
+            {{-- Disponibilidad Semanal de la PC (Permite elegir el día y horario a consultar o apartar) --}}
+            <div class="rounded-xl border border-surface-container-highest bg-surface-container-low overflow-hidden">
+                <div class="px-3.5 py-2 bg-surface-container border-b border-surface-container-highest flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-on-surface">
+                        <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                        Disponibilidad Semanal (Elige el día)
+                    </span>
+                    <span class="text-[10px] font-mono font-bold text-tertiary" id="modal-pc-week-range">Cargando...</span>
+                </div>
+                <div class="p-3 space-y-2.5">
+                    <div id="modal-pc-week-days" class="grid grid-cols-6 gap-1 text-center"></div>
+                    <div id="modal-pc-day-slots" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
+                </div>
+            </div>
+
             <div id="modal-pc-feedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
 
             {{-- Consola rápida de Cambio de Estado / Reparación de Avería y Liberación Anticipada (exclusivo Admin y Encargado) --}}
@@ -432,6 +447,20 @@
         <form id="form-reserva-rapida" method="POST" action="{{ route('panel.reservar-pc') }}" class="mt-4 space-y-4">
             @csrf
             <input type="hidden" name="estacion_id" id="reserva-estacion-id" value="">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="reserva-fecha" class="block text-xs font-bold text-tertiary uppercase mb-1">Día de reserva *</label>
+                    <input type="date" name="fecha" id="reserva-fecha" required min="{{ now()->format('Y-m-d') }}" value="{{ now()->format('Y-m-d') }}" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label for="reserva-hora-inicio" class="block text-xs font-bold text-tertiary uppercase mb-1">Hora de inicio *</label>
+                    <select name="hora_inicio" id="reserva-hora-inicio" required class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+                        @foreach(['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'] as $hOpt)
+                            <option value="{{ $hOpt }}">{{ $hOpt }}</option>
+                        @endforeach
+                    </select>
+                </div>
+            </div>
             <div>
                 <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Identificador / Matrícula</label>
                 <input type="text" id="reserva-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="Ej. SGLTI-ALU-2026" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
@@ -781,6 +810,7 @@
                 salas: @json(url('/salas')),
                 horarios: @json(url('/horarios')),
                 pcDetalle: @json(url('/api/pc-detalle')),
+                pcDisponibilidadSemanal: @json(url('/api/pc-disponibilidad-semanal')),
                 proyectorDetalle: @json(url('/api/proyector-detalle')),
             }
         });
@@ -1408,6 +1438,7 @@
 
             renderPcHwSwInModal(p);
             LabTIUI.openModal('pc-detail-modal');
+            loadPcWeeklyAvailability(p.id);
 
             try {
                 await fetchPcDetalle(p.id);
@@ -1419,7 +1450,80 @@
             } catch (e) {}
         }
 
-        function abrirReserva() {
+        let selectedPcDate = null;
+        let selectedPcHour = null;
+
+        async function loadPcWeeklyAvailability(pcId) {
+            const daysEl = $('modal-pc-week-days');
+            const slotsEl = $('modal-pc-day-slots');
+            const rangeEl = $('modal-pc-week-range');
+            if (!daysEl || !slotsEl) return;
+            daysEl.innerHTML = '<span class="col-span-6 text-[11px] text-tertiary py-1">Consultando disponibilidad semanal...</span>';
+            slotsEl.innerHTML = '';
+
+            try {
+                const base = (window.BM_DATA && window.BM_DATA.urls && window.BM_DATA.urls.pcDisponibilidadSemanal) || '/api/pc-disponibilidad-semanal';
+                const res = await fetch(base + '/' + encodeURIComponent(pcId), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await res.json();
+                if (!res.ok || !data || !data.success || !Array.isArray(data.dias)) {
+                    daysEl.innerHTML = '<span class="col-span-6 text-[11px] text-tertiary">No se pudo cargar la disponibilidad semanal.</span>';
+                    return;
+                }
+                if (rangeEl) rangeEl.textContent = data.semana_inicio + ' a ' + data.semana_fin;
+
+                const defaultDay = data.dias.find(d => d.es_hoy && !d.es_pasado) || data.dias.find(d => !d.es_pasado) || data.dias[0];
+                selectedPcDate = defaultDay ? defaultDay.fecha : null;
+                selectedPcHour = null;
+
+                const renderDaySlots = (dayObj) => {
+                    selectedPcDate = dayObj.fecha;
+                    daysEl.querySelectorAll('[data-pc-week-day]').forEach(btn => {
+                        const isSel = btn.getAttribute('data-pc-week-day') === dayObj.fecha;
+                        btn.className = 'py-1.5 px-1 rounded-lg border text-[10px] font-bold transition cursor-pointer flex flex-col items-center ' +
+                            (isSel
+                                ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]'
+                                : (dayObj.es_pasado ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-white text-[#0C3B32] border-[#DCEAE5] hover:border-[#0D4A3E]'));
+                    });
+                    if (dayObj.en_mantenimiento) {
+                        slotsEl.innerHTML = '<span class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] font-bold">Equipo bloqueado por mantenimiento o incidencia crítica.</span>';
+                        return;
+                    }
+                    slotsEl.innerHTML = (dayObj.slots || []).map(sl => {
+                        if (sl.estado === 'libre') {
+                            return `<button type="button" data-pick-pc-slot="${esc(sl.hora_inicio)}" class="px-2 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#0D4A3E] hover:text-white border border-[#A7F3D0] text-[#047857] font-mono font-bold transition cursor-pointer" title="${esc(sl.motivo)}">${esc(sl.hora_inicio)}</button>`;
+                        }
+                        if (sl.estado === 'ocupado') {
+                            return `<span class="px-2 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] font-mono font-bold opacity-85" title="${esc(sl.motivo)}">${esc(sl.hora_inicio)}</span>`;
+                        }
+                        return `<span class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 font-mono" title="${esc(sl.motivo)}">${esc(sl.hora_inicio)}</span>`;
+                    }).join('');
+
+                    slotsEl.querySelectorAll('[data-pick-pc-slot]').forEach(sbtn => {
+                        sbtn.addEventListener('click', () => {
+                            selectedPcHour = sbtn.getAttribute('data-pick-pc-slot');
+                            abrirReserva(selectedPcDate, selectedPcHour);
+                        });
+                    });
+                };
+
+                daysEl.innerHTML = '';
+                data.dias.forEach(d => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('data-pc-week-day', d.fecha);
+                    btn.innerHTML = `<span>${esc(d.dia_corto)}</span><span class="font-mono text-[9px] opacity-80">${esc(d.fecha_corta)}</span>`;
+                    btn.onclick = () => renderDaySlots(d);
+                    daysEl.appendChild(btn);
+                });
+                if (defaultDay) renderDaySlots(defaultDay);
+            } catch (e) {
+                daysEl.innerHTML = '<span class="col-span-6 text-[11px] text-tertiary">Disponibilidad semanal no disponible.</span>';
+            }
+        }
+
+        function abrirReserva(presetFecha = null, presetHora = null) {
             if (!actual) return;
             ocultarPopover(true);
             // Si es Docente en su Dashboard, unificar la reserva hacia el flujo único reactivo de reserva de sala por fecha
@@ -1428,7 +1532,7 @@
                 window.DocenteCalendario.openQuickReserveForLab(actual.lab.id);
                 return;
             }
-            if (actual.estado !== 'disponible') return;
+            if (actual.estado === 'mantenimiento') return;
             if (!window.BM_DATA.loggedIn) {
                 $('login-forzoso-pc').textContent = actual.lab.codigo + ' · ' + actual.codigo;
                 const link = $('lf-ir-login');
@@ -1439,6 +1543,14 @@
             $('reserva-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             const estInput = $('reserva-estacion-id');
             if (estInput) estInput.value = actual.id;
+            const fechaInput = $('reserva-fecha');
+            if (fechaInput && (presetFecha || selectedPcDate)) {
+                fechaInput.value = presetFecha || selectedPcDate;
+            }
+            const horaInput = $('reserva-hora-inicio');
+            if (horaInput && (presetHora || selectedPcHour)) {
+                horaInput.value = presetHora || selectedPcHour;
+            }
             LabTIUI.openModal('modal-reserva-rapida');
         }
 

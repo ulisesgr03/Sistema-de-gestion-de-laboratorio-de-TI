@@ -33,6 +33,7 @@ Route::post('/reportar-averia', [PublicController::class, 'guardarAveria'])->nam
 
 // Endpoints AJAX de Carga Bajo Demanda (Lazy Data) para Hardware/Software de una PC y Proyector de sala
 Route::get('/api/pc-detalle/{pcId}', [PublicController::class, 'pcDetalle'])->name('api.pc.detalle');
+Route::get('/api/pc-disponibilidad-semanal/{pcId}', [PublicController::class, 'pcDisponibilidadSemanal'])->name('api.pc.disponibilidad-semanal');
 Route::get('/api/proyector-detalle/{labId}', [PublicController::class, 'proyectorDetalle'])->name('api.proyector.detalle');
 
 // ==========================================
@@ -138,6 +139,16 @@ Route::middleware('auth')->group(function () {
     Route::post('/panel/usuario-estado', [PanelOperativoController::class, 'resolverCuentaUsuario'])
         ->middleware('role:admin')
         ->name('panel.usuario-estado');
+
+    // Alta dinámica de laboratorios y cantidad de PCs (Admin)
+    Route::post('/panel/admin/laboratorios', [PanelOperativoController::class, 'crearLaboratorio'])
+        ->middleware('role:admin')
+        ->name('panel.admin.laboratorios.store');
+
+    // Registro de prácticas académicas con docente y recursos asignados
+    Route::post('/panel/practicas', [PanelOperativoController::class, 'registrarPractica'])
+        ->middleware('role:docente,admin')
+        ->name('panel.practicas.store');
 
     // Horarios Fijos de Docentes (Flujo Docente -> Aprobación Admin)
     Route::get('/panel/horarios-data', [PanelOperativoController::class, 'horariosData'])

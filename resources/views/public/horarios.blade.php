@@ -10,192 +10,190 @@
     $eventuales = $reservasEventuales ?? $bmReservasEventualesJs ?? [];
     $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
     $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes', 6 => 'Sábado'];
-    $labInicialId = is_numeric($labSeleccionado ?? null) ? (int)$labSeleccionado : 1;
-    if ($labInicialId < 1 || $labInicialId > 10) {
-        $labInicialId = 1;
+    $labInicialId = is_numeric($labSeleccionado ?? null) ? (int)$labSeleccionado : (int)($labsSummary[0]['id'] ?? 1);
+    $validLabIds = array_map(fn($l) => (int)$l['id'], $labsSummary);
+    if (!in_array($labInicialId, $validLabIds, true)) {
+        $labInicialId = (int)($labsSummary[0]['id'] ?? 1);
     }
 @endphp
 
-<div class="space-y-7 pb-12">
+<div class="space-y-5 pb-10">
 
-    {{-- ── ENCABEZADO HERO INSTITUCIONAL CON ILUSTRACIÓN VECTORIAL SVG Y KPIS PASTEL ── --}}
-    <div class="gl-hero-banner relative overflow-hidden rounded-2xl p-6 sm:p-8">
-        {{-- Ilustración SVG decorativa sutil en la esquina derecha (cuadrícula de calendario y nodos) --}}
-        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-80 h-60 opacity-20 text-[#A7F3D0]" viewBox="0 0 320 220" fill="none" aria-hidden="true">
-            <rect x="130" y="28" width="156" height="114" rx="14" stroke="#10B981" stroke-width="2.2" fill="#0D4A3E" fill-opacity="0.35"/>
-            <line x1="130" y1="56" x2="286" y2="56" stroke="#A7F3D0" stroke-width="1.8"/>
-            <rect x="148" y="70" width="32" height="22" rx="4" fill="#10B981" fill-opacity="0.5"/>
-            <rect x="192" y="70" width="32" height="22" rx="4" fill="#A7F3D0" fill-opacity="0.3"/>
-            <rect x="236" y="70" width="32" height="22" rx="4" fill="#10B981" fill-opacity="0.5"/>
-            <rect x="148" y="102" width="32" height="22" rx="4" fill="#A7F3D0" fill-opacity="0.3"/>
-            <rect x="192" y="102" width="32" height="22" rx="4" fill="#10B981" fill-opacity="0.5"/>
-            <circle cx="78" cy="70" r="7" fill="#10B981"/>
-            <circle cx="96" cy="148" r="6" fill="#A7F3D0"/>
-            <path d="M78 70 L130 78 M96 148 L142 132" stroke="#A7F3D0" stroke-width="1.5" stroke-dasharray="4 4"/>
-        </svg>
+    {{-- ── ENCABEZADO COMPACTO Y KPIs ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 sm:p-6 shadow-xs flex flex-col lg:flex-row lg:items-center justify-between gap-4">
+        <div class="space-y-1 min-w-0">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]">
+                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
+                Calendario Semanal en Tiempo Real
+            </span>
+            <h1 class="text-lg sm:text-2xl font-black tracking-tight text-[#0C3B32]">
+                Horarios de Laboratorios (07:00 a 20:00)
+            </h1>
+            <p class="text-xs text-[#526E68]">
+                Toca cualquier bloque ocupado para ver el detalle completo o un bloque libre para solicitar el laboratorio.
+            </p>
+        </div>
 
-        <div class="relative z-10 flex flex-col lg:flex-row lg:items-center justify-between gap-6">
-            <div class="max-w-2xl space-y-2">
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="inline-flex items-center gap-1.5 px-3.5 py-1 rounded-full text-[10.5px] font-extrabold uppercase tracking-wider border border-white/25 bg-white/15 text-[#A7F3D0] backdrop-blur-xs">
-                        <span class="w-2 h-2 rounded-full bg-[#34D399] animate-pulse"></span>
-                        Sincronizado en Tiempo Real con MariaDB
-                    </span>
-                    <span class="text-[11px] font-bold uppercase tracking-wider text-[#A7F3D0]/90">
-                        {{ config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas') }}
-                    </span>
-                </div>
-                <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
-                    Horarios Semanales Interactivos (Lunes a Sábado · 07:00 a 20:00)
-                </h1>
+        <div class="grid grid-cols-3 gap-2 sm:gap-3 shrink-0 font-mono">
+            <div class="px-3 py-2 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-center">
+                <span id="pub-kpi-libres" class="text-lg sm:text-xl font-black leading-none block text-[#047857]">0</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Libres</span>
             </div>
-
-            {{-- Indicadores dinámicos del laboratorio activo con contenedores SVG pastel w-11 h-11 --}}
-            <div class="flex flex-wrap items-center gap-3.5 shrink-0">
-                <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
-                    <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-[#ECFDF5] text-[#047857] shrink-0">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    </span>
-                    <div>
-                        <span id="pub-kpi-libres" class="text-2xl font-black font-mono leading-none block text-[#6EE7B7]">55</span>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#A7F3D0] mt-1 block">Bloques Libres</span>
-                    </div>
-                </div>
-                <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
-                    <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-[#FFFBEB] text-[#B45309] shrink-0">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                    </span>
-                    <div>
-                        <span id="pub-kpi-fijos" class="text-2xl font-black font-mono leading-none block text-[#FDE68A]">10</span>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#FDE68A]/90 mt-1 block">Clases Fijas</span>
-                    </div>
-                </div>
-                <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
-                    <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-[#F0F9FF] text-[#0284C7] shrink-0">
-                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.1"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                    </span>
-                    <div>
-                        <span id="pub-kpi-eventuales" class="text-2xl font-black font-mono leading-none block text-[#BAE6FD]">0</span>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#BAE6FD]/90 mt-1 block">Reservas Eventuales</span>
-                    </div>
-                </div>
+            <div class="px-3 py-2 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-center">
+                <span id="pub-kpi-fijos" class="text-lg sm:text-xl font-black leading-none block text-[#B45309]">0</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] mt-1 block">Fijas</span>
+            </div>
+            <div class="px-3 py-2 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] text-center">
+                <span id="pub-kpi-eventuales" class="text-lg sm:text-xl font-black leading-none block text-[#0284C7]">0</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Reservas</span>
             </div>
         </div>
     </div>
 
-    {{-- ── INSTRUCCIONES BREVES DE USO Y PETICIÓN DE LABORATORIOS ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
-        <div class="flex items-start sm:items-center gap-2.5">
-            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
-            <span><strong>1.</strong> Elige un laboratorio (<strong>L-01</strong> a <strong>L-10</strong>) en el selector superior. <strong>2.</strong> Haz clic en cualquier bloque verde disponible para <strong>Solicitar laboratorio</strong> en ese horario (requiere sesión iniciada). <strong>3.</strong> Presiona cualquier bloque ocupado para consultar la materia, docente, grupo y equipos instalados.</span>
-        </div>
-    </div>
-
-    {{-- ── BARRA DE SELECTOR RÁPIDO DE LOS 10 LABORATORIOS (SIN RECARGAR PÁGINA) ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs space-y-5">
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4">
-            <div>
-                <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block mb-2">
-                    Selector Rápido de Laboratorio (Cambio Instantáneo sin Recargar):
-                </span>
-                <div class="flex flex-wrap items-center gap-2" id="pub-lab-selector">
-                    @foreach($labs as $l)
+    {{-- ── CONTROLES SUPERIORES: SELECTOR DE LABORATORIO + NAVEGACIÓN DE SEMANA ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 sm:p-5 shadow-xs space-y-4">
+        <div class="flex flex-col md:flex-row md:items-center justify-between gap-3">
+            {{-- Selector de laboratorio (Dropdown compacto en móvil + pills en escritorio) --}}
+            <div class="flex items-center gap-2 min-w-0 flex-1">
+                <label for="pub-lab-select" class="text-[11px] font-extrabold uppercase tracking-wider text-[#0D4A3E] shrink-0">Lab:</label>
+                <select id="pub-lab-select"
+                        onchange="window.PublicScheduleGrid.selectLab(this.value)"
+                        class="md:hidden w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-extrabold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                    @foreach($labsSummary as $l)
+                        <option value="{{ $l['id'] }}" {{ (int)$l['id'] === $labInicialId ? 'selected' : '' }}>
+                            {{ $l['codigo'] }} · {{ $l['nombre_corto'] }}
+                        </option>
+                    @endforeach
+                </select>
+                <div class="hidden md:flex flex-wrap items-center gap-1.5" id="pub-lab-selector">
+                    @foreach($labsSummary as $l)
                         <button type="button"
                                 data-lab-btn="{{ $l['id'] }}"
                                 onclick="window.PublicScheduleGrid.selectLab({{ $l['id'] }})"
-                                class="px-4 py-2 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer flex items-center gap-1.5 {{ (int)$l['id'] === $labInicialId ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-sm scale-[1.02]' : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:border-[#A7F3D0]' }}">
-                            <span>{{ $l['codigo'] }}</span>
-                            <span class="text-[10px] font-sans font-bold opacity-85 hidden sm:inline">· {{ Str::limit($l['nombre_corto'], 18) }}</span>
+                                class="px-3 py-1.5 rounded-xl text-xs font-mono font-extrabold border transition cursor-pointer {{ (int)$l['id'] === $labInicialId ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]' : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4]' }}">
+                            {{ $l['codigo'] }}
                         </button>
                     @endforeach
                 </div>
             </div>
 
-            {{-- Código de colores pastel oficial --}}
-            <div class="flex flex-wrap items-center gap-3 self-start xl:self-center shrink-0">
-                <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] text-xs font-extrabold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                    Hora Disponible (Clic para solicitar laboratorio)
-                </span>
-                <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] text-xs font-extrabold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
-                    Clase Fija de Docente (Bloqueada)
-                </span>
-                <span class="inline-flex items-center gap-2 px-3.5 py-2 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] text-xs font-extrabold">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
-                    Reserva Eventual / Práctica
-                </span>
+            {{-- Controles para cambiar de semana --}}
+            <div class="flex items-center justify-between md:justify-end gap-1.5 shrink-0">
+                <button type="button"
+                        onclick="window.PublicScheduleGrid.shiftWeek(-1)"
+                        aria-label="Semana anterior"
+                        class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                    <span class="hidden sm:inline">Anterior</span>
+                </button>
+                <button type="button"
+                        onclick="window.PublicScheduleGrid.resetWeek()"
+                        id="pub-week-range-label"
+                        class="h-9 px-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] font-mono text-[11px] sm:text-xs font-extrabold cursor-pointer transition whitespace-nowrap"
+                        title="Volver a la semana actual">
+                    Semana actual
+                </button>
+                <button type="button"
+                        onclick="window.PublicScheduleGrid.shiftWeek(1)"
+                        aria-label="Semana siguiente"
+                        class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
+                    <span class="hidden sm:inline">Siguiente</span>
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
             </div>
         </div>
 
-        {{-- Resumen Técnico del Laboratorio Activo --}}
-        <div class="pt-4 border-t border-[#DCEAE5] flex flex-wrap items-center justify-between gap-4">
-            <div class="flex flex-wrap items-center gap-3">
-                <span id="pub-lab-badge" class="px-3.5 py-1.5 rounded-xl font-mono text-xs font-black bg-[#0D4A3E] text-white">
-                    LAB 1 · L-01
-                </span>
-                <div>
-                    <h2 id="pub-lab-title" class="text-base sm:text-lg font-black text-[#0C3B32]">
-                        Redes Cisco y Telecomunicaciones
-                    </h2>
-                    <p id="pub-lab-meta" class="text-xs text-[#526E68] mt-0.5">
-                        Planta Baja · 20 Estaciones · Intel Core i7-13700, 32GB DDR5
-                    </p>
-                </div>
+        {{-- Resumen compacto del laboratorio activo --}}
+        <div class="pt-3 border-t border-[#DCEAE5] flex flex-wrap items-center justify-between gap-2 text-xs">
+            <div class="flex items-center gap-2 min-w-0">
+                <span id="pub-lab-badge" class="px-2.5 py-1 rounded-lg font-mono text-[11px] font-black bg-[#0D4A3E] text-white shrink-0">L-01</span>
+                <h2 id="pub-lab-title" class="font-black text-[#0C3B32] truncate">Laboratorio</h2>
             </div>
-            <div class="flex flex-wrap items-center gap-2.5">
-                <div id="pub-lab-pcs-summary" class="inline-flex flex-wrap items-center gap-2 px-3 py-1.5 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5] text-[11px] font-mono font-extrabold">
-                    <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-2 h-2 rounded-full bg-[#10B981]"></span><span id="pub-lab-cnt-disp">0</span> equipos disponibles</span>
-                    <span class="text-[#DCEAE5]">·</span>
-                    <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span><span id="pub-lab-cnt-ocup">0</span> ocupados</span>
-                    <span class="text-[#DCEAE5]">·</span>
-                    <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-2 h-2 rounded-full bg-[#F43F5E]"></span><span id="pub-lab-cnt-mant">0</span> en revisión</span>
-                </div>
-                <span id="pub-lab-canon" class="px-3.5 py-1.5 rounded-xl text-xs font-extrabold border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]">
-                    Cañón 4K Activo
-                </span>
-                <button type="button"
-                        id="pub-btn-ver-20pcs"
-                        onclick="window.LabTIPC && window.LabTIPC.abrirMapa(window.PublicScheduleGrid.getActiveLabId())"
-                        class="px-4 py-2 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0D4A3E] border border-[#DCEAE5] text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    <span>Ver Plano de 20 PCs</span>
-                </button>
+            <div class="flex flex-wrap items-center gap-2 font-mono text-[11px] font-extrabold">
+                <span class="text-[#047857]"><span id="pub-lab-cnt-disp">0</span> disp.</span>
+                <span class="text-[#DCEAE5]">·</span>
+                <span class="text-[#B45309]"><span id="pub-lab-cnt-ocup">0</span> ocup.</span>
+                <span class="text-[#DCEAE5]">·</span>
+                <span class="text-[#BE123C]"><span id="pub-lab-cnt-mant">0</span> mant.</span>
+                <span id="pub-lab-canon" class="hidden sm:inline-block px-2 py-0.5 rounded-md border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10px]">Cañón</span>
             </div>
         </div>
     </div>
 
-    {{-- ── CUADRÍCULA ESCOLAR MODERNA EN BLOQUES REDONDEADOS (SIN BORDES DE TABLA RÍGIDOS) ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-xs overflow-x-auto">
-        <div class="min-w-[1160px] space-y-4">
-
-            {{-- Encabezados Superiores en Píldoras / Tarjetas Redondeadas para Lunes a Sábado --}}
-            <div class="grid grid-cols-7 gap-3.5 items-stretch">
-                <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
-                    <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <div class="text-left">
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block leading-none">BLOQUE</span>
-                        <span class="text-xs font-black font-mono text-[#0D4A3E] mt-0.5 block leading-none">HORA</span>
-                    </div>
-                </div>
-
-                @foreach($diasMap as $diaNum => $diaNombre)
-                    <div class="rounded-2xl bg-[#0D4A3E] text-white px-3.5 py-3.5 flex items-center justify-between shadow-xs">
-                        <div class="min-w-0">
-                            <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">DÍA {{ $diaNum }}</span>
-                            <span class="text-sm sm:text-base font-black tracking-tight truncate block">{{ $diaNombre }}</span>
-                        </div>
-                        <span class="px-2.5 py-1 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[11px] font-extrabold shrink-0"
-                              data-day-count="{{ $diaNum }}">
-                            07–20h
-                        </span>
-                    </div>
-                @endforeach
+    {{-- ── CALENDARIO SEMANAL COMPACTO SIN SCROLL HORIZONTAL EN MÓVIL (L–V EN MÓVIL / L–S EN ESCRITORIO) ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-2.5 sm:p-5 shadow-xs space-y-3">
+        {{-- Encabezado de columnas --}}
+        <div id="pub-schedule-header" class="grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch">
+            <div class="rounded-xl bg-[#EFF7F4] border border-[#DCEAE5] py-2 px-1 flex items-center justify-center text-center">
+                <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
             </div>
-
-            {{-- Filas generadas dinámicamente por bloque de hora (07:00 a 20:00) con tarjetas uniformes de 136px --}}
-            <div id="pub-schedule-grid-body" class="space-y-4"></div>
+            @foreach($diasMap as $diaNum => $diaNombre)
+                @php
+                    $corto = match ((int)$diaNum) {
+                        1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', default => 'Sáb'
+                    };
+                @endphp
+                <div class="{{ (int)$diaNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center rounded-xl bg-[#0D4A3E] text-white py-2 px-1 text-center"
+                     data-day-col-header="{{ $diaNum }}">
+                    <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $corto }}</span>
+                    <span class="hidden md:block text-xs font-black leading-none">{{ $diaNombre }}</span>
+                    <span class="font-mono text-[9px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none" data-day-date-label="{{ $diaNum }}">--/--</span>
+                </div>
+            @endforeach
         </div>
+
+        {{-- Filas compactas del calendario --}}
+        <div id="pub-schedule-grid-body" class="space-y-1 sm:space-y-2"></div>
+
+        {{-- LEYENDA DE COLORES ABAJO DEL CALENDARIO --}}
+        <div class="pt-3 mt-2 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[11px] font-bold text-[#526E68]">
+            <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
+                <span>Clase Fija / Aprobado</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+                <span>Reserva Docente</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span>
+                <span>Pendiente</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#F43F5E]"></span>
+                <span>Mantenimiento</span>
+            </span>
+            <span class="inline-flex items-center gap-1.5">
+                <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
+                <span>Libre</span>
+            </span>
+        </div>
+    </div>
+
+    {{-- ── ACCIONES ACCESIBLES DEBAJO DEL CALENDARIO ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 shadow-xs flex flex-col sm:flex-row sm:items-center justify-between gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
+            <button type="button"
+                    onclick="window.PublicScheduleGrid.openQuickSolicitar()"
+                    class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition shadow-xs">
+                <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>+ Solicitar Laboratorio</span>
+            </button>
+            <button type="button"
+                    id="pub-btn-ver-20pcs"
+                    onclick="window.LabTIPC && window.LabTIPC.abrirMapa(window.PublicScheduleGrid.getActiveLabId())"
+                    class="px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0D4A3E] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition">
+                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                <span>Ver disponibilidad de PCs</span>
+            </button>
+        </div>
+
+        <button type="button"
+                onclick="window.toggleDesktopViewMode && window.toggleDesktopViewMode()"
+                class="js-desktop-view-btn px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition">
+            <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+            <span class="js-desktop-view-label">Activar vista de escritorio</span>
+        </button>
     </div>
 
 </div>
@@ -242,6 +240,7 @@
         <form id="form-pub-reserva-bloque" method="POST" action="{{ route('public.horarios.reservar') }}" class="space-y-4">
             @csrf
             <input type="hidden" name="laboratorio_id" id="mpr-input-lab-id" value="1">
+            <input type="hidden" name="fecha" id="mpr-input-fecha" value="{{ now()->format('Y-m-d') }}">
             <input type="hidden" name="dia_semana" id="mpr-input-dia-num" value="1">
             <input type="hidden" name="dia_nombre" id="mpr-input-dia-nombre" value="Lunes">
             <input type="hidden" name="hora_inicio" id="mpr-input-hora-ini" value="07:00">
@@ -329,6 +328,60 @@ window.PublicScheduleGrid = (function () {
         { num: 6, nombre: 'Sábado' }
     ];
     let activeLabId = {{ $labInicialId }};
+    let weekOffset = 0;
+
+    function getMondayOfWeek(offset) {
+        const now = new Date();
+        const day = now.getDay(); // 0=Dom..6=Sab
+        const diffToMon = (day === 0 ? -6 : 1 - day) + (offset * 7);
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        mon.setHours(0, 0, 0, 0);
+        return mon;
+    }
+
+    function formatIsoDate(d) {
+        const y = d.getFullYear();
+        const m = String(d.getMonth() + 1).padStart(2, '0');
+        const dd = String(d.getDate()).padStart(2, '0');
+        return `${y}-${m}-${dd}`;
+    }
+
+    function formatShortDate(d) {
+        const dd = String(d.getDate()).padStart(2, '0');
+        const mm = String(d.getMonth() + 1).padStart(2, '0');
+        return `${dd}/${mm}`;
+    }
+
+    function shortLastNameOrSubject(docente, materia) {
+        const clean = cleanDocente(docente).replace(/^(Dr\.|Dra\.|Ing\.|Mtro\.|Mtra\.|Lic\.|Prof\.)\s*/i, '').trim();
+        const parts = clean.split(/\s+/).filter(Boolean);
+        if (parts.length >= 2) return parts[parts.length - 1];
+        if (parts.length === 1 && parts[0].length <= 12) return parts[0];
+        const m = String(materia || 'Clase').trim();
+        return m.length > 10 ? m.slice(0, 10) + '…' : m;
+    }
+
+    function shiftWeek(delta) {
+        weekOffset += delta;
+        renderGrid();
+    }
+
+    function resetWeek() {
+        weekOffset = 0;
+        renderGrid();
+    }
+
+    function openQuickSolicitar() {
+        const lab = LABS.find(l => Number(l.id) === Number(activeLabId)) || LABS[0];
+        if (!lab) return;
+        const today = new Date();
+        const isoDay = today.getDay() === 0 ? 1 : today.getDay();
+        const targetDia = DIAS.find(d => d.num === Math.min(6, isoDay)) || DIAS[0];
+        const nextHour = Math.min(19, Math.max(7, today.getHours() + 1));
+        const hIni = String(nextHour).padStart(2, '0') + ':00';
+        const hFin = String(nextHour + 1).padStart(2, '0') + ':00';
+        openReservaModal(lab, targetDia, hIni, hFin, formatIsoDate(today));
+    }
 
     const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
     const cleanDocente = s => String(s ?? '').replace(/^[¿?\uFFFD\s·•\-]+/g, '').replace(/¿+/g, '').trim() || 'Docente Titular';
@@ -362,11 +415,16 @@ window.PublicScheduleGrid = (function () {
         });
     }
 
-    function findEventualReservation(labId, diaNum, hourStr) {
+    function findEventualReservation(labId, diaNum, hourStr, dateIso = null) {
         const slotStart = timeToMinutes(hourStr);
         const slotEnd = slotStart + 60;
         return RESERVAS_EVENTUALES.find(r => {
-            if (Number(r.laboratorio_id) !== Number(labId) || Number(r.dia_semana) !== Number(diaNum)) return false;
+            if (Number(r.laboratorio_id) !== Number(labId)) return false;
+            if (dateIso && r.fecha) {
+                if (String(r.fecha).slice(0, 10) !== dateIso) return false;
+            } else if (Number(r.dia_semana) !== Number(diaNum)) {
+                return false;
+            }
             const rStart = timeToMinutes(r.hora_inicio);
             const rEnd = timeToMinutes(r.hora_fin);
             return rStart < slotEnd && rEnd > slotStart;
@@ -431,33 +489,53 @@ window.PublicScheduleGrid = (function () {
         const lab = LABS.find(l => Number(l.id) === Number(activeLabId)) || LABS[0];
         if (!lab) return;
 
+        const labSelect = document.getElementById('pub-lab-select');
+        if (labSelect && String(labSelect.value) !== String(activeLabId)) {
+            labSelect.value = String(activeLabId);
+        }
+
         // Actualizar botones del selector de laboratorio
         document.querySelectorAll('#pub-lab-selector [data-lab-btn]').forEach(btn => {
             const isAct = Number(btn.getAttribute('data-lab-btn')) === Number(activeLabId);
-            btn.className = 'px-4 py-2 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer flex items-center gap-1.5 ' +
+            btn.className = 'px-3 py-1.5 rounded-xl text-xs font-mono font-extrabold border transition cursor-pointer ' +
                 (isAct
-                    ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-sm scale-[1.02]'
-                    : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:border-[#A7F3D0]');
+                    ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]'
+                    : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4]');
+        });
+
+        // Calcular fechas de la semana seleccionada (Lunes a Sábado)
+        const monDate = getMondayOfWeek(weekOffset);
+        const satDate = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + 5);
+        const weekRangeEl = document.getElementById('pub-week-range-label');
+        if (weekRangeEl) {
+            weekRangeEl.textContent = `${formatShortDate(monDate)} – ${formatShortDate(satDate)}/${monDate.getFullYear()}`;
+        }
+
+        const dayDates = {};
+        DIAS.forEach(d => {
+            const dt = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + (d.num - 1));
+            dayDates[d.num] = formatIsoDate(dt);
+            const lbl = document.querySelector(`[data-day-date-label="${d.num}"]`);
+            if (lbl) lbl.textContent = formatShortDate(dt);
         });
 
         // Actualizar cabecera del laboratorio activo
         const badgeEl = document.getElementById('pub-lab-badge');
         const titleEl = document.getElementById('pub-lab-title');
-        const metaEl = document.getElementById('pub-lab-meta');
         const canonEl = document.getElementById('pub-lab-canon');
-        const hwList = toArrayList(lab.hardware_lista || lab.hardware);
-        if (badgeEl) badgeEl.textContent = `${lab.etiqueta || lab.etiqueta_mapa || ('LAB ' + lab.id)} · ${lab.codigo}`;
+        if (badgeEl) badgeEl.textContent = lab.codigo || ('L-' + String(lab.id).padStart(2, '0'));
         if (titleEl) titleEl.textContent = lab.nombre || lab.nombre_corto || lab.corto;
-        if (metaEl) metaEl.textContent = `${lab.planta} · ${lab.ubicacion} · ${hwList.slice(0, 2).join(' · ')}`;
         if (canonEl) {
-            canonEl.textContent = lab.canon ? (lab.canon_estado || 'Cañón 4K Activo') : 'Sin Cañón Fijo';
-            canonEl.className = 'px-3.5 py-1.5 rounded-xl text-xs font-extrabold border ' +
+            canonEl.textContent = lab.canon ? 'Cañón Activo' : 'Sin Cañón';
+            canonEl.className = 'hidden sm:inline-block px-2 py-0.5 rounded-md text-[10px] font-extrabold border ' +
                 (lab.canon ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#DCEAE5] bg-[#F8FBFA] text-[#526E68]');
         }
 
         const dispPcs = Number((lab.conteo && lab.conteo.disponible) ?? lab.libres ?? 0);
         const ocupPcs = Number((lab.conteo && lab.conteo.ocupado) ?? lab.ocupadas ?? 0);
         const mantPcs = Number((lab.conteo && lab.conteo.mantenimiento) ?? lab.mantenimiento ?? 0);
+        const totalPcs = Math.max(1, dispPcs + ocupPcs + mantPcs);
+        const labEnMantenimiento = mantPcs >= totalPcs;
 
         const cntDispEl = document.getElementById('pub-lab-cnt-disp');
         const cntOcupEl = document.getElementById('pub-lab-cnt-ocup');
@@ -465,14 +543,6 @@ window.PublicScheduleGrid = (function () {
         if (cntDispEl) cntDispEl.textContent = dispPcs;
         if (cntOcupEl) cntOcupEl.textContent = ocupPcs;
         if (cntMantEl) cntMantEl.textContent = mantPcs;
-
-        const pcCountsBadgesHtml = `
-            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white/80 border border-black/5 font-mono text-[9.5px] font-extrabold leading-none">
-                <span class="inline-flex items-center gap-1 text-[#047857]" title="Equipos disponibles en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} eq. disp.</span>
-                <span class="inline-flex items-center gap-1 text-[#B45309]" title="Equipos ocupados en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
-                <span class="inline-flex items-center gap-1 text-[#BE123C]" title="Equipos en revisión en BD"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
-            </div>
-        `;
 
         const body = document.getElementById('pub-schedule-grid-body');
         if (!body) return;
@@ -482,132 +552,86 @@ window.PublicScheduleGrid = (function () {
         let fijosCount = 0;
         let eventualesCount = 0;
 
-        const BASE_CARD_CLASSES = 'h-[148px] min-h-[148px] max-h-[148px] p-3.5 rounded-2xl flex flex-col justify-between overflow-hidden transition-all duration-200';
-
         HORAS.forEach(horaStr => {
             const finStr = nextHourLabel(horaStr);
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-7 gap-3.5 items-stretch';
+            row.className = 'grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch';
 
-            // 1. Columna izquierda de la hora con altura uniforme e ícono de reloj (w-4 h-4)
+            // Columna compacta de hora
             const timePill = document.createElement('div');
-            timePill.className = `${BASE_CARD_CLASSES} bg-[#F2F8F6] border border-[#DCEAE5] text-center shadow-2xs`;
+            timePill.className = 'min-h-[44px] sm:min-h-[54px] rounded-xl bg-[#F2F8F6] border border-[#DCEAE5] flex flex-col items-center justify-center px-0.5 text-center';
             timePill.innerHTML = `
-                <div class="flex items-center justify-center gap-1.5 text-[#0D4A3E]">
-                    <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] truncate">HORARIO</span>
-                </div>
-                <div class="flex flex-col items-center justify-center">
-                    <span class="font-mono text-base font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
-                    <span class="font-mono text-[11px] font-bold text-[#526E68] mt-1">a ${esc(finStr)}</span>
-                </div>
-                <span class="px-2 py-0.5 rounded-md bg-white/80 border border-[#DCEAE5] font-mono text-[10px] font-extrabold text-[#0D4A3E] mx-auto">
-                    60 min
-                </span>
+                <span class="font-mono text-[10px] sm:text-xs font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
+                <span class="hidden sm:block font-mono text-[9px] font-bold text-[#526E68] mt-0.5 leading-none">${esc(finStr)}</span>
             `;
             row.appendChild(timePill);
 
-            // 5 Tarjetas independientes redondeadas (Lunes a Viernes) con conteo real de PCs en BD
+            // 5 columnas en móvil (L-V), 6 columnas en escritorio (L-S)
             DIAS.forEach(dia => {
+                const dateIso = dayDates[dia.num];
                 const fijo = findFixedSchedule(activeLabId, dia.num, horaStr);
-                const eventual = !fijo ? findEventualReservation(activeLabId, dia.num, horaStr) : null;
-                const cell = document.createElement('div');
+                const eventual = !fijo ? findEventualReservation(activeLabId, dia.num, horaStr, dateIso) : null;
+                const cell = document.createElement('button');
+                cell.type = 'button';
+                const hideOnMobile = dia.num === 6 ? 'hidden md:flex' : 'flex';
 
-                if (fijo) {
+                if (labEnMantenimiento) {
+                    cell.className = `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#F43F5E] overflow-hidden`;
+                    cell.innerHTML = `<span class="text-[9.5px] sm:text-[11px] font-extrabold leading-tight truncate w-full">Mant.</span>`;
+                    cell.onclick = () => openClassDrawerDetails({
+                        materia: 'Laboratorio en Mantenimiento',
+                        docente_nombre: 'Encargado de Laboratorio',
+                        grupo: 'Mantenimiento',
+                        modalidad: 'Mantenimiento',
+                        dia_nombre: dia.nombre,
+                        rango: `${horaStr} - ${finStr}`,
+                        tipo: 'mantenimiento'
+                    }, lab);
+                } else if (fijo) {
                     fijosCount++;
                     const docenteLimpio = cleanDocente(fijo.docente_nombre);
                     const rangoTxt = fijo.rango || `${horaStr} - ${finStr}`;
-                    // Ámbar suave (#FFFBEB / borde #FDE68A): Clase Fija de Docente
-                    cell.className = `${BASE_CARD_CLASSES} bg-[#FFFBEB] border border-[#FDE68A] hover:-translate-y-1 hover:shadow-md hover:border-amber-400 cursor-pointer`;
-                    cell.setAttribute('data-tip', `${fijo.materia} · ${docenteLimpio} (${rangoTxt}) · PCs BD: ${dispPcs} disp, ${ocupPcs} ocup, ${mantPcs} rev`);
+                    const shortTxt = shortLastNameOrSubject(docenteLimpio, fijo.materia);
+                    cell.className = `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#F59E0B] overflow-hidden`;
+                    cell.title = `${fijo.materia} · ${docenteLimpio} (${rangoTxt})`;
                     cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-[#FDE68A] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
-                                <span>CLASE FIJA</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#B45309] truncate">${esc(rangoTxt)}</span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(fijo.materia)}">${esc(fijo.materia)}</p>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#FDE68A]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
-                            <div class="flex items-center gap-1 text-[#B45309] min-w-0 flex-1">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#B45309]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-bold text-[#B45309] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
-                            </div>
-                            <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#B45309] shrink-0">${esc(fijo.grupo)}</span>
-                        </div>
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full text-[#0C3B32]">${esc(shortTxt)}</span>
+                        <span class="hidden sm:block text-[9.5px] font-bold text-[#B45309] truncate w-full mt-0.5">${esc(fijo.materia)}</span>
                     `;
-                    cell.onclick = () => {
-                        openClassDrawerDetails({
-                            ...fijo,
-                            docente_nombre: docenteLimpio,
-                            dia_nombre: dia.nombre,
-                            rango: rangoTxt,
-                            tipo: 'fijo'
-                        }, lab);
-                    };
+                    cell.onclick = () => openClassDrawerDetails({
+                        ...fijo,
+                        docente_nombre: docenteLimpio,
+                        dia_nombre: dia.nombre,
+                        rango: rangoTxt,
+                        tipo: 'fijo'
+                    }, lab);
                 } else if (eventual) {
                     eventualesCount++;
                     const docenteLimpio = cleanDocente(eventual.docente_nombre);
                     const rangoTxt = eventual.rango || `${horaStr} - ${finStr}`;
-                    // Azul cielo suave (#F0F9FF / borde #BAE6FD): Reservado / Práctica agendada
-                    cell.className = `${BASE_CARD_CLASSES} bg-[#F0F9FF] border border-[#BAE6FD] hover:-translate-y-1 hover:shadow-md hover:border-sky-400 cursor-pointer`;
-                    cell.setAttribute('data-tip', `Reservado: ${eventual.materia} · ${docenteLimpio} (${rangoTxt}) · PCs BD: ${dispPcs} disp, ${ocupPcs} ocup, ${mantPcs} rev`);
+                    const isPend = String(eventual.estado || '').toLowerCase() === 'pendiente';
+                    const shortTxt = isPend ? 'Pendiente' : shortLastNameOrSubject(docenteLimpio, eventual.materia);
+                    cell.className = isPend
+                        ? `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-[#6D28D9] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#7C3AED] overflow-hidden`
+                        : `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#0284C7] overflow-hidden`;
+                    cell.title = `${eventual.materia} · ${docenteLimpio} (${rangoTxt})`;
                     cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1 px-2 py-0.5 rounded-md bg-white/85 border border-[#BAE6FD] text-[#0284C7] text-[10px] font-extrabold uppercase shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
-                                <span>${esc(eventual.modalidad || 'Reservado')}</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#0284C7] truncate">${esc(rangoTxt)}</span>
-                        </div>
-                        <div class="min-w-0">
-                            <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="${esc(eventual.materia)}">${esc(eventual.materia)}</p>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#BAE6FD]/80 flex items-center justify-between gap-1.5 text-[11px] min-w-0">
-                            <div class="flex items-center gap-1 text-[#0284C7] min-w-0 flex-1">
-                                <svg class="w-3.5 h-3.5 shrink-0 text-[#0284C7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M19 21v-2a4 4 0 0 0-4-4H9a4 4 0 0 0-4 4v2"/><circle cx="12" cy="7" r="4"/></svg>
-                                <span class="font-bold text-[#0284C7] truncate block" title="${esc(docenteLimpio)}">${esc(docenteLimpio)}</span>
-                            </div>
-                            <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#0284C7] shrink-0">${esc(eventual.grupo)}</span>
-                        </div>
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
+                        <span class="hidden sm:block text-[9.5px] font-bold opacity-85 truncate w-full mt-0.5">${esc(eventual.materia)}</span>
                     `;
-                    cell.onclick = () => {
-                        openClassDrawerDetails({
-                            ...eventual,
-                            docente_nombre: docenteLimpio,
-                            dia_nombre: dia.nombre,
-                            rango: rangoTxt,
-                            tipo: 'eventual'
-                        }, lab);
-                    };
+                    cell.onclick = () => openClassDrawerDetails({
+                        ...eventual,
+                        docente_nombre: docenteLimpio,
+                        dia_nombre: dia.nombre,
+                        rango: rangoTxt,
+                        tipo: 'eventual'
+                    }, lab);
                 } else {
                     libresCount++;
-                    // Verde menta suave (#ECFDF5 / borde #A7F3D0): Hora Disponible (clicable para reservar)
-                    cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer`;
-                    cell.setAttribute('data-tip', `Disponible en ${lab.codigo} · ${dia.nombre} ${horaStr} - ${finStr} · PCs BD: ${dispPcs} disp, ${ocupPcs} ocup, ${mantPcs} rev`);
-                    cell.innerHTML = `
-                        <div class="flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold text-[#047857] shrink-0">
-                                <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
-                                <span>Disponible</span>
-                            </span>
-                            <span class="font-mono text-[10px] font-bold text-[#047857]/85 truncate">${esc(horaStr)}-${esc(finStr)}</span>
-                        </div>
-                        ${pcCountsBadgesHtml}
-                        <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} equipos disp.</span>
-                            <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
-                                <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
-                                <span class="group-hover:underline">Solicitar &rarr;</span>
-                            </span>
-                        </div>
-                    `;
-                    cell.onclick = () => openReservaModal(lab, dia, horaStr, finStr);
+                    cell.className = `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex-col items-center justify-center text-center cursor-pointer transition hover:bg-[#D1FAE5] hover:border-[#10B981] overflow-hidden`;
+                    cell.title = `Libre · ${lab.codigo} ${dia.nombre} ${horaStr} - ${finStr}`;
+                    cell.innerHTML = `<span class="text-[9.5px] sm:text-[11px] font-extrabold leading-none">Libre</span>`;
+                    cell.onclick = () => openReservaModal(lab, dia, horaStr, finStr, dateIso);
                 }
 
                 row.appendChild(cell);
@@ -629,7 +653,7 @@ window.PublicScheduleGrid = (function () {
         renderGrid();
     }
 
-    function openReservaModal(lab, diaObj, horaIni, horaFin) {
+    function openReservaModal(lab, diaObj, horaIni, horaFin, dateIso = null) {
         const diaNombre = typeof diaObj === 'object' ? diaObj.nombre : String(diaObj || 'Lunes');
         const diaNum = typeof diaObj === 'object' ? diaObj.num : 1;
         const loginUrl = `{{ route('login') }}?motivo=reservar&sala=${encodeURIComponent(lab.codigo)}&dia=${encodeURIComponent(diaNombre)}&hora=${encodeURIComponent(horaIni)}`;
@@ -656,12 +680,12 @@ window.PublicScheduleGrid = (function () {
 
         const title = document.getElementById('mpr-title');
         const sub = document.getElementById('mpr-subtitle');
-        const link = document.getElementById('mpr-login-link');
         const sumLab = document.getElementById('mpr-summary-lab');
         const sumDia = document.getElementById('mpr-summary-dia');
         const sumHora = document.getElementById('mpr-summary-hora');
 
         const inpLabId = document.getElementById('mpr-input-lab-id');
+        const inpFecha = document.getElementById('mpr-input-fecha');
         const inpDiaNum = document.getElementById('mpr-input-dia-num');
         const inpDiaNom = document.getElementById('mpr-input-dia-nombre');
         const inpHoraIni = document.getElementById('mpr-input-hora-ini');
@@ -670,10 +694,11 @@ window.PublicScheduleGrid = (function () {
         if (title) title.textContent = `Reservar ${lab.codigo} · ${diaNombre} (${horaIni} - ${horaFin})`;
         if (sub) sub.textContent = `${lab.nombre || lab.nombre_corto} · ${lab.canon ? 'Cañón 4K Activo' : 'Sin Cañón'}`;
         if (sumLab) sumLab.textContent = `${lab.codigo} · ${lab.nombre_corto || lab.corto || 'Sala TI'}`;
-        if (sumDia) sumDia.textContent = diaNombre;
+        if (sumDia) sumDia.textContent = dateIso ? `${diaNombre} (${dateIso})` : diaNombre;
         if (sumHora) sumHora.textContent = `${horaIni} - ${horaFin}`;
 
         if (inpLabId) inpLabId.value = lab.id;
+        if (inpFecha && dateIso) inpFecha.value = dateIso;
         if (inpDiaNum) inpDiaNum.value = diaNum;
         if (inpDiaNom) inpDiaNom.value = diaNombre;
         if (inpHoraIni) inpHoraIni.value = horaIni;
@@ -773,6 +798,9 @@ window.PublicScheduleGrid = (function () {
 
     return {
         selectLab,
+        shiftWeek,
+        resetWeek,
+        openQuickSolicitar,
         renderGrid,
         openReservaModal,
         closeReservaModal,

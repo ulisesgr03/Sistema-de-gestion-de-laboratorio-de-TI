@@ -560,6 +560,11 @@ class CatalogoLaboratorios
 
                 foreach ($dbLabs as $dbLab) {
                     $labsOverrides[(int) $dbLab->id] = [
+                        'id' => (int) $dbLab->id,
+                        'nombre' => $dbLab->nombre,
+                        'ubicacion' => $dbLab->ubicacion,
+                        'capacidad' => (int) ($dbLab->capacidad ?: 20),
+                        'activo' => (bool) $dbLab->activo,
                         'canon_activo' => $dbLab->canon_activo,
                         'canon_estado' => $dbLab->canon_estado,
                         'hardware_especificaciones' => $dbLab->hardware_especificaciones,
@@ -1082,10 +1087,62 @@ class CatalogoLaboratorios
             ],
         ];
 
+        // Incorporar laboratorios adicionales dados de alta dinámicamente en BD (ID > 10 o personalizados)
+        $baseIds = array_map(fn ($b) => (int) $b['id'], $base);
+        foreach ($dbLabsMap as $dbId => $dbRow) {
+            if (in_array((int) $dbId, $baseIds, true) || empty($dbRow['activo'])) {
+                continue;
+            }
+            $cap = max(1, (int) ($dbRow['capacidad'] ?? 20));
+            $code = sprintf('L-%02d', (int) $dbId);
+            $ubic = (string) ($dbRow['ubicacion'] ?: 'Planta Alta · Edificio TI');
+            $planta = stripos($ubic, 'baja') !== false ? 'Planta Baja' : 'Planta Alta';
+            $base[] = [
+                'id' => (int) $dbId,
+                'codigo' => $code,
+                'nombre' => (string) ($dbRow['nombre'] ?: "Lab {$dbId} ({$code})"),
+                'nombre_corto' => (string) ($dbRow['nombre'] ?: "Lab {$dbId}"),
+                'planta' => $planta,
+                'ubicacion' => $ubic,
+                'especialidad' => $code,
+                'imagen' => '/images/labs/lab-06.svg',
+                'tipo' => 'libre',
+                'estado_badge' => 'Disponible · Práctica Libre',
+                'asignatura' => 'Práctica Libre de Ingeniería',
+                'docente' => 'Coordinación de Sistemas',
+                'grupo' => 'Abierto',
+                'canon' => (bool) ($dbRow['canon_activo'] ?? false),
+                'canon_estado' => (string) ($dbRow['canon_estado'] ?: (!empty($dbRow['canon_activo']) ? 'Cañón 4K Activo' : 'Sin Cañón')),
+                'capacidad' => $cap,
+                'aforo_max' => $cap,
+                'horas_libres' => 12,
+                'horas_ocupadas' => 0,
+                'horas_libres_rangos' => ['07:00 - 20:00'],
+                'hardware' => (string) ($dbRow['hardware_especificaciones'] ?: 'Intel Core i7, 32GB RAM, 1TB SSD NVMe'),
+                'specs_detalladas' => [
+                    'cpu' => 'Intel Core i7-13700',
+                    'ram' => '32 GB DDR5',
+                    'gpu' => 'Integrados',
+                    'almacenamiento' => '1 TB SSD NVMe',
+                    'monitor' => 'Monitor 24" IPS FHD',
+                    'os' => 'Ubuntu 24.04 LTS / Windows 11 Pro',
+                ],
+                'software' => (string) ($dbRow['software_instalado'] ?: 'VS Code, Git, Docker, Python 3'),
+                'proximo_cambio' => '20:00 h',
+                'mantenimiento' => [],
+                'disponibles' => range(1, $cap),
+                'horarios_horas' => [],
+            ];
+        }
+
         $labs = [];
         foreach ($base as $lab) {
             $dbLab = $dbLabsMap[$lab['id']] ?? null;
             if ($dbLab) {
+                if (!empty($dbLab['capacidad'])) {
+                    $lab['capacidad'] = (int) $dbLab['capacidad'];
+                    $lab['aforo_max'] = (int) $dbLab['capacidad'];
+                }
                 if (($dbLab['canon_activo'] ?? null) !== null) {
                     $lab['canon'] = (bool) $dbLab['canon_activo'];
                 }
@@ -1593,7 +1650,8 @@ class CatalogoLaboratorios
         ?string $tituloSesionDocente = null
     ): array {
         $pcs = [];
-        for ($i = 1; $i <= 20; $i++) {
+        $totalPcs = max(1, (int) ($lab['capacidad'] ?? $lab['aforo_max'] ?? 20));
+        for ($i = 1; $i <= $totalPcs; $i++) {
             $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             $codigo = "PC-{$num}";
             $dbKey = $lab['id'] . ':' . $codigo;
