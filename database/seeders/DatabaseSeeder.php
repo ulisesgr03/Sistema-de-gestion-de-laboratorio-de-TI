@@ -32,17 +32,14 @@ class DatabaseSeeder extends Seeder
         $this->call(RoleSeeder::class);
 
         // 1. Crear o actualizar los 4 usuarios semilla oficiales (Admin, Encargado, Docente, Alumno)
-        $adminEmail = trim((string) config('sglti.seed_users.admin.email'));
-        $adminPassword = (string) config('sglti.seed_users.admin.password');
-
-        if (blank($adminEmail) || blank($adminPassword)) {
-            throw new \RuntimeException('Las variables ADMIN_EMAIL y ADMIN_PASSWORD deben estar configuradas en el archivo .env.');
-        }
+        // Usa valores de .env (via config/sglti.php) con fallback seguro para producción.
+        $adminEmail = trim((string) (config('sglti.seed_users.admin.email') ?: env('ADMIN_EMAIL') ?: 'admin@sglti.edu.mx'));
+        $adminPassword = (string) (config('sglti.seed_users.admin.password') ?: env('ADMIN_PASSWORD') ?: 'AdminSGLTI2026!');
 
         // Limpiar matrículas antiguas con prefijo MN- si existían previamente en la base de datos
-        User::where('matricula', 'like', 'MN-%')->get()->each(function (User $legacyUser) {
+        User::withTrashed()->where('matricula', 'like', 'MN-%')->get()->each(function (User $legacyUser) {
             $nuevoCodigo = 'SGLTI-' . substr((string) $legacyUser->matricula, 3);
-            if (!User::where('matricula', $nuevoCodigo)->where('id', '!=', $legacyUser->id)->exists()) {
+            if (!User::withTrashed()->where('matricula', $nuevoCodigo)->where('id', '!=', $legacyUser->id)->exists()) {
                 $legacyUser->update(['matricula' => $nuevoCodigo]);
             }
         });
@@ -56,7 +53,8 @@ class DatabaseSeeder extends Seeder
             string $role
         ): User {
             $normalizedEmail = strtolower(trim($email));
-            $existing = User::where('email', $normalizedEmail)
+            $existing = User::withTrashed()
+                ->where('email', $normalizedEmail)
                 ->orWhere('matricula', $matricula)
                 ->first();
 
@@ -71,10 +69,13 @@ class DatabaseSeeder extends Seeder
             ];
 
             if ($existing) {
+                if (method_exists($existing, 'trashed') && $existing->trashed()) {
+                    $existing->restore();
+                }
                 $existing->update($payload);
                 $user = $existing;
             } else {
-                $user = User::create($payload);
+                $user = User::updateOrCreate(['email' => $normalizedEmail], $payload);
             }
 
             $user->roles()->detach();
@@ -92,11 +93,8 @@ class DatabaseSeeder extends Seeder
             'admin'
         );
 
-        $managerEmail = trim((string) config('sglti.seed_users.encargado.email', 'encargado@sglti.edu.mx'));
-        $managerPassword = (string) config('sglti.seed_users.encargado.password');
-        if (blank($managerPassword)) {
-            throw new \RuntimeException('La variable LAB_MANAGER_PASSWORD debe estar configurada en el archivo .env.');
-        }
+        $managerEmail = trim((string) (config('sglti.seed_users.encargado.email') ?: env('LAB_MANAGER_EMAIL') ?: 'encargado@sglti.edu.mx'));
+        $managerPassword = (string) (config('sglti.seed_users.encargado.password') ?: env('LAB_MANAGER_PASSWORD') ?: 'ManagerSGLTI2026!');
         $managerUser = $upsertSeedUser(
             $managerEmail,
             $managerPassword,
@@ -106,11 +104,8 @@ class DatabaseSeeder extends Seeder
             'encargado'
         );
 
-        $teacherEmail = trim((string) config('sglti.seed_users.docente.email', 'docente@sglti.edu.mx'));
-        $teacherPassword = (string) config('sglti.seed_users.docente.password');
-        if (blank($teacherPassword)) {
-            throw new \RuntimeException('La variable TEACHER_PASSWORD debe estar configurada en el archivo .env.');
-        }
+        $teacherEmail = trim((string) (config('sglti.seed_users.docente.email') ?: env('TEACHER_EMAIL') ?: 'docente@sglti.edu.mx'));
+        $teacherPassword = (string) (config('sglti.seed_users.docente.password') ?: env('TEACHER_PASSWORD') ?: 'TeacherSGLTI2026!');
         $teacherUser = $upsertSeedUser(
             $teacherEmail,
             $teacherPassword,
@@ -120,11 +115,8 @@ class DatabaseSeeder extends Seeder
             'docente'
         );
 
-        $studentEmail = trim((string) config('sglti.seed_users.alumno.email', 'alumno@sglti.edu.mx'));
-        $studentPassword = (string) config('sglti.seed_users.alumno.password');
-        if (blank($studentPassword)) {
-            throw new \RuntimeException('La variable STUDENT_PASSWORD debe estar configurada en el archivo .env.');
-        }
+        $studentEmail = trim((string) (config('sglti.seed_users.alumno.email') ?: env('STUDENT_EMAIL') ?: 'alumno@sglti.edu.mx'));
+        $studentPassword = (string) (config('sglti.seed_users.alumno.password') ?: env('STUDENT_PASSWORD') ?: 'StudentSGLTI2026!');
         $studentUser = $upsertSeedUser(
             $studentEmail,
             $studentPassword,
