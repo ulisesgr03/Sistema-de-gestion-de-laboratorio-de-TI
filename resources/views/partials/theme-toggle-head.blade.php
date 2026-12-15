@@ -403,6 +403,16 @@
     html:not([data-theme="dark"]) .theme-icon-sun { display: none !important; }
 </style>
 <script>
+    window.syncThemeToggleLabels = function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.querySelectorAll('.js-theme-toggle-label').forEach(function (el) {
+            el.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+        });
+        document.querySelectorAll('.js-theme-toggle-btn').forEach(function (btn) {
+            btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        });
+    };
+
     window.toggleThemeMode = function () {
         var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
         var next = current === 'dark' ? 'light' : 'dark';
@@ -411,14 +421,34 @@
         try {
             localStorage.setItem('gl_theme_mode', next);
         } catch (e) {}
-        document.querySelectorAll('.js-theme-toggle-label').forEach(function (el) {
-            el.textContent = next === 'dark' ? 'Claro' : 'Oscuro';
-        });
+        window.syncThemeToggleLabels();
         window.dispatchEvent(new CustomEvent('gl:theme-changed', { detail: { mode: next } }));
+    };
+
+    window.syncNavDropdownTriggers = function () {
+        document.querySelectorAll('[data-nav-dropdown-trigger]').forEach(function (trigger) {
+            var ctrlId = trigger.getAttribute('aria-controls');
+            if (!ctrlId) return;
+            var panel = document.getElementById(ctrlId);
+            var isOpen = !!(panel && !panel.classList.contains('hidden'));
+            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            var openIcon = trigger.querySelector('.js-menu-icon-open');
+            var closeIcon = trigger.querySelector('.js-menu-icon-close');
+            if (openIcon) openIcon.classList.toggle('hidden', isOpen);
+            if (closeIcon) closeIcon.classList.toggle('hidden', !isOpen);
+        });
+    };
+
+    window.closeAllNavDropdowns = function () {
+        document.querySelectorAll('[data-nav-dropdown]').forEach(function (el) {
+            el.classList.add('hidden');
+        });
+        window.syncNavDropdownTriggers();
     };
 
     window.toggleNavDropdown = function (dropdownId, event) {
         if (event) {
+            event.preventDefault();
             event.stopPropagation();
         }
         var target = document.getElementById(dropdownId);
@@ -430,21 +460,29 @@
         if (target) {
             target.classList.toggle('hidden');
         }
+        window.syncNavDropdownTriggers();
     };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        window.syncThemeToggleLabels();
+        window.syncNavDropdownTriggers();
+    });
+
+    document.addEventListener('pointerdown', function (e) {
+        if (!e.target.closest('[data-nav-dropdown]') && !e.target.closest('[data-nav-dropdown-trigger]')) {
+            window.closeAllNavDropdowns();
+        }
+    });
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('[data-nav-dropdown]') && !e.target.closest('[data-nav-dropdown-trigger]')) {
-            document.querySelectorAll('[data-nav-dropdown]').forEach(function (el) {
-                el.classList.add('hidden');
-            });
+            window.closeAllNavDropdowns();
         }
     });
 
     document.addEventListener('keydown', function (e) {
         if (e.key === 'Escape') {
-            document.querySelectorAll('[data-nav-dropdown]').forEach(function (el) {
-                el.classList.add('hidden');
-            });
+            window.closeAllNavDropdowns();
         }
     });
 </script>

@@ -22,6 +22,16 @@
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
+        touch-action: none;
+        -ms-touch-action: none;
+    }
+    #bm-3d-viewport,
+    #bm-3d-scene-container {
+        touch-action: none;
+        -ms-touch-action: none;
+    }
+    #bm-3d-selected-lab-panel {
+        touch-action: pan-y;
     }
     .bm-3d-stage *,
     .bm-3d-stage *::before,
@@ -826,6 +836,8 @@
         overflow: hidden;
         user-select: none;
         -webkit-user-select: none;
+        touch-action: none;
+        -ms-touch-action: none;
     }
 
     #bm-ext-webgl-canvas {
@@ -836,6 +848,8 @@
         user-select: none;
         -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
+        touch-action: none;
+        -ms-touch-action: none;
     }
 
     .bm-ext-bottom-badge {
@@ -846,16 +860,19 @@
         z-index: 12;
         background: rgba(255, 255, 255, 0.94);
         color: #0C3B32;
-        padding: 7px 16px;
+        padding: 7px 14px;
         border-radius: 999px;
         border: 1.5px solid #A7F3D0;
         box-shadow: 0 10px 24px rgba(27, 28, 24, 0.14);
-        white-space: nowrap;
+        max-width: calc(100% - 24px);
+        white-space: normal;
+        text-align: center;
         pointer-events: none;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 800;
         backdrop-filter: blur(8px);
     }
@@ -1356,6 +1373,19 @@
         let hoveredLabId = null;
         let cur = { rotX: 54, rotZ: -18, scale: 0.95, panX: 0 };
         let tgt = { rotX: 54, rotZ: -18, scale: 0.95, panX: 0 };
+        const orbitControls = {
+            enableDamping: true,
+            dampingFactor: 0.08,
+            rotateSpeed: 1.65,
+            touchRotateMultiplier: 1.35,
+            zoomSpeed: 1.45,
+            minPolarDeg: 8,
+            maxPolarDeg: 82,
+            minAzimuthDeg: -Infinity,
+            maxAzimuthDeg: Infinity,
+            minScale: 0.55,
+            maxScale: 2.1
+        };
         let animId = null;
         let moveRafId = null;
         let pendingPointerEvt = null;
@@ -1369,6 +1399,9 @@
         let lastHandledClickAt = 0;
         let startX = 0;
         let startY = 0;
+        const activePointers = new Map();
+        let pinchStartDist = 0;
+        let pinchStartScale = 0.95;
 
         // =====================================================================
         // MOTOR WEBGL 3D SÓLIDO (NIVEL 1: EDIFICIO PRINCIPAL Y CAMPUS)
@@ -1923,10 +1956,10 @@
             gl.clearColor(skyCol[0], skyCol[1], skyCol[2], 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-            const elevDeg = Math.max(14, Math.min(78, 90 - cur.rotX));
+            const elevDeg = Math.max(orbitControls.minPolarDeg, Math.min(orbitControls.maxPolarDeg, 90 - cur.rotX));
             const elevRad = (elevDeg * Math.PI) / 180;
             const azimRad = (-cur.rotZ * Math.PI) / 180;
-            const dist = Math.max(25, Math.min(75, 45 / Math.max(0.65, cur.scale)));
+            const dist = Math.max(20, Math.min(82, 45 / Math.max(orbitControls.minScale, cur.scale)));
 
             const target = [-cur.panX * 0.05, 3.0, -1.0];
             const camX = target[0] + dist * Math.cos(elevRad) * Math.sin(azimRad);
@@ -1983,7 +2016,7 @@
             const dp = tgt.panX - cur.panX;
             const dh = (hoverBuilding ? 1.0 : 0.0) - hoverAnim;
 
-            if (Math.abs(dx) < 0.04 && Math.abs(dz) < 0.04 && Math.abs(ds) < 0.001 && Math.abs(dp) < 0.2 && Math.abs(dh) < 0.01) {
+            if (!orbitControls.enableDamping || (Math.abs(dx) < 0.03 && Math.abs(dz) < 0.03 && Math.abs(ds) < 0.001 && Math.abs(dp) < 0.15 && Math.abs(dh) < 0.01)) {
                 cur.rotX = tgt.rotX;
                 cur.rotZ = tgt.rotZ;
                 cur.scale = tgt.scale;
@@ -1994,10 +2027,11 @@
                 return;
             }
 
-            cur.rotX += dx * 0.22;
-            cur.rotZ += dz * 0.22;
-            cur.scale += ds * 0.22;
-            cur.panX += dp * 0.20;
+            const damp = orbitControls.dampingFactor;
+            cur.rotX += dx * damp;
+            cur.rotZ += dz * damp;
+            cur.scale += ds * (damp * 1.35);
+            cur.panX += dp * (damp * 1.25);
             renderRig();
             animId = requestAnimationFrame(tick);
         }
@@ -2405,6 +2439,18 @@
                     dragMoved = false;
                     return;
                 }
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+                    pinchStartScale = tgt.scale;
+                    dragging = true;
+                    dragMoved = true;
+                    viewport.classList.add('is-dragging');
+                    hideLabHoverCard();
+                    if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
+                    return;
+                }
                 dragging = true;
                 dragMoved = false;
                 dragDist = 0;
@@ -2414,8 +2460,34 @@
                 hideLabHoverCard();
             }, { passive: true, signal: sig });
 
+            viewport.addEventListener('touchmove', (e) => {
+                if (e.target && e.target.closest('#bm-3d-selected-lab-panel')) return;
+                if (dragging || activePointers.size > 0) {
+                    e.preventDefault();
+                }
+            }, { passive: false, signal: sig });
+
             window.addEventListener('pointermove', (e) => {
                 if (isDestroyed) return;
+                if (activePointers.has(e.pointerId)) {
+                    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+                }
+
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    const curDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                    if (pinchStartDist > 0 && curDist > 0) {
+                        const ratio = curDist / pinchStartDist;
+                        const scaledDelta = (ratio - 1) * orbitControls.zoomSpeed;
+                        tgt.scale = Math.max(
+                            orbitControls.minScale,
+                            Math.min(orbitControls.maxScale, pinchStartScale * (1 + scaledDelta))
+                        );
+                        startLerp();
+                    }
+                    return;
+                }
+
                 if (!dragging) {
                     pendingPointerEvt = { clientX: e.clientX, clientY: e.clientY, target: e.target };
                     if (!moveRafId) {
@@ -2430,9 +2502,9 @@
                 startX = e.clientX;
                 startY = e.clientY;
 
-                // No rotar el rig 3D antes de confirmar arrastre real (> 6px), evitando que los clics fallen
+                // No rotar el rig 3D antes de confirmar arrastre real (> 5px), evitando que los clics/taps fallen
                 if (!dragMoved) {
-                    if (dragDist <= 6) {
+                    if (dragDist <= 5) {
                         return;
                     }
                     dragMoved = true;
@@ -2441,13 +2513,32 @@
                     hideLabHoverCard();
                 }
 
-                const maxZ = isExteriorMode ? 165 : 55;
-                tgt.rotZ = Math.max(-maxZ, Math.min(maxZ, tgt.rotZ + dx * 0.34));
-                tgt.rotX = Math.max(18, Math.min(74, tgt.rotX - dy * 0.26));
+                const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+                const speedFactor = orbitControls.rotateSpeed * (isTouch ? orbitControls.touchRotateMultiplier : 1);
+                const nextRotZ = tgt.rotZ + dx * (0.34 * speedFactor);
+                const nextRotX = tgt.rotX - dy * (0.26 * speedFactor);
+
+                tgt.rotZ = Math.max(orbitControls.minAzimuthDeg, Math.min(orbitControls.maxAzimuthDeg, nextRotZ));
+                tgt.rotX = Math.max(orbitControls.minPolarDeg, Math.min(orbitControls.maxPolarDeg, nextRotX));
                 startLerp();
             }, { passive: true, signal: sig });
 
             const stopDrag = (e) => {
+                if (e && typeof e.pointerId === 'number') {
+                    activePointers.delete(e.pointerId);
+                } else {
+                    activePointers.clear();
+                }
+
+                if (activePointers.size === 1) {
+                    const remaining = Array.from(activePointers.values())[0];
+                    startX = remaining.x;
+                    startY = remaining.y;
+                    pinchStartDist = 0;
+                    return;
+                }
+                pinchStartDist = 0;
+
                 const savedDownTarget = downTarget;
                 const moveDelta = e ? Math.hypot((e.clientX || 0) - downClientX, (e.clientY || 0) - downClientY) : 0;
 
@@ -2503,7 +2594,11 @@
 
             viewport.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                tgt.scale = Math.max(0.65, Math.min(1.65, tgt.scale + (e.deltaY < 0 ? 0.06 : -0.06)));
+                const step = 0.085 * orbitControls.zoomSpeed;
+                tgt.scale = Math.max(
+                    orbitControls.minScale,
+                    Math.min(orbitControls.maxScale, tgt.scale + (e.deltaY < 0 ? step : -step))
+                );
                 startLerp();
             }, { passive: false, signal: sig });
         }
@@ -2802,6 +2897,7 @@
             inspectProjector,
             destroy,
             materials: threeMaterials,
+            controls: orbitControls,
             setPreset(rx, rz, sc, px = 0) {
                 tgt.rotX = rx;
                 tgt.rotZ = rz;
@@ -2810,7 +2906,7 @@
                 startLerp();
             },
             zoom(delta) {
-                tgt.scale = Math.max(0.65, Math.min(1.45, tgt.scale + delta));
+                tgt.scale = Math.max(orbitControls.minScale, Math.min(orbitControls.maxScale, tgt.scale + delta * orbitControls.zoomSpeed));
                 startLerp();
             }
         };

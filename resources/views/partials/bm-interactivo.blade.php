@@ -2161,6 +2161,11 @@
 
                 if (newHeader && curHeader) {
                     curHeader.replaceWith(newHeader);
+                    if (typeof window.syncThemeToggleLabels === 'function') window.syncThemeToggleLabels();
+                    if (typeof window.applyDesktopViewportMode === 'function') {
+                        window.applyDesktopViewportMode(document.documentElement.getAttribute('data-desktop-view') === '1');
+                    }
+                    if (typeof window.syncNavDropdownTriggers === 'function') window.syncNavDropdownTriggers();
                 }
                 curMain.replaceWith(newMain);
 

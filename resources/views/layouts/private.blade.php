@@ -317,14 +317,14 @@
     <!-- BARRA DE NAVEGACIÓN SUPERIOR PRIVADA (EXCLUSIVA DEL DASHBOARD POR ROL)   -->
     <!-- ======================================================================= -->
     <header class="sticky top-0 left-0 right-0 z-30 mn-pill-navbar">
-        <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-4">
+        <div class="max-w-[1720px] w-full mx-auto px-3 sm:px-6 lg:px-8 h-16 flex items-center justify-between gap-2 sm:gap-4">
             <!-- 1. ZONA IZQUIERDA (Identidad Institucional -> Dashboard Privado) -->
             <a href="{{ $dashboardUrl }}"
                data-no-instant="1"
                title="Mi Dashboard Privado · {{ $roleLabel }}"
-               class="flex items-center gap-3 hover:opacity-95 transition-opacity shrink-0">
-                <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
-                    <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
+               class="flex items-center gap-2.5 sm:gap-3 hover:opacity-95 transition-opacity min-w-0 flex-1 lg:flex-initial lg:shrink-0">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                    <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none">
                         <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
                         <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
                         <rect x="3" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
@@ -332,9 +332,9 @@
                         <rect x="16" y="15.5" width="5" height="4.5" rx="1" stroke="#ECFDF5" stroke-width="1.6"/>
                     </svg>
                 </div>
-                <div class="leading-tight">
-                    <span class="text-base font-extrabold tracking-tight text-[#0C3B32] block">Gestión de Laboratorios</span>
-                    <span class="text-[10px] font-bold uppercase tracking-widest text-[#047857] block">DASHBOARD PRIVADO · {{ strtoupper($roleLabel) }}</span>
+                <div class="leading-tight min-w-0">
+                    <span class="text-sm sm:text-base font-extrabold tracking-tight text-[#0C3B32] block truncate">Gestión de Laboratorios</span>
+                    <span class="text-[9px] sm:text-[10px] font-bold uppercase tracking-wider sm:tracking-widest text-[#047857] block truncate">PANEL · {{ strtoupper($roleLabel) }}</span>
                 </div>
             </a>
 
@@ -391,118 +391,126 @@
                 </a>
             </nav>
 
-            <!-- 3. ZONA DERECHA (Herramientas Operativas y Botón Directo de Cerrar Sesión) -->
-            <div class="flex items-center gap-2.5 shrink-0">
-                <!-- Botón Ícono con Tooltip para Inspección Rápida de Estaciones -->
-                @if($roleSlug === 'docente')
-                    <a href="#doc-control-lab-panel"
-                       data-no-instant="1"
-                       class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
-                       title="Ir a Control Reactivo de Laboratorio">
-                        <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    </a>
-                @else
-                    <button type="button"
-                            data-open-map="1"
-                            class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
-                            title="Inspeccionar Plano de 200 Estaciones">
-                        <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                    </button>
-                @endif
+            <!-- 3. ZONA DERECHA (Herramientas Operativas en Escritorio · En Móvil SOLO Botón Hamburguesa) -->
+            <div class="flex items-center gap-2 shrink-0">
+                <div class="hidden lg:flex items-center gap-2 shrink-0">
+                    <!-- Botón Ícono con Tooltip para Inspección Rápida de Estaciones -->
+                    @if($roleSlug === 'docente')
+                        <a href="#doc-control-lab-panel"
+                           data-no-instant="1"
+                           class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
+                           title="Ir a Control Reactivo de Laboratorio">
+                            <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        </a>
+                    @else
+                        <button type="button"
+                                data-open-map="1"
+                                class="inline-flex items-center justify-center w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] transition-colors cursor-pointer"
+                                title="Inspeccionar Plano de 200 Estaciones">
+                            <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        </button>
+                    @endif
 
-                <!-- Campana de Notificaciones -->
-                <div class="relative">
-                    <button type="button"
-                            data-nav-dropdown-trigger="1"
-                            onclick="window.toggleNavDropdown('nav-notif-dropdown', event)"
-                            class="relative w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center transition-colors cursor-pointer"
-                            title="Notificaciones de mi Dashboard">
-                        <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
-                        @if($notifTotal > 0)
-                            <span id="nav-notif-counter" class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#F59E0B] text-white font-mono text-[10px] font-black flex items-center justify-center border-2 border-white">
-                                {{ $notifTotal > 9 ? '9+' : $notifTotal }}
-                            </span>
-                        @endif
-                    </button>
+                    <!-- Campana de Notificaciones -->
+                    <div class="relative">
+                        <button type="button"
+                                data-nav-dropdown-trigger="1"
+                                aria-controls="nav-notif-dropdown"
+                                aria-expanded="false"
+                                onclick="window.toggleNavDropdown('nav-notif-dropdown', event)"
+                                class="relative w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center transition-colors cursor-pointer"
+                                title="Notificaciones de mi Dashboard">
+                            <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M18 8A6 6 0 0 0 6 8c0 7-3 9-3 9h18s-3-2-3-9"/><path d="M13.73 21a2 2 0 0 1-3.46 0"/></svg>
+                            @if($notifTotal > 0)
+                                <span id="nav-notif-counter" class="absolute -top-0.5 -right-0.5 min-w-[17px] h-[17px] px-1 rounded-full bg-[#F59E0B] text-white font-mono text-[10px] font-black flex items-center justify-center border-2 border-white">
+                                    {{ $notifTotal > 9 ? '9+' : $notifTotal }}
+                                </span>
+                            @endif
+                        </button>
 
-                    <!-- Menú Desplegable de Notificaciones (Auto-descartables al presionarlas) -->
-                    <div id="nav-notif-dropdown"
-                         data-nav-dropdown="1"
-                         class="hidden gl-dropdown-panel absolute right-0 mt-2 w-80 rounded-2xl p-4 z-50">
-                        <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#DCEAE5]">
-                            <span class="text-xs font-extrabold text-[#0C3B32]">Solicitudes y Confirmaciones</span>
-                            <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
-                                {{ $roleLabel }}
-                            </span>
-                        </div>
-                        <div id="nav-notif-list" class="space-y-2">
-                            @foreach($notifItems as $item)
-                                <a href="{{ $item['url'] }}"
-                                   data-no-instant="1"
-                                   data-notif-id="{{ $item['id'] }}"
-                                   onclick="window.dismissSgltiNotif(this, '{{ $item['id'] }}')"
-                                   class="js-notif-item flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] transition cursor-pointer">
-                                    <div class="flex items-start gap-2.5 min-w-0 flex-1">
-                                        <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $item['color'] }};"></span>
-                                        <div class="min-w-0 flex-1">
-                                            <p class="text-xs font-extrabold text-[#0C3B32] leading-snug">{{ $item['titulo'] }}</p>
-                                            <p class="text-[11px] text-[#526E68] truncate mt-0.5">{{ $item['sub'] }}</p>
+                        <!-- Menú Desplegable de Notificaciones (Auto-descartables al presionarlas) -->
+                        <div id="nav-notif-dropdown"
+                             data-nav-dropdown="1"
+                             class="hidden gl-dropdown-panel absolute right-0 mt-2 w-80 rounded-2xl p-4 z-50">
+                            <div class="flex items-center justify-between pb-2.5 mb-2.5 border-b border-[#DCEAE5]">
+                                <span class="text-xs font-extrabold text-[#0C3B32]">Solicitudes y Confirmaciones</span>
+                                <span class="px-2 py-0.5 rounded-full text-[10px] font-bold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                                    {{ $roleLabel }}
+                                </span>
+                            </div>
+                            <div id="nav-notif-list" class="space-y-2">
+                                @foreach($notifItems as $item)
+                                    <a href="{{ $item['url'] }}"
+                                       data-no-instant="1"
+                                       data-notif-id="{{ $item['id'] }}"
+                                       onclick="window.dismissSgltiNotif(this, '{{ $item['id'] }}')"
+                                       class="js-notif-item flex items-start justify-between gap-2.5 p-2.5 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] border border-[#DCEAE5] transition cursor-pointer">
+                                        <div class="flex items-start gap-2.5 min-w-0 flex-1">
+                                            <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $item['color'] }};"></span>
+                                            <div class="min-w-0 flex-1">
+                                                <p class="text-xs font-extrabold text-[#0C3B32] leading-snug">{{ $item['titulo'] }}</p>
+                                                <p class="text-[11px] text-[#526E68] truncate mt-0.5">{{ $item['sub'] }}</p>
+                                            </div>
                                         </div>
-                                    </div>
-                                    <span class="text-[10px] font-mono text-[#526E68] shrink-0">✕</span>
-                                </a>
-                            @endforeach
+                                        <span class="text-[10px] font-mono text-[#526E68] shrink-0">✕</span>
+                                    </a>
+                                @endforeach
+                            </div>
+                            <p id="nav-notif-empty" class="{{ count($notifItems) > 0 ? 'hidden' : '' }} text-xs text-[#526E68] py-3 text-center">
+                                No tienes notificaciones de solicitudes ni aprobaciones pendientes.
+                            </p>
                         </div>
-                        <p id="nav-notif-empty" class="{{ count($notifItems) > 0 ? 'hidden' : '' }} text-xs text-[#526E68] py-3 text-center">
-                            No tienes notificaciones de solicitudes ni aprobaciones pendientes.
-                        </p>
                     </div>
+
+                    <!-- Botón Vista de Escritorio y Tema Claro/Oscuro (Solo Escritorio) -->
+                    @include('partials.desktop-view-btn')
+                    @include('partials.theme-toggle-btn')
+
+                    <!-- Identificador de Perfil y Rol Fijo -->
+                    <div class="flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-xs font-extrabold"
+                         title="Rol institucional fijo: {{ $roleLabel }}">
+                        <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                        <span id="nav-pill-user-label" class="truncate max-w-[165px]">{{ $roleLabel }} · {{ $user ? $user->name : 'Usuario' }}</span>
+                    </div>
+
+                    <!-- Botón Directo de Cerrar Sesión (Redirige a la vista pública al salir) -->
+                    <form method="POST" action="{{ route('logout') }}" class="inline-flex">
+                        @csrf
+                        <button type="submit"
+                                class="h-9 px-3.5 rounded-full bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
+                                title="Cerrar sesión y volver al portal público">
+                            <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
+                            <span>Cerrar sesión</span>
+                        </button>
+                    </form>
                 </div>
 
-                <!-- Botón Vista de Escritorio en Móviles y Tema Claro/Oscuro -->
-                @include('partials.desktop-view-btn')
-                @include('partials.theme-toggle-btn')
-
-                <!-- Identificador de Perfil y Rol Fijo -->
-                <div class="hidden sm:flex items-center gap-2 h-9 pl-3 pr-3.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-xs font-extrabold"
-                     title="Rol institucional fijo: {{ $roleLabel }}">
-                    <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
-                    <span id="nav-pill-user-label" class="truncate max-w-[165px]">{{ $roleLabel }} · {{ $user ? $user->name : 'Usuario' }}</span>
-                </div>
-
-                <!-- Botón Directo de Cerrar Sesión (Redirige a la vista pública al salir) -->
-                <form method="POST" action="{{ route('logout') }}" class="hidden sm:inline-flex">
-                    @csrf
-                    <button type="submit"
-                            class="h-9 px-3.5 rounded-full bg-[#FFF1F2] hover:bg-[#BE123C] text-[#BE123C] hover:text-white border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-1.5 transition-colors cursor-pointer shadow-2xs"
-                            title="Cerrar sesión y volver al portal público">
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M9 21H5a2 2 0 0 1-2-2V5a2 2 0 0 1 2-2h4"/><polyline points="16 17 21 12 16 7"/><line x1="21" y1="12" x2="9" y2="12"/></svg>
-                        <span>Cerrar sesión</span>
-                    </button>
-                </form>
-
-                <!-- Menú Hamburguesa Funcional para Móvil y Tablet -->
+                <!-- Menú Hamburguesa Funcional para Móvil y Tablet (< 1024px) -->
                 <div class="relative lg:hidden">
                     <button type="button"
                             data-nav-dropdown-trigger="1"
                             onclick="window.toggleNavDropdown('nav-private-mobile-dropdown', event)"
                             aria-label="Abrir menú de navegación"
                             aria-controls="nav-private-mobile-dropdown"
-                            class="w-9 h-9 rounded-full bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center cursor-pointer"
+                            aria-expanded="false"
+                            style="touch-action: manipulation; -webkit-tap-highlight-color: transparent;"
+                            class="w-10 h-10 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] active:scale-95 text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center justify-center cursor-pointer transition-all"
                             title="Menú de navegación">
-                        <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                        <svg class="js-menu-icon-open w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="4" y1="7" x2="20" y2="7"/><line x1="4" y1="12" x2="20" y2="12"/><line x1="4" y1="17" x2="20" y2="17"/></svg>
+                        <svg class="js-menu-icon-close hidden w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>
                     </button>
 
                     <div id="nav-private-mobile-dropdown"
                          data-nav-dropdown="1"
-                         class="hidden gl-dropdown-panel absolute right-0 mt-2 w-64 rounded-2xl p-3 z-50 space-y-1.5">
-                        <div class="px-2 pb-2 mb-1 border-b border-[#DCEAE5]">
+                         class="hidden gl-dropdown-panel absolute right-0 mt-2 w-[min(18rem,calc(100vw-1.5rem))] max-h-[calc(100dvh-5rem)] overflow-y-auto rounded-2xl p-3 z-50 space-y-1.5">
+                        <div class="px-2.5 py-2 mb-1 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5]">
                             <p class="text-xs font-extrabold text-[#0C3B32] truncate">{{ $user ? $user->name : 'Usuario' }}</p>
                             <p class="text-[10px] font-bold uppercase tracking-wider text-[#047857]">{{ $roleLabel }}</p>
                         </div>
                         @foreach($navLinks as $nl)
                             <a href="{{ route($nl['route']) }}"
                                data-no-instant="1"
+                               onclick="window.closeAllNavDropdowns()"
                                aria-current="{{ $nl['active'] ? 'page' : 'false' }}"
                                class="mn-pill-link {{ $nl['active'] ? 'is-active' : '' }} flex items-center justify-between w-full">
                                 <span>{{ $nl['label'] }}</span>
@@ -513,9 +521,41 @@
                         @endforeach
                         <a href="{{ url('/') }}"
                            data-no-instant="1"
-                           class="mn-pill-link flex items-center gap-2 w-full">
+                           onclick="window.closeAllNavDropdowns()"
+                           class="mn-pill-link flex items-center gap-2.5 w-full">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="2" y1="12" x2="22" y2="12"/><path d="M12 2a15.3 15.3 0 0 1 4 10 15.3 15.3 0 0 1-4 10 15.3 15.3 0 0 1-4-10 15.3 15.3 0 0 1 4-10z"/></svg>
                             <span>Portal Público</span>
                         </a>
+
+                        <!-- Herramientas en Móvil -->
+                        <div class="pt-2 mt-1 border-t border-[#DCEAE5] space-y-1.5">
+                            @if($roleSlug !== 'docente')
+                                <button type="button"
+                                        data-open-map="1"
+                                        onclick="window.closeAllNavDropdowns()"
+                                        class="w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center gap-2.5 text-xs font-extrabold cursor-pointer transition-colors">
+                                    <svg class="w-4 h-4 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                                    <span>Plano 200 Estaciones</span>
+                                </button>
+                            @endif
+
+                            <button type="button"
+                                    onclick="window.toggleThemeMode()"
+                                    class="js-theme-toggle-btn w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center gap-2.5 text-xs font-extrabold cursor-pointer transition-colors"
+                                    aria-label="Cambiar entre modo Claro y Oscuro">
+                                <svg class="theme-icon-moon w-4 h-4 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12.79A9 9 0 1 1 11.21 3 7 7 0 0 0 21 12.79z"/></svg>
+                                <svg class="theme-icon-sun w-4 h-4 text-[#FBBF24] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="5"/><line x1="12" y1="1" x2="12" y2="3"/><line x1="12" y1="21" x2="12" y2="23"/><line x1="4.22" y1="4.22" x2="5.64" y2="5.64"/><line x1="18.36" y1="18.36" x2="19.78" y2="19.78"/><line x1="1" y1="12" x2="3" y2="12"/><line x1="21" y1="12" x2="23" y2="12"/><line x1="4.22" y1="19.78" x2="5.64" y2="18.36"/><line x1="18.36" y1="5.64" x2="19.78" y2="4.22"/></svg>
+                                <span class="js-theme-toggle-label">Modo oscuro</span>
+                            </button>
+
+                            <button type="button"
+                                    onclick="window.toggleDesktopViewMode()"
+                                    class="js-desktop-view-btn w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center gap-2.5 text-xs font-extrabold cursor-pointer transition-colors">
+                                <svg class="w-4 h-4 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
+                                <span class="js-desktop-view-label">Vista de escritorio</span>
+                            </button>
+                        </div>
+
                         <div class="pt-2 border-t border-[#DCEAE5]">
                             <form method="POST" action="{{ route('logout') }}">
                                 @csrf

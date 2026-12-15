@@ -13,7 +13,7 @@ use Illuminate\Support\Facades\Route;
 */
 
 // ==========================================
-// VISTAS PÚBLICAS (SOLO VISITANTES SIN SESIÓN INICIADA)
+// VISTAS PÚBLICAS (ACCESO DIRECTO SIN LOGIN OBLIGATORIO)
 // ==========================================
 Route::get('/', [PublicController::class, 'index'])->name('home');
 Route::get('/inicio', [PublicController::class, 'index'])->name('inicio');
