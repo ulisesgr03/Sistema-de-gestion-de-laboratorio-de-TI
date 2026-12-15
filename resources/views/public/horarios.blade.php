@@ -120,52 +120,54 @@
         </div>
     </div>
 
-    {{-- ── CALENDARIO SEMANAL COMPACTO SIN SCROLL HORIZONTAL EN MÓVIL (L–V EN MÓVIL / L–S EN ESCRITORIO) ── --}}
-    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-2.5 sm:p-5 shadow-xs space-y-3">
-        {{-- Encabezado de columnas --}}
-        <div id="pub-schedule-header" class="grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch">
-            <div class="rounded-xl bg-[#EFF7F4] border border-[#DCEAE5] py-2 px-1 flex items-center justify-center text-center">
-                <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
-            </div>
-            @foreach($diasMap as $diaNum => $diaNombre)
-                @php
-                    $corto = match ((int)$diaNum) {
-                        1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', default => 'Sáb'
-                    };
-                @endphp
-                <div class="{{ (int)$diaNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center rounded-xl bg-[#0D4A3E] text-white py-2 px-1 text-center"
-                     data-day-col-header="{{ $diaNum }}">
-                    <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $corto }}</span>
-                    <span class="hidden md:block text-xs font-black leading-none">{{ $diaNombre }}</span>
-                    <span class="font-mono text-[9px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none" data-day-date-label="{{ $diaNum }}">--/--</span>
+    {{-- ── CALENDARIO SEMANAL COMPACTO SIN SCROLL HORIZONTAL EN MÓVIL (BLOQUES CONTINUOS · L–V MÓVIL / L–S ESCRITORIO) ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-2 sm:p-5 shadow-xs space-y-3">
+        <div class="rounded-xl border border-[#DCEAE5] overflow-hidden bg-white">
+            {{-- Encabezado de columnas --}}
+            <div id="pub-schedule-header" class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-[#0D4A3E] text-white border-b border-[#09352C]">
+                <div class="bg-[#EFF7F4] border-r border-[#DCEAE5] py-2 px-0.5 flex items-center justify-center text-center">
+                    <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
                 </div>
-            @endforeach
+                @foreach($diasMap as $diaNum => $diaNombre)
+                    @php
+                        $corto = match ((int)$diaNum) {
+                            1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', default => 'Sáb'
+                        };
+                    @endphp
+                    <div class="{{ (int)$diaNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center py-2 px-0.5 text-center border-r border-white/15 last:border-r-0"
+                         data-day-col-header="{{ $diaNum }}">
+                        <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $corto }}</span>
+                        <span class="hidden md:block text-xs font-black leading-none">{{ $diaNombre }}</span>
+                        <span class="font-mono text-[8.5px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none" data-day-date-label="{{ $diaNum }}">--/--</span>
+                    </div>
+                @endforeach
+            </div>
+
+            {{-- Cuadrícula continua con bloques fusionados por clase/reserva/mantenimiento --}}
+            <div id="pub-schedule-grid-body" class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-white"></div>
         </div>
 
-        {{-- Filas compactas del calendario --}}
-        <div id="pub-schedule-grid-body" class="space-y-1 sm:space-y-2"></div>
-
         {{-- LEYENDA DE COLORES ABAJO DEL CALENDARIO --}}
-        <div class="pt-3 mt-2 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[11px] font-bold text-[#526E68]">
+        <div class="pt-3 mt-1 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[11px] font-bold text-[#526E68]">
             <span class="inline-flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
+                <span class="w-3 h-3 rounded-sm bg-[#059669]"></span>
                 <span>Clase Fija / Aprobado</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
+                <span class="w-3 h-3 rounded-sm bg-[#0284C7]"></span>
                 <span>Reserva Docente</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span>
+                <span class="w-3 h-3 rounded-sm bg-[#FEF3C7] border border-dashed border-[#D97706]"></span>
                 <span>Pendiente</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#F43F5E]"></span>
+                <span class="w-3 h-3 rounded-sm bg-[#DC2626]"></span>
                 <span>Mantenimiento</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-                <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                <span>Libre</span>
+                <span class="w-3 h-3 rounded-sm bg-white border border-[#CBD5E1]"></span>
+                <span>Disponible</span>
             </span>
         </div>
     </div>
@@ -176,15 +178,8 @@
             <button type="button"
                     onclick="window.PublicScheduleGrid.openQuickSolicitar()"
                     class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition shadow-xs">
-                <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
-                <span>+ Solicitar Laboratorio</span>
-            </button>
-            <button type="button"
-                    id="pub-btn-ver-20pcs"
-                    onclick="window.LabTIPC && window.LabTIPC.abrirMapa(window.PublicScheduleGrid.getActiveLabId())"
-                    class="px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0D4A3E] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition">
-                <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
-                <span>Ver disponibilidad de PCs</span>
+                <svg class="w-4 h-4 text-[#6EE7B7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                <span>Solicitar Laboratorio</span>
             </button>
         </div>
 
@@ -192,7 +187,7 @@
                 onclick="window.toggleDesktopViewMode && window.toggleDesktopViewMode()"
                 class="js-desktop-view-btn px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition">
             <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-            <span class="js-desktop-view-label">Activar vista de escritorio</span>
+            <span class="js-desktop-view-label">Vista de escritorio</span>
         </button>
     </div>
 
@@ -547,97 +542,178 @@ window.PublicScheduleGrid = (function () {
         const body = document.getElementById('pub-schedule-grid-body');
         if (!body) return;
         body.innerHTML = '';
+        body.style.gridTemplateRows = `repeat(${HORAS.length}, minmax(42px, auto))`;
 
         let libresCount = 0;
         let fijosCount = 0;
         let eventualesCount = 0;
 
-        HORAS.forEach(horaStr => {
+        // Columna 1: horas (07:00 a 20:00)
+        HORAS.forEach((horaStr, rowIdx) => {
             const finStr = nextHourLabel(horaStr);
-            const row = document.createElement('div');
-            row.className = 'grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch';
-
-            // Columna compacta de hora
-            const timePill = document.createElement('div');
-            timePill.className = 'min-h-[44px] sm:min-h-[54px] rounded-xl bg-[#F2F8F6] border border-[#DCEAE5] flex flex-col items-center justify-center px-0.5 text-center';
-            timePill.innerHTML = `
-                <span class="font-mono text-[10px] sm:text-xs font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
-                <span class="hidden sm:block font-mono text-[9px] font-bold text-[#526E68] mt-0.5 leading-none">${esc(finStr)}</span>
+            const timeCell = document.createElement('div');
+            timeCell.style.gridColumn = '1';
+            timeCell.style.gridRow = String(rowIdx + 1);
+            timeCell.className = 'min-h-[42px] sm:min-h-[52px] bg-[#F8FBFA] border-b border-r border-[#DCEAE5] flex flex-col items-center justify-center px-0.5 text-center select-none';
+            timeCell.innerHTML = `
+                <span class="font-mono text-[9.5px] sm:text-[11px] font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
+                <span class="hidden md:block font-mono text-[8.5px] font-bold text-[#526E68] mt-0.5 leading-none">${esc(finStr)}</span>
             `;
-            row.appendChild(timePill);
+            body.appendChild(timeCell);
+        });
 
-            // 5 columnas en móvil (L-V), 6 columnas en escritorio (L-S)
-            DIAS.forEach(dia => {
-                const dateIso = dayDates[dia.num];
-                const fijo = findFixedSchedule(activeLabId, dia.num, horaStr);
-                const eventual = !fijo ? findEventualReservation(activeLabId, dia.num, horaStr, dateIso) : null;
-                const cell = document.createElement('button');
-                cell.type = 'button';
-                const hideOnMobile = dia.num === 6 ? 'hidden md:flex' : 'flex';
+        // Helper para clasificar cada hora de un día y agrupar bloques consecutivos
+        function buildSlotState(dia, horaStr, dateIso) {
+            if (labEnMantenimiento) {
+                return { kind: 'mantenimiento', key: 'mant-all', data: null };
+            }
+            const fijo = findFixedSchedule(activeLabId, dia.num, horaStr);
+            if (fijo) {
+                const k = fijo.id
+                    ? `fijo-${fijo.id}`
+                    : `fijo-${String(fijo.materia || '').trim()}|${String(fijo.docente_nombre || '').trim()}|${String(fijo.grupo || '').trim()}`;
+                return { kind: 'fijo', key: k, data: fijo };
+            }
+            const eventual = findEventualReservation(activeLabId, dia.num, horaStr, dateIso);
+            if (eventual) {
+                const est = String(eventual.estado || '').toLowerCase();
+                const isPend = est === 'pendiente';
+                const k = eventual.id
+                    ? `ev-${eventual.id}`
+                    : `ev-${est}|${String(eventual.materia || '').trim()}|${String(eventual.docente_nombre || '').trim()}`;
+                return { kind: isPend ? 'pendiente' : 'eventual', key: k, data: eventual };
+            }
+            return { kind: 'libre', key: null, data: null };
+        }
 
-                if (labEnMantenimiento) {
-                    cell.className = `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#F43F5E] overflow-hidden`;
-                    cell.innerHTML = `<span class="text-[9.5px] sm:text-[11px] font-extrabold leading-tight truncate w-full">Mant.</span>`;
-                    cell.onclick = () => openClassDrawerDetails({
+        // Columnas 2..7: 5 días en móvil (L-V), 6 días en escritorio (L-S)
+        DIAS.forEach(dia => {
+            const colIndex = dia.num + 1;
+            const dateIso = dayDates[dia.num];
+            const hideOnMobile = dia.num === 6 ? 'hidden md:flex' : 'flex';
+            const states = HORAS.map(h => buildSlotState(dia, h, dateIso));
+
+            let r = 0;
+            while (r < HORAS.length) {
+                const st = states[r];
+
+                if (st.kind === 'libre') {
+                    libresCount++;
+                    const horaStr = HORAS[r];
+                    const finStr = nextHourLabel(horaStr);
+                    const emptyBtn = document.createElement('button');
+                    emptyBtn.type = 'button';
+                    emptyBtn.style.gridColumn = String(colIndex);
+                    emptyBtn.style.gridRow = String(r + 1);
+                    emptyBtn.className = `${hideOnMobile} min-h-[42px] sm:min-h-[52px] w-full h-full bg-white hover:bg-[#ECFDF5]/70 border-b border-r border-[#E6F0EC] cursor-pointer transition-colors`;
+                    emptyBtn.title = `Disponible · ${lab.codigo} ${dia.nombre} ${horaStr} - ${finStr}`;
+                    emptyBtn.setAttribute('aria-label', `Disponible ${dia.nombre} ${horaStr} a ${finStr}, tocar para solicitar laboratorio`);
+                    emptyBtn.onclick = () => openReservaModal(lab, dia, horaStr, finStr, dateIso);
+                    body.appendChild(emptyBtn);
+                    r++;
+                    continue;
+                }
+
+                // Agrupar horas consecutivas del mismo evento en un solo bloque continuo
+                let span = 1;
+                while (r + span < HORAS.length && states[r + span].kind === st.kind && states[r + span].key === st.key) {
+                    span++;
+                }
+
+                const startHour = HORAS[r];
+                const endHour = nextHourLabel(HORAS[r + span - 1]);
+                const rangoContinuo = `${startHour} - ${endHour}`;
+
+                if (st.kind === 'fijo') fijosCount += span;
+                if (st.kind === 'eventual' || st.kind === 'pendiente') eventualesCount += span;
+
+                // Contenedor de celda con bordes de cuadrícula + bloque sólido continuo adentro
+                const slotWrap = document.createElement('div');
+                slotWrap.style.gridColumn = String(colIndex);
+                slotWrap.style.gridRow = `${r + 1} / span ${span}`;
+                slotWrap.className = `${hideOnMobile} p-[2px] sm:p-1 border-b border-r border-[#E6F0EC] bg-white`;
+
+                const blockBtn = document.createElement('button');
+                blockBtn.type = 'button';
+                blockBtn.className = 'w-full h-full rounded-lg px-1 py-1 sm:px-2 sm:py-1.5 flex flex-col items-start justify-center text-left cursor-pointer transition overflow-hidden';
+
+                if (st.kind === 'mantenimiento') {
+                    blockBtn.className += ' bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-xs';
+                    blockBtn.title = `Mantenimiento · ${lab.codigo} (${rangoContinuo})`;
+                    blockBtn.innerHTML = `
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">Mantenimiento</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 truncate w-full mt-0.5">Sala en revisión</span>
+                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/20 text-[8px] sm:text-[9px] font-mono font-bold leading-none">${esc(startHour)}–${esc(endHour)}</span>` : ''}
+                    `;
+                    blockBtn.onclick = () => openClassDrawerDetails({
                         materia: 'Laboratorio en Mantenimiento',
                         docente_nombre: 'Encargado de Laboratorio',
                         grupo: 'Mantenimiento',
                         modalidad: 'Mantenimiento',
                         dia_nombre: dia.nombre,
-                        rango: `${horaStr} - ${finStr}`,
+                        rango: rangoContinuo,
                         tipo: 'mantenimiento'
                     }, lab);
-                } else if (fijo) {
-                    fijosCount++;
+                } else if (st.kind === 'fijo') {
+                    const fijo = st.data;
                     const docenteLimpio = cleanDocente(fijo.docente_nombre);
-                    const rangoTxt = fijo.rango || `${horaStr} - ${finStr}`;
-                    const shortTxt = shortLastNameOrSubject(docenteLimpio, fijo.materia);
-                    cell.className = `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#F59E0B] overflow-hidden`;
-                    cell.title = `${fijo.materia} · ${docenteLimpio} (${rangoTxt})`;
-                    cell.innerHTML = `
-                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full text-[#0C3B32]">${esc(shortTxt)}</span>
-                        <span class="hidden sm:block text-[9.5px] font-bold text-[#B45309] truncate w-full mt-0.5">${esc(fijo.materia)}</span>
+                    const shortDoc = shortLastNameOrSubject(docenteLimpio, fijo.materia);
+                    blockBtn.className += ' bg-[#059669] hover:bg-[#047857] text-white shadow-xs';
+                    blockBtn.title = `${fijo.materia} · ${docenteLimpio} (${rangoContinuo})`;
+                    blockBtn.innerHTML = `
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortDoc)}</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(fijo.materia || 'Clase Fija')}</span>
+                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/20 text-[8px] sm:text-[9px] font-extrabold uppercase tracking-tight leading-none">Fija</span>` : ''}
                     `;
-                    cell.onclick = () => openClassDrawerDetails({
+                    blockBtn.onclick = () => openClassDrawerDetails({
                         ...fijo,
                         docente_nombre: docenteLimpio,
                         dia_nombre: dia.nombre,
-                        rango: rangoTxt,
+                        rango: rangoContinuo,
                         tipo: 'fijo'
                     }, lab);
-                } else if (eventual) {
-                    eventualesCount++;
-                    const docenteLimpio = cleanDocente(eventual.docente_nombre);
-                    const rangoTxt = eventual.rango || `${horaStr} - ${finStr}`;
-                    const isPend = String(eventual.estado || '').toLowerCase() === 'pendiente';
-                    const shortTxt = isPend ? 'Pendiente' : shortLastNameOrSubject(docenteLimpio, eventual.materia);
-                    cell.className = isPend
-                        ? `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#F5F3FF] border border-[#DDD6FE] text-[#6D28D9] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#7C3AED] overflow-hidden`
-                        : `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex-col items-center justify-center text-center cursor-pointer transition hover:border-[#0284C7] overflow-hidden`;
-                    cell.title = `${eventual.materia} · ${docenteLimpio} (${rangoTxt})`;
-                    cell.innerHTML = `
-                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
-                        <span class="hidden sm:block text-[9.5px] font-bold opacity-85 truncate w-full mt-0.5">${esc(eventual.materia)}</span>
+                } else if (st.kind === 'pendiente') {
+                    const ev = st.data;
+                    const docenteLimpio = cleanDocente(ev.docente_nombre);
+                    const shortDoc = shortLastNameOrSubject(docenteLimpio, ev.materia);
+                    blockBtn.className += ' bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border-2 border-dashed border-[#D97706]';
+                    blockBtn.title = `Pendiente · ${ev.materia} · ${docenteLimpio} (${rangoContinuo})`;
+                    blockBtn.innerHTML = `
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortDoc)}</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-bold text-[#B45309] leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(ev.materia || 'Solicitud')}</span>
+                        <span class="mt-0.5 px-1 py-0.5 rounded bg-[#D97706]/15 text-[#92400E] text-[8px] sm:text-[9px] font-extrabold uppercase tracking-tight leading-none">Pendiente</span>
                     `;
-                    cell.onclick = () => openClassDrawerDetails({
-                        ...eventual,
+                    blockBtn.onclick = () => openClassDrawerDetails({
+                        ...ev,
                         docente_nombre: docenteLimpio,
                         dia_nombre: dia.nombre,
-                        rango: rangoTxt,
+                        rango: rangoContinuo,
                         tipo: 'eventual'
                     }, lab);
                 } else {
-                    libresCount++;
-                    cell.className = `${hideOnMobile} min-h-[44px] sm:min-h-[54px] p-1 sm:p-2 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex-col items-center justify-center text-center cursor-pointer transition hover:bg-[#D1FAE5] hover:border-[#10B981] overflow-hidden`;
-                    cell.title = `Libre · ${lab.codigo} ${dia.nombre} ${horaStr} - ${finStr}`;
-                    cell.innerHTML = `<span class="text-[9.5px] sm:text-[11px] font-extrabold leading-none">Libre</span>`;
-                    cell.onclick = () => openReservaModal(lab, dia, horaStr, finStr, dateIso);
+                    const ev = st.data;
+                    const docenteLimpio = cleanDocente(ev.docente_nombre);
+                    const shortDoc = shortLastNameOrSubject(docenteLimpio, ev.materia);
+                    blockBtn.className += ' bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-xs';
+                    blockBtn.title = `Reserva · ${ev.materia} · ${docenteLimpio} (${rangoContinuo})`;
+                    blockBtn.innerHTML = `
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortDoc)}</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(ev.materia || 'Reserva')}</span>
+                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/20 text-[8px] sm:text-[9px] font-extrabold uppercase tracking-tight leading-none">Reserva</span>` : ''}
+                    `;
+                    blockBtn.onclick = () => openClassDrawerDetails({
+                        ...ev,
+                        docente_nombre: docenteLimpio,
+                        dia_nombre: dia.nombre,
+                        rango: rangoContinuo,
+                        tipo: 'eventual'
+                    }, lab);
                 }
 
-                row.appendChild(cell);
-            });
-
-            body.appendChild(row);
+                slotWrap.appendChild(blockBtn);
+                body.appendChild(slotWrap);
+                r += span;
+            }
         });
 
         const kpiLibres = document.getElementById('pub-kpi-libres');
@@ -704,7 +780,8 @@ window.PublicScheduleGrid = (function () {
         if (inpHoraIni) inpHoraIni.value = horaIni;
         if (inpHoraFin) inpHoraFin.value = horaFin;
 
-        if (link) link.href = loginUrl;
+        const loginLink = document.getElementById('mpr-login-link');
+        if (loginLink) loginLink.href = loginUrl;
         modal.classList.remove('hidden');
         modal.classList.add('flex');
     }

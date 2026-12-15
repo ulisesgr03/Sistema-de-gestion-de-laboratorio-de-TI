@@ -282,41 +282,40 @@
             </div>
         </div>
 
-        {{-- VISTA 1: CUADRÍCULA SEMANAL COMPACTA SIN SCROLL HORIZONTAL (L-V MÓVIL / L-S ESCRITORIO) --}}
-        <div id="doc-cal-week-container" class="space-y-2 pb-2">
-            {{-- Encabezados de Días con Fecha Exacta --}}
-            <div id="doc-cal-week-headers" class="grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch"></div>
+        {{-- VISTA 1: CUADRÍCULA SEMANAL COMPACTA CON BLOQUES CONTINUOS (L-V MÓVIL / L-S ESCRITORIO) --}}
+        <div id="doc-cal-week-container" class="space-y-3 pb-2">
+            <div class="rounded-xl border border-[#DCEAE5] overflow-hidden bg-white">
+                {{-- Encabezados de Días con Fecha Exacta --}}
+                <div id="doc-cal-week-headers" class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-[#0D4A3E] text-white border-b border-[#09352C]"></div>
 
-            {{-- Celdas Compactas de Bloques de Hora (07:00 a 20:00) --}}
-            <div id="doc-cal-week-body" class="space-y-1 sm:space-y-2"></div>
+                {{-- Celdas Continuas de Bloques de Hora (07:00 a 20:00) --}}
+                <div id="doc-cal-week-body" class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-white"></div>
+            </div>
 
             {{-- Leyenda de colores abajo del calendario --}}
-            <div class="pt-3 mt-2 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3 gap-y-2 text-[11px] font-bold text-[#526E68]">
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span><span>Clase Fija / Aprobado</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span><span>Reserva Docente</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#7C3AED]"></span><span>Pendiente</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#F43F5E]"></span><span>Mantenimiento</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span><span>Libre</span></span>
+            <div class="pt-3 mt-1 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[11px] font-bold text-[#526E68]">
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#059669]"></span><span>Clase Fija / Aprobado</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#0284C7]"></span><span>Reserva Docente</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FEF3C7] border border-dashed border-[#D97706]"></span><span>Pendiente</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#DC2626]"></span><span>Mantenimiento</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-white border border-[#CBD5E1]"></span><span>Disponible</span></span>
             </div>
 
             {{-- Acciones accesibles debajo del calendario --}}
-            <div class="pt-3 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+            <div class="pt-2 flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button"
                             onclick="window.DocenteCalendario && window.DocenteCalendario.openQuickReserveForLab()"
-                            class="px-4 py-2 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition shadow-xs">
-                        <span>+ Solicitar Laboratorio</span>
+                            class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition shadow-xs">
+                        <svg class="w-4 h-4 text-[#6EE7B7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round"><line x1="12" y1="5" x2="12" y2="19"/><line x1="5" y1="12" x2="19" y2="12"/></svg>
+                        <span>Solicitar Laboratorio</span>
                     </button>
-                    <a href="#doc-control-lab-panel"
-                       class="px-4 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0D4A3E] text-xs font-extrabold inline-flex items-center gap-1.5 transition">
-                        <span>Ver disponibilidad de PCs</span>
-                    </a>
                 </div>
                 <button type="button"
                         onclick="window.toggleDesktopViewMode && window.toggleDesktopViewMode()"
                         class="js-desktop-view-btn px-3.5 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center justify-center gap-1.5 cursor-pointer transition">
                     <svg class="w-3.5 h-3.5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" y1="21" x2="16" y2="21"/><line x1="12" y1="17" x2="12" y2="21"/></svg>
-                    <span class="js-desktop-view-label">Activar vista de escritorio</span>
+                    <span class="js-desktop-view-label">Vista de escritorio</span>
                 </button>
             </div>
         </div>
@@ -613,41 +612,6 @@
                         Enviar Requerimiento al Administrador
                     </button>
                 </form>
-            </div>
-
-            {{-- Control Reactivo de Laboratorio: las 20 PCs y disponibilidad del laboratorio seleccionado (Lab 1 a Lab 10) --}}
-            <div id="doc-control-lab-panel" class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
-                <div class="flex flex-wrap items-start justify-between gap-3 pb-3 border-b border-[#DCEAE5]">
-                    <div>
-                        <div class="flex flex-wrap items-center gap-2">
-                            <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0D4A3E]">Control de Laboratorio en Vivo</span>
-                            <span id="doc-ctrl-lab-badge" class="px-2 py-0.5 rounded-md bg-[#0D4A3E] text-white font-mono text-[10.5px] font-extrabold">L-01</span>
-                        </div>
-                        <h3 id="doc-ctrl-lab-title" class="text-base font-black text-[#0C3B32] mt-0.5">
-                            Inspección de Estaciones · Redes Cisco y Telecomunicaciones
-                        </h3>
-                        <p id="doc-ctrl-lab-specs" class="text-[11px] text-[#526E68] mt-0.5">
-                            Planta Baja · 20 Estaciones · Haz clic en cualquier PC para ver sus especificaciones completas.
-                        </p>
-                    </div>
-                    <div class="flex flex-wrap items-center gap-2">
-                        <span class="px-2.5 py-1 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] font-mono text-[11px] font-extrabold text-[#047857]">
-                            <strong id="doc-ctrl-cnt-disp">0</strong> Equipos disponibles
-                        </span>
-                        <span class="px-2.5 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] font-mono text-[11px] font-extrabold text-[#B45309]">
-                            <strong id="doc-ctrl-cnt-ocup">0</strong> Ocupados
-                        </span>
-                        <span class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] font-mono text-[11px] font-extrabold text-[#BE123C]">
-                            <strong id="doc-ctrl-cnt-mant">0</strong> Revisión
-                        </span>
-                    </div>
-                </div>
-
-                {{-- Chips reactivos de Hardware y Software del laboratorio seleccionado --}}
-                <div id="doc-ctrl-sw-chips" class="flex flex-wrap gap-1.5"></div>
-
-                {{-- Cuadrícula reactiva de las 20 estaciones (PC-01 a PC-20) del laboratorio activo con delegación de eventos --}}
-                <div id="doc-ctrl-pcs-grid" class="grid grid-cols-2 sm:grid-cols-4 xl:grid-cols-5 gap-2.5 text-xs"></div>
             </div>
         </div>
     @endif
@@ -1194,7 +1158,7 @@ window.DocenteCalendario = (function () {
         const headersEl = document.getElementById('doc-cal-week-headers');
         if (headersEl) {
             headersEl.innerHTML = `
-                <div class="rounded-xl bg-[#EFF7F4] border border-[#DCEAE5] py-2 px-1 flex items-center justify-center text-center">
+                <div class="bg-[#EFF7F4] border-r border-[#DCEAE5] py-2 px-0.5 flex items-center justify-center text-center">
                     <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
                 </div>
             ` + weekDays.map(wd => {
@@ -1203,20 +1167,20 @@ window.DocenteCalendario = (function () {
                 if (wd.isPast) {
                     return `
                         <button type="button" disabled
-                                class="${hideSat} flex-col items-center justify-center rounded-xl py-2 px-1 text-center bg-slate-200 text-slate-500 border border-slate-300 opacity-65 cursor-not-allowed select-none">
+                                class="${hideSat} flex-col items-center justify-center py-2 px-0.5 text-center bg-[#1E3A34] text-white/60 border-r border-white/15 last:border-r-0 cursor-not-allowed select-none">
                             <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">${esc(shortName)}</span>
                             <span class="hidden md:block text-xs font-black leading-none">${esc(wd.nombre)}</span>
-                            <span class="font-mono text-[9px] sm:text-[10px] mt-0.5 leading-none">${esc(wd.shortDate)}</span>
+                            <span class="font-mono text-[8.5px] sm:text-[10px] mt-0.5 leading-none">${esc(wd.shortDate)}</span>
                         </button>
                     `;
                 }
                 return `
                     <button type="button"
                             onclick="window.DocenteCalendario.setDate('${wd.ymd}')"
-                            class="${hideSat} flex-col items-center justify-center rounded-xl py-2 px-1 text-center transition cursor-pointer ${wd.isSelected ? 'bg-[#0D4A3E] text-white ring-2 ring-[#10B981]' : 'bg-[#0D4A3E]/90 hover:bg-[#0D4A3E] text-white'}">
+                            class="${hideSat} flex-col items-center justify-center py-2 px-0.5 text-center border-r border-white/15 last:border-r-0 transition cursor-pointer ${wd.isSelected ? 'bg-[#09352C] text-white ring-inset ring-2 ring-[#6EE7B7]' : 'bg-[#0D4A3E] hover:bg-[#09352C] text-white'}">
                         <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">${esc(shortName)}</span>
                         <span class="hidden md:block text-xs font-black leading-none">${esc(wd.nombre)}</span>
-                        <span class="font-mono text-[9px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none">${esc(wd.shortDate)}</span>
+                        <span class="font-mono text-[8.5px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none">${esc(wd.shortDate)}</span>
                     </button>
                 `;
             }).join('');
@@ -1225,6 +1189,7 @@ window.DocenteCalendario = (function () {
         const bodyEl = document.getElementById('doc-cal-week-body');
         if (!bodyEl) return;
         const frag = document.createDocumentFragment();
+        bodyEl.style.gridTemplateRows = `repeat(${HORAS.length}, minmax(44px, auto))`;
         const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId));
         const labReservas = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId));
 
@@ -1233,14 +1198,8 @@ window.DocenteCalendario = (function () {
         const dispPcs = Number((lab.conteo && lab.conteo.disponible) ?? lab.libres ?? 0);
         const ocupPcs = Number((lab.conteo && lab.conteo.ocupado) ?? lab.ocupadas ?? 0);
         const mantPcs = Number((lab.conteo && lab.conteo.mantenimiento) ?? lab.mantenimiento ?? 0);
-        const pcCountsBadgesHtml = `
-            <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white/80 border border-black/5 font-mono text-[9.5px] font-extrabold leading-none">
-                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} eq. disp.</span>
-                <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
-                <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
-            </div>
-        `;
-        const BASE_CARD_CLASSES = 'min-h-[46px] sm:min-h-[60px] p-1 sm:p-2 rounded-xl flex-col items-center justify-center text-center overflow-hidden transition-all duration-150';
+        const totalPcs = Math.max(1, dispPcs + ocupPcs + mantPcs);
+        const labEnMantenimiento = mantPcs >= totalPcs;
         const shortNameDoc = (doc, mat) => {
             const c = cleanDocente(doc).replace(/^(Dr\.|Dra\.|Ing\.|Mtro\.|Mtra\.|Lic\.|Prof\.)\s*/i, '').trim();
             const parts = c.split(/\s+/).filter(Boolean);
@@ -1250,94 +1209,182 @@ window.DocenteCalendario = (function () {
             return m.length > 10 ? m.slice(0, 10) + '…' : m;
         };
 
-        HORAS.forEach(horaStr => {
+        // Columna 1: horas (07:00 a 20:00)
+        HORAS.forEach((horaStr, rowIdx) => {
             const finStr = nextHourLabel(horaStr, 1);
-            const row = document.createElement('div');
-            row.className = 'grid grid-cols-[42px_repeat(5,minmax(0,1fr))] md:grid-cols-[68px_repeat(6,minmax(0,1fr))] gap-1 sm:gap-2 items-stretch';
-
-            const timePill = document.createElement('div');
-            timePill.className = 'min-h-[46px] sm:min-h-[60px] rounded-xl bg-[#F2F8F6] border border-[#DCEAE5] flex flex-col items-center justify-center px-0.5 text-center';
-            timePill.innerHTML = `
-                <span class="font-mono text-[10px] sm:text-xs font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
-                <span class="hidden sm:block font-mono text-[9px] font-bold text-[#526E68] mt-0.5 leading-none">${esc(finStr)}</span>
+            const timeCell = document.createElement('div');
+            timeCell.style.gridColumn = '1';
+            timeCell.style.gridRow = String(rowIdx + 1);
+            timeCell.className = 'min-h-[44px] sm:min-h-[54px] bg-[#F8FBFA] border-b border-r border-[#DCEAE5] flex flex-col items-center justify-center px-0.5 text-center select-none';
+            timeCell.innerHTML = `
+                <span class="font-mono text-[9.5px] sm:text-[11px] font-black text-[#0D4A3E] leading-none">${esc(horaStr)}</span>
+                <span class="hidden md:block font-mono text-[8.5px] font-bold text-[#526E68] mt-0.5 leading-none">${esc(finStr)}</span>
             `;
-            row.appendChild(timePill);
+            frag.appendChild(timeCell);
+        });
 
-            weekDays.forEach(wd => {
-                const slotStart = timeToMinutes(horaStr);
-                const slotEnd = slotStart + 60;
-                const fijo = labFijos.find(h => Number(h.dia_semana) === Number(wd.iso) && timeToMinutes(h.hora_inicio) < slotEnd && timeToMinutes(h.hora_fin) > slotStart);
-                const reserva = !fijo ? labReservas.find(r => String(r.fecha) === String(wd.ymd) && timeToMinutes(r.hora_inicio) < slotEnd && timeToMinutes(r.hora_fin) > slotStart) : null;
-                const pastSlot = isPastSlot(wd.ymd, horaStr, finStr);
-                const cell = document.createElement('div');
-                const hideSat = Number(wd.iso) === 6 ? 'hidden md:flex' : 'flex';
+        function buildDocSlotState(wd, horaStr) {
+            if (labEnMantenimiento) {
+                return { kind: 'mantenimiento', key: 'mant-all', data: null };
+            }
+            const slotStart = timeToMinutes(horaStr);
+            const slotEnd = slotStart + 60;
+            const fijo = labFijos.find(h => Number(h.dia_semana) === Number(wd.iso) && timeToMinutes(h.hora_inicio) < slotEnd && timeToMinutes(h.hora_fin) > slotStart);
+            if (fijo) {
+                const k = fijo.id ? `fijo-${fijo.id}` : `fijo-${String(fijo.materia || '').trim()}|${String(fijo.docente_nombre || '').trim()}`;
+                return { kind: 'fijo', key: k, data: fijo };
+            }
+            const reserva = labReservas.find(r => String(r.fecha) === String(wd.ymd) && timeToMinutes(r.hora_inicio) < slotEnd && timeToMinutes(r.hora_fin) > slotStart);
+            if (reserva) {
+                const est = String(reserva.estado || '').toLowerCase();
+                const isPend = est === 'pendiente';
+                const k = reserva.id ? `res-${reserva.id}` : `res-${est}|${String(reserva.materia || '').trim()}|${String(reserva.docente_nombre || '').trim()}`;
+                return { kind: isPend ? 'pendiente' : 'eventual', key: k, data: reserva };
+            }
+            return { kind: 'libre', key: null, data: null };
+        }
 
-                if (fijo) {
-                    cntFixed++;
+        weekDays.forEach(wd => {
+            const colIndex = Number(wd.iso) + 1;
+            const hideSat = Number(wd.iso) === 6 ? 'hidden md:flex' : 'flex';
+            const states = HORAS.map(h => buildDocSlotState(wd, h));
+
+            let r = 0;
+            while (r < HORAS.length) {
+                const st = states[r];
+
+                if (st.kind === 'libre') {
+                    const horaStr = HORAS[r];
+                    const finStr = nextHourLabel(horaStr, 1);
+                    const pastSlot = isPastSlot(wd.ymd, horaStr, finStr);
+                    const emptyBtn = document.createElement('button');
+                    emptyBtn.type = 'button';
+                    emptyBtn.style.gridColumn = String(colIndex);
+                    emptyBtn.style.gridRow = String(r + 1);
+
+                    if (pastSlot && !modoFijo) {
+                        emptyBtn.disabled = true;
+                        emptyBtn.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-[#F8FAFC] border-b border-r border-[#E6F0EC] cursor-not-allowed`;
+                        emptyBtn.setAttribute('aria-disabled', 'true');
+                    } else {
+                        cntFree++;
+                        if (modoFijo) {
+                            const keyFijo = `${activeLabId}|${wd.iso}|${horaStr}`;
+                            const seleccionado = fijoSel.has(keyFijo);
+                            emptyBtn.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full border-b border-r border-[#E6F0EC] items-center justify-center cursor-pointer transition-colors ${seleccionado ? 'bg-[#D1FAE5] ring-inset ring-2 ring-[#059669]' : 'bg-white hover:bg-[#ECFDF5]'}`;
+                            emptyBtn.setAttribute('data-tip', `${seleccionado ? 'Quitar' : 'Agregar'} ${wd.nombre} ${horaStr} a la clase fija`);
+                            if (seleccionado) {
+                                emptyBtn.innerHTML = `<svg class="w-4 h-4 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+                            }
+                            emptyBtn.onclick = () => {
+                                if (fijoSel.has(keyFijo)) fijoSel.delete(keyFijo); else fijoSel.add(keyFijo);
+                                renderAll();
+                            };
+                        } else {
+                            emptyBtn.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-white hover:bg-[#ECFDF5]/70 border-b border-r border-[#E6F0EC] cursor-pointer transition-colors`;
+                            emptyBtn.setAttribute('data-tip', `Clic para solicitar laboratorio ${lab.codigo} el ${wd.nombre} ${wd.dmy} a las ${horaStr}`);
+                            emptyBtn.setAttribute('aria-label', `Disponible ${wd.nombre} ${horaStr}, tocar para solicitar laboratorio`);
+                            emptyBtn.onclick = () => openReservaModal(activeLabId, wd.ymd, horaStr);
+                        }
+                    }
+                    frag.appendChild(emptyBtn);
+                    r++;
+                    continue;
+                }
+
+                let span = 1;
+                while (r + span < HORAS.length && states[r + span].kind === st.kind && states[r + span].key === st.key) {
+                    span++;
+                }
+
+                const startHour = HORAS[r];
+                const endHour = nextHourLabel(HORAS[r + span - 1], 1);
+                const rangoContinuo = `${startHour} - ${endHour}`;
+
+                if (st.kind === 'fijo') cntFixed += span;
+                if (st.kind === 'eventual' || st.kind === 'pendiente') cntRes += span;
+
+                const slotWrap = document.createElement('div');
+                slotWrap.style.gridColumn = String(colIndex);
+                slotWrap.style.gridRow = `${r + 1} / span ${span}`;
+                slotWrap.className = `${hideSat} p-[2px] sm:p-1 border-b border-r border-[#E6F0EC] bg-white`;
+
+                const blockBtn = document.createElement('button');
+                blockBtn.type = 'button';
+                blockBtn.className = 'w-full h-full rounded-lg px-1 py-1 sm:px-2 sm:py-1.5 flex flex-col items-start justify-center text-left cursor-pointer transition overflow-hidden';
+
+                if (st.kind === 'mantenimiento') {
+                    blockBtn.className += ' bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-xs';
+                    blockBtn.innerHTML = `
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">Mantenimiento</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 truncate w-full mt-0.5">Sala en revisión</span>
+                    `;
+                    blockBtn.onclick = () => {
+                        if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
+                            window.LabTIUI.openClassDrawer({
+                                materia: 'Laboratorio en Mantenimiento',
+                                docente_nombre: 'Encargado de Laboratorio',
+                                dia_nombre: wd.nombre,
+                                rango: rangoContinuo,
+                                tipo: 'mantenimiento'
+                            });
+                        }
+                    };
+                } else if (st.kind === 'fijo') {
+                    const fijo = st.data;
                     const esMia = isOwnFixedClass(fijo);
                     const docenteLimpio = cleanDocente(fijo.docente_nombre);
                     const shortTxt = shortNameDoc(docenteLimpio, fijo.materia);
-                    cell.className = `${hideSat} ${BASE_CARD_CLASSES} bg-[#FFFBEB] border cursor-pointer ` +
-                        (esMia ? 'border-[#0D4A3E] ring-1 ring-[#0D4A3E]/30' : 'border-[#FDE68A] hover:border-amber-400');
-                    cell.setAttribute('data-tip', `${esMia ? 'Tu Clase Fija' : 'CLASE FIJA'}: ${fijo.materia} · ${docenteLimpio}`);
-                    cell.innerHTML = `
-                        <span class="text-[9.5px] sm:text-[11px] font-black text-[#0C3B32] leading-tight truncate w-full">${esc(shortTxt)}</span>
-                        <span class="hidden sm:block text-[9.5px] font-bold text-[#B45309] truncate w-full mt-0.5">${esc(fijo.materia)}</span>
-                    `;
-                    cell.onclick = () => {
-                        if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
-                            window.LabTIUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
-                        }
-                    };
-                } else if (reserva) {
-                    cntRes++;
-                    const docenteLimpio = cleanDocente(reserva.docente_nombre);
-                    const isPend = String(reserva.estado || '').toLowerCase() === 'pendiente';
-                    const shortTxt = isPend ? 'Pendiente' : shortNameDoc(docenteLimpio, reserva.materia);
-                    cell.className = isPend
-                        ? `${hideSat} ${BASE_CARD_CLASSES} bg-[#F5F3FF] border border-[#DDD6FE] text-[#6D28D9] cursor-pointer`
-                        : `${hideSat} ${BASE_CARD_CLASSES} bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] cursor-pointer`;
-                    cell.setAttribute('data-tip', `Reservado el ${wd.dmy}: ${reserva.materia} (${docenteLimpio})`);
-                    cell.innerHTML = `
+                    blockBtn.className += ' bg-[#059669] hover:bg-[#047857] text-white shadow-xs' + (esMia ? ' ring-2 ring-[#0C3B32]/50' : '');
+                    blockBtn.setAttribute('data-tip', `${esMia ? 'Tu Clase Fija' : 'CLASE FIJA'}: ${fijo.materia} · ${docenteLimpio} (${rangoContinuo})`);
+                    blockBtn.innerHTML = `
                         <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
-                        <span class="hidden sm:block text-[9.5px] font-bold opacity-85 truncate w-full mt-0.5">${esc(reserva.materia)}</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(fijo.materia || 'Clase Fija')}</span>
+                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/20 text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">${esMia ? 'Tu clase' : 'Fija'}</span>` : ''}
                     `;
-                    cell.onclick = () => {
+                    blockBtn.onclick = () => {
                         if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
-                            window.LabTIUI.openClassDrawer({ ...reserva, docente_nombre: docenteLimpio, tipo: 'eventual' });
+                            window.LabTIUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, dia_nombre: wd.nombre, rango: rangoContinuo, tipo: 'fijo' });
                         }
                     };
-                } else if (pastSlot && !modoFijo) {
-                    cell.className = `${hideSat} ${BASE_CARD_CLASSES} bg-slate-100 border border-slate-200 text-slate-400 opacity-60 cursor-not-allowed select-none`;
-                    cell.setAttribute('aria-disabled', 'true');
-                    cell.innerHTML = `<span class="text-[9px] font-bold">—</span>`;
-                } else {
-                    cntFree++;
-                    cell.className = `group ${hideSat} ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] hover:bg-[#D1FAE5] hover:border-emerald-400 cursor-pointer`;
-                    cell.setAttribute('data-tip', `Clic para solicitar laboratorio ${lab.codigo} el ${wd.nombre} ${wd.dmy} a las ${horaStr}`);
-                    cell.innerHTML = `<span class="text-[9.5px] sm:text-[11px] font-extrabold leading-none">Libre</span>`;
-                    if (modoFijo) {
-                        const keyFijo = `${activeLabId}|${wd.iso}|${horaStr}`;
-                        const seleccionado = fijoSel.has(keyFijo);
-                        if (seleccionado) {
-                            cell.classList.add('ring-4', 'ring-[#0D4A3E]', 'bg-[#A7F3D0]');
+                } else if (st.kind === 'pendiente') {
+                    const reserva = st.data;
+                    const docenteLimpio = cleanDocente(reserva.docente_nombre);
+                    const shortTxt = shortNameDoc(docenteLimpio, reserva.materia);
+                    blockBtn.className += ' bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border-2 border-dashed border-[#D97706]';
+                    blockBtn.setAttribute('data-tip', `Pendiente el ${wd.dmy}: ${reserva.materia} (${docenteLimpio})`);
+                    blockBtn.innerHTML = `
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-bold text-[#B45309] leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(reserva.materia || 'Solicitud')}</span>
+                        <span class="mt-0.5 px-1 py-0.5 rounded bg-[#D97706]/15 text-[#92400E] text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Pendiente</span>
+                    `;
+                    blockBtn.onclick = () => {
+                        if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
+                            window.LabTIUI.openClassDrawer({ ...reserva, docente_nombre: docenteLimpio, dia_nombre: wd.nombre, rango: rangoContinuo, tipo: 'eventual' });
                         }
-                        cell.setAttribute('data-tip', `${seleccionado ? 'Quitar' : 'Agregar'} ${wd.nombre} ${horaStr} a la clase fija`);
-                        const lblSel = cell.querySelector('.group-hover\\:underline');
-                        if (lblSel) lblSel.textContent = seleccionado ? 'Seleccionado ✓' : 'Elegir';
-                        cell.onclick = () => {
-                            if (fijoSel.has(keyFijo)) fijoSel.delete(keyFijo); else fijoSel.add(keyFijo);
-                            renderAll();
-                        };
-                    } else {
-                        cell.onclick = () => openReservaModal(activeLabId, wd.ymd, horaStr);
-                    }
+                    };
+                } else {
+                    const reserva = st.data;
+                    const docenteLimpio = cleanDocente(reserva.docente_nombre);
+                    const shortTxt = shortNameDoc(docenteLimpio, reserva.materia);
+                    blockBtn.className += ' bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-xs';
+                    blockBtn.setAttribute('data-tip', `Reservado el ${wd.dmy}: ${reserva.materia} (${docenteLimpio})`);
+                    blockBtn.innerHTML = `
+                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(reserva.materia || 'Reserva')}</span>
+                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/20 text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Reserva</span>` : ''}
+                    `;
+                    blockBtn.onclick = () => {
+                        if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
+                            window.LabTIUI.openClassDrawer({ ...reserva, docente_nombre: docenteLimpio, dia_nombre: wd.nombre, rango: rangoContinuo, tipo: 'eventual' });
+                        }
+                    };
                 }
 
-                row.appendChild(cell);
-            });
-
-            frag.appendChild(row);
+                slotWrap.appendChild(blockBtn);
+                frag.appendChild(slotWrap);
+                r += span;
+            }
         });
         bodyEl.replaceChildren(frag);
 
