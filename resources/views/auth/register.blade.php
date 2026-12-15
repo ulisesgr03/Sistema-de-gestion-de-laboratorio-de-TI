@@ -229,13 +229,13 @@
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                     <div>
                         <label for="rol" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
-                            Perfil Institucional *
+                            Rol Institucional *
                         </label>
                         <select id="rol" name="rol" required
                                 class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface cursor-pointer">
-                            <option value="alumno" {{ old('rol') === 'alumno' ? 'selected' : '' }}>Alumno (Prácticas y Reserva PC)</option>
-                            <option value="docente" {{ old('rol') === 'docente' ? 'selected' : '' }}>Docente (Salas y Bloques Académicos)</option>
-                            <option value="encargado" {{ old('rol') === 'encargado' ? 'selected' : '' }}>Encargado de Laboratorio (Operación e Inventario)</option>
+                            <option value="alumno" {{ old('rol', 'alumno') === 'alumno' ? 'selected' : '' }}>Alumno</option>
+                            <option value="docente" {{ old('rol') === 'docente' ? 'selected' : '' }}>Docente</option>
+                            <option value="encargado" {{ old('rol') === 'encargado' ? 'selected' : '' }}>Encargado de Laboratorio</option>
                         </select>
                     </div>
                     <div>
@@ -246,6 +246,11 @@
                                placeholder="Ext. 8000"
                                class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
                     </div>
+                </div>
+
+                <div id="rol-approval-notice" class="p-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-xs font-semibold flex items-start gap-2.5">
+                    <svg id="rol-notice-icon" class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
+                    <span id="rol-notice-text">Tu cuenta de <strong>Alumno</strong> se activará de forma inmediata al completar el registro.</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -270,7 +275,7 @@
                 <button type="submit"
                         class="w-full h-11 rounded-xl text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer transition hover:bg-primary-container shadow-sm bg-primary mt-2">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-                    <span>Completar Registro e Ingresar</span>
+                    <span id="register-submit-label">Completar Registro</span>
                 </button>
             </form>
 
@@ -280,6 +285,33 @@
             </div>
         </div>
     </main>
+
+    <script>
+        (function () {
+            var rolSelect = document.getElementById('rol');
+            var noticeBox = document.getElementById('rol-approval-notice');
+            var noticeText = document.getElementById('rol-notice-text');
+            var submitLabel = document.getElementById('register-submit-label');
+            if (!rolSelect || !noticeBox || !noticeText) return;
+
+            function syncRolNotice() {
+                var val = rolSelect.value;
+                if (val === 'docente' || val === 'encargado') {
+                    var label = val === 'docente' ? 'Docente' : 'Encargado de Laboratorio';
+                    noticeBox.className = 'p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5';
+                    noticeText.innerHTML = 'Las cuentas de <strong>' + label + '</strong> quedan en estado <strong>pendiente de aprobación</strong> hasta que el Administrador autorice la solicitud.';
+                    if (submitLabel) submitLabel.textContent = 'Enviar Solicitud de Registro';
+                } else {
+                    noticeBox.className = 'p-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-xs font-semibold flex items-start gap-2.5';
+                    noticeText.innerHTML = 'Tu cuenta de <strong>Alumno</strong> se activará de forma inmediata al completar el registro.';
+                    if (submitLabel) submitLabel.textContent = 'Completar Registro';
+                }
+            }
+
+            rolSelect.addEventListener('change', syncRolNotice);
+            syncRolNotice();
+        })();
+    </script>
 
     <footer class="text-center text-xs pb-2 text-outline">
         <a href="{{ url('/') }}" class="text-primary hover:underline font-semibold">Volver al Inicio (Mapa 3D)</a>

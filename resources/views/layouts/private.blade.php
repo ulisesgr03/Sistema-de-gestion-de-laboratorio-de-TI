@@ -529,16 +529,6 @@
 
                         <!-- Herramientas en Móvil -->
                         <div class="pt-2 mt-1 border-t border-[#DCEAE5] space-y-1.5">
-                            @if($roleSlug !== 'docente')
-                                <button type="button"
-                                        data-open-map="1"
-                                        onclick="window.closeAllNavDropdowns()"
-                                        class="w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center gap-2.5 text-xs font-extrabold cursor-pointer transition-colors">
-                                    <svg class="w-4 h-4 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                                    <span>Plano 200 Estaciones</span>
-                                </button>
-                            @endif
-
                             <button type="button"
                                     onclick="window.toggleThemeMode()"
                                     class="js-theme-toggle-btn w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center gap-2.5 text-xs font-extrabold cursor-pointer transition-colors"

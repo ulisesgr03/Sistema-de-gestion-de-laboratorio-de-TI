@@ -79,9 +79,9 @@
 </style>
 
 {{-- ── PRESENTACIÓN CLARA: A QUIÉN ESTÁ DIRIGIDO EL SISTEMA ── --}}
-<section class="mb-6 rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs space-y-5" aria-label="Información del sistema y perfiles de usuario">
+<section class="mt-2 sm:mt-3 mb-6 rounded-2xl border border-[#DCEAE5] bg-white p-5 sm:p-6 shadow-xs space-y-5" aria-label="Información del sistema y perfiles de usuario">
     <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
-        <div class="space-y-1">
+        <div class="space-y-1.5">
             <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-extrabold uppercase tracking-wider text-[#047857]">
                 Portal Institucional de Laboratorios de TI
             </span>
@@ -89,7 +89,7 @@
                 Sistema de Gestión de Laboratorios de Ingeniería en Sistemas
             </h1>
             <p class="text-xs sm:text-sm text-[#526E68] max-w-3xl">
-                Consulta en tiempo real la disponibilidad de los 10 laboratorios, sus 200 estaciones de cómputo, horarios semanales y software instalado. Inicia sesión únicamente cuando necesites apartar una PC, solicitar una sala o administrar recursos.
+                Consulta en tiempo real la disponibilidad de los 10 laboratorios, sus 200 estaciones de cómputo, horarios semanales y software instalado. Inicia sesión únicamente cuando necesites apartar una PC o solicitar una sala.
             </p>
         </div>
         <div class="flex flex-wrap items-center gap-2.5 shrink-0">
@@ -113,45 +113,57 @@
         </div>
     </div>
 
-    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
-        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+    <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+        <div class="p-4 sm:p-5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-3">
             <div class="flex items-center gap-2.5">
                 <span class="w-9 h-9 rounded-lg bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
                 </span>
-                <h2 class="text-sm font-black text-[#0C3B32]">Alumnos</h2>
+                <div>
+                    <h2 class="text-sm font-black text-[#0C3B32]">Alumnos</h2>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#047857]">Activación inmediata</span>
+                </div>
             </div>
-            <p class="text-xs text-[#526E68] leading-relaxed">Consulta equipos libres, aparta una computadora para prácticas individuales y reporta fallas técnicas.</p>
+            <ul class="space-y-1.5 text-xs text-[#526E68] leading-relaxed">
+                <li class="flex items-start gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#047857] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Consulta en tiempo real qué laboratorios y estaciones de cómputo están libres, sus horarios semanales y el software instalado.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#047857] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Aparta una computadora para prácticas individuales y reporta cualquier falla técnica en equipos o proyectores.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#047857] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span><strong>Cómo empezar:</strong> regístrate seleccionando el rol <strong>Alumno</strong> con tu correo y matrícula institucional para activar tu cuenta al instante.</span>
+                </li>
+            </ul>
         </div>
 
-        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
+        <div class="p-4 sm:p-5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-3">
             <div class="flex items-center gap-2.5">
                 <span class="w-9 h-9 rounded-lg bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8M12 17v4"/></svg>
                 </span>
-                <h2 class="text-sm font-black text-[#0C3B32]">Docentes</h2>
+                <div>
+                    <h2 class="text-sm font-black text-[#0C3B32]">Docentes</h2>
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#B45309]">Requiere autorización del Administrador</span>
+                </div>
             </div>
-            <p class="text-xs text-[#526E68] leading-relaxed">Solicita laboratorios para clases o exámenes, gestiona horarios fijos y pide software especializado.</p>
-        </div>
-
-        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
-            <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
-                </span>
-                <h2 class="text-sm font-black text-[#0C3B32]">Encargados de Laboratorio</h2>
-            </div>
-            <p class="text-xs text-[#526E68] leading-relaxed">Atiende incidencias, controla estaciones y proyectores, actualiza software y supervisa reservas.</p>
-        </div>
-
-        <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
-            <div class="flex items-center gap-2.5">
-                <span class="w-9 h-9 rounded-lg bg-[#EFF7F4] border border-[#DCEAE5] text-[#0D4A3E] flex items-center justify-center shrink-0">
-                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
-                </span>
-                <h2 class="text-sm font-black text-[#0C3B32]">Administradores</h2>
-            </div>
-            <p class="text-xs text-[#526E68] leading-relaxed">Aprueba cuentas institucionales, autoriza horarios fijos docentes y audita la bitácora del sistema.</p>
+            <ul class="space-y-1.5 text-xs text-[#526E68] leading-relaxed">
+                <li class="flex items-start gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#0284C7] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Solicita laboratorios completos para clases, prácticas o exámenes y gestiona propuestas de horarios fijos semanales.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#0284C7] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Envía solicitudes de instalación de software especializado para tus asignaturas.</span>
+                </li>
+                <li class="flex items-start gap-2">
+                    <svg class="w-3.5 h-3.5 text-[#B45309] shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span><strong>Cómo empezar:</strong> crea tu cuenta seleccionando el rol <strong>Docente</strong>. Una vez enviada, el <strong>Administrador debe autorizar tu solicitud</strong> antes de que tu cuenta quede activa.</span>
+                </li>
+            </ul>
         </div>
     </div>
 </section>

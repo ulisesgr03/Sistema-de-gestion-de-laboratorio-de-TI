@@ -494,16 +494,8 @@
                             <span>Aviso de privacidad</span>
                         </a>
 
-                        <!-- Herramientas: Plano 200 Estaciones, Modo Oscuro/Claro y Vista de Escritorio -->
+                        <!-- Herramientas: Modo Oscuro/Claro y Vista de Escritorio -->
                         <div class="pt-2 mt-1 border-t border-[#DCEAE5] space-y-1.5">
-                            <button type="button"
-                                    data-open-map="1"
-                                    onclick="window.closeAllNavDropdowns()"
-                                    class="w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center gap-2.5 text-xs font-extrabold cursor-pointer transition-colors">
-                                <svg class="w-4 h-4 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
-                                <span>Plano 200 Estaciones</span>
-                            </button>
-
                             <button type="button"
                                     onclick="window.toggleThemeMode()"
                                     class="js-theme-toggle-btn w-full h-9 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] inline-flex items-center gap-2.5 text-xs font-extrabold cursor-pointer transition-colors"
@@ -554,7 +546,7 @@
     <!-- ======================================================================= -->
     <!-- ÁREA DE CONTENIDO PRINCIPAL AMPLIA Y PROPORCIONADA (max-w-[1720px])     -->
     <!-- ======================================================================= -->
-    <main class="w-full pt-6 pb-12 flex-1">
+    <main class="w-full pt-8 sm:pt-10 pb-12 flex-1">
         <div class="max-w-[1720px] w-full mx-auto px-4 sm:px-6 lg:px-8">
 
             @if(session('success') || session('status'))
