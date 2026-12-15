@@ -190,28 +190,28 @@
                         $pendSlug = $usrPend->primaryRoleSlug();
                         $pendLabel = $usrPend->primaryRoleLabel();
                         $pendBadgeCls = match($pendSlug) {
-                            'encargado' => 'border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9]',
-                            'docente'   => 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]',
-                            default     => 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
+                            'encargado' => 'border-[#5EEAD4] bg-[#CCFBF1] text-[#0F766E]',
+                            'docente'   => 'border-[#7DD3FC] bg-[#E0F2FE] text-[#0369A1]',
+                            default     => 'border-[#6EE7B7] bg-[#D1FAE5] text-[#065F46]',
                         };
                         $pendLeftCls = match($pendSlug) {
-                            'encargado' => 'border-l-[#7C3AED]',
-                            'docente'   => 'border-l-[#F59E0B]',
+                            'encargado' => 'border-l-[#14B8A6]',
+                            'docente'   => 'border-l-[#0EA5E9]',
                             default     => 'border-l-[#10B981]',
                         };
                         $pendDotCol = match($pendSlug) {
-                            'encargado' => '#7C3AED',
-                            'docente'   => '#F59E0B',
+                            'encargado' => '#14B8A6',
+                            'docente'   => '#0EA5E9',
                             default     => '#10B981',
                         };
                     @endphp
-                    <div id="pend-user-card-{{ $usrPend->id }}" class="p-4 rounded-2xl border border-[#DCEAE5] border-l-[4px] {{ $pendLeftCls }} space-y-3 text-xs bg-white shadow-2xs hover:shadow-sm hover:border-[#C7D2FE] transition">
+                    <div id="pend-user-card-{{ $usrPend->id }}" class="p-4 rounded-2xl border border-[#99D5C9] border-l-[4px] {{ $pendLeftCls }} space-y-3 text-xs bg-white shadow-2xs hover:shadow-sm hover:border-[#14B8A6] transition">
                         <div class="flex items-start justify-between gap-2.5">
                             <div class="min-w-0 flex items-start gap-2.5">
                                 <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background: {{ $pendDotCol }};"></span>
                                 <div class="min-w-0">
                                     <p class="font-black text-sm truncate text-[#0C3B32]">{{ $usrPend->name }}</p>
-                                    <div class="pl-2.5 mt-1 border-l-2 border-[#7C3AED]/30 space-y-0.5">
+                                    <div class="pl-2.5 mt-1 border-l-2 border-[#14B8A6]/40 space-y-0.5">
                                         <span class="font-mono text-[11px] block truncate text-[#526E68]">{{ $usrPend->matricula }} · {{ $usrPend->email }}</span>
                                         @if($usrPend->created_at)
                                             <span class="text-[10.5px] text-[#526E68] block">Registrado: {{ $usrPend->created_at->format('d/m/Y H:i') }}</span>
@@ -511,20 +511,20 @@
 
         {{-- Cuadrícula Escolar Compacta con Bloques Continuos sin Scroll Horizontal (L-V en móvil / L-S en escritorio) --}}
         <div class="space-y-3 pb-2">
-            <div class="rounded-xl border border-[#DCEAE5] overflow-hidden bg-white">
+            <div class="rounded-xl border-2 border-[#99D5C9] overflow-hidden bg-white">
                 {{-- Encabezados de Días --}}
-                <div class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-[#0D4A3E] text-white border-b border-[#09352C]">
-                    <div class="bg-[#EFF7F4] border-r border-[#DCEAE5] py-2 px-0.5 flex items-center justify-center text-center">
-                        <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
+                <div class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-[#0D9488] text-white border-b-2 border-[#0F766E]">
+                    <div class="bg-[#CCFBF1] border-r border-[#99D5C9] py-2 px-0.5 flex items-center justify-center text-center">
+                        <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0F766E]">HORA</span>
                     </div>
                     @foreach($diasMap as $diaNum => $diaNombre)
                         @php
                             $cortoAdm = match ((int)$diaNum) { 1 => 'Lun', 2 => 'Mar', 3 => 'Mié', 4 => 'Jue', 5 => 'Vie', default => 'Sáb' };
                         @endphp
-                        <div class="{{ (int)$diaNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center py-2 px-0.5 text-center border-r border-white/15 last:border-r-0">
+                        <div class="{{ (int)$diaNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center py-2 px-0.5 text-center border-r border-white/25 last:border-r-0">
                             <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $cortoAdm }}</span>
                             <span class="hidden md:block text-xs font-black leading-none">{{ $diaNombre }}</span>
-                            <span class="font-mono text-[8.5px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none" data-adm-day-date="{{ $diaNum }}">--/--</span>
+                            <span class="font-mono text-[8.5px] sm:text-[10px] text-[#CCFBF1] mt-0.5 leading-none" data-adm-day-date="{{ $diaNum }}">--/--</span>
                         </div>
                     @endforeach
                 </div>
@@ -533,13 +533,28 @@
                 <div id="adm-schedule-grid-body" class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-white"></div>
             </div>
 
-            {{-- Leyenda de colores abajo --}}
-            <div class="pt-3 mt-1 border-t border-[#DCEAE5] flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[11px] font-bold text-[#526E68]">
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#059669]"></span><span>Clase Fija / Aprobado</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#0284C7]"></span><span>Reserva Docente</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FEF3C7] border border-dashed border-[#D97706]"></span><span>Pendiente</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#DC2626]"></span><span>Mantenimiento</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#ECFDF5] border border-[#A7F3D0]"></span><span>Disponible</span></span>
+            {{-- Leyenda de colores con íconos SVG abajo --}}
+            <div class="pt-3 mt-1 border-t border-[#99D5C9]/70 flex flex-wrap items-center justify-center gap-x-3.5 gap-y-2 text-[11px] font-bold text-[#334155]">
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#D1FAE5] text-[#065F46] border border-[#6EE7B7]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                    <span>Clase Fija / Aprobado</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#E0F2FE] text-[#0369A1] border border-[#7DD3FC]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Reserva Docente</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-dashed border-[#14B8A6]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    <span>Pendiente</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#DBEAFE] text-[#334155] border border-[#64748B]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    <span>Mantenimiento</span>
+                </span>
+                <span class="inline-flex items-center gap-1.5 px-2.5 py-1 rounded-full bg-[#ECFDF5] text-[#065F46] border border-[#99D5C9]">
+                    <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><polyline points="20 6 9 17 4 12"/></svg>
+                    <span>Disponible</span>
+                </span>
             </div>
 
             {{-- Navegación anual libre por semanas (Administrador) --}}
@@ -1330,7 +1345,12 @@ window.AdminHorariosCRUD = (function () {
                     const emptyCell = document.createElement('div');
                     emptyCell.style.gridColumn = String(colIndex);
                     emptyCell.style.gridRow = String(r + 1);
-                    emptyCell.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-[#ECFDF5] border-b border-r border-[#CBEAE0]`;
+                    emptyCell.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-[#ECFDF5] border-b border-r border-[#99D5C9] items-center justify-center gap-1 px-0.5`;
+                    emptyCell.innerHTML = `
+                        <svg class="w-3 h-3 text-[#10B981] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg>
+                        <span class="sm:hidden text-[9px] font-bold text-[#065F46]/80">Libre</span>
+                        <span class="hidden sm:inline text-[10.5px] font-bold text-[#065F46]/80">Disponible</span>
+                    `;
                     frag.appendChild(emptyCell);
                     r++;
                     continue;
@@ -1351,39 +1371,48 @@ window.AdminHorariosCRUD = (function () {
                 const slotWrap = document.createElement('div');
                 slotWrap.style.gridColumn = String(colIndex);
                 slotWrap.style.gridRow = `${r + 1} / span ${span}`;
-                slotWrap.className = `${hideSat} p-[2px] sm:p-1 border-b border-r border-[#E6F0EC] bg-white`;
+                slotWrap.className = `${hideSat} p-[3px] sm:p-1 border-b border-r border-[#99D5C9] bg-[#F0FDFA]`;
 
                 const blockBtn = document.createElement('button');
                 blockBtn.type = 'button';
-                blockBtn.className = 'w-full h-full rounded-lg px-1 py-1 sm:px-2 sm:py-1.5 flex flex-col items-start justify-center text-left cursor-pointer transition overflow-hidden';
+                blockBtn.className = 'w-full h-full rounded-lg px-1.5 py-1 sm:px-2 sm:py-1.5 flex flex-col items-start justify-center text-left cursor-pointer transition overflow-hidden';
 
                 if (st.kind === 'mantenimiento') {
-                    blockBtn.className += ' bg-[#DC2626] hover:bg-[#B91C1C] text-white shadow-xs';
+                    blockBtn.className += ' bg-[#DBEAFE] hover:bg-[#BFDBFE] text-[#334155] border border-[#64748B] shadow-2xs';
                     blockBtn.innerHTML = `
-                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">Mantenimiento</span>
-                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 truncate w-full mt-0.5">Sala en revisión</span>
+                        <span class="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">
+                            <svg class="w-3 h-3 shrink-0 text-[#475569]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                            <span class="truncate">Revisión</span>
+                        </span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-[#475569] truncate w-full mt-0.5">Mantenimiento</span>
                     `;
                 } else if (st.kind === 'fijo') {
                     const fijo = st.data;
                     const docenteLimpio = cleanDocente(fijo.docente_nombre);
                     const shortTxt = shortNameAdm(docenteLimpio, fijo.materia);
-                    blockBtn.className += ' bg-[#059669] hover:bg-[#047857] text-white shadow-xs';
+                    blockBtn.className += ' bg-[#10B981] hover:bg-[#059669] text-white shadow-xs';
                     blockBtn.setAttribute('data-tip', `Clic para gestionar horario fijo: ${fijo.materia} (${docenteLimpio} · ${rangoContinuo})`);
                     blockBtn.innerHTML = `
-                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
-                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(fijo.materia || 'Clase Fija')}</span>
-                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/20 text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Fija</span>` : ''}
+                        <span class="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">
+                            <svg class="w-3 h-3 shrink-0 text-[#D1FAE5]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+                            <span class="truncate">${esc(shortTxt)}</span>
+                        </span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/95 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(fijo.materia || 'Clase Fija')}</span>
+                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/15 text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Fija</span>` : ''}
                     `;
                     blockBtn.onclick = () => openEditModal({ ...fijo, docente_nombre: docenteLimpio });
                 } else if (st.kind === 'pendiente') {
                     const eventual = st.data;
                     const docenteLimpio = cleanDocente(eventual.docente_nombre);
                     const shortTxt = shortNameAdm(docenteLimpio, eventual.materia);
-                    blockBtn.className += ' bg-[#FEF3C7] hover:bg-[#FDE68A] text-[#92400E] border-2 border-dashed border-[#D97706]';
+                    blockBtn.className += ' bg-[#CCFBF1] hover:bg-[#99F6E4] text-[#0F766E] border-2 border-dashed border-[#14B8A6]';
                     blockBtn.innerHTML = `
-                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
-                        <span class="text-[8.5px] sm:text-[10px] font-bold text-[#B45309] leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(eventual.materia || 'Solicitud')}</span>
-                        <span class="mt-0.5 px-1 py-0.5 rounded bg-[#D97706]/15 text-[#92400E] text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Pendiente</span>
+                        <span class="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">
+                            <svg class="w-3 h-3 shrink-0 text-[#0D9488]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                            <span class="truncate">${esc(shortTxt)}</span>
+                        </span>
+                        <span class="text-[8.5px] sm:text-[10px] font-bold text-[#0F766E]/85 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(eventual.materia || 'Solicitud')}</span>
+                        <span class="mt-0.5 px-1 py-0.5 rounded bg-[#14B8A6]/15 text-[#0F766E] text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Pendiente</span>
                     `;
                     blockBtn.onclick = () => {
                         if (window.LabTIUI && window.LabTIUI.openClassDrawer) {
@@ -1394,11 +1423,14 @@ window.AdminHorariosCRUD = (function () {
                     const eventual = st.data;
                     const docenteLimpio = cleanDocente(eventual.docente_nombre);
                     const shortTxt = shortNameAdm(docenteLimpio, eventual.materia);
-                    blockBtn.className += ' bg-[#0284C7] hover:bg-[#0369A1] text-white shadow-xs';
+                    blockBtn.className += ' bg-[#0EA5E9] hover:bg-[#0284C7] text-white shadow-xs';
                     blockBtn.innerHTML = `
-                        <span class="text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">${esc(shortTxt)}</span>
-                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/90 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(eventual.materia || 'Reserva')}</span>
-                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/20 text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Reserva</span>` : ''}
+                        <span class="inline-flex items-center gap-1 text-[9.5px] sm:text-[11px] font-black leading-tight truncate w-full">
+                            <svg class="w-3 h-3 shrink-0 text-[#E0F2FE]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span class="truncate">${esc(shortTxt)}</span>
+                        </span>
+                        <span class="text-[8.5px] sm:text-[10px] font-semibold text-white/95 leading-tight ${span >= 2 ? 'line-clamp-2' : 'truncate'} w-full mt-0.5">${esc(eventual.materia || 'Reserva')}</span>
+                        ${span >= 2 ? `<span class="mt-1 px-1.5 py-0.5 rounded bg-black/15 text-[8px] sm:text-[9px] font-extrabold uppercase leading-none">Reserva</span>` : ''}
                     `;
                     blockBtn.onclick = () => {
                         if (window.LabTIUI && window.LabTIUI.openClassDrawer) {

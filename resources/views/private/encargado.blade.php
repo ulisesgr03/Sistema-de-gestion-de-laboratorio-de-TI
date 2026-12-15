@@ -206,24 +206,24 @@
                             $labCodeTag = sprintf('L-%02d', $labNum);
                             $estInc = $inc->estado ?? 'abierta';
                             $cardCls = match($estInc) {
-                                'resuelta'    => 'border-[#DCEAE5] border-l-[#10B981] bg-white',
-                                'en_revision' => 'border-[#DCEAE5] border-l-[#F59E0B] bg-white',
-                                default       => 'border-[#DCEAE5] border-l-[#EF4444] bg-white',
+                                'resuelta'    => 'border-[#99D5C9] border-l-[#10B981] bg-white',
+                                'en_revision' => 'border-[#99D5C9] border-l-[#0EA5E9] bg-white',
+                                default       => 'border-[#99D5C9] border-l-[#64748B] bg-white',
                             };
                             $iconBoxCls = match($estInc) {
-                                'resuelta'    => 'bg-[#ECFDF5] border-[#A7F3D0] text-[#059669]',
-                                'en_revision' => 'bg-[#FFFBEB] border-[#FDE68A] text-[#D97706]',
-                                default       => 'bg-[#FEF2F2] border-[#FECACA] text-[#DC2626]',
+                                'resuelta'    => 'bg-[#D1FAE5] border-[#6EE7B7] text-[#065F46]',
+                                'en_revision' => 'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1]',
+                                default       => 'bg-[#DBEAFE] border-[#94A3B8] text-[#334155]',
                             };
                             $dotColInc = match($estInc) {
                                 'resuelta'    => '#10B981',
-                                'en_revision' => '#F59E0B',
-                                default       => '#EF4444',
+                                'en_revision' => '#0EA5E9',
+                                default       => '#64748B',
                             };
                             $badgeCls = match($estInc) {
-                                'resuelta'    => 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
-                                'en_revision' => 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]',
-                                default       => 'border-[#FECACA] bg-[#FEF2F2] text-[#DC2626]',
+                                'resuelta'    => 'border-[#6EE7B7] bg-[#D1FAE5] text-[#065F46]',
+                                'en_revision' => 'border-[#7DD3FC] bg-[#E0F2FE] text-[#0369A1]',
+                                default       => 'border-[#64748B] bg-[#DBEAFE] text-[#334155]',
                             };
                             $labelEstado = match($estInc) {
                                 'resuelta'    => 'Resuelto (PC Disponible)',
@@ -242,13 +242,13 @@
                                     <div class="min-w-0 flex-1">
                                         <div class="flex flex-wrap items-center gap-1.5">
                                             <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $dotColInc }};"></span>
-                                            <span class="px-2.5 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] font-mono text-[10.5px] font-extrabold">{{ $labCodeTag }} · {{ $pcCode }}</span>
-                                            <span class="px-2 py-0.5 rounded-full border border-[#DDD6FE] bg-[#F5F3FF] font-mono text-[10px] font-bold text-[#6D28D9]">
+                                            <span class="px-2.5 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#5EEAD4] font-mono text-[10.5px] font-extrabold">{{ $labCodeTag }} · {{ $pcCode }}</span>
+                                            <span class="px-2 py-0.5 rounded-full border border-[#94A3B8] bg-[#E2E8F0] font-mono text-[10px] font-bold text-[#334155]">
                                                 Prioridad: {{ strtoupper($inc->prioridad ?? 'ALTA') }}
                                             </span>
                                         </div>
                                         <p class="font-black text-sm text-[#0C3B32] mt-1.5">{{ $inc->titulo }}</p>
-                                        <p class="text-xs text-[#526E68] mt-1 pl-2.5 border-l-2 border-[#7C3AED]/30 leading-relaxed">{{ $inc->descripcion }}</p>
+                                        <p class="text-xs text-[#526E68] mt-1 pl-2.5 border-l-2 border-[#14B8A6]/40 leading-relaxed">{{ $inc->descripcion }}</p>
                                     </div>
                                 </div>
                                 <span id="enc-inc-badge-{{ $inc->id }}" class="px-3 py-1 rounded-full border text-[10px] font-extrabold uppercase shrink-0 {{ $badgeCls }}">

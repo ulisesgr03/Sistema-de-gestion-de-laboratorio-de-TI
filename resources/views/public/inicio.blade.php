@@ -206,17 +206,17 @@
                             $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
 
                             if ($enClase || $enPract) {
-                                $dotCol = '#F59E0B';
-                                $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
-                                $iconCls = 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]';
+                                $dotCol = '#0EA5E9';
+                                $pillCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
+                                $iconCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
                             } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
-                                $dotCol = '#EF4444';
-                                $pillCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
-                                $iconCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
+                                $dotCol = '#64748B';
+                                $pillCls = 'bg-[#DBEAFE] text-[#334155] border-[#64748B]';
+                                $iconCls = 'bg-[#E2E8F0] text-[#334155] border-[#94A3B8]';
                             } else {
                                 $dotCol = '#10B981';
-                                $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
-                                $iconCls = 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]';
+                                $pillCls = 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]';
+                                $iconCls = 'bg-[#CCFBF1] text-[#0F766E] border-[#5EEAD4]';
                             }
 
                             $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
@@ -253,7 +253,7 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
                         Planta Alta
                     </span>
-                    <span class="text-[10px] font-mono font-bold text-[#6D28D9]">
+                    <span class="text-[10px] font-mono font-bold text-[#0F766E]">
                         {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaAltaList)) }} equipos disponibles
                     </span>
                 </div>
@@ -267,17 +267,17 @@
                             $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
 
                             if ($enClase || $enPract) {
-                                $dotCol = '#F59E0B';
-                                $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
-                                $iconCls = 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]';
+                                $dotCol = '#0EA5E9';
+                                $pillCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
+                                $iconCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
                             } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
-                                $dotCol = '#EF4444';
-                                $pillCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
-                                $iconCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
+                                $dotCol = '#64748B';
+                                $pillCls = 'bg-[#DBEAFE] text-[#334155] border-[#64748B]';
+                                $iconCls = 'bg-[#E2E8F0] text-[#334155] border-[#94A3B8]';
                             } else {
                                 $dotCol = '#10B981';
-                                $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
-                                $iconCls = 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]';
+                                $pillCls = 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]';
+                                $iconCls = 'bg-[#CCFBF1] text-[#0F766E] border-[#5EEAD4]';
                             }
 
                             $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
@@ -419,22 +419,22 @@
                 @foreach($sesionesDia as $ses)
                     <button type="button"
                             onclick="window.LabTI3D.openLabCard('{{ $ses['id'] }}')"
-                            class="w-full p-3 rounded-xl border border-[#DCEAE5] border-l-[3px] {{ $ses['activa'] ? 'border-l-[#F59E0B]' : 'border-l-[#7C3AED]' }} bg-white hover:bg-[#F8FBFA] hover:border-[#C7D2FE] shadow-2xs text-left transition cursor-pointer block">
+                            class="w-full p-3 rounded-xl border border-[#99D5C9] border-l-[3px] {{ $ses['activa'] ? 'border-l-[#0EA5E9]' : 'border-l-[#14B8A6]' }} bg-white hover:bg-[#F0FDFA] hover:border-[#14B8A6] shadow-2xs text-left transition cursor-pointer block">
                         <div class="flex items-center justify-between gap-2 mb-1.5">
                             <div class="flex items-center gap-1.5 min-w-0">
-                                <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $ses['activa'] ? '#F59E0B' : '#7C3AED' }};"></span>
-                                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] shrink-0">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $ses['activa'] ? '#0EA5E9' : '#14B8A6' }};"></span>
+                                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold bg-[#CCFBF1] border border-[#5EEAD4] text-[#0F766E] shrink-0">
                                     {{ $ses['codigo'] }}
                                 </span>
                                 <span class="font-mono text-[10px] font-bold text-[#526E68] truncate">
                                     {{ $ses['horario'] }}
                                 </span>
                             </div>
-                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $ses['activa'] ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' : 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]' }}">
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $ses['activa'] ? 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]' : 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]' }}">
                                 {{ $ses['modalidad'] }}
                             </span>
                         </div>
-                        <div class="pl-2 border-l-2 {{ $ses['activa'] ? 'border-[#F59E0B]/40' : 'border-[#7C3AED]/40' }}">
+                        <div class="pl-2 border-l-2 {{ $ses['activa'] ? 'border-[#0EA5E9]/45' : 'border-[#14B8A6]/45' }}">
                             <p class="text-xs font-extrabold text-[#0C3B32] truncate">
                                 {{ $ses['materia'] }}
                             </p>

@@ -123,10 +123,10 @@
                 $esActualizado = ($sw['estado_version'] ?? 'Actualizado') === 'Actualizado';
                 $accentIdx = $idx % 4;
                 $accentMap = [
-                    0 => ['left' => 'border-l-[#7C3AED]', 'icon' => 'bg-[#EEF2FF] border-[#C7D2FE]', 'dot' => '#7C3AED', 'div' => 'border-[#7C3AED]/35'],
-                    1 => ['left' => 'border-l-[#10B981]', 'icon' => 'bg-[#ECFDF5] border-[#A7F3D0]', 'dot' => '#10B981', 'div' => 'border-[#10B981]/35'],
-                    2 => ['left' => 'border-l-[#F59E0B]', 'icon' => 'bg-[#FFFBEB] border-[#FDE68A]', 'dot' => '#F59E0B', 'div' => 'border-[#F59E0B]/35'],
-                    3 => ['left' => 'border-l-[#EF4444]', 'icon' => 'bg-[#FEF2F2] border-[#FECACA]', 'dot' => '#EF4444', 'div' => 'border-[#EF4444]/35'],
+                    0 => ['left' => 'border-l-[#14B8A6]', 'icon' => 'bg-[#CCFBF1] border-[#5EEAD4]', 'dot' => '#14B8A6', 'div' => 'border-[#14B8A6]/45'],
+                    1 => ['left' => 'border-l-[#10B981]', 'icon' => 'bg-[#D1FAE5] border-[#6EE7B7]', 'dot' => '#10B981', 'div' => 'border-[#10B981]/45'],
+                    2 => ['left' => 'border-l-[#0EA5E9]', 'icon' => 'bg-[#E0F2FE] border-[#7DD3FC]', 'dot' => '#0EA5E9', 'div' => 'border-[#0EA5E9]/45'],
+                    3 => ['left' => 'border-l-[#64748B]', 'icon' => 'bg-[#DBEAFE] border-[#94A3B8]', 'dot' => '#64748B', 'div' => 'border-[#64748B]/45'],
                 ];
                 $acc = $accentMap[$accentIdx];
                 $swBlob = strtolower(implode(' ', [
@@ -140,7 +140,7 @@
                      data-sw-card="1"
                      data-sw-categoria="{{ strtolower($sw['categoria'] ?? '') }}"
                      data-sw-search="{{ $swBlob }}"
-                     class="group rounded-2xl border border-[#DCEAE5] border-l-[4px] {{ $acc['left'] }} p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all duration-150 cursor-pointer hover:border-[#C7D2FE] bg-white shadow-sm hover:shadow-md">
+                     class="group rounded-2xl border border-[#99D5C9] border-l-[4px] {{ $acc['left'] }} p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all duration-150 cursor-pointer hover:border-[#14B8A6] bg-white shadow-sm hover:shadow-md">
                 <div class="space-y-3.5">
                     <div class="flex items-start justify-between gap-3">
                         <div class="flex items-center gap-3 min-w-0">
@@ -152,7 +152,7 @@
                             <div class="min-w-0">
                                 <div class="flex items-center gap-1.5">
                                     <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $acc['dot'] }};"></span>
-                                    <h2 class="text-sm sm:text-base font-black truncate text-[#0C3B32] group-hover:text-[#4F46E5] transition-colors">{{ $sw['nombre'] }}</h2>
+                                    <h2 class="text-sm sm:text-base font-black truncate text-[#0C3B32] group-hover:text-[#0F766E] transition-colors">{{ $sw['nombre'] }}</h2>
                                 </div>
                                 <span class="text-[11px] font-semibold block truncate text-[#526E68] mt-0.5">
                                     {{ $sw['categoria'] }} · {{ $sw['fabricante'] }}
@@ -161,42 +161,42 @@
                         </div>
 
                         @if($esActualizado)
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#A7F3D0] text-[10px] font-extrabold shrink-0 bg-[#ECFDF5] text-[#047857]">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#6EE7B7] text-[10px] font-extrabold shrink-0 bg-[#D1FAE5] text-[#065F46]">
                                 <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
                                 Actualizado
                             </span>
                         @else
-                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#FDE68A] text-[10px] font-extrabold shrink-0 bg-[#FFFBEB] text-[#B45309]">
-                                <span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#7DD3FC] text-[10px] font-extrabold shrink-0 bg-[#E0F2FE] text-[#0369A1]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#0EA5E9]"></span>
                                 Update disp.
                             </span>
                         @endif
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 p-3 rounded-xl border border-[#DCEAE5] text-xs bg-[#F8FBFA]">
+                    <div class="grid grid-cols-2 gap-3 p-3 rounded-xl border border-[#99D5C9]/70 text-xs bg-[#F0FDFA]">
                         <div>
                             <span class="text-[10px] font-bold uppercase block text-[#526E68]">En Labs</span>
                             <span class="font-mono font-extrabold text-[#0C3B32]">v{{ $sw['version'] }}</span>
                         </div>
                         <div class="pl-3 border-l-2 {{ $acc['div'] }}">
                             <span class="text-[10px] font-bold uppercase block text-[#526E68]">Oficial Reciente</span>
-                            <span class="font-mono font-extrabold {{ $esActualizado ? 'text-[#047857]' : 'text-[#B45309]' }}">v{{ $sw['version_oficial'] ?? $sw['version'] }}</span>
+                            <span class="font-mono font-extrabold {{ $esActualizado ? 'text-[#065F46]' : 'text-[#0369A1]' }}">v{{ $sw['version_oficial'] ?? $sw['version'] }}</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-[#DCEAE5] flex items-center justify-between gap-2">
+                <div class="pt-3 border-t border-[#99D5C9]/60 flex items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1" onclick="event.stopPropagation();">
                         @foreach($sw['labs'] as $labCode)
                             <button type="button"
                                     data-open-map="{{ $labCode }}"
-                                    class="px-2 py-0.5 rounded-full border border-[#C7D2FE] text-[10px] font-mono font-extrabold hover:-translate-y-0.5 transition-all duration-150 bg-[#EEF2FF] hover:bg-[#7C3AED] text-[#4F46E5] hover:text-white cursor-pointer">
+                                    class="px-2 py-0.5 rounded-full border border-[#5EEAD4] text-[10px] font-mono font-extrabold hover:-translate-y-0.5 transition-all duration-150 bg-[#CCFBF1] hover:bg-[#0D9488] text-[#0F766E] hover:text-white cursor-pointer">
                                 {{ $labCode }}
                             </button>
                         @endforeach
                     </div>
 
-                    <span class="px-2.5 py-1 rounded-lg bg-[#EEF2FF] group-hover:bg-[#7C3AED] text-[#4F46E5] group-hover:text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 transition-colors">
+                    <span class="px-2.5 py-1 rounded-lg bg-[#CCFBF1] group-hover:bg-[#0D9488] text-[#0F766E] group-hover:text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 transition-colors">
                         <span>Detalles</span>
                         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                     </span>

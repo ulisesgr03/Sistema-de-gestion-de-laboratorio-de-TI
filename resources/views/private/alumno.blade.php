@@ -253,19 +253,19 @@
                             $isOk = ($est === 'aprobado' || $est === 'completado');
                             $isRej = ($est === 'rechazado');
                             $badgeClass = $isOk
-                                ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
+                                ? 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]'
                                 : ($isRej
-                                    ? 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]'
-                                    : 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]');
-                            $leftAccent = $isOk ? 'border-l-[#10B981]' : ($isRej ? 'border-l-[#EF4444]' : 'border-l-[#7C3AED]');
-                            $dotColor = $isOk ? '#10B981' : ($isRej ? '#EF4444' : '#7C3AED');
+                                    ? 'bg-[#DBEAFE] text-[#334155] border-[#64748B]'
+                                    : 'bg-[#CCFBF1] text-[#0F766E] border-[#5EEAD4]');
+                            $leftAccent = $isOk ? 'border-l-[#10B981]' : ($isRej ? 'border-l-[#64748B]' : 'border-l-[#14B8A6]');
+                            $dotColor = $isOk ? '#10B981' : ($isRej ? '#64748B' : '#14B8A6');
                         @endphp
-                        <div class="p-3.5 rounded-xl border border-[#DCEAE5] border-l-[4px] {{ $leftAccent }} flex items-start justify-between gap-3 text-xs bg-white shadow-2xs">
+                        <div class="p-3.5 rounded-xl border border-[#99D5C9] border-l-[4px] {{ $leftAccent }} flex items-start justify-between gap-3 text-xs bg-white shadow-2xs">
                             <div class="min-w-0 flex items-start gap-2.5">
                                 <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $dotColor }};"></span>
                                 <div class="min-w-0">
-                                    <span class="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] font-mono text-[10px] font-extrabold inline-block">#PROC-{{ sprintf('%04d', $sol->id) }}</span>
-                                    <p class="font-bold text-[#0C3B32] mt-1 pl-2 border-l-2 border-[#7C3AED]/30 leading-snug">{{ $sol->descripcion }}</p>
+                                    <span class="px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#5EEAD4] font-mono text-[10px] font-extrabold inline-block">#PROC-{{ sprintf('%04d', $sol->id) }}</span>
+                                    <p class="font-bold text-[#0C3B32] mt-1 pl-2 border-l-2 border-[#14B8A6]/40 leading-snug">{{ $sol->descripcion }}</p>
                                 </div>
                             </div>
                             <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase shrink-0 {{ $badgeClass }}">
@@ -296,17 +296,17 @@
                 <h3 class="text-base font-black text-[#BE123C] pb-3 border-b border-[#DCEAE5]">Reportes de Falla en Seguimiento</h3>
                 <div class="space-y-2.5 max-h-52 overflow-y-auto pr-1">
                     @forelse($misIncidenciasList as $inc)
-                        <div class="p-3.5 rounded-xl border border-[#DCEAE5] border-l-[4px] border-l-[#EF4444] flex items-center justify-between gap-3 text-xs bg-white shadow-2xs">
+                        <div class="p-3.5 rounded-xl border border-[#99D5C9] border-l-[4px] border-l-[#64748B] flex items-center justify-between gap-3 text-xs bg-white shadow-2xs">
                             <div class="min-w-0 flex items-center gap-2.5">
-                                <span class="w-8 h-8 rounded-xl bg-[#FEF2F2] border border-[#FECACA] text-[#DC2626] flex items-center justify-center shrink-0">
-                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>
+                                <span class="w-8 h-8 rounded-xl bg-[#DBEAFE] border border-[#94A3B8] text-[#334155] flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
                                 </span>
                                 <div class="min-w-0">
-                                    <span class="px-2 py-0.5 rounded-full bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE] font-mono text-[10px] font-extrabold inline-block">L-{{ sprintf('%02d', $inc->laboratorio_id ?? 1) }}</span>
+                                    <span class="px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#5EEAD4] font-mono text-[10px] font-extrabold inline-block">L-{{ sprintf('%02d', $inc->laboratorio_id ?? 1) }}</span>
                                     <p class="font-bold truncate text-[#0C3B32] mt-1">{{ $inc->titulo }}</p>
                                 </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full border border-[#FECACA] text-[10px] font-extrabold uppercase bg-[#FEF2F2] text-[#DC2626] shrink-0">
+                            <span class="px-2.5 py-0.5 rounded-full border border-[#64748B] text-[10px] font-extrabold uppercase bg-[#DBEAFE] text-[#334155] shrink-0">
                                 {{ $inc->estado }}
                             </span>
                         </div>
@@ -775,10 +775,12 @@ window.AlumnoCalendar = (function () {
                     btn.type = 'button';
                     btn.style.gridColumn = String(colIdx);
                     btn.style.gridRow = String(r + 1);
-                    btn.className = `${hideSat} min-h-[36px] sm:min-h-[42px] w-full h-full border-b border-r border-[#CBEAE0] items-center justify-center cursor-pointer transition-colors ${isSel ? 'bg-[#059669] text-white ring-inset ring-2 ring-[#0C3B32]' : 'bg-[#ECFDF5] hover:bg-[#D1FAE5]'}`;
+                    btn.className = `${hideSat} min-h-[38px] sm:min-h-[44px] w-full h-full border-b border-r border-[#99D5C9] items-center justify-center gap-1 px-0.5 cursor-pointer transition-colors ${isSel ? 'bg-[#0D9488] text-white ring-inset ring-2 ring-[#065F46]' : 'bg-[#ECFDF5] hover:bg-[#D1FAE5]'}`;
                     btn.title = `Disponible · ${dia.nombre} ${dateIso} ${hStr} - ${nextHour(hStr)}`;
                     if (isSel) {
-                        btn.innerHTML = `<svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+                        btn.innerHTML = `<svg class="w-3.5 h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="hidden sm:inline text-[10px] font-extrabold text-white">Elegido</span>`;
+                    } else {
+                        btn.innerHTML = `<svg class="w-3 h-3 text-[#10B981] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span class="sm:hidden text-[9px] font-bold text-[#065F46]/80">Libre</span><span class="hidden sm:inline text-[10px] font-bold text-[#065F46]/80">Disponible</span>`;
                     }
                     btn.onclick = () => {
                         selectedSlot = { fecha: dateIso, hora: hStr, diaNombre: dia.nombre };

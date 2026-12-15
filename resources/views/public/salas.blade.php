@@ -32,25 +32,25 @@
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
                     <p class="text-xl font-black leading-none font-mono text-white">{{ count($laboratorios) }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#D1FAE5]">Laboratorios</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/90">Laboratorios</p>
                 </div>
             </div>
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
-                    <p class="text-xl font-black leading-none font-mono text-[#6EE7B7]" data-total-count="disponible">{{ $totalLibres }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#A7F3D0]">Equipos disponibles</p>
+                    <p class="text-xl font-black leading-none font-mono text-[#D1FAE5]" data-total-count="disponible">{{ $totalLibres }}</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/95">Equipos disponibles</p>
                 </div>
             </div>
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
-                    <p class="text-xl font-black leading-none font-mono text-[#FDE68A]" data-total-count="ocupado">{{ $totalOcup }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#FDE68A]/90">Equipos ocupados</p>
+                    <p class="text-xl font-black leading-none font-mono text-[#E0F2FE]" data-total-count="ocupado">{{ $totalOcup }}</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/95">Equipos ocupados</p>
                 </div>
             </div>
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
-                    <p class="text-xl font-black leading-none font-mono text-[#FDA4AF]" data-total-count="mantenimiento">{{ $totalMant }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#FDA4AF]/90">En revisión</p>
+                    <p class="text-xl font-black leading-none font-mono text-[#E2E8F0]" data-total-count="mantenimiento">{{ $totalMant }}</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/95">En revisión</p>
                 </div>
             </div>
         </div>
@@ -124,24 +124,24 @@
                 $esPlantaAlta = ($lab['planta'] ?? 'Planta Baja') === 'Planta Alta';
 
                 if ($enMant) {
-                    $statusCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
-                    $iconWrapCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
-                    $dotCol = '#EF4444';
-                    $accentBorder = 'border-l-[#EF4444]';
-                    $barCol = '#EF4444';
-                    $statusLabel = 'Mantenimiento';
+                    $statusCls = 'bg-[#DBEAFE] text-[#334155] border-[#64748B]';
+                    $iconWrapCls = 'bg-[#E2E8F0] text-[#334155] border-[#94A3B8]';
+                    $dotCol = '#64748B';
+                    $accentBorder = 'border-l-[#64748B]';
+                    $barCol = '#64748B';
+                    $statusLabel = 'En revisión';
                 } elseif ($enClase) {
-                    $statusCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
-                    $iconWrapCls = 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]';
-                    $dotCol = '#F59E0B';
-                    $accentBorder = 'border-l-[#F59E0B]';
-                    $barCol = '#F59E0B';
+                    $statusCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
+                    $iconWrapCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
+                    $dotCol = '#0EA5E9';
+                    $accentBorder = 'border-l-[#0EA5E9]';
+                    $barCol = '#0EA5E9';
                     $statusLabel = 'En sesión';
                 } else {
-                    $statusCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
-                    $iconWrapCls = 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]';
+                    $statusCls = 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]';
+                    $iconWrapCls = 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]';
                     $dotCol = '#10B981';
-                    $accentBorder = 'border-l-[#7C3AED]';
+                    $accentBorder = 'border-l-[#14B8A6]';
                     $barCol = '#10B981';
                     $statusLabel = 'Disponible';
                 }
@@ -158,7 +158,7 @@
             @endphp
 
             <a href="{{ route('public.salas.detalle', ['lab' => $lab['codigo']]) }}"
-               class="sala-card group p-4 sm:p-5 rounded-2xl border border-[#DCEAE5] border-l-[4px] {{ $accentBorder }} bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-[#C7D2FE] transition-all"
+               class="sala-card group p-4 sm:p-5 rounded-2xl border border-[#99D5C9] border-l-[4px] {{ $accentBorder }} bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-[#14B8A6] transition-all"
                data-disponible="{{ $esDisponible ? '1' : '0' }}"
                data-canon="{{ $tieneCanon ? '1' : '0' }}"
                data-search="{{ $searchBlob }}">
@@ -177,10 +177,10 @@
 
                     <div class="min-w-0 flex-1 space-y-2">
                         <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
-                            <h2 class="text-sm sm:text-base font-black text-[#0C3B32] group-hover:text-[#4F46E5] transition-colors truncate">
+                            <h2 class="text-sm sm:text-base font-black text-[#0C3B32] group-hover:text-[#0F766E] transition-colors truncate">
                                 {{ $lab['etiqueta_mapa'] ?? ('Lab ' . $lab['id']) }}
                             </h2>
-                            <span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-extrabold bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
+                            <span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-extrabold bg-[#CCFBF1] text-[#0F766E] border border-[#5EEAD4]">
                                 {{ $lab['codigo'] }}
                             </span>
                             <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full border {{ $statusCls }}">
@@ -189,13 +189,13 @@
                             </span>
                         </div>
 
-                        <div class="pl-2.5 border-l-2 border-[#7C3AED]/35 space-y-1.5">
+                        <div class="pl-2.5 border-l-2 border-[#14B8A6]/45 space-y-1.5">
                             <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
-                                <span class="px-2 py-0.5 rounded-full font-bold border {{ $esPlantaAlta ? 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]' : 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]' }}">
+                                <span class="px-2 py-0.5 rounded-full font-bold border bg-[#CCFBF1] text-[#0F766E] border-[#99F6E4]">
                                     {{ $lab['planta'] ?? 'Planta Baja' }}
                                 </span>
                                 @if($tieneCanon)
-                                    <span class="px-2 py-0.5 rounded-full font-bold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                                    <span class="px-2 py-0.5 rounded-full font-bold bg-[#E0F2FE] text-[#0369A1] border border-[#BAE6FD]">
                                         Cañón 4K
                                     </span>
                                 @endif
@@ -204,7 +204,7 @@
                             {{-- Conteo + mini barra de progreso sutil --}}
                             <div class="flex items-center gap-2.5">
                                 <span class="text-[11px] font-bold text-[#526E68] shrink-0">
-                                    Equipos: <strong class="font-mono text-[#0C3B32]">{{ $librLab }}/{{ $totalLab }}</strong>
+                                    Equipos: <strong class="font-mono text-[#065F46]">{{ $librLab }}/{{ $totalLab }}</strong>
                                 </span>
                                 <div class="flex-1 max-w-[130px] h-1.5 rounded-full bg-[#E5EFEA] overflow-hidden">
                                     <div class="h-full rounded-full transition-all duration-300" style="width: {{ $pctLibres }}%; background: {{ $barCol }};"></div>
@@ -214,7 +214,7 @@
                     </div>
                 </div>
 
-                <span class="self-end sm:self-center px-3.5 py-2 rounded-xl bg-[#EEF2FF] group-hover:bg-[#7C3AED] text-[#4F46E5] group-hover:text-white border border-[#C7D2FE] group-hover:border-[#7C3AED] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-all shadow-2xs">
+                <span class="self-end sm:self-center px-3.5 py-2 rounded-xl bg-[#CCFBF1] group-hover:bg-[#0D9488] text-[#0F766E] group-hover:text-white border border-[#5EEAD4] group-hover:border-[#0D9488] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-all shadow-2xs">
                     <span>Abrir</span>
                     <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </span>
