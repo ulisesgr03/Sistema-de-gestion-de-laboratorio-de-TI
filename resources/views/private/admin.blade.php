@@ -190,23 +190,38 @@
                         $pendSlug = $usrPend->primaryRoleSlug();
                         $pendLabel = $usrPend->primaryRoleLabel();
                         $pendBadgeCls = match($pendSlug) {
-                            'encargado' => 'border-[#BAE6FD] bg-[#F0F9FF] text-[#0284C7]',
+                            'encargado' => 'border-[#DDD6FE] bg-[#F5F3FF] text-[#6D28D9]',
                             'docente'   => 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]',
                             default     => 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
                         };
+                        $pendLeftCls = match($pendSlug) {
+                            'encargado' => 'border-l-[#7C3AED]',
+                            'docente'   => 'border-l-[#F59E0B]',
+                            default     => 'border-l-[#10B981]',
+                        };
+                        $pendDotCol = match($pendSlug) {
+                            'encargado' => '#7C3AED',
+                            'docente'   => '#F59E0B',
+                            default     => '#10B981',
+                        };
                     @endphp
-                    <div id="pend-user-card-{{ $usrPend->id }}" class="p-4 rounded-xl border border-[#DCEAE5] space-y-3 text-xs bg-[#F8FBFA] hover:border-[#A7F3D0] transition">
-                        <div class="flex items-start justify-between gap-2">
-                            <div class="min-w-0">
-                                <p class="font-extrabold text-sm truncate text-[#0C3B32]">{{ $usrPend->name }}</p>
-                                <span class="font-mono text-[11px] block truncate text-[#526E68] mt-0.5">{{ $usrPend->matricula }} · {{ $usrPend->email }}</span>
-                                @if($usrPend->created_at)
-                                    <span class="text-[10.5px] text-[#526E68] block mt-1">Registrado: {{ $usrPend->created_at->format('d/m/Y H:i') }}</span>
-                                @endif
+                    <div id="pend-user-card-{{ $usrPend->id }}" class="p-4 rounded-2xl border border-[#DCEAE5] border-l-[4px] {{ $pendLeftCls }} space-y-3 text-xs bg-white shadow-2xs hover:shadow-sm hover:border-[#C7D2FE] transition">
+                        <div class="flex items-start justify-between gap-2.5">
+                            <div class="min-w-0 flex items-start gap-2.5">
+                                <span class="w-2.5 h-2.5 rounded-full mt-1.5 shrink-0" style="background: {{ $pendDotCol }};"></span>
+                                <div class="min-w-0">
+                                    <p class="font-black text-sm truncate text-[#0C3B32]">{{ $usrPend->name }}</p>
+                                    <div class="pl-2.5 mt-1 border-l-2 border-[#7C3AED]/30 space-y-0.5">
+                                        <span class="font-mono text-[11px] block truncate text-[#526E68]">{{ $usrPend->matricula }} · {{ $usrPend->email }}</span>
+                                        @if($usrPend->created_at)
+                                            <span class="text-[10.5px] text-[#526E68] block">Registrado: {{ $usrPend->created_at->format('d/m/Y H:i') }}</span>
+                                        @endif
+                                    </div>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-1 rounded-lg border text-[10px] font-extrabold uppercase shrink-0 {{ $pendBadgeCls }}"
+                            <span class="px-2.5 py-1 rounded-full border text-[10px] font-extrabold uppercase shrink-0 {{ $pendBadgeCls }}"
                                   title="Rol elegido en el registro (Fijo e Inmutable)">
-                                Rol Fijo: {{ $pendLabel }}
+                                {{ $pendLabel }}
                             </span>
                         </div>
 

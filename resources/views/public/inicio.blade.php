@@ -200,19 +200,23 @@
                     @foreach($plantaBajaList as $lab)
                         @php
                             $libresLab = (int)($lab['libres'] ?? $lab['conteo']['disponible'] ?? 0);
-                            $totalLab  = (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20);
+                            $totalLab  = max(1, (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20));
+                            $pctLab    = min(100, max(0, round(($libresLab / $totalLab) * 100)));
                             $enClase   = ($lab['en_sesion_docente'] ?? false) || in_array($lab['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($lab['estado_badge'] ?? ''), 'clase');
                             $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
 
                             if ($enClase || $enPract) {
                                 $dotCol = '#F59E0B';
                                 $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+                                $iconCls = 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]';
                             } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
-                                $dotCol = '#F43F5E';
-                                $pillCls = 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
+                                $dotCol = '#EF4444';
+                                $pillCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
+                                $iconCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
                             } else {
                                 $dotCol = '#10B981';
                                 $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
+                                $iconCls = 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]';
                             }
 
                             $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
@@ -220,12 +224,22 @@
                         <button type="button"
                                 data-dir-lab-row="{{ $lab['id'] }}"
                                 onclick="window.LabTI3D.openLabCard('{{ $lab['id'] }}')"
-                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
-                                <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight">{{ $labShortLabel }}</span>
+                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-white shadow-2xs text-left flex items-center justify-between gap-2 cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-lg border {{ $iconCls }} flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
+                                        <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight truncate">{{ $labShortLabel }}</span>
+                                    </div>
+                                    <div class="w-16 h-1 rounded-full bg-[#E5EFEA] overflow-hidden mt-1">
+                                        <div class="h-full rounded-full" style="width: {{ $pctLab }}%; background: {{ $dotCol }};"></div>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-extrabold border {{ $pillCls }}">
+                            <span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-extrabold border shrink-0 {{ $pillCls }}">
                                 {{ $libresLab }}/{{ $totalLab }}
                             </span>
                         </button>
@@ -239,7 +253,7 @@
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
                         Planta Alta
                     </span>
-                    <span class="text-[10px] font-mono font-bold text-[#047857]">
+                    <span class="text-[10px] font-mono font-bold text-[#6D28D9]">
                         {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaAltaList)) }} equipos disponibles
                     </span>
                 </div>
@@ -247,19 +261,23 @@
                     @foreach($plantaAltaList as $lab)
                         @php
                             $libresLab = (int)($lab['libres'] ?? $lab['conteo']['disponible'] ?? 0);
-                            $totalLab  = (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20);
+                            $totalLab  = max(1, (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20));
+                            $pctLab    = min(100, max(0, round(($libresLab / $totalLab) * 100)));
                             $enClase   = ($lab['en_sesion_docente'] ?? false) || in_array($lab['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($lab['estado_badge'] ?? ''), 'clase');
                             $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
 
                             if ($enClase || $enPract) {
                                 $dotCol = '#F59E0B';
                                 $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+                                $iconCls = 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]';
                             } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
-                                $dotCol = '#F43F5E';
-                                $pillCls = 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
+                                $dotCol = '#EF4444';
+                                $pillCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
+                                $iconCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
                             } else {
                                 $dotCol = '#10B981';
                                 $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
+                                $iconCls = 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]';
                             }
 
                             $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
@@ -267,12 +285,22 @@
                         <button type="button"
                                 data-dir-lab-row="{{ $lab['id'] }}"
                                 onclick="window.LabTI3D.openLabCard('{{ $lab['id'] }}')"
-                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
-                                <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight">{{ $labShortLabel }}</span>
+                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-white shadow-2xs text-left flex items-center justify-between gap-2 cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-lg border {{ $iconCls }} flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="1.8"/><rect x="2" y="14" width="20" height="7" rx="1.8"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
+                                        <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight truncate">{{ $labShortLabel }}</span>
+                                    </div>
+                                    <div class="w-16 h-1 rounded-full bg-[#E5EFEA] overflow-hidden mt-1">
+                                        <div class="h-full rounded-full" style="width: {{ $pctLab }}%; background: {{ $dotCol }};"></div>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-extrabold border {{ $pillCls }}">
+                            <span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-extrabold border shrink-0 {{ $pillCls }}">
                                 {{ $libresLab }}/{{ $totalLab }}
                             </span>
                         </button>
@@ -391,23 +419,29 @@
                 @foreach($sesionesDia as $ses)
                     <button type="button"
                             onclick="window.LabTI3D.openLabCard('{{ $ses['id'] }}')"
-                            class="w-full p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] hover:border-[#A7F3D0] text-left transition cursor-pointer block">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md font-mono text-[10.5px] font-extrabold bg-white border border-[#DCEAE5] text-[#0D4A3E]">
+                            class="w-full p-3 rounded-xl border border-[#DCEAE5] border-l-[3px] {{ $ses['activa'] ? 'border-l-[#F59E0B]' : 'border-l-[#7C3AED]' }} bg-white hover:bg-[#F8FBFA] hover:border-[#C7D2FE] shadow-2xs text-left transition cursor-pointer block">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $ses['activa'] ? '#F59E0B' : '#7C3AED' }};"></span>
+                                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold bg-[#EEF2FF] border border-[#C7D2FE] text-[#4F46E5] shrink-0">
                                     {{ $ses['codigo'] }}
                                 </span>
-                                <span class="font-mono text-[10.5px] font-bold text-[#526E68]">
+                                <span class="font-mono text-[10px] font-bold text-[#526E68] truncate">
                                     {{ $ses['horario'] }}
                                 </span>
                             </div>
-                            <span class="px-2 py-0.5 rounded text-[9.5px] font-extrabold border {{ $ses['activa'] ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' }}">
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $ses['activa'] ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' : 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]' }}">
                                 {{ $ses['modalidad'] }}
                             </span>
                         </div>
-                        <p class="text-xs font-extrabold text-[#0C3B32] truncate">
-                            {{ $ses['materia'] }}
-                        </p>
+                        <div class="pl-2 border-l-2 {{ $ses['activa'] ? 'border-[#F59E0B]/40' : 'border-[#7C3AED]/40' }}">
+                            <p class="text-xs font-extrabold text-[#0C3B32] truncate">
+                                {{ $ses['materia'] }}
+                            </p>
+                            <p class="text-[10.5px] font-semibold text-[#526E68] truncate mt-0.5">
+                                {{ $ses['docente'] }}
+                            </p>
+                        </div>
                     </button>
                 @endforeach
             </div>

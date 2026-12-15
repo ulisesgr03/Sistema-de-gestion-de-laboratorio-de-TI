@@ -112,18 +112,41 @@
     </div>
 
     <div class="grid grid-cols-1 md:grid-cols-2 gap-4" id="grid-salas">
-        @foreach($laboratorios as $lab)
+        @foreach($laboratorios as $idxLab => $lab)
             @php
                 $enClase = ($lab['en_sesion_docente'] ?? false) || in_array($lab['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($lab['estado_badge'] ?? ''), 'clase');
+                $enMant = ($lab['estado_general'] ?? '') === 'Mantenimiento';
                 $librLab = (int)($lab['libres'] ?? 0);
                 $totalLab = max(1, (int)($lab['total'] ?? 20));
-                $esDisponible = $librLab > 0 && !$enClase;
+                $pctLibres = min(100, max(0, round(($librLab / $totalLab) * 100)));
+                $esDisponible = $librLab > 0 && !$enClase && !$enMant;
                 $tieneCanon = !empty($lab['canon']);
+                $esPlantaAlta = ($lab['planta'] ?? 'Planta Baja') === 'Planta Alta';
 
-                $statusCls = $enClase
-                    ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
-                    : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
-                $dotCol = $enClase ? '#F59E0B' : '#10B981';
+                if ($enMant) {
+                    $statusCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
+                    $iconWrapCls = 'bg-[#FEF2F2] text-[#DC2626] border-[#FECACA]';
+                    $dotCol = '#EF4444';
+                    $accentBorder = 'border-l-[#EF4444]';
+                    $barCol = '#EF4444';
+                    $statusLabel = 'Mantenimiento';
+                } elseif ($enClase) {
+                    $statusCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+                    $iconWrapCls = 'bg-[#FFFBEB] text-[#D97706] border-[#FDE68A]';
+                    $dotCol = '#F59E0B';
+                    $accentBorder = 'border-l-[#F59E0B]';
+                    $barCol = '#F59E0B';
+                    $statusLabel = 'En sesión';
+                } else {
+                    $statusCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
+                    $iconWrapCls = 'bg-[#ECFDF5] text-[#059669] border-[#A7F3D0]';
+                    $dotCol = '#10B981';
+                    $accentBorder = 'border-l-[#7C3AED]';
+                    $barCol = '#10B981';
+                    $statusLabel = 'Disponible';
+                }
+
+                $iconVariant = $idxLab % 3;
 
                 $searchBlob = strtolower(implode(' ', [
                     $lab['codigo'] ?? '',
@@ -135,40 +158,65 @@
             @endphp
 
             <a href="{{ route('public.salas.detalle', ['lab' => $lab['codigo']]) }}"
-               class="sala-card group p-5 rounded-2xl border border-[#DCEAE5] bg-white flex items-center justify-between gap-4 shadow-xs hover:border-[#0D4A3E] transition-all"
+               class="sala-card group p-4 sm:p-5 rounded-2xl border border-[#DCEAE5] border-l-[4px] {{ $accentBorder }} bg-white flex flex-col sm:flex-row sm:items-center justify-between gap-4 shadow-sm hover:shadow-md hover:border-[#C7D2FE] transition-all"
                data-disponible="{{ $esDisponible ? '1' : '0' }}"
                data-canon="{{ $tieneCanon ? '1' : '0' }}"
                data-search="{{ $searchBlob }}">
-                <div class="flex items-center gap-4 min-w-0">
-                    <div class="w-12 h-12 rounded-xl bg-[#0D4A3E] text-white font-mono font-black text-sm flex items-center justify-center shrink-0 shadow-2xs">
-                        {{ $lab['codigo'] }}
+                <div class="flex items-start sm:items-center gap-3.5 min-w-0 flex-1">
+                    {{-- Contenedor SVG moderno según estado del laboratorio --}}
+                    <div class="relative w-12 h-12 rounded-2xl border {{ $iconWrapCls }} flex items-center justify-center shrink-0 shadow-2xs transition-transform group-hover:scale-105">
+                        @if($iconVariant === 0)
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2.5"/><path d="M8 21h8"/><path d="M12 17v4"/><path d="M7 8h4m-4 3h7"/></svg>
+                        @elseif($iconVariant === 1)
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="7" rx="2"/><rect x="2" y="14" width="20" height="7" rx="2"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/><line x1="10" y1="6.5" x2="18" y2="6.5"/><line x1="10" y1="17.5" x2="18" y2="17.5"/></svg>
+                        @else
+                            <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.9" stroke-linecap="round" stroke-linejoin="round"><rect x="9" y="2" width="6" height="5" rx="1.2"/><rect x="2" y="16" width="6" height="5" rx="1.2"/><rect x="16" y="16" width="6" height="5" rx="1.2"/><path d="M12 7v4m-7 5v-2a3 3 0 0 1 3-3h8a3 3 0 0 1 3 3v2"/></svg>
+                        @endif
+                        <span class="absolute -top-1 -right-1 w-3 h-3 rounded-full border-2 border-white shadow-2xs" style="background: {{ $dotCol }};"></span>
                     </div>
-                    <div class="min-w-0">
-                        <div class="flex flex-wrap items-center gap-2">
-                            <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">
+
+                    <div class="min-w-0 flex-1 space-y-2">
+                        <div class="flex flex-wrap items-center gap-1.5 sm:gap-2">
+                            <h2 class="text-sm sm:text-base font-black text-[#0C3B32] group-hover:text-[#4F46E5] transition-colors truncate">
                                 {{ $lab['etiqueta_mapa'] ?? ('Lab ' . $lab['id']) }}
-                                <span class="font-mono text-xs font-bold text-[#526E68]">({{ $lab['codigo'] }})</span>
                             </h2>
-                            <span class="inline-flex items-center gap-1.5 text-[11px] font-bold px-2.5 py-0.5 rounded-full border {{ $statusCls }}">
+                            <span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-extrabold bg-[#EEF2FF] text-[#4F46E5] border border-[#C7D2FE]">
+                                {{ $lab['codigo'] }}
+                            </span>
+                            <span class="inline-flex items-center gap-1.5 text-[10.5px] font-extrabold px-2.5 py-0.5 rounded-full border {{ $statusCls }}">
                                 <span class="w-1.5 h-1.5 rounded-full" style="background: {{ $dotCol }};"></span>
-                                {{ $enClase ? 'En sesión' : 'Disponible' }}
+                                {{ $statusLabel }}
                             </span>
                         </div>
-                        <div class="flex flex-wrap items-center gap-x-3 gap-y-1 text-xs text-[#526E68] mt-1">
-                            <span>{{ $lab['planta'] ?? 'Planta Baja' }}</span>
-                            <span>&middot;</span>
-                            <span class="font-bold text-[#047857]">Equipos disponibles: <strong class="font-mono">{{ $librLab }}/{{ $totalLab }}</strong></span>
-                            @if($tieneCanon)
-                                <span>&middot;</span>
-                                <span class="text-[#0284C7] font-semibold">Cañón activo</span>
-                            @endif
+
+                        <div class="pl-2.5 border-l-2 border-[#7C3AED]/35 space-y-1.5">
+                            <div class="flex flex-wrap items-center gap-1.5 text-[11px]">
+                                <span class="px-2 py-0.5 rounded-full font-bold border {{ $esPlantaAlta ? 'bg-[#F5F3FF] text-[#6D28D9] border-[#DDD6FE]' : 'bg-[#EEF2FF] text-[#4F46E5] border-[#C7D2FE]' }}">
+                                    {{ $lab['planta'] ?? 'Planta Baja' }}
+                                </span>
+                                @if($tieneCanon)
+                                    <span class="px-2 py-0.5 rounded-full font-bold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                                        Cañón 4K
+                                    </span>
+                                @endif
+                            </div>
+
+                            {{-- Conteo + mini barra de progreso sutil --}}
+                            <div class="flex items-center gap-2.5">
+                                <span class="text-[11px] font-bold text-[#526E68] shrink-0">
+                                    Equipos: <strong class="font-mono text-[#0C3B32]">{{ $librLab }}/{{ $totalLab }}</strong>
+                                </span>
+                                <div class="flex-1 max-w-[130px] h-1.5 rounded-full bg-[#E5EFEA] overflow-hidden">
+                                    <div class="h-full rounded-full transition-all duration-300" style="width: {{ $pctLibres }}%; background: {{ $barCol }};"></div>
+                                </div>
+                            </div>
                         </div>
                     </div>
                 </div>
 
-                <span class="px-3.5 py-2 rounded-xl bg-[#F8FBFA] group-hover:bg-[#0D4A3E] text-[#0D4A3E] group-hover:text-white border border-[#DCEAE5] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-colors">
+                <span class="self-end sm:self-center px-3.5 py-2 rounded-xl bg-[#EEF2FF] group-hover:bg-[#7C3AED] text-[#4F46E5] group-hover:text-white border border-[#C7D2FE] group-hover:border-[#7C3AED] text-xs font-extrabold inline-flex items-center gap-1.5 shrink-0 transition-all shadow-2xs">
                     <span>Abrir</span>
-                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    <svg class="w-3.5 h-3.5 transition-transform group-hover:translate-x-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.3"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                 </span>
             </a>
         @endforeach

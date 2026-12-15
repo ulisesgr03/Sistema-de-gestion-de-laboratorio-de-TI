@@ -350,6 +350,37 @@
         color: #7DD3FC !important;
     }
 
+    /* Acentos Modernos en Modo Oscuro: Índigo / Morado y Rojo Suave */
+    html[data-theme="dark"] .bg-\[\#EEF2FF\],
+    html[data-theme="dark"] .bg-\[\#F5F3FF\] {
+        background-color: rgba(76, 29, 149, 0.42) !important;
+        border-color: rgba(167, 139, 250, 0.45) !important;
+        color: #DDD6FE !important;
+    }
+    html[data-theme="dark"] .border-\[\#C7D2FE\],
+    html[data-theme="dark"] .border-\[\#DDD6FE\] {
+        border-color: rgba(167, 139, 250, 0.45) !important;
+    }
+    html[data-theme="dark"] .text-\[\#4F46E5\],
+    html[data-theme="dark"] .text-\[\#6D28D9\],
+    html[data-theme="dark"] .text-\[\#7C3AED\] {
+        color: #C4B5FD !important;
+    }
+    html[data-theme="dark"] .bg-\[\#FEF2F2\] {
+        background-color: rgba(127, 29, 29, 0.48) !important;
+        border-color: rgba(248, 113, 113, 0.45) !important;
+        color: #FCA5A5 !important;
+    }
+    html[data-theme="dark"] .border-\[\#FECACA\] {
+        border-color: rgba(248, 113, 113, 0.45) !important;
+    }
+    html[data-theme="dark"] .text-\[\#DC2626\] {
+        color: #FCA5A5 !important;
+    }
+    html[data-theme="dark"] .bg-\[\#E5EFEA\] {
+        background-color: #234239 !important;
+    }
+
     /* Botones de navegación, filtros y chips en modo oscuro */
     html[data-theme="dark"] .mn-pill-link:not(.is-active) {
         color: #9AB8B0 !important;
