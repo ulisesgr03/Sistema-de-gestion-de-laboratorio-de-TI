@@ -524,6 +524,7 @@
                         <div class="{{ (int)$diaNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center py-2 px-0.5 text-center border-r border-white/15 last:border-r-0">
                             <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $cortoAdm }}</span>
                             <span class="hidden md:block text-xs font-black leading-none">{{ $diaNombre }}</span>
+                            <span class="font-mono text-[8.5px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none" data-adm-day-date="{{ $diaNum }}">--/--</span>
                         </div>
                     @endforeach
                 </div>
@@ -539,6 +540,35 @@
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FEF3C7] border border-dashed border-[#D97706]"></span><span>Pendiente</span></span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#DC2626]"></span><span>Mantenimiento</span></span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#ECFDF5] border border-[#A7F3D0]"></span><span>Disponible</span></span>
+            </div>
+
+            {{-- Navegación anual libre por semanas (Administrador) --}}
+            <div class="pt-3 border-t border-[#DCEAE5] flex items-center justify-between gap-2">
+                <button type="button"
+                        onclick="window.AdminScheduleManager.shiftWeek(-1)"
+                        aria-label="Semana anterior"
+                        class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                    <span class="hidden sm:inline">Semana anterior</span>
+                    <span class="sm:hidden">Anterior</span>
+                </button>
+
+                <button type="button"
+                        onclick="window.AdminScheduleManager.resetWeek()"
+                        class="px-3 py-1.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-center cursor-pointer transition min-w-0"
+                        title="Volver a la semana actual">
+                    <span id="adm-week-month-label" class="block text-[11px] sm:text-xs font-black leading-tight capitalize">Semana actual</span>
+                    <span id="adm-week-range-label" class="block font-mono text-[10px] font-bold text-[#047857]/85 leading-tight mt-0.5">--/-- – --/--</span>
+                </button>
+
+                <button type="button"
+                        onclick="window.AdminScheduleManager.shiftWeek(1)"
+                        aria-label="Semana siguiente"
+                        class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+                    <span class="hidden sm:inline">Semana siguiente</span>
+                    <span class="sm:hidden">Siguiente</span>
+                    <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+                </button>
             </div>
         </div>
     </section>
@@ -1118,6 +1148,36 @@ window.AdminHorariosCRUD = (function () {
         return String(s ?? '').replace(/&/g, '&amp;').replace(/</g, '&lt;').replace(/>/g, '&gt;').replace(/"/g, '&quot;');
     }
 
+    let weekOffset = 0;
+    const MESES_ADM = ['Enero','Febrero','Marzo','Abril','Mayo','Junio','Julio','Agosto','Septiembre','Octubre','Noviembre','Diciembre'];
+
+    function getMondayOfWeek(offset) {
+        const now = new Date();
+        const day = now.getDay();
+        const diffToMon = (day === 0 ? -6 : 1 - day) + (offset * 7);
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        mon.setHours(0, 0, 0, 0);
+        return mon;
+    }
+
+    function formatYmdAdm(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function formatShortAdm(d) {
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function shiftWeek(delta) {
+        weekOffset += Number(delta || 0);
+        renderGrid();
+    }
+
+    function resetWeek() {
+        weekOffset = 0;
+        renderGrid();
+    }
+
     function toMin(hhmm) {
         const parts = String(hhmm || '00:00').split(':');
         return (parseInt(parts[0], 10) || 0) * 60 + (parseInt(parts[1], 10) || 0);
@@ -1167,6 +1227,25 @@ window.AdminHorariosCRUD = (function () {
                 (isSel ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-xs' : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:border-[#A7F3D0]');
         });
 
+        const monDate = getMondayOfWeek(weekOffset);
+        const satDate = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + 5);
+        const weekMonthEl = document.getElementById('adm-week-month-label');
+        const weekRangeEl = document.getElementById('adm-week-range-label');
+        if (weekMonthEl) {
+            weekMonthEl.textContent = `${MESES_ADM[monDate.getMonth()]} ${monDate.getFullYear()}`;
+        }
+        if (weekRangeEl) {
+            weekRangeEl.textContent = `${formatShortAdm(monDate)} – ${formatShortAdm(satDate)}/${monDate.getFullYear()}`;
+        }
+
+        const dayDates = {};
+        DIAS.forEach(d => {
+            const dt = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + (d.num - 1));
+            dayDates[d.num] = formatYmdAdm(dt);
+            const lbl = document.querySelector(`[data-adm-day-date="${d.num}"]`);
+            if (lbl) lbl.textContent = formatShortAdm(dt);
+        });
+
         let cntFree = 0;
         let cntFixed = 0;
         let cntEventual = 0;
@@ -1208,13 +1287,26 @@ window.AdminHorariosCRUD = (function () {
             if (labEnMantenimiento) {
                 return { kind: 'mantenimiento', key: 'mant-all', data: null };
             }
+            const dateIso = dayDates[dia.num];
             const target = toMin(horaStr);
-            const fijo = labFijos.find(h => Number(h.dia_semana) === Number(dia.num) && target >= toMin(h.hora_inicio) && target < toMin(h.hora_fin));
+            const fijo = labFijos.find(h => {
+                if (Number(h.dia_semana) !== Number(dia.num)) return false;
+                if (h.fecha_inicio && dateIso < String(h.fecha_inicio).slice(0, 10)) return false;
+                if (h.fecha_fin && dateIso > String(h.fecha_fin).slice(0, 10)) return false;
+                return target >= toMin(h.hora_inicio) && target < toMin(h.hora_fin);
+            });
             if (fijo) {
                 const k = fijo.id ? `fijo-${fijo.id}` : `fijo-${String(fijo.materia || '').trim()}|${String(fijo.docente_nombre || '').trim()}`;
                 return { kind: 'fijo', key: k, data: fijo };
             }
-            const eventual = labEventuales.find(r => Number(r.dia_semana) === Number(dia.num) && target >= toMin(r.hora_inicio) && target < toMin(r.hora_fin));
+            const eventual = labEventuales.find(r => {
+                if (r.fecha) {
+                    if (String(r.fecha).slice(0, 10) !== dateIso) return false;
+                } else if (Number(r.dia_semana) !== Number(dia.num)) {
+                    return false;
+                }
+                return target >= toMin(r.hora_inicio) && target < toMin(r.hora_fin);
+            });
             if (eventual) {
                 const est = String(eventual.estado || '').toLowerCase();
                 const isPend = est === 'pendiente';
@@ -1509,7 +1601,7 @@ window.AdminHorariosCRUD = (function () {
         initAdminView();
     }
 
-    return { selectLab, renderGrid, openEditModal, closeModal, deleteCurrent };
+    return { selectLab, shiftWeek, resetWeek, renderGrid, openEditModal, closeModal, deleteCurrent };
 })();
 </script>
 @endpush

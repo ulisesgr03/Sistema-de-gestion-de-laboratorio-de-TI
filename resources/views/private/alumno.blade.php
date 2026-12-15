@@ -129,12 +129,79 @@
                 <div class="flex items-center gap-2 overflow-x-auto pb-2">
                     @foreach($labsList as $i => $labItem)
                         <button type="button"
-                                onclick="window.switchAluTab('alu-lab-{{ $labItem['id'] }}', this)"
+                                onclick="window.switchAluTab('alu-lab-{{ $labItem['id'] }}', this); if (window.AlumnoCalendar) window.AlumnoCalendar.selectLab({{ $labItem['id'] }});"
                                 class="alu-tab-btn px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition {{ $i === 0 ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]' : 'bg-[#F8FBFA] text-[#526E68] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:text-[#0C3B32]' }}">
                             <span class="font-mono font-extrabold">{{ $labItem['codigo'] }}</span>
                             <span class="text-[10px] font-mono {{ $i === 0 ? 'text-[#A7F3D0]' : 'text-[#047857]' }}" title="Equipos disponibles">{{ $labItem['conteo']['disponible'] }} eq.</span>
                         </button>
                     @endforeach
+                </div>
+
+                {{-- Calendario Visual de Disponibilidad para Alumnos (Tope estricto de 1 mes / 4 semanas) --}}
+                <div class="rounded-2xl border border-[#DCEAE5] bg-[#F8FBFA] p-3.5 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#047857] block">Calendario de Disponibilidad · Máximo 1 Mes (4 Semanas)</span>
+                            <h3 class="text-sm sm:text-base font-black text-[#0C3B32]">Selecciona fecha y hora para apartar tu PC</h3>
+                        </div>
+                        <div id="alu-cal-selected-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#A7F3D0] text-xs font-extrabold text-[#047857]">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span id="alu-cal-selected-label">Toca un horario disponible</span>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-[#DCEAE5] overflow-hidden bg-white">
+                        <div class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-[#0D4A3E] text-white border-b border-[#09352C]">
+                            <div class="bg-[#EFF7F4] border-r border-[#DCEAE5] py-2 px-0.5 flex items-center justify-center text-center">
+                                <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
+                            </div>
+                            @foreach([1 => ['Lun', 'Lunes'], 2 => ['Mar', 'Martes'], 3 => ['Mié', 'Miércoles'], 4 => ['Jue', 'Jueves'], 5 => ['Vie', 'Viernes'], 6 => ['Sáb', 'Sábado']] as $dNum => $dNames)
+                                <div class="{{ $dNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center py-2 px-0.5 text-center border-r border-white/15 last:border-r-0">
+                                    <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $dNames[0] }}</span>
+                                    <span class="hidden md:block text-xs font-black leading-none">{{ $dNames[1] }}</span>
+                                    <span class="font-mono text-[8.5px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none" data-alu-day-date="{{ $dNum }}">--/--</span>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div id="alu-cal-grid-body" class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-white"></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex items-center justify-between w-full sm:w-auto gap-2">
+                            <button type="button"
+                                    id="alu-week-prev"
+                                    onclick="window.AlumnoCalendar && window.AlumnoCalendar.shiftWeek(-1)"
+                                    aria-label="Semana anterior"
+                                    class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                                <span class="hidden sm:inline">Semana anterior</span>
+                                <span class="sm:hidden">Anterior</span>
+                            </button>
+                            <button type="button"
+                                    onclick="window.AlumnoCalendar && window.AlumnoCalendar.resetWeek()"
+                                    class="px-3 py-1 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-center cursor-pointer transition">
+                                <span id="alu-week-counter" class="block text-[11px] font-black leading-tight">Semana 1 de 4</span>
+                                <span id="alu-week-range" class="block font-mono text-[10px] font-bold text-[#047857]/85 leading-tight">--/-- – --/--</span>
+                            </button>
+                            <button type="button"
+                                    id="alu-week-next"
+                                    onclick="window.AlumnoCalendar && window.AlumnoCalendar.shiftWeek(1)"
+                                    aria-label="Semana siguiente"
+                                    class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
+                                <span class="hidden sm:inline">Semana siguiente</span>
+                                <span class="sm:hidden">Siguiente</span>
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
+                        </div>
+
+                        <button type="button"
+                                id="alu-cal-book-btn"
+                                onclick="window.AlumnoCalendar && window.AlumnoCalendar.bookSelectedSlot()"
+                                class="w-full sm:w-auto h-9 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition shadow-xs">
+                            <svg class="w-4 h-4 text-[#6EE7B7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                            <span>Apartar PC en horario elegido</span>
+                        </button>
+                    </div>
                 </div>
 
                 {{-- Planos de Estaciones por Sala --}}
@@ -535,6 +602,260 @@ window.AlumnoHorariosGrid = (function () {
     }
 
     return { selectLab, renderGrid };
+})();
+
+window.AlumnoCalendar = (function () {
+    const LABS = @json($labsList);
+    const HORARIOS_FIJOS = @json($fijosList ?? []);
+    const RESERVAS_EVENTUALES = @json($eventualesList ?? []);
+    const HORAS = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+    const DIAS = [
+        { num: 1, nombre: 'Lunes' },
+        { num: 2, nombre: 'Martes' },
+        { num: 3, nombre: 'Miércoles' },
+        { num: 4, nombre: 'Jueves' },
+        { num: 5, nombre: 'Viernes' },
+        { num: 6, nombre: 'Sábado' }
+    ];
+    const MAX_WEEK_OFFSET = 3; // Tope estricto de 4 semanas (1 mes)
+    let activeLabId = (LABS[0] && LABS[0].id) ? Number(LABS[0].id) : 1;
+    let weekOffset = 0;
+    let selectedSlot = null; // { fecha, hora, diaNombre }
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function todayYmd() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function maxAllowedYmd() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + 28);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMonday(offset) {
+        const now = new Date();
+        const day = now.getDay();
+        const diffToMon = (day === 0 ? -6 : 1 - day) + (offset * 7);
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        mon.setHours(0, 0, 0, 0);
+        return mon;
+    }
+
+    function fmtIso(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtShort(d) {
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function toMin(hhmm) {
+        const p = String(hhmm || '00:00').split(':');
+        return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+
+    function nextHour(hhmm) {
+        const h = Math.min(20, (parseInt(String(hhmm).split(':')[0], 10) || 7) + 1);
+        return String(h).padStart(2, '0') + ':00';
+    }
+
+    function syncModalDateInputs() {
+        if (!selectedSlot) return;
+        const fInput = document.getElementById('reserva-fecha');
+        const hInput = document.getElementById('reserva-hora-inicio');
+        if (fInput) fInput.value = selectedSlot.fecha;
+        if (hInput) hInput.value = selectedSlot.hora;
+    }
+
+    function updateSelectedLabel() {
+        const el = document.getElementById('alu-cal-selected-label');
+        if (!el) return;
+        if (!selectedSlot) {
+            el.textContent = 'Toca un horario disponible';
+            return;
+        }
+        const p = selectedSlot.fecha.split('-');
+        el.textContent = `${selectedSlot.diaNombre} ${p[2]}/${p[1]}/${p[0]} · ${selectedSlot.hora}`;
+    }
+
+    function render() {
+        const body = document.getElementById('alu-cal-grid-body');
+        if (!body) return;
+
+        const mon = getMonday(weekOffset);
+        const sat = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 5);
+        const minYmd = todayYmd();
+        const maxYmd = maxAllowedYmd();
+
+        const counterEl = document.getElementById('alu-week-counter');
+        const rangeEl = document.getElementById('alu-week-range');
+        if (counterEl) counterEl.textContent = `Semana ${weekOffset + 1} de ${MAX_WEEK_OFFSET + 1}`;
+        if (rangeEl) rangeEl.textContent = `${fmtShort(mon)} – ${fmtShort(sat)}/${mon.getFullYear()}`;
+
+        const prevBtn = document.getElementById('alu-week-prev');
+        const nextBtn = document.getElementById('alu-week-next');
+        if (prevBtn) prevBtn.disabled = weekOffset <= 0;
+        if (nextBtn) nextBtn.disabled = weekOffset >= MAX_WEEK_OFFSET;
+
+        const dayDates = {};
+        DIAS.forEach(d => {
+            const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + (d.num - 1));
+            dayDates[d.num] = fmtIso(dt);
+            const lbl = document.querySelector(`[data-alu-day-date="${d.num}"]`);
+            if (lbl) lbl.textContent = fmtShort(dt);
+        });
+
+        const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId));
+        const labRes = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId));
+
+        body.innerHTML = '';
+        body.style.gridTemplateRows = `repeat(${HORAS.length}, minmax(36px, auto))`;
+
+        HORAS.forEach((hStr, rIdx) => {
+            const tc = document.createElement('div');
+            tc.style.gridColumn = '1';
+            tc.style.gridRow = String(rIdx + 1);
+            tc.className = 'min-h-[36px] sm:min-h-[42px] bg-[#F8FBFA] border-b border-r border-[#DCEAE5] flex items-center justify-center px-0.5 text-center select-none';
+            tc.innerHTML = `<span class="font-mono text-[9.5px] sm:text-[10.5px] font-black text-[#0D4A3E]">${esc(hStr)}</span>`;
+            body.appendChild(tc);
+        });
+
+        DIAS.forEach(dia => {
+            const colIdx = dia.num + 1;
+            const dateIso = dayDates[dia.num];
+            const hideSat = dia.num === 6 ? 'hidden md:flex' : 'flex';
+            const outOfRange = dateIso < minYmd || dateIso > maxYmd;
+
+            const states = HORAS.map(hStr => {
+                if (outOfRange) return { kind: 'bloqueado', key: 'out' };
+                const tMin = toMin(hStr);
+                const fijo = labFijos.find(h => {
+                    if (Number(h.dia_semana) !== Number(dia.num)) return false;
+                    if (h.fecha_inicio && dateIso < String(h.fecha_inicio).slice(0, 10)) return false;
+                    if (h.fecha_fin && dateIso > String(h.fecha_fin).slice(0, 10)) return false;
+                    return tMin >= toMin(h.hora_inicio) && tMin < toMin(h.hora_fin);
+                });
+                if (fijo) {
+                    return { kind: 'fijo', key: `f-${fijo.id || fijo.materia}`, data: fijo };
+                }
+                const ev = labRes.find(r => {
+                    if (r.fecha) {
+                        if (String(r.fecha).slice(0, 10) !== dateIso) return false;
+                    } else if (Number(r.dia_semana) !== Number(dia.num)) {
+                        return false;
+                    }
+                    return tMin >= toMin(r.hora_inicio) && tMin < toMin(r.hora_fin);
+                });
+                if (ev) {
+                    return { kind: 'eventual', key: `e-${ev.id || ev.materia}`, data: ev };
+                }
+                return { kind: 'libre', key: null };
+            });
+
+            let r = 0;
+            while (r < HORAS.length) {
+                const st = states[r];
+                if (st.kind === 'bloqueado') {
+                    const cell = document.createElement('div');
+                    cell.style.gridColumn = String(colIdx);
+                    cell.style.gridRow = String(r + 1);
+                    cell.className = `${hideSat} min-h-[36px] sm:min-h-[42px] bg-[#F8FAFC] border-b border-r border-[#E6F0EC] cursor-not-allowed`;
+                    body.appendChild(cell);
+                    r++;
+                    continue;
+                }
+                if (st.kind === 'libre') {
+                    const hStr = HORAS[r];
+                    const isSel = selectedSlot && selectedSlot.fecha === dateIso && selectedSlot.hora === hStr;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.style.gridColumn = String(colIdx);
+                    btn.style.gridRow = String(r + 1);
+                    btn.className = `${hideSat} min-h-[36px] sm:min-h-[42px] w-full h-full border-b border-r border-[#CBEAE0] items-center justify-center cursor-pointer transition-colors ${isSel ? 'bg-[#059669] text-white ring-inset ring-2 ring-[#0C3B32]' : 'bg-[#ECFDF5] hover:bg-[#D1FAE5]'}`;
+                    btn.title = `Disponible · ${dia.nombre} ${dateIso} ${hStr} - ${nextHour(hStr)}`;
+                    if (isSel) {
+                        btn.innerHTML = `<svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
+                    }
+                    btn.onclick = () => {
+                        selectedSlot = { fecha: dateIso, hora: hStr, diaNombre: dia.nombre };
+                        syncModalDateInputs();
+                        updateSelectedLabel();
+                        render();
+                    };
+                    body.appendChild(btn);
+                    r++;
+                    continue;
+                }
+
+                let span = 1;
+                while (r + span < HORAS.length && states[r + span].kind === st.kind && states[r + span].key === st.key) {
+                    span++;
+                }
+
+                const wrap = document.createElement('div');
+                wrap.style.gridColumn = String(colIdx);
+                wrap.style.gridRow = `${r + 1} / span ${span}`;
+                wrap.className = `${hideSat} p-[2px] border-b border-r border-[#E6F0EC] bg-white`;
+                const pill = document.createElement('div');
+                pill.className = st.kind === 'fijo'
+                    ? 'w-full h-full rounded-md px-1 py-0.5 bg-[#059669] text-white flex flex-col justify-center overflow-hidden'
+                    : 'w-full h-full rounded-md px-1 py-0.5 bg-[#0284C7] text-white flex flex-col justify-center overflow-hidden';
+                pill.innerHTML = `<span class="text-[9px] sm:text-[10px] font-extrabold truncate">${esc((st.data && st.data.materia) || 'Ocupado')}</span>`;
+                wrap.appendChild(pill);
+                body.appendChild(wrap);
+                r += span;
+            }
+        });
+    }
+
+    function selectLab(labId) {
+        activeLabId = Number(labId) || 1;
+        render();
+    }
+
+    function shiftWeek(delta) {
+        const next = Math.max(0, Math.min(MAX_WEEK_OFFSET, weekOffset + Number(delta || 0)));
+        if (next === weekOffset) return;
+        weekOffset = next;
+        render();
+    }
+
+    function resetWeek() {
+        weekOffset = 0;
+        render();
+    }
+
+    function bookSelectedSlot() {
+        if (!selectedSlot) {
+            if (window.LabTIUI) window.LabTIUI.toast('Selecciona primero un horario disponible en el calendario.', 'warning');
+            return;
+        }
+        syncModalDateInputs();
+        const bmLab = (window.BM_DATA && Array.isArray(window.BM_DATA.labs))
+            ? window.BM_DATA.labs.find(x => Number(x.id) === Number(activeLabId))
+            : LABS.find(x => Number(x.id) === Number(activeLabId));
+        const freePc = ((bmLab && bmLab.pcs) || []).find(p => p.estado === 'disponible' || p.estado === 'libre');
+        if (freePc && window.LabTIPC && typeof window.LabTIPC.abrirReserva === 'function') {
+            window.LabTIPC.abrirReserva(freePc.id);
+            setTimeout(syncModalDateInputs, 40);
+        } else if (freePc && window.LabTIPC && typeof window.LabTIPC.abrirFicha === 'function') {
+            window.LabTIPC.abrirFicha(freePc.id);
+        } else if (window.LabTIUI) {
+            window.LabTIUI.toast('Selecciona una PC verde del plano inferior para confirmar tu horario.', 'ok');
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', render, { once: true });
+    } else {
+        render();
+    }
+
+    return { selectLab, shiftWeek, resetWeek, bookSelectedSlot, render };
 })();
 </script>
 @endpush

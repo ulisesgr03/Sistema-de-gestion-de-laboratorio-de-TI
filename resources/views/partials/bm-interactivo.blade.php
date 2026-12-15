@@ -450,7 +450,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="reserva-fecha" class="block text-xs font-bold text-tertiary uppercase mb-1">Día de reserva *</label>
-                    <input type="date" name="fecha" id="reserva-fecha" required min="{{ now()->format('Y-m-d') }}" value="{{ now()->format('Y-m-d') }}" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+                    <input type="date" name="fecha" id="reserva-fecha" required min="{{ now()->format('Y-m-d') }}" @if(Auth::check() && Auth::user()->primaryRoleSlug() === 'alumno') max="{{ now()->addWeeks(4)->format('Y-m-d') }}" @endif value="{{ now()->format('Y-m-d') }}" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
                 </div>
                 <div>
                     <label for="reserva-hora-inicio" class="block text-xs font-bold text-tertiary uppercase mb-1">Hora de inicio *</label>

@@ -352,22 +352,34 @@
                                class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
                     </div>
                     <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Alcance *</label>
+                        <label for="doc-fijo-alcance" class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Tipo de periodo / Duración *</label>
                         <select id="doc-fijo-alcance" onchange="window.DocenteCalendario.onAlcanceChange(this.value)"
                                 class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
-                            <option value="cuatrimestre">Por cuatrimestre</option>
-                            <option value="dias_elegidos">Por los días que elegí</option>
+                            <option value="trimestre">Trimestre (3 meses)</option>
+                            <option value="cuatrimestre" selected>Cuatrimestre (4 meses)</option>
+                            <option value="semestre">Semestre (6 meses)</option>
+                            <option value="fecha_especifica">Fecha específica</option>
                         </select>
                     </div>
                     <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Fecha de inicio *</label>
-                        <input type="date" id="doc-fijo-inicio" required
-                               class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
+                        <label for="doc-fijo-inicio" class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Fecha de inicio *</label>
+                        <input type="date" id="doc-fijo-inicio" required min="{{ now()->format('Y-m-d') }}"
+                               onchange="window.DocenteCalendario.syncPeriodoFechas()"
+                               class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-mono font-bold focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
                     </div>
-                    <div>
-                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Fecha de término *</label>
-                        <input type="date" id="doc-fijo-fin" required
-                               class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
+                    {{-- Texto informativo con fecha de fin calculada automáticamente (Trimestre / Cuatrimestre / Semestre) --}}
+                    <div id="doc-fijo-fin-preview-wrap" class="flex flex-col justify-end">
+                        <span class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Término calculado</span>
+                        <div id="doc-fijo-fin-preview" class="h-10 px-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-xs font-bold flex items-center gap-2 truncate">
+                            <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span id="doc-fijo-fin-preview-txt" class="truncate font-mono">--/--/----</span>
+                        </div>
+                    </div>
+                    {{-- Campo editable de Fecha de fin: SOLO visible cuando el docente elige "Fecha específica" --}}
+                    <div id="doc-fijo-fin-wrap" class="hidden">
+                        <label for="doc-fijo-fin" class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Fecha de fin *</label>
+                        <input type="date" id="doc-fijo-fin" min="{{ now()->format('Y-m-d') }}"
+                               class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-mono font-bold focus:outline-none focus:border-[#0D4A3E] bg-white text-[#0C3B32]">
                     </div>
                     <div class="sm:col-span-2 flex items-end">
                         <button type="submit" id="doc-fijo-submit"
@@ -1229,7 +1241,12 @@ window.DocenteCalendario = (function () {
             }
             const slotStart = timeToMinutes(horaStr);
             const slotEnd = slotStart + 60;
-            const fijo = labFijos.find(h => Number(h.dia_semana) === Number(wd.iso) && timeToMinutes(h.hora_inicio) < slotEnd && timeToMinutes(h.hora_fin) > slotStart);
+            const fijo = labFijos.find(h => {
+                if (Number(h.dia_semana) !== Number(wd.iso)) return false;
+                if (h.fecha_inicio && String(wd.ymd) < String(h.fecha_inicio).slice(0, 10)) return false;
+                if (h.fecha_fin && String(wd.ymd) > String(h.fecha_fin).slice(0, 10)) return false;
+                return timeToMinutes(h.hora_inicio) < slotEnd && timeToMinutes(h.hora_fin) > slotStart;
+            });
             if (fijo) {
                 const k = fijo.id ? `fijo-${fijo.id}` : `fijo-${String(fijo.materia || '').trim()}|${String(fijo.docente_nombre || '').trim()}`;
                 return { kind: 'fijo', key: k, data: fijo };
@@ -1453,19 +1470,103 @@ window.DocenteCalendario = (function () {
         renderAll();
     }
 
-    function onAlcanceChange(valor) {
+    function addMonthsYmd(ymdStr, months) {
+        const parts = String(ymdStr || TODAY_YMD).split('-').map(Number);
+        const y = parts[0] || new Date().getFullYear();
+        const m = (parts[1] || 1) - 1;
+        const d = parts[2] || 1;
+        const targetMonth = m + months;
+        const target = new Date(y, targetMonth, 1, 12, 0, 0);
+        const lastDay = new Date(target.getFullYear(), target.getMonth() + 1, 0, 12, 0, 0).getDate();
+        target.setDate(Math.min(d, lastDay));
+        return formatYmd(target);
+    }
+
+    function syncPeriodoFechas() {
+        const sel = document.getElementById('doc-fijo-alcance');
         const ini = document.getElementById('doc-fijo-inicio');
         const fin = document.getElementById('doc-fijo-fin');
-        if (valor === 'cuatrimestre' && ini && fin && !ini.value && !fin.value) {
-            const d0 = new Date(TODAY_YMD + 'T00:00:00');
-            const d1 = new Date(d0.getTime() + 16 * 7 * 86400000);
-            const fmt = d => d.getFullYear() + '-' + String(d.getMonth() + 1).padStart(2, '0') + '-' + String(d.getDate()).padStart(2, '0');
-            ini.value = fmt(d0);
-            fin.value = fmt(d1);
+        const finWrap = document.getElementById('doc-fijo-fin-wrap');
+        const prevWrap = document.getElementById('doc-fijo-fin-preview-wrap');
+        const prevTxt = document.getElementById('doc-fijo-fin-preview-txt');
+        if (!sel || !ini || !fin) return;
+
+        const val = sel.value || 'cuatrimestre';
+        if (!ini.value) {
+            ini.value = selectedDateStr || TODAY_YMD;
+        }
+
+        const mesesMap = { trimestre: 3, cuatrimestre: 4, semestre: 6 };
+        if (mesesMap[val]) {
+            const calcFin = addMonthsYmd(ini.value, mesesMap[val]);
+            fin.value = calcFin;
+            fin.required = false;
+            if (finWrap) finWrap.classList.add('hidden');
+            if (prevWrap) prevWrap.classList.remove('hidden');
+            if (prevTxt) {
+                const p = calcFin.split('-');
+                prevTxt.textContent = `${p[2]}/${p[1]}/${p[0]} (${mesesMap[val]} meses)`;
+            }
+        } else {
+            fin.required = true;
+            if (!fin.value || fin.value < ini.value) {
+                fin.value = ini.value;
+            }
+            fin.min = ini.value;
+            if (finWrap) finWrap.classList.remove('hidden');
+            if (prevWrap) prevWrap.classList.add('hidden');
         }
     }
 
+    function onAlcanceChange(valor) {
+        syncPeriodoFechas();
+    }
+
+    function validatePeriodOverlaps(labId, bloques, fechaIni, fechaFin) {
+        const lab = getFullLabData(labId);
+        if (lab) {
+            const dPcs = Number((lab.conteo && lab.conteo.disponible) ?? lab.libres ?? 0);
+            const oPcs = Number((lab.conteo && lab.conteo.ocupado) ?? lab.ocupadas ?? 0);
+            const mPcs = Number((lab.conteo && lab.conteo.mantenimiento) ?? lab.mantenimiento ?? 0);
+            if ((dPcs + oPcs + mPcs) > 0 && mPcs >= (dPcs + oPcs + mPcs)) {
+                return `El laboratorio ${lab.codigo || 'seleccionado'} está en mantenimiento total.`;
+            }
+        }
+
+        const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(labId));
+        const labRes = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(labId));
+
+        for (let i = 0; i < bloques.length; i++) {
+            const b = bloques[i];
+            const bIni = timeToMinutes(b.hora_inicio);
+            const bFin = timeToMinutes(b.hora_fin);
+
+            const confFijo = labFijos.find(h => {
+                if (Number(h.dia_semana) !== Number(b.dia_semana)) return false;
+                if (h.fecha_inicio && String(h.fecha_inicio).slice(0, 10) > fechaFin) return false;
+                if (h.fecha_fin && String(h.fecha_fin).slice(0, 10) < fechaIni) return false;
+                return timeToMinutes(h.hora_inicio) < bFin && timeToMinutes(h.hora_fin) > bIni;
+            });
+            if (confFijo) {
+                return `Empalme detectado con clase fija "${confFijo.materia}" (${b.hora_inicio} - ${b.hora_fin}).`;
+            }
+
+            const confRes = labRes.find(r => {
+                const rf = String(r.fecha || '').slice(0, 10);
+                if (!rf || rf < fechaIni || rf > fechaFin) return false;
+                const rIso = getIsoDay(parseYmd(rf));
+                if (rIso !== Number(b.dia_semana)) return false;
+                return timeToMinutes(r.hora_inicio) < bFin && timeToMinutes(r.hora_fin) > bIni;
+            });
+            if (confRes) {
+                return `Empalme detectado con reserva docente "${confRes.materia}" el ${confRes.fecha} (${b.hora_inicio} - ${b.hora_fin}).`;
+            }
+        }
+        return null;
+    }
+
     async function enviarHorarioFijo() {
+        syncPeriodoFechas();
         const sel = fijoSeleccionActiva();
         if (!sel.length) {
             if (window.LabTIUI) window.LabTIUI.toast('Selecciona al menos un bloque en el horario grande.', 'warning');
@@ -1475,13 +1576,24 @@ window.DocenteCalendario = (function () {
             const parts = k.split('|');
             return { dia_semana: Number(parts[1]), hora_inicio: parts[2], hora_fin: nextHourLabel(parts[2], 1) };
         });
+        const fechaIni = document.getElementById('doc-fijo-inicio').value;
+        const fechaFin = document.getElementById('doc-fijo-fin').value;
+        if (!fechaIni || !fechaFin || fechaFin < fechaIni) {
+            if (window.LabTIUI) window.LabTIUI.toast('Verifica que la fecha de fin sea igual o posterior a la fecha de inicio.', 'error');
+            return;
+        }
+        const overlapErr = validatePeriodOverlaps(activeLabId, bloques, fechaIni, fechaFin);
+        if (overlapErr) {
+            if (window.LabTIUI) window.LabTIUI.toast(overlapErr, 'error');
+            return;
+        }
         const payload = {
             laboratorio_id: Number(activeLabId),
             materia: (document.getElementById('doc-fijo-materia').value || '').trim(),
             grupo: (document.getElementById('doc-fijo-grupo').value || '').trim(),
             alcance_periodo: document.getElementById('doc-fijo-alcance').value,
-            fecha_inicio: document.getElementById('doc-fijo-inicio').value,
-            fecha_fin: document.getElementById('doc-fijo-fin').value,
+            fecha_inicio: fechaIni,
+            fecha_fin: fechaFin,
             bloques: bloques
         };
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
@@ -1994,6 +2106,7 @@ window.DocenteCalendario = (function () {
         toggleModoFijo,
         limpiarSeleccionFijo,
         onAlcanceChange,
+        syncPeriodoFechas,
         enviarHorarioFijo,
         renderAll
     };

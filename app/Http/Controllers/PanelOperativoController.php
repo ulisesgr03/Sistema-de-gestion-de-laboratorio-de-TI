@@ -678,17 +678,16 @@ class PanelOperativoController extends Controller
             'laboratorio_id' => ['required', 'integer', 'exists:laboratorios,id'],
             'materia' => ['required', 'string', 'min:2', 'max:160'],
             'grupo' => ['nullable', 'string', 'max:50'],
-            'alcance_periodo' => ['required', 'in:cuatrimestre,dias_elegidos'],
+            'alcance_periodo' => ['required', 'in:trimestre,cuatrimestre,semestre,fecha_especifica,dias_elegidos'],
             'fecha_inicio' => ['required', 'date_format:Y-m-d'],
-            'fecha_fin' => ['required', 'date_format:Y-m-d', 'after_or_equal:fecha_inicio'],
+            'fecha_fin' => ['nullable', 'date_format:Y-m-d', 'after_or_equal:fecha_inicio'],
             'bloques' => ['required', 'array', 'min:1'],
         ], [
             'laboratorio_id.required' => 'Selecciona un laboratorio válido.',
             'laboratorio_id.exists' => 'El laboratorio seleccionado no existe.',
             'materia.required' => 'Indica el nombre de la materia o clase fija.',
-            'alcance_periodo.in' => 'Elige si la clase fija es por cuatrimestre o por los días seleccionados.',
+            'alcance_periodo.in' => 'Selecciona un tipo de periodo válido (Trimestre, Cuatrimestre, Semestre o Fecha específica).',
             'fecha_inicio.required' => 'La fecha de inicio es obligatoria.',
-            'fecha_fin.required' => 'La fecha de término es obligatoria.',
             'fecha_fin.after_or_equal' => 'La fecha de término debe ser igual o posterior a la fecha de inicio.',
             'bloques.required' => 'Selecciona al menos un día y bloque horario en el horario grande.',
         ]);
@@ -705,8 +704,29 @@ class PanelOperativoController extends Controller
         $materia = trim((string) $request->input('materia'));
         $grupo = trim((string) ($request->input('grupo') ?: 'SGLTI-TI-801'));
         $alcance = (string) $request->input('alcance_periodo');
+        if ($alcance === 'dias_elegidos') {
+            $alcance = 'fecha_especifica';
+        }
         $fechaInicio = (string) $request->input('fecha_inicio');
-        $fechaFin = (string) $request->input('fecha_fin');
+        $inicioCarbon = Carbon::createFromFormat('Y-m-d', $fechaInicio)->startOfDay();
+
+        // Calcular automáticamente fecha_fin para periodos académicos (3, 4 o 6 meses)
+        if ($alcance === 'trimestre') {
+            $fechaFin = $inicioCarbon->copy()->addMonthsNoOverflow(3)->format('Y-m-d');
+        } elseif ($alcance === 'cuatrimestre') {
+            $fechaFin = $inicioCarbon->copy()->addMonthsNoOverflow(4)->format('Y-m-d');
+        } elseif ($alcance === 'semestre') {
+            $fechaFin = $inicioCarbon->copy()->addMonthsNoOverflow(6)->format('Y-m-d');
+        } else {
+            $fechaFin = trim((string) $request->input('fecha_fin', ''));
+            if ($fechaFin === '') {
+                $msg = 'Para Fecha específica debes indicar la fecha de fin.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['fecha_fin' => $msg])->withInput();
+            }
+        }
 
         // Normalizar y agrupar bloques contiguos por día de la semana (1 = Lunes .. 6 = Sábado)
         $porDia = [];
@@ -785,7 +805,23 @@ class PanelOperativoController extends Controller
         $hasFechaCols = \Illuminate\Support\Facades\Schema::hasColumn('horarios', 'fecha_inicio');
         $labCode = sprintf('L-%02d', $labId);
 
-        // Validar empalmes contra horarios fijos ya aprobados en ese laboratorio
+        // Validar que el laboratorio no esté completamente en mantenimiento
+        $totalEstLab = Estacion::where('laboratorio_id', $labId)->count();
+        $mantEstLab = Estacion::where('laboratorio_id', $labId)->where('estado', 'mantenimiento')->count();
+        if ($totalEstLab > 0 && $mantEstLab >= $totalEstLab) {
+            $msg = "El laboratorio {$labCode} se encuentra actualmente en mantenimiento total y no admite solicitudes.";
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['bloques' => $msg])->withInput();
+        }
+
+        // Validar empalmes contra horarios fijos aprobados y reservas eventuales dentro del rango resultante
+        $reservasRango = ReservaLaboratorio::where('laboratorio_id', $labId)
+            ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+            ->whereBetween('fecha', [$fechaInicio, $fechaFin])
+            ->get();
+
         foreach ($bloquesFusionados as $bf) {
             $qConflicto = Horario::fijos()
                 ->where('laboratorio_id', $labId)
@@ -803,6 +839,29 @@ class PanelOperativoController extends Controller
             if ($conflicto) {
                 $diaLabel = Horario::DIAS_SEMANA[$bf['dia_semana']] ?? 'Lunes';
                 $msg = "Conflicto en {$labCode} ({$diaLabel} {$bf['hora_inicio']} - {$bf['hora_fin']}): ya existe el horario fijo aprobado \"{$conflicto->materia}\" ({$conflicto->docente_label}).";
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['bloques' => $msg])->withInput();
+            }
+
+            // Verificar empalmes con reservas docentes/eventuales existentes dentro del rango de fechas
+            $bfIni = $bf['hora_inicio'] . ':00';
+            $bfFin = $bf['hora_fin'] . ':00';
+            $conflictoReserva = $reservasRango->first(function ($r) use ($bf, $bfIni, $bfFin) {
+                $rFecha = $r->fecha ? Carbon::parse($r->fecha) : null;
+                if (!$rFecha || $rFecha->dayOfWeekIso !== (int) $bf['dia_semana']) {
+                    return false;
+                }
+                $rIni = strlen((string) $r->hora_inicio) === 5 ? $r->hora_inicio . ':00' : (string) $r->hora_inicio;
+                $rFin = strlen((string) $r->hora_fin) === 5 ? $r->hora_fin . ':00' : (string) $r->hora_fin;
+                return $rIni < $bfFin && $rFin > $bfIni;
+            });
+
+            if ($conflictoReserva) {
+                $diaLabel = Horario::DIAS_SEMANA[$bf['dia_semana']] ?? 'Lunes';
+                $fConf = $conflictoReserva->fecha ? Carbon::parse($conflictoReserva->fecha)->format('d/m/Y') : '';
+                $msg = "Empalme detectado en {$labCode} ({$diaLabel} {$fConf} · {$bf['hora_inicio']} - {$bf['hora_fin']}): ya existe una reserva activa (\"{$conflictoReserva->materia}\").";
                 if ($request->expectsJson()) {
                     return response()->json(['success' => false, 'message' => $msg], 422);
                 }
@@ -840,7 +899,12 @@ class PanelOperativoController extends Controller
         }
 
         CatalogoLaboratorios::clearCache();
-        $alcanceLabel = $alcance === 'cuatrimestre' ? 'Por cuatrimestre' : 'Por días elegidos';
+        $alcanceLabel = match ($alcance) {
+            'trimestre' => 'Trimestre (3 meses)',
+            'cuatrimestre' => 'Cuatrimestre (4 meses)',
+            'semestre' => 'Semestre (6 meses)',
+            default => 'Fecha específica',
+        };
         $mensaje = "Solicitud de horario fijo enviada al Administrador para aprobación: {$materia} ({$grupo}) en {$labCode} · {$alcanceLabel} ({$fechaInicio} al {$fechaFin}).";
         $this->registrarBitacora('Horarios Fijos', "Solicitud docente de horario fijo en {$labCode}", $mensaje, $request);
 
@@ -1909,6 +1973,16 @@ class PanelOperativoController extends Controller
 
         if ($fechaObj->lt(now()->startOfDay())) {
             $msg = 'No se permite apartar computadoras en fechas pasadas.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg]);
+        }
+
+        // Tope estricto de 1 mes (4 semanas) hacia adelante para Alumnos
+        $maxFechaAlumno = now()->startOfDay()->addWeeks(4);
+        if ($user && $user->primaryRoleSlug() === 'alumno' && $fechaObj->gt($maxFechaAlumno)) {
+            $msg = 'Los alumnos pueden apartar computadoras con un máximo de 1 mes (4 semanas) de anticipación.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
             }
