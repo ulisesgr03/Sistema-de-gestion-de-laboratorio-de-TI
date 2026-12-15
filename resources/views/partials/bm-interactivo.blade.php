@@ -431,7 +431,8 @@
     </div>
 </div>
 
-{{-- Sub-modal: Apartar esta computadora --}}
+{{-- Sub-modal: Apartar esta computadora (solo usuarios autenticados) --}}
+@auth
 <div id="modal-reserva-rapida" class="bm-modal bm-modal--top" role="dialog" aria-modal="true" aria-labelledby="reserva-titulo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-md p-6">
@@ -450,7 +451,7 @@
             <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
                 <div>
                     <label for="reserva-fecha" class="block text-xs font-bold text-tertiary uppercase mb-1">Día de reserva *</label>
-                    <input type="date" name="fecha" id="reserva-fecha" required min="{{ now()->format('Y-m-d') }}" @if(Auth::check() && Auth::user()->primaryRoleSlug() === 'alumno') max="{{ now()->addWeeks(4)->format('Y-m-d') }}" @endif value="{{ now()->format('Y-m-d') }}" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+                    <input type="date" name="fecha" id="reserva-fecha" required min="{{ now()->format('Y-m-d') }}" @if($userRoleSlug === 'alumno') max="{{ now()->addWeeks(4)->format('Y-m-d') }}" @endif value="{{ now()->format('Y-m-d') }}" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
                 </div>
                 <div>
                     <label for="reserva-hora-inicio" class="block text-xs font-bold text-tertiary uppercase mb-1">Hora de inicio *</label>
@@ -461,10 +462,12 @@
                     </select>
                 </div>
             </div>
+            @if($userRoleSlug === 'alumno')
             <div>
-                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Identificador / Matrícula</label>
-                <input type="text" id="reserva-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="Ej. SGLTI-ALU-2026" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Identificador / Matrícula *</label>
+                <input type="text" name="matricula" id="reserva-matricula" required value="" placeholder="Ej. 252789" autocomplete="off" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono placeholder:text-[#94A3B8] focus:outline-none focus:border-primary">
             </div>
+            @endif
             <div>
                 <span class="block text-xs font-bold text-tertiary uppercase mb-1.5">Duración de práctica libre</span>
                 <div class="flex flex-wrap gap-2">
@@ -484,6 +487,7 @@
         </form>
     </div>
 </div>
+@endauth
 
 {{-- Sub-modal: Aviso de inicio de sesión requerido --}}
 <div id="modal-login-forzoso" class="bm-modal bm-modal--top" role="dialog" aria-modal="true" aria-labelledby="login-forzoso-titulo" hidden>
@@ -495,7 +499,7 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 </span>
                 <div>
-                    <h4 class="text-base font-extrabold text-on-surface" id="login-forzoso-titulo">Autenticación requerida</h4>
+                    <h4 class="text-base font-extrabold text-on-surface" id="login-forzoso-titulo">Inicia sesión para continuar</h4>
                     <span class="text-[11px] text-on-surface-variant block">Recurso: <strong id="login-forzoso-pc" class="font-mono text-primary">PC-01</strong></span>
                 </div>
             </div>
@@ -504,18 +508,23 @@
             </button>
         </div>
         <div class="mt-4 space-y-4 text-xs text-on-surface-variant">
-            <p class="leading-relaxed">
-                Para apartar equipos o solicitar laboratorio, inicia sesión con tu cuenta institucional de <strong class="text-on-surface">Gestión de Laboratorios</strong>. (Las solicitudes de software son exclusivas para Docentes).
+            <p class="leading-relaxed text-on-surface font-semibold">
+                Inicia sesión para apartar una estación o solicitar un laboratorio.
             </p>
-            <div class="flex items-center justify-end gap-2 pt-2">
-                <button type="button" data-close-modal class="px-4 py-2 bg-surface-container hover:bg-surface-container-high rounded-lg text-xs font-semibold text-on-surface">Cerrar</button>
-                <a href="{{ route('login') }}" id="lf-ir-login" class="px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-xs font-bold">Ir a Acceso Institucional</a>
+            <p class="leading-relaxed">
+                Accede con tu cuenta institucional o crea una cuenta nueva para reservar equipos, solicitar salas o reportar incidencias técnicas.
+            </p>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                <button type="button" data-close-modal class="px-3.5 py-2 bg-surface-container hover:bg-surface-container-high rounded-lg text-xs font-semibold text-on-surface cursor-pointer">Cerrar</button>
+                <a href="{{ route('register') }}" class="px-4 py-2 bg-[#EDF7F4] hover:bg-[#DCF0EA] text-[#113831] border border-[#C6E4DC] rounded-lg text-xs font-bold transition">Registrarse</a>
+                <a href="{{ route('login') }}" id="lf-ir-login" class="px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-xs font-bold transition">Iniciar sesión</a>
             </div>
         </div>
     </div>
 </div>
 
-{{-- Sub-modal: Reportar fallo en este equipo --}}
+{{-- Sub-modal: Reportar fallo en este equipo (solo usuarios autenticados) --}}
+@auth
 <div id="modal-incidencia-rapida" class="bm-modal bm-modal--top" role="dialog" aria-modal="true" aria-labelledby="incidencia-titulo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-md p-6">
@@ -535,7 +544,7 @@
             <div class="grid grid-cols-2 gap-2.5">
                 <div>
                     <label for="inc-matricula" class="block text-[11px] font-bold text-tertiary uppercase mb-1">1. Matrícula / Clave *</label>
-                    <input type="text" name="matricula" id="inc-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="SGLTI-ALU-2026" class="w-full h-9 px-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
+                    <input type="text" name="matricula" id="inc-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="Ej. 252789" class="w-full h-9 px-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
                 </div>
                 <div>
                     <label for="inc-nombre" class="block text-[11px] font-bold text-tertiary uppercase mb-1">2. Nombre *</label>
@@ -562,6 +571,7 @@
         </form>
     </div>
 </div>
+@endauth
 
 {{-- Modal Global: Solicitar Instalación de Software (EXCLUSIVO Rol Docente) --}}
 @if($userRoleSlug === 'docente')
@@ -1536,13 +1546,15 @@
             if (!window.BM_DATA.loggedIn) {
                 $('login-forzoso-pc').textContent = actual.lab.codigo + ' · ' + actual.codigo;
                 const link = $('lf-ir-login');
-                if (link) link.href = window.BM_DATA.urls.login + '?pc=' + encodeURIComponent(actual.id);
+                if (link) link.href = window.BM_DATA.urls.login + '?motivo=reservar&pc=' + encodeURIComponent(actual.id);
                 LabTIUI.openModal('modal-login-forzoso');
                 return;
             }
-            $('reserva-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
+            if ($('reserva-pc-nombre')) $('reserva-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             const estInput = $('reserva-estacion-id');
             if (estInput) estInput.value = actual.id;
+            const matInput = $('reserva-matricula');
+            if (matInput) matInput.value = '';
             const fechaInput = $('reserva-fecha');
             if (fechaInput && (presetFecha || selectedPcDate)) {
                 fechaInput.value = presetFecha || selectedPcDate;
@@ -1557,7 +1569,14 @@
         function abrirIncidencia() {
             if (!actual) return;
             ocultarPopover(true);
-            $('incidencia-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
+            if (!window.BM_DATA.loggedIn) {
+                $('login-forzoso-pc').textContent = actual.lab.codigo + ' · ' + actual.codigo;
+                const link = $('lf-ir-login');
+                if (link) link.href = window.BM_DATA.urls.login + '?motivo=reservar&pc=' + encodeURIComponent(actual.id);
+                LabTIUI.openModal('modal-login-forzoso');
+                return;
+            }
+            if ($('incidencia-pc-nombre')) $('incidencia-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             if ($('inc-sala-input')) $('inc-sala-input').value = actual.lab.codigo;
             if ($('inc-pc-input')) $('inc-pc-input').value = actual.codigo;
             LabTIUI.openModal('modal-incidencia-rapida');
@@ -1805,12 +1824,20 @@
                             }
                         });
                         const data = await res.json();
-                        if (res.ok && data && data.success) {
+                        if (res.status === 401) {
+                            LabTIUI.closeModal('modal-incidencia-rapida');
+                            LabTIUI.openModal('modal-login-forzoso');
+                            LabTIUI.toast((data && data.message) || 'Debes iniciar sesión para reportar una falla.', 'error');
+                        } else if (res.ok && data && data.success) {
                             actualizarVisualPc(pcIdTarget, 'mantenimiento');
                             LabTIUI.closeModal('modal-incidencia-rapida');
                             LabTIUI.closeModal('pc-detail-modal');
+                            LabTIUI.toast(data.message || 'Fallo reportado exitosamente.', 'ok');
+                        } else {
+                            LabTIUI.toast((data && data.message) || 'No fue posible registrar el reporte.', 'error');
                         }
                     } catch (err) {
+                        LabTIUI.toast('No fue posible enviar el reporte técnico.', 'error');
                     }
                 }, 'Enviando...');
             });
@@ -1840,7 +1867,11 @@
                             }
                         });
                         const data = await res.json();
-                        if (res.ok && data && data.success) {
+                        if (res.status === 401) {
+                            LabTIUI.closeModal('modal-reserva-rapida');
+                            LabTIUI.openModal('modal-login-forzoso');
+                            LabTIUI.toast((data && data.message) || 'Debes iniciar sesión para realizar una reserva.', 'error');
+                        } else if (res.ok && data && data.success) {
                             actualizarVisualPc(data.estacion_id || pcId, 'ocupado');
                             LabTIUI.closeModal('modal-reserva-rapida');
                             LabTIUI.closeModal('pc-detail-modal');
@@ -2040,6 +2071,13 @@
             if (btnReport) {
                 btnReport.onclick = () => {
                     LabTIUI.closeModal('projector-detail-modal');
+                    if (!window.BM_DATA.loggedIn) {
+                        if ($('login-forzoso-pc')) $('login-forzoso-pc').textContent = l.codigo + ' · CAÑÓN-4K';
+                        const link = $('lf-ir-login');
+                        if (link) link.href = window.BM_DATA.urls.login + '?motivo=reservar';
+                        LabTIUI.openModal('modal-login-forzoso');
+                        return;
+                    }
                     if ($('incidencia-pc-nombre')) $('incidencia-pc-nombre').textContent = l.codigo + ' · CAÑÓN-4K';
                     if ($('inc-sala-input')) $('inc-sala-input').value = l.codigo;
                     if ($('inc-pc-input')) $('inc-pc-input').value = 'CAÑÓN-01';

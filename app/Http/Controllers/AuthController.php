@@ -118,7 +118,7 @@ class AuthController extends Controller
                 return back()
                     ->withInput($request->only('identifier'))
                     ->withErrors([
-                        'identifier' => 'Tu cuenta aún está pendiente de aprobación',
+                        'identifier' => 'Tu cuenta aún está pendiente de aprobación por el administrador.',
                     ]);
             }
 
@@ -170,7 +170,7 @@ class AuthController extends Controller
     }
 
     /**
-     * Registra un nuevo usuario institucional (Alumno activo inmediato; Docente o Encargado pendiente de aprobación).
+     * Registra un nuevo usuario institucional (todas las cuentas nuevas quedan pendientes de aprobación por el Administrador).
      */
     public function register(Request $request): RedirectResponse
     {
@@ -189,7 +189,6 @@ class AuthController extends Controller
             'password.min' => 'La contraseña debe tener al menos 8 caracteres.',
         ]);
 
-        $requiereAprobacion = in_array($validated['rol'], ['docente', 'encargado'], true);
         $rolLabel = match ($validated['rol']) {
             'docente' => 'Docente',
             'encargado' => 'Encargado de Laboratorio',
@@ -203,7 +202,7 @@ class AuthController extends Controller
             'telefono' => $validated['telefono'] ?? null,
             'password' => Hash::make($validated['password']),
             'activo' => true,
-            'estado' => $requiereAprobacion ? 'pendiente' : 'aprobado',
+            'estado' => 'pendiente',
         ]);
 
         $user->assignRole($validated['rol']);
@@ -212,28 +211,17 @@ class AuthController extends Controller
             \App\Models\Bitacora::create([
                 'user_id' => $user->id,
                 'modulo' => 'Solicitudes de Acceso',
-                'accion' => $requiereAprobacion
-                    ? "Nueva solicitud de cuenta ({$rolLabel})"
-                    : "Registro directo de cuenta ({$rolLabel})",
-                'detalle' => $requiereAprobacion
-                    ? "Registro pendiente de aprobación: {$user->name} ({$user->matricula} · {$user->email})"
-                    : "Cuenta activada automáticamente: {$user->name} ({$user->matricula} · {$user->email})",
+                'accion' => "Nueva solicitud de cuenta ({$rolLabel})",
+                'detalle' => "Registro pendiente de aprobación: {$user->name} ({$user->matricula} · {$user->email})",
                 'direccion_ip' => $request->ip() ?: '127.0.0.1',
                 'fecha' => now(),
             ]);
         } catch (\Throwable $e) {
         }
 
-        if ($requiereAprobacion) {
-            return redirect()->route('login')->with(
-                'status',
-                "Tu solicitud de cuenta como {$rolLabel} fue registrada y quedó pendiente de aprobación. El Administrador revisará y autorizará tu acceso antes de que puedas iniciar sesión."
-            );
-        }
-
         return redirect()->route('login')->with(
             'status',
-            'Tu cuenta de Alumno fue creada y activada correctamente. Ya puedes iniciar sesión.'
+            'Tu solicitud de cuenta se envió correctamente. Un administrador debe aprobarla antes de que puedas iniciar sesión.'
         );
     }
 

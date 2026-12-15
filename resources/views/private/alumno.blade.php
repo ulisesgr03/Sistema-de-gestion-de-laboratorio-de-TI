@@ -11,6 +11,11 @@
     $misIncidenciasList = $misIncidencias ?? collect();
     $solTotal = method_exists($misSolicitudesList, 'total') ? $misSolicitudesList->total() : $misSolicitudesList->count();
     $incTotal = method_exists($misIncidenciasList, 'total') ? $misIncidenciasList->total() : $misIncidenciasList->count();
+    $fijos = $fijos ?? $horariosFijos ?? [];
+    $eventuales = $eventuales ?? $reservasEventuales ?? [];
+    $horas = $horas ?? $bloquesHora ?? ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+    $fijosList = $fijosList ?? $fijos;
+    $eventualesList = $eventualesList ?? $eventuales;
     $titulosSeccion = [
         'resumen' => 'Resumen del Alumno',
         'equipos' => 'Apartar Computadora',

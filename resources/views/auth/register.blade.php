@@ -125,7 +125,7 @@
     <header class="w-full max-w-5xl mx-auto pt-2">
         <div class="rounded-2xl border border-[#DCEAE5] p-3 flex items-center justify-between bg-white shadow-xs">
             <a href="{{ url('/') }}" class="flex items-center gap-3 pl-1 pr-3" title="Volver al Mapa 3D">
-                <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-[#559E8E] flex items-center justify-center shrink-0 shadow-xs">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
                         <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
                         <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -248,9 +248,9 @@
                     </div>
                 </div>
 
-                <div id="rol-approval-notice" class="p-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-xs font-semibold flex items-start gap-2.5">
-                    <svg id="rol-notice-icon" class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                    <span id="rol-notice-text">Tu cuenta de <strong>Alumno</strong> se activará de forma inmediata al completar el registro.</span>
+                <div id="rol-approval-notice" class="p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5">
+                    <svg id="rol-notice-icon" class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span id="rol-notice-text">Todas las cuentas nuevas (<strong>Alumno</strong>, <strong>Docente</strong> y <strong>Encargado de Laboratorio</strong>) quedan en estado <strong>pendiente de aprobación</strong> hasta que un Administrador autorice la solicitud.</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -296,16 +296,10 @@
 
             function syncRolNotice() {
                 var val = rolSelect.value;
-                if (val === 'docente' || val === 'encargado') {
-                    var label = val === 'docente' ? 'Docente' : 'Encargado de Laboratorio';
-                    noticeBox.className = 'p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5';
-                    noticeText.innerHTML = 'Las cuentas de <strong>' + label + '</strong> quedan en estado <strong>pendiente de aprobación</strong> hasta que el Administrador autorice la solicitud.';
-                    if (submitLabel) submitLabel.textContent = 'Enviar Solicitud de Registro';
-                } else {
-                    noticeBox.className = 'p-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-xs font-semibold flex items-start gap-2.5';
-                    noticeText.innerHTML = 'Tu cuenta de <strong>Alumno</strong> se activará de forma inmediata al completar el registro.';
-                    if (submitLabel) submitLabel.textContent = 'Completar Registro';
-                }
+                var label = val === 'docente' ? 'Docente' : (val === 'encargado' ? 'Encargado de Laboratorio' : 'Alumno');
+                noticeBox.className = 'p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5';
+                noticeText.innerHTML = 'Las cuentas de <strong>' + label + '</strong> quedan en estado <strong>pendiente de aprobación</strong> hasta que el Administrador autorice la solicitud.';
+                if (submitLabel) submitLabel.textContent = 'Enviar Solicitud de Registro';
             }
 
             rolSelect.addEventListener('change', syncRolNotice);

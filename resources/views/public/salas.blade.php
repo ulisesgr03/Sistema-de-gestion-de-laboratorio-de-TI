@@ -15,15 +15,15 @@
     <div class="relative z-10 flex flex-col xl:flex-row xl:items-center justify-between gap-6">
         <div class="max-w-2xl">
             <div class="flex flex-wrap items-center gap-2.5 mb-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-white/25 bg-white/15 text-[#A7F3D0]">
-                    <span class="w-2 h-2 rounded-full bg-[#34D399] animate-pulse"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-[#C6E4DC] bg-white/75 text-[#2C5E56]">
+                    <span class="w-2 h-2 rounded-full bg-[#4E9A8B]"></span>
                     Listado de Laboratorios
                 </span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#113831]">
                 Laboratorios (L-01 a L-10)
             </h1>
-            <p class="text-xs text-[#D1FAE5] mt-1.5 leading-relaxed">
+            <p class="text-xs text-[#3E635B] mt-1.5 leading-relaxed">
                 Selecciona cualquier laboratorio de la lista para abrir su detalle de equipos y acceder por separado a las peticiones de laboratorio o reportes de fallas.
             </p>
         </div>
@@ -31,26 +31,26 @@
         <div class="grid grid-cols-2 sm:grid-cols-4 gap-3 shrink-0">
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
-                    <p class="text-xl font-black leading-none font-mono text-white">{{ count($laboratorios) }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/90">Laboratorios</p>
+                    <p class="text-xl font-black leading-none font-mono text-[#2C5E56]">{{ count($laboratorios) }}</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#3E635B]">Laboratorios</p>
                 </div>
             </div>
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
-                    <p class="text-xl font-black leading-none font-mono text-[#D1FAE5]" data-total-count="disponible">{{ $totalLibres }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/95">Equipos disponibles</p>
+                    <p class="text-xl font-black leading-none font-mono text-[#2A9D8F]" data-total-count="disponible">{{ $totalLibres }}</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#3E635B]">Equipos disponibles</p>
                 </div>
             </div>
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
-                    <p class="text-xl font-black leading-none font-mono text-[#E0F2FE]" data-total-count="ocupado">{{ $totalOcup }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/95">Equipos ocupados</p>
+                    <p class="text-xl font-black leading-none font-mono text-[#456973]" data-total-count="ocupado">{{ $totalOcup }}</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#3E635B]">Equipos ocupados</p>
                 </div>
             </div>
             <div class="gl-hero-kpi px-4 py-3 rounded-xl flex items-center gap-3">
                 <div>
-                    <p class="text-xl font-black leading-none font-mono text-[#E2E8F0]" data-total-count="mantenimiento">{{ $totalMant }}</p>
-                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-white/95">En revisión</p>
+                    <p class="text-xl font-black leading-none font-mono text-[#5F7A76]" data-total-count="mantenimiento">{{ $totalMant }}</p>
+                    <p class="text-[10px] font-extrabold uppercase tracking-wider mt-1 text-[#3E635B]">En revisión</p>
                 </div>
             </div>
         </div>
@@ -225,8 +225,8 @@
 
 <style>
 .filtro-btn { background: #F8FAFC; color: #526E68; border-color: #DCEAE5; }
-.filtro-btn:hover { background: #EFF7F4; color: #0C3B32; border-color: #A7F3D0; }
-.filtro-btn.active { background: #0D4A3E; color: #FFFFFF; border-color: #0D4A3E; }
+.filtro-btn:hover { background: #EDF7F4; color: #113831; border-color: #C6E4DC; }
+.filtro-btn.active { background: #4E9A8B; color: #FFFFFF; border-color: #4E9A8B; }
 </style>
 
 <script>

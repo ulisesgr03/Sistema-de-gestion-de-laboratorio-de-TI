@@ -323,7 +323,7 @@
                data-no-instant="1"
                title="Mi Dashboard Privado · {{ $roleLabel }}"
                class="flex items-center gap-2.5 sm:gap-3 hover:opacity-95 transition-opacity min-w-0 flex-1 lg:flex-initial lg:shrink-0">
-                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                <div class="w-9 h-9 sm:w-10 sm:h-10 rounded-xl bg-[#559E8E] flex items-center justify-center shrink-0 shadow-xs">
                     <svg class="w-5 h-5 sm:w-6 sm:h-6" viewBox="0 0 24 24" fill="none">
                         <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
                         <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>

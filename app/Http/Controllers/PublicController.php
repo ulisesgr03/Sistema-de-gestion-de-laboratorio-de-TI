@@ -680,6 +680,17 @@ class PublicController extends Controller
      */
     public function guardarAveria(Request $request)
     {
+        if (!Auth::check()) {
+            if ($request->expectsJson() || $request->ajax() || $request->wantsJson()) {
+                return response()->json([
+                    'success' => false,
+                    'message' => 'Debes iniciar sesión para realizar una reserva o reportar una falla.',
+                ], 401);
+            }
+
+            return redirect()->route('login', ['motivo' => 'reservar']);
+        }
+
         $salaRaw = $request->input('sala') ?? $request->input('laboratorio_id') ?? 'L-01';
         $pcRaw = $request->input('pc') ?? $request->input('estacion_nombre') ?? 'PC-01';
         $motivoRaw = $request->input('motivo') ?? $request->input('categoria') ?? 'Hardware';

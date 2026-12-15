@@ -30,7 +30,7 @@ Route::post('/software/solicitar', [PanelOperativoController::class, 'solicitarR
 
 // Reporte de averías / fallos
 Route::get('/reportar-averia', [PublicController::class, 'reportarAveria'])->name('public.averia');
-Route::post('/reportar-averia', [PublicController::class, 'guardarAveria'])->name('public.averia.store');
+Route::post('/reportar-averia', [PublicController::class, 'guardarAveria'])->middleware('auth')->name('public.averia.store');
 
 // Secciones públicas institucionales: Contacto y Aviso de privacidad
 Route::get('/contacto', [PublicController::class, 'contacto'])->name('public.contacto');

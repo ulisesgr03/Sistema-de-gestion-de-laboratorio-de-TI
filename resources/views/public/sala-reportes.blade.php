@@ -50,18 +50,19 @@
             <h2 class="text-sm font-extrabold text-[#0C3B32] pb-3 border-b border-[#DCEAE5]">
                 Registrar Nuevo Reporte de Falla en {{ $sala['etiqueta_mapa'] }} ({{ $sala['codigo'] }})
             </h2>
+            @auth
             <form method="POST" action="{{ route('public.averia.store') }}" class="mt-4 space-y-4">
                 @csrf
                 <input type="hidden" name="sala" value="{{ $sala['codigo'] }}">
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
                     <div>
                         <label class="block text-xs font-bold uppercase mb-1 text-[#526E68]">Matrícula / Identificador *</label>
-                        <input type="text" name="matricula" required placeholder="SGLTI-ALU-2026"
+                        <input type="text" name="matricula" required value="{{ Auth::user()->matricula ?? Auth::user()->email }}" placeholder="Ej. 252789"
                                class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs font-mono text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
                     </div>
                     <div>
                         <label class="block text-xs font-bold uppercase mb-1 text-[#526E68]">Nombre del Reportante *</label>
-                        <input type="text" name="nombre" required placeholder="Nombre completo"
+                        <input type="text" name="nombre" required value="{{ Auth::user()->name }}" placeholder="Nombre completo"
                                class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-xs text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
                     </div>
                 </div>
@@ -99,6 +100,23 @@
                     </button>
                 </div>
             </form>
+            @else
+            <div class="mt-4 p-5 rounded-xl border border-[#C6E4DC] bg-[#EDF7F4] space-y-3">
+                <div class="flex items-start gap-3">
+                    <span class="w-10 h-10 rounded-xl bg-white border border-[#C6E4DC] text-[#113831] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                    </span>
+                    <div>
+                        <p class="text-sm font-extrabold text-[#113831]">Inicia sesión para apartar una estación o solicitar un laboratorio</p>
+                        <p class="text-xs text-[#3E635B] mt-1">Para levantar un reporte de falla técnica necesitas autenticarte con tu cuenta institucional.</p>
+                    </div>
+                </div>
+                <div class="flex flex-wrap items-center gap-2.5 pt-1">
+                    <a href="{{ route('login', ['motivo' => 'reservar']) }}" class="px-4 py-2 rounded-xl bg-[#4E9A8B] hover:bg-[#3F8275] text-white text-xs font-extrabold transition">Iniciar sesión</a>
+                    <a href="{{ route('register') }}" class="px-4 py-2 rounded-xl bg-white hover:bg-[#F8FBFA] text-[#113831] border border-[#C6E4DC] text-xs font-extrabold transition">Registrarse</a>
+                </div>
+            </div>
+            @endauth
         </div>
 
         {{-- Listado de reportes activos en este laboratorio --}}

@@ -47,11 +47,24 @@
             <strong>3.</strong> Si eres <strong>Alumno</strong>, inicia sesión para apartar un equipo disponible individual en horario libre.
         </p>
         <div class="pt-2 flex flex-wrap items-center gap-3">
-            <a href="{{ route('login', ['motivo' => 'reservar', 'sala' => $sala['codigo']]) }}"
-               class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white font-extrabold text-xs inline-flex items-center gap-2 transition shadow-xs">
-                <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
-                <span>Solicitar laboratorio</span>
-            </a>
+            @auth
+                <a href="{{ Auth::user()->dashboardRoute() }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#4E9A8B] hover:bg-[#3F8275] text-white font-extrabold text-xs inline-flex items-center gap-2 transition shadow-xs">
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Solicitar laboratorio</span>
+                </a>
+            @else
+                <button type="button"
+                        onclick="if (document.getElementById('login-forzoso-pc')) document.getElementById('login-forzoso-pc').textContent = '{{ $sala['codigo'] }}'; if (window.LabTIUI) window.LabTIUI.openModal('modal-login-forzoso');"
+                        class="px-4 py-2.5 rounded-xl bg-[#4E9A8B] hover:bg-[#3F8275] text-white font-extrabold text-xs inline-flex items-center gap-2 transition shadow-xs cursor-pointer">
+                    <svg class="w-4 h-4 text-white" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                    <span>Solicitar laboratorio</span>
+                </button>
+                <a href="{{ route('register') }}"
+                   class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F8FBFA] text-[#113831] border border-[#C6E4DC] font-extrabold text-xs inline-flex items-center gap-2 transition">
+                    <span>Registrarse</span>
+                </a>
+            @endauth
             <a href="{{ route('public.horarios', ['laboratorio_id' => $sala['id']]) }}"
                class="px-4 py-2.5 rounded-xl bg-white hover:bg-[#F8FBFA] text-[#0D4A3E] border border-[#DCEAE5] font-extrabold text-xs inline-flex items-center gap-2 transition">
                 <span>Abrir horario semanal de {{ $sala['codigo'] }}</span>

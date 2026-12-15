@@ -11,37 +11,37 @@
 {{-- ── ENCABEZADO HERO CON ILUSTRACIÓN VECTORIAL SVG ── --}}
 <div class="gl-hero-banner relative overflow-hidden rounded-2xl mb-6 p-6 sm:p-7">
     {{-- Ilustración SVG decorativa sutil en la esquina derecha (capas de código y nodos tecnológicos) --}}
-    <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-80 h-56 opacity-20 text-[#A7F3D0]" viewBox="0 0 320 200" fill="none" aria-hidden="true">
-        <rect x="130" y="26" width="152" height="96" rx="12" stroke="#10B981" stroke-width="2.2" fill="#0D4A3E" fill-opacity="0.35"/>
-        <circle cx="148" cy="42" r="4" fill="#10B981"/>
-        <circle cx="162" cy="42" r="4" fill="#A7F3D0"/>
-        <circle cx="176" cy="42" r="4" fill="#DCEAE5"/>
-        <path d="M168 72 L154 84 L168 96 M212 72 L226 84 L212 96 M196 66 L184 102" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="72" cy="52" r="6" fill="#10B981"/>
-        <circle cx="94" cy="136" r="7" fill="#A7F3D0"/>
-        <path d="M72 52 L130 62 M94 136 L142 122" stroke="#A7F3D0" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-80 h-56 opacity-25 text-[#4E9A8B]" viewBox="0 0 320 200" fill="none" aria-hidden="true">
+        <rect x="130" y="26" width="152" height="96" rx="12" stroke="#559E8E" stroke-width="2" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="148" cy="42" r="4" fill="#4E9A8B"/>
+        <circle cx="162" cy="42" r="4" fill="#8BBFB4"/>
+        <circle cx="176" cy="42" r="4" fill="#C6E4DC"/>
+        <path d="M168 72 L154 84 L168 96 M212 72 L226 84 L212 96 M196 66 L184 102" stroke="#2C5E56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="72" cy="52" r="6" fill="#559E8E"/>
+        <circle cx="94" cy="136" r="7" fill="#8BBFB4"/>
+        <path d="M72 52 L130 62 M94 136 L142 122" stroke="#559E8E" stroke-width="1.5" stroke-dasharray="4 4"/>
     </svg>
 
     <div class="relative z-10 flex flex-wrap items-center justify-between gap-5">
         <div class="max-w-2xl">
             <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-white/25 bg-white/15 text-[#A7F3D0] backdrop-blur-xs">
-                    <span class="w-2 h-2 rounded-full bg-[#34D399]"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-[#C6E4DC] bg-white/75 text-[#2C5E56]">
+                    <span class="w-2 h-2 rounded-full bg-[#4E9A8B]"></span>
                     Homologación de Entornos Técnicos
                 </span>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#A7F3D0]/90">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#3E635B]">
                     {{ config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas') }}
                 </span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#113831]">
                 Catálogo de Software Licenciado y Open Source
             </h1>
         </div>
 
         <button type="button"
                 onclick="window.SoftwareCatalogo.abrirModalSolicitud('')"
-                class="gl-hero-kpi px-4 py-3 rounded-xl text-white font-black text-xs inline-flex items-center gap-2 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
-            <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                class="gl-hero-kpi px-4 py-3 rounded-xl text-[#113831] font-black text-xs inline-flex items-center gap-2 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
+            <svg class="w-4 h-4 text-[#2A9D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             <span>Solicitar Software / Actualización</span>
         </button>
     </div>
@@ -65,7 +65,7 @@
                 <button type="button"
                         data-sw-cat="todos"
                         onclick="filtrarSoftwareCat('todos', true)"
-                        class="sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-primary text-white border-primary shadow-xs">
+                        class="sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-[#4E9A8B] text-white border-[#4E9A8B] shadow-xs">
                     Todos ({{ count($catalogoList) }})
                 </button>
                 @foreach($categoriasList as $cat)
@@ -213,7 +213,7 @@ function filtrarSoftwareCat(cat, notify = false) {
     document.querySelectorAll('.sw-cat-btn').forEach(btn => {
         const active = btn.dataset.swCat === window.__swCatActual;
         btn.className = active
-            ? 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-primary text-white border-primary shadow-xs'
+            ? 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-[#4E9A8B] text-white border-[#4E9A8B] shadow-xs'
             : 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface';
     });
     aplicarFiltrosSoftware();

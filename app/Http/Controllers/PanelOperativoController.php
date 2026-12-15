@@ -560,28 +560,48 @@ class PanelOperativoController extends Controller
         $labs = $laboratorios;
         $totales = CatalogoLaboratorios::totales();
 
-        $misReservas = AsignacionEquipo::select(['id', 'equipo_id', 'user_id', 'laboratorio_id', 'fecha_asignacion', 'fecha_devolucion', 'estado'])
-            ->where('user_id', $usuario->id)
-            ->orderByDesc('id')
-            ->paginate(15, ['*'], 'asig_page')
-            ->withQueryString();
+        $misReservas = collect();
+        try {
+            $misReservas = AsignacionEquipo::select(['id', 'equipo_id', 'user_id', 'laboratorio_id', 'fecha_asignacion', 'fecha_devolucion', 'estado'])
+                ->where('user_id', $usuario->id)
+                ->orderByDesc('id')
+                ->paginate(15, ['*'], 'asig_page')
+                ->withQueryString();
+        } catch (\Throwable $e) {
+            Log::warning('Error al consultar AsignacionEquipo para alumno ' . $usuario->id . ': ' . $e->getMessage());
+        }
 
-        $misSolicitudes = Proceso::select(['id', 'user_id', 'tipo', 'descripcion', 'estado'])
-            ->where('user_id', $usuario->id)
-            ->orderByDesc('id')
-            ->paginate(15, ['*'], 'sol_page')
-            ->withQueryString();
+        $misSolicitudes = collect();
+        try {
+            $misSolicitudes = Proceso::select(['id', 'user_id', 'tipo', 'descripcion', 'estado'])
+                ->where('user_id', $usuario->id)
+                ->orderByDesc('id')
+                ->paginate(15, ['*'], 'sol_page')
+                ->withQueryString();
+        } catch (\Throwable $e) {
+            Log::warning('Error al consultar Proceso para alumno ' . $usuario->id . ': ' . $e->getMessage());
+        }
 
-        $misIncidencias = Incidencia::select(['id', 'laboratorio_id', 'reportado_por', 'titulo', 'estado'])
-            ->where('reportado_por', $usuario->id)
-            ->orderByDesc('id')
-            ->paginate(15, ['*'], 'inc_page')
-            ->withQueryString();
+        $misIncidencias = collect();
+        try {
+            $misIncidencias = Incidencia::select(['id', 'laboratorio_id', 'reportado_por', 'titulo', 'estado'])
+                ->where('reportado_por', $usuario->id)
+                ->orderByDesc('id')
+                ->paginate(15, ['*'], 'inc_page')
+                ->withQueryString();
+        } catch (\Throwable $e) {
+            Log::warning('Error al consultar Incidencia para alumno ' . $usuario->id . ': ' . $e->getMessage());
+        }
 
         $horariosFijos = CatalogoLaboratorios::horariosFijos();
         $reservasEventuales = CatalogoLaboratorios::reservasEventuales();
         $bloquesHora = CatalogoLaboratorios::bloquesHorarios();
         $diasEscolares = CatalogoLaboratorios::diasEscolares();
+        $fijos = $horariosFijos;
+        $eventuales = $reservasEventuales;
+        $horas = $bloquesHora;
+        $fijosList = $horariosFijos;
+        $eventualesList = $reservasEventuales;
 
         return view('private.alumno', compact(
             'seccion',
@@ -596,7 +616,12 @@ class PanelOperativoController extends Controller
             'horariosFijos',
             'reservasEventuales',
             'bloquesHora',
-            'diasEscolares'
+            'diasEscolares',
+            'fijos',
+            'eventuales',
+            'horas',
+            'fijosList',
+            'eventualesList'
         ));
     }
 
@@ -1951,6 +1976,26 @@ class PanelOperativoController extends Controller
 
         /** @var User $user */
         $user = Auth::user();
+        $esAlumno = $user && $user->primaryRoleSlug() === 'alumno';
+        $matriculaReserva = null;
+        if ($esAlumno) {
+            $matriculaReserva = trim((string) $request->input('matricula', ''));
+            if ($matriculaReserva === '') {
+                $msg = 'Ingresa tu matrícula institucional para apartar una estación.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['matricula' => $msg])->withInput();
+            }
+            if (mb_strlen($matriculaReserva) > 50) {
+                $msg = 'La matrícula ingresada excede la longitud permitida.';
+                if ($request->expectsJson()) {
+                    return response()->json(['success' => false, 'message' => $msg], 422);
+                }
+                return back()->withErrors(['matricula' => $msg])->withInput();
+            }
+        }
+
         $duracion = (int) $request->input('duracion', 2);
         if ($duracion < 1 || $duracion > 4) {
             $msg = 'La duración del apartado individual debe ser de entre 1 y 4 horas.';

@@ -126,7 +126,7 @@
     <header class="w-full max-w-5xl mx-auto pt-2">
         <div class="rounded-2xl border border-[#DCEAE5] p-3 flex items-center justify-between bg-white shadow-xs">
             <a href="{{ url('/') }}" class="flex items-center gap-3 pl-1 pr-3" title="Volver al Mapa 3D">
-                <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-[#559E8E] flex items-center justify-center shrink-0 shadow-xs">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
                         <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
                         <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>

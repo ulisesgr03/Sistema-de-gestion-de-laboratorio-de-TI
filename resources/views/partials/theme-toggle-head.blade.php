@@ -111,10 +111,10 @@
 
     .mn-pill-link.is-active {
         color: #FFFFFF;
-        background: #0D4A3E;
-        border-color: #0D4A3E;
+        background: #4E9A8B;
+        border-color: #4E9A8B;
         font-weight: 800;
-        box-shadow: 0 3px 8px -1px rgba(13, 74, 62, 0.25);
+        box-shadow: 0 3px 8px -1px rgba(78, 154, 139, 0.25);
     }
 
     /* Menús desplegables (Notificaciones, Perfil y Menú Móvil) */
@@ -124,12 +124,12 @@
         box-shadow: 0 14px 32px -8px rgba(12, 59, 50, 0.16), 0 4px 12px -2px rgba(12, 59, 50, 0.06);
     }
 
-    /* Encabezado Hero con Degradado Teal / Turquesa Luminoso (#0D9488 a #14B8A6 y #0EA5E9) */
+    /* Encabezado Hero Pastel Suave (#EDF7F4 a #DCF0EA con borde #C6E4DC) */
     .gl-hero-banner {
-        background: linear-gradient(135deg, #0D9488 0%, #14B8A6 52%, #0EA5E9 100%);
-        border: 1px solid rgba(204, 251, 241, 0.45);
-        box-shadow: 0 12px 28px -8px rgba(13, 148, 136, 0.28);
-        color: #FFFFFF;
+        background: linear-gradient(135deg, #EDF7F4 0%, #DCF0EA 100%);
+        border: 1px solid #C6E4DC;
+        box-shadow: 0 8px 20px -10px rgba(17, 56, 49, 0.08);
+        color: #113831;
         position: relative;
         overflow: hidden;
     }
@@ -140,20 +140,20 @@
         right: -10%;
         width: 380px;
         height: 380px;
-        background: radial-gradient(circle, rgba(255, 255, 255, 0.22) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(78, 154, 139, 0.09) 0%, transparent 70%);
         pointer-events: none;
     }
     .gl-hero-kpi {
-        background: rgba(255, 255, 255, 0.18);
-        border: 1px solid rgba(255, 255, 255, 0.34);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid #CFE7E0;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
     }
     .gl-hero-kpi:hover {
         transform: translateY(-2px);
-        background: rgba(255, 255, 255, 0.25);
-        border-color: rgba(255, 255, 255, 0.55);
+        background: rgba(255, 255, 255, 0.92);
+        border-color: #B4DBD0;
     }
 
     /* Micro-animaciones y sombras elevadas para tarjetas de laboratorio */
@@ -407,9 +407,41 @@
     html[data-theme="dark"] .filtro-btn.active,
     html[data-theme="dark"] .bm-tab.is-active,
     html[data-theme="dark"] .bm-chip.is-active {
-        background-color: #147A64 !important;
-        border-color: #10B981 !important;
+        background-color: #3D8072 !important;
+        border-color: #559E8E !important;
         color: #FFFFFF !important;
+    }
+
+    /* Banner Hero suave en modo oscuro */
+    html[data-theme="dark"] .gl-hero-banner {
+        background: linear-gradient(135deg, #122621 0%, #17322B 100%) !important;
+        border-color: #264A40 !important;
+        color: #E8F5F1 !important;
+        box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45) !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#113831\] {
+        color: #E8F5F1 !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#3E635B\],
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#5F7A76\] {
+        color: #A7C7BE !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#2C5E56\] {
+        color: #9EE2D2 !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#2A9D8F\] {
+        color: #6EE7B7 !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#456973\] {
+        color: #93C5FD !important;
+    }
+    html[data-theme="dark"] .gl-hero-kpi {
+        background: rgba(17, 34, 29, 0.75) !important;
+        border-color: #2A5046 !important;
+    }
+    html[data-theme="dark"] .gl-hero-kpi:hover {
+        background: rgba(21, 41, 35, 0.92) !important;
+        border-color: #3D7366 !important;
     }
     html[data-theme="dark"] .filtro-btn:not(.active),
     html[data-theme="dark"] .bm-tab:not(.is-active),
