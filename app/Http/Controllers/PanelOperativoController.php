@@ -1974,26 +1974,14 @@ class PanelOperativoController extends Controller
             }
         }
 
-        /** @var User $user */
+        /** @var User|null $user */
         $user = Auth::user();
-        $esAlumno = $user && $user->primaryRoleSlug() === 'alumno';
-        $matriculaReserva = null;
-        if ($esAlumno) {
-            $matriculaReserva = trim((string) $request->input('matricula', ''));
-            if ($matriculaReserva === '') {
-                $msg = 'Ingresa tu matrícula institucional para apartar una estación.';
-                if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => $msg], 422);
-                }
-                return back()->withErrors(['matricula' => $msg])->withInput();
+        if (!$user) {
+            $msg = 'Debes iniciar sesión para realizar una reserva.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 401);
             }
-            if (mb_strlen($matriculaReserva) > 50) {
-                $msg = 'La matrícula ingresada excede la longitud permitida.';
-                if ($request->expectsJson()) {
-                    return response()->json(['success' => false, 'message' => $msg], 422);
-                }
-                return back()->withErrors(['matricula' => $msg])->withInput();
-            }
+            return redirect()->route('login', ['motivo' => 'reservar']);
         }
 
         $duracion = (int) $request->input('duracion', 2);
@@ -2009,12 +1997,21 @@ class PanelOperativoController extends Controller
         if ($actividad === '') {
             $actividad = 'Práctica libre individual';
         }
+        $actividad = mb_substr($actividad, 0, 240);
 
         $fechaReservaInput = trim((string) $request->input('fecha', ''));
         $horaInicioPcInput = trim((string) $request->input('hora_inicio', ''));
-        $fechaObj = ($fechaReservaInput !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaReservaInput))
-            ? Carbon::createFromFormat('Y-m-d', $fechaReservaInput)->startOfDay()
-            : now()->startOfDay();
+        try {
+            $fechaObj = ($fechaReservaInput !== '' && preg_match('/^\d{4}-\d{2}-\d{2}$/', $fechaReservaInput))
+                ? Carbon::createFromFormat('Y-m-d', $fechaReservaInput)->startOfDay()
+                : now()->startOfDay();
+        } catch (\Throwable $e) {
+            $msg = 'La fecha seleccionada no tiene un formato válido.';
+            if ($request->expectsJson()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg]);
+        }
 
         if ($fechaObj->lt(now()->startOfDay())) {
             $msg = 'No se permite apartar computadoras en fechas pasadas.';
@@ -2026,7 +2023,7 @@ class PanelOperativoController extends Controller
 
         // Tope estricto de 1 mes (4 semanas) hacia adelante para Alumnos
         $maxFechaAlumno = now()->startOfDay()->addWeeks(4);
-        if ($user && $user->primaryRoleSlug() === 'alumno' && $fechaObj->gt($maxFechaAlumno)) {
+        if ($user->primaryRoleSlug() === 'alumno' && $fechaObj->gt($maxFechaAlumno)) {
             $msg = 'Los alumnos pueden apartar computadoras con un máximo de 1 mes (4 semanas) de anticipación.';
             if ($request->expectsJson()) {
                 return response()->json(['success' => false, 'message' => $msg], 422);
@@ -2045,151 +2042,182 @@ class PanelOperativoController extends Controller
         $esReservaHoyAhora = $fechaObj->isToday() && $horaInicioPcInput === '';
         if ($horaInicioPcInput !== '' && preg_match('/^(\d{1,2}):(\d{2})/', $horaInicioPcInput, $mh)) {
             $hStart = max(7, min(19, (int) $mh[1]));
-            $inicioSlot = $fechaObj->copy()->setTime($hStart, (int) $mh[2], 0);
+            $mStart = max(0, min(59, (int) $mh[2]));
+            $inicioSlot = $fechaObj->copy()->setTime($hStart, $mStart, 0);
         } else {
             $inicioSlot = now();
         }
         $finSlot = $inicioSlot->copy()->addHours($duracion);
+        if ($finSlot->format('Y-m-d') !== $fechaObj->format('Y-m-d')) {
+            $finSlot = $fechaObj->copy()->setTime(23, 59, 0);
+        }
 
-        $txResult = DB::transaction(function () use (
-            $estacion,
-            $labId,
-            $codigoPc,
-            $user,
-            $duracion,
-            $actividad,
-            $fechaObj,
-            $esReservaHoyAhora,
-            $inicioSlot,
-            $finSlot
-        ) {
-            // Bloqueo pesimista a nivel de fila para evitar apartados simultáneos por segundos de diferencia
-            $estLocked = Estacion::where('id', $estacion->id)->lockForUpdate()->first();
-            if (!$estLocked) {
-                return ['error' => 'La estación seleccionada ya no existe.', 'status' => 422];
-            }
+        $tieneTablaReservasEstacion = Schema::hasTable('reservas_estacion');
+        $tieneColumnaFechaInicioHorario = Schema::hasColumn('horarios', 'fecha_inicio');
+        $esAlumno = $user->hasRole('alumno');
+        $matriculaAuto = (!$user->isDocente() && !empty($user->matricula)) ? " [{$user->matricula}]" : '';
 
-            // Bloquear si está en mantenimiento o tiene una incidencia crítica abierta
-            $equipoIds = Equipo::where('estacion_id', $estLocked->id)->pluck('id');
-            $incidenciaCritica = Incidencia::where('estado', '!=', 'resuelta')
-                ->whereIn('prioridad', ['alta', 'critica'])
-                ->where(function ($q) use ($labId, $equipoIds) {
-                    if ($equipoIds->isNotEmpty()) {
-                        $q->whereIn('equipo_id', $equipoIds);
-                    }
-                    $q->orWhere(function ($q2) use ($labId) {
-                        $q2->where('laboratorio_id', $labId)->whereNull('equipo_id');
-                    });
-                })
-                ->lockForUpdate()
-                ->exists();
+        try {
+            $txResult = DB::transaction(function () use (
+                $estacion,
+                $labId,
+                $codigoPc,
+                $user,
+                $duracion,
+                $actividad,
+                $fechaObj,
+                $esReservaHoyAhora,
+                $inicioSlot,
+                $finSlot,
+                $tieneTablaReservasEstacion,
+                $tieneColumnaFechaInicioHorario,
+                $esAlumno,
+                $matriculaAuto
+            ) {
+                // Bloqueo pesimista a nivel de fila para evitar apartados simultáneos por segundos de diferencia
+                $estLocked = Estacion::where('id', $estacion->id)->lockForUpdate()->first();
+                if (!$estLocked) {
+                    return ['error' => 'La estación seleccionada ya no existe.', 'status' => 422];
+                }
 
-            if ($estLocked->estado === 'mantenimiento' || $incidenciaCritica) {
-                return [
-                    'error' => "La estación L-" . sprintf('%02d', $labId) . " · {$codigoPc} se encuentra en mantenimiento o con incidencia crítica activa y no puede apartarse hasta ser liberada.",
-                    'status' => 422,
-                ];
-            }
-
-            if ($esReservaHoyAhora && in_array($estLocked->estado, ['ocupado', 'ocupada', 'reservado'], true)) {
-                return [
-                    'error' => "La estación L-" . sprintf('%02d', $labId) . " · {$codigoPc} acaba de ser apartada por otro usuario. Elige otra computadora disponible.",
-                    'status' => 409,
-                ];
-            }
-
-            // Verificar concurrencia por fecha y bloque horario en reservas_estacion
-            $fechaStr = $fechaObj->format('Y-m-d');
-            $horaIniStr = $inicioSlot->format('H:i:s');
-            $horaFinStr = $finSlot->format('H:i:s');
-
-            if (Schema::hasTable('reservas_estacion')) {
-                $choquePc = ReservaEstacion::where('estacion_id', $estLocked->id)
-                    ->where('fecha', $fechaStr)
-                    ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
-                    ->where('hora_inicio', '<', $horaFinStr)
-                    ->where('hora_fin', '>', $horaIniStr)
+                // Bloquear si está en mantenimiento o tiene una incidencia crítica abierta
+                $equipoIds = Equipo::where('estacion_id', $estLocked->id)->pluck('id');
+                $incidenciaCritica = Incidencia::where('estado', '!=', 'resuelta')
+                    ->whereIn('prioridad', ['alta', 'critica'])
+                    ->where(function ($q) use ($labId, $equipoIds) {
+                        if ($equipoIds->isNotEmpty()) {
+                            $q->whereIn('equipo_id', $equipoIds);
+                        }
+                        $q->orWhere(function ($q2) use ($labId) {
+                            $q2->where('laboratorio_id', $labId)->whereNull('equipo_id');
+                        });
+                    })
                     ->lockForUpdate()
                     ->exists();
 
-                if ($choquePc) {
+                if ($estLocked->estado === 'mantenimiento' || $incidenciaCritica) {
                     return [
-                        'error' => "Otro usuario acaba de apartar {$codigoPc} el {$fechaObj->format('d/m/Y')} en ese horario. Selecciona otro bloque o equipo.",
-                        'status' => 409,
-                    ];
-                }
-            }
-
-            // Verificar que no choque con una reserva de sala activa o programada
-            $reservaActiva = ReservaLaboratorio::where('laboratorio_id', $labId)
-                ->whereIn('estado', ['confirmada', 'aprobada'])
-                ->where('inicio', '<', $finSlot)
-                ->where('fin', '>', $inicioSlot)
-                ->lockForUpdate()
-                ->get()
-                ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
-
-            if ($reservaActiva && $user->hasRole('alumno')) {
-                return [
-                    'error' => "No es posible apartar estaciones en este horario: el laboratorio L-" . sprintf('%02d', $labId) . " tiene sesión programada ({$reservaActiva->materia}).",
-                    'status' => 422,
-                ];
-            }
-
-            // Verificar choque con clase fija
-            $diaIso = (int) $fechaObj->dayOfWeekIso;
-            if ($diaIso >= 1 && $diaIso <= 6 && $user->hasRole('alumno')) {
-                $claseFijaQuery = Horario::fijos()
-                    ->where('laboratorio_id', $labId)
-                    ->where('dia_semana', $diaIso)
-                    ->where('hora_inicio', '<', $horaFinStr)
-                    ->where('hora_fin', '>', $horaIniStr);
-
-                if (Schema::hasColumn('horarios', 'fecha_inicio')) {
-                    $claseFijaQuery
-                        ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fechaStr))
-                        ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fechaStr));
-                }
-
-                $claseFijaActiva = $claseFijaQuery->first();
-                if ($claseFijaActiva) {
-                    return [
-                        'error' => "No es posible apartar estaciones individuales: se imparte la clase fija \"{$claseFijaActiva->materia}\" en L-" . sprintf('%02d', $labId) . ".",
+                        'error' => "La estación L-" . sprintf('%02d', $labId) . " · {$codigoPc} se encuentra en mantenimiento o con incidencia crítica activa y no puede apartarse hasta ser liberada.",
                         'status' => 422,
                     ];
                 }
-            }
 
-            if (Schema::hasTable('reservas_estacion')) {
-                ReservaEstacion::create([
-                    'estacion_id' => $estLocked->id,
+                if ($esReservaHoyAhora && in_array($estLocked->estado, ['ocupado', 'ocupada', 'reservado'], true)) {
+                    return [
+                        'error' => "La estación L-" . sprintf('%02d', $labId) . " · {$codigoPc} acaba de ser apartada por otro usuario. Elige otra computadora disponible.",
+                        'status' => 409,
+                    ];
+                }
+
+                // Verificar concurrencia por fecha y bloque horario en reservas_estacion
+                $fechaStr = $fechaObj->format('Y-m-d');
+                $horaIniStr = $inicioSlot->format('H:i:s');
+                $horaFinStr = $finSlot->format('H:i:s');
+
+                if ($tieneTablaReservasEstacion) {
+                    $choquePc = ReservaEstacion::where('estacion_id', $estLocked->id)
+                        ->where('fecha', $fechaStr)
+                        ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
+                        ->where('hora_inicio', '<', $horaFinStr)
+                        ->where('hora_fin', '>', $horaIniStr)
+                        ->lockForUpdate()
+                        ->exists();
+
+                    if ($choquePc) {
+                        return [
+                            'error' => "Otro usuario acaba de apartar {$codigoPc} el {$fechaObj->format('d/m/Y')} en ese horario. Selecciona otro bloque o equipo.",
+                            'status' => 409,
+                        ];
+                    }
+                }
+
+                // Verificar que no choque con una reserva de sala activa o programada
+                $reservaActiva = ReservaLaboratorio::where('laboratorio_id', $labId)
+                    ->whereIn('estado', ['confirmada', 'aprobada'])
+                    ->where('inicio', '<', $finSlot)
+                    ->where('fin', '>', $inicioSlot)
+                    ->lockForUpdate()
+                    ->get()
+                    ->first(fn ($r) => !str_starts_with($r->materia ?? '', '[ESTACIÓN'));
+
+                if ($reservaActiva && $esAlumno) {
+                    return [
+                        'error' => "No es posible apartar estaciones en este horario: el laboratorio L-" . sprintf('%02d', $labId) . " tiene sesión programada ({$reservaActiva->materia}).",
+                        'status' => 422,
+                    ];
+                }
+
+                // Verificar choque con clase fija
+                $diaIso = (int) $fechaObj->dayOfWeekIso;
+                if ($diaIso >= 1 && $diaIso <= 6 && $esAlumno) {
+                    $claseFijaQuery = Horario::fijos()
+                        ->where('laboratorio_id', $labId)
+                        ->where('dia_semana', $diaIso)
+                        ->where('hora_inicio', '<', $horaFinStr)
+                        ->where('hora_fin', '>', $horaIniStr);
+
+                    if ($tieneColumnaFechaInicioHorario) {
+                        $claseFijaQuery
+                            ->where(fn ($q) => $q->whereNull('fecha_inicio')->orWhere('fecha_inicio', '<=', $fechaStr))
+                            ->where(fn ($q) => $q->whereNull('fecha_fin')->orWhere('fecha_fin', '>=', $fechaStr));
+                    }
+
+                    $claseFijaActiva = $claseFijaQuery->first();
+                    if ($claseFijaActiva) {
+                        return [
+                            'error' => "No es posible apartar estaciones individuales: se imparte la clase fija \"{$claseFijaActiva->materia}\" en L-" . sprintf('%02d', $labId) . ".",
+                            'status' => 422,
+                        ];
+                    }
+                }
+
+                if ($tieneTablaReservasEstacion) {
+                    ReservaEstacion::create([
+                        'estacion_id' => $estLocked->id,
+                        'user_id' => $user->id,
+                        'fecha' => $fechaStr,
+                        'hora_inicio' => $horaIniStr,
+                        'hora_fin' => $horaFinStr,
+                        'estado' => 'confirmada',
+                        'actividad' => mb_substr($actividad, 0, 250),
+                    ]);
+                }
+
+                if ($esReservaHoyAhora || $fechaObj->isToday()) {
+                    $ubicacionTexto = mb_substr(
+                        "Reservada por {$user->name}{$matriculaAuto} ({$duracion}h · {$fechaObj->format('d/m')}) · {$actividad}",
+                        0,
+                        250
+                    );
+                    $estLocked->update([
+                        'estado' => 'ocupado',
+                        'ubicacion' => $ubicacionTexto,
+                    ]);
+                    Equipo::where('estacion_id', $estLocked->id)->update(['estado' => 'ocupado']);
+                }
+
+                $proceso = Proceso::create([
                     'user_id' => $user->id,
-                    'fecha' => $fechaStr,
-                    'hora_inicio' => $horaIniStr,
-                    'hora_fin' => $horaFinStr,
-                    'estado' => 'confirmada',
-                    'actividad' => $actividad,
+                    'laboratorio_id' => $labId,
+                    'tipo' => 'reserva_pc',
+                    'descripcion' => "Apartado de L-" . sprintf('%02d', $labId) . " · {$codigoPc} ({$fechaObj->format('d/m/Y')} {$inicioSlot->format('H:i')} · {$duracion}h){$matriculaAuto} para {$actividad}",
+                    'estado' => 'aprobado',
                 ]);
-            }
 
-            if ($esReservaHoyAhora || $fechaObj->isToday()) {
-                $estLocked->update([
-                    'estado' => 'ocupado',
-                    'ubicacion' => "Reservada por {$user->name} ({$duracion}h · {$fechaObj->format('d/m')}) · {$actividad}",
-                ]);
-                Equipo::where('estacion_id', $estLocked->id)->update(['estado' => 'ocupado']);
-            }
-
-            $proceso = Proceso::create([
+                return ['proceso' => $proceso];
+            });
+        } catch (\Throwable $e) {
+            Log::error('Error al apartar estación en reservarPc: ' . $e->getMessage(), [
                 'user_id' => $user->id,
+                'estacion_id' => $estacion->id ?? null,
                 'laboratorio_id' => $labId,
-                'tipo' => 'reserva_pc',
-                'descripcion' => "Apartado de L-" . sprintf('%02d', $labId) . " · {$codigoPc} ({$fechaObj->format('d/m/Y')} {$inicioSlot->format('H:i')} · {$duracion}h) para {$actividad}",
-                'estado' => 'aprobado',
             ]);
-
-            return ['proceso' => $proceso];
-        });
+            $msg = 'No fue posible completar el apartado de la estación en este momento. Intenta nuevamente.';
+            if ($request->expectsJson() || $request->ajax()) {
+                return response()->json(['success' => false, 'message' => $msg], 422);
+            }
+            return back()->withErrors(['reserva' => $msg]);
+        }
 
         if (isset($txResult['error'])) {
             $msg = $txResult['error'];

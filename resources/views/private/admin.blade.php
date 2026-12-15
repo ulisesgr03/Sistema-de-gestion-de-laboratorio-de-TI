@@ -951,7 +951,7 @@
                 <h2 class="text-base font-black text-[#0C3B32]">Importación Masiva mediante Archivo CSV</h2>
                 <p class="text-xs text-[#526E68] mt-0.5">
                     Columnas para <strong>Equipos</strong>: <code class="font-mono">laboratorio_id,estacion,codigo_inventario,nombre,marca,modelo,estado</code> ·
-                    Para <strong>Usuarios</strong>: <code class="font-mono">name,email,matricula,rol,password,telefono</code> (mín. 8 caracteres).
+                    Para <strong>Usuarios</strong>: <code class="font-mono">name,email,matricula,rol,password</code> (mín. 8 caracteres).
                 </p>
             </div>
             <form method="POST" action="{{ route('panel.admin.import.csv') }}" enctype="multipart/form-data" class="grid grid-cols-1 sm:grid-cols-3 gap-3.5 items-end">

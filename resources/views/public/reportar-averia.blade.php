@@ -32,12 +32,15 @@
         @auth
         <form method="POST" action="{{ route('public.averia.store') }}" class="mt-5 space-y-4">
             @csrf
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            @php $esDocenteAv = Auth::user()->primaryRoleSlug() === 'docente'; @endphp
+            <div class="grid grid-cols-1 {{ $esDocenteAv ? '' : 'sm:grid-cols-2' }} gap-4">
+                @if(!$esDocenteAv)
                 <div>
                     <label class="block text-xs font-bold uppercase mb-1 text-outline">Matrícula / Identificador *</label>
                     <input type="text" name="matricula" required value="{{ Auth::user()->matricula ?? Auth::user()->email }}" placeholder="Ej. 252789"
                            class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface-container-low text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
                 </div>
+                @endif
                 <div>
                     <label class="block text-xs font-bold uppercase mb-1 text-outline">Nombre Completo *</label>
                     <input type="text" name="nombre" required value="{{ Auth::user()->name }}" placeholder="Nombre del reportante"

@@ -217,17 +217,6 @@
                                class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
                     </div>
                     <div>
-                        <label for="matricula" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
-                            Matrícula / ID *
-                        </label>
-                        <input type="text" id="matricula" name="matricula" value="{{ old('matricula') }}" required
-                               placeholder="SGLTI-ALU-2026"
-                               class="w-full h-11 px-3.5 rounded-xl border border-outline-variant font-mono text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-primary">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
                         <label for="rol" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
                             Rol Institucional *
                         </label>
@@ -238,14 +227,15 @@
                             <option value="encargado" {{ old('rol') === 'encargado' ? 'selected' : '' }}>Encargado de Laboratorio</option>
                         </select>
                     </div>
-                    <div>
-                        <label for="telefono" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
-                            Extensión / Teléfono
-                        </label>
-                        <input type="text" id="telefono" name="telefono" value="{{ old('telefono') }}"
-                               placeholder="Ext. 8000"
-                               class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
-                    </div>
+                </div>
+
+                <div id="matricula-field-group">
+                    <label for="matricula" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
+                        Matrícula / ID *
+                    </label>
+                    <input type="text" id="matricula" name="matricula" value="{{ old('matricula') }}" required
+                           placeholder="Ej. 252789"
+                           class="w-full h-11 px-3.5 rounded-xl border border-outline-variant font-mono text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-primary">
                 </div>
 
                 <div id="rol-approval-notice" class="p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5">
@@ -292,6 +282,8 @@
             var noticeBox = document.getElementById('rol-approval-notice');
             var noticeText = document.getElementById('rol-notice-text');
             var submitLabel = document.getElementById('register-submit-label');
+            var matriculaGroup = document.getElementById('matricula-field-group');
+            var matriculaInput = document.getElementById('matricula');
             if (!rolSelect || !noticeBox || !noticeText) return;
 
             function syncRolNotice() {
@@ -300,6 +292,13 @@
                 noticeBox.className = 'p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5';
                 noticeText.innerHTML = 'Las cuentas de <strong>' + label + '</strong> quedan en estado <strong>pendiente de aprobación</strong> hasta que el Administrador autorice la solicitud.';
                 if (submitLabel) submitLabel.textContent = 'Enviar Solicitud de Registro';
+
+                if (matriculaGroup && matriculaInput) {
+                    var isDocente = val === 'docente';
+                    matriculaGroup.classList.toggle('hidden', isDocente);
+                    matriculaInput.required = !isDocente;
+                    if (isDocente) matriculaInput.value = '';
+                }
             }
 
             rolSelect.addEventListener('change', syncRolNotice);

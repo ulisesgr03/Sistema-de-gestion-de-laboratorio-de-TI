@@ -177,12 +177,18 @@ class AuthController extends Controller
         $validated = $request->validate([
             'name' => ['required', 'string', 'max:150'],
             'email' => ['required', 'email', 'max:150', 'unique:users,email'],
-            'matricula' => ['required', 'string', 'max:50', 'unique:users,matricula'],
             'rol' => ['required', 'in:alumno,docente,encargado'],
-            'telefono' => ['nullable', 'string', 'max:25'],
+            'matricula' => [
+                \Illuminate\Validation\Rule::requiredIf(fn () => $request->input('rol') !== 'docente'),
+                'nullable',
+                'string',
+                'max:50',
+                'unique:users,matricula',
+            ],
             'password' => ['required', 'string', 'min:8', 'confirmed'],
         ], [
             'email.unique' => 'Este correo institucional ya se encuentra registrado.',
+            'matricula.required' => 'Ingresa tu matrícula institucional.',
             'matricula.unique' => 'Esta matrícula o clave institucional ya está registrada.',
             'rol.in' => 'Seleccione un perfil institucional válido (Alumno, Docente o Encargado de Laboratorio).',
             'password.confirmed' => 'La confirmación de contraseña no coincide.',
@@ -195,11 +201,15 @@ class AuthController extends Controller
             default => 'Alumno',
         };
 
+        $matriculaFinal = ($validated['rol'] === 'docente' || empty($validated['matricula']))
+            ? null
+            : strtoupper(trim((string) $validated['matricula']));
+
         $user = User::create([
             'name' => trim($validated['name']),
             'email' => strtolower(trim($validated['email'])),
-            'matricula' => strtoupper(trim($validated['matricula'])),
-            'telefono' => $validated['telefono'] ?? null,
+            'matricula' => $matriculaFinal,
+            'telefono' => null,
             'password' => Hash::make($validated['password']),
             'activo' => true,
             'estado' => 'pendiente',

@@ -55,7 +55,7 @@ class ReservaLaboratorio extends Model
         if (preg_match('/\]\s*(.*?)\s*·/iu', (string) ($this->attributes['motivo'] ?? ''), $matches)) {
             return trim($matches[1]);
         }
-        return $this->attributes['motivo'] ?: 'Sesión de Ingeniería';
+        return ($this->attributes['motivo'] ?? '') ?: 'Sesión de Ingeniería';
     }
 
     public function getGrupoAttribute(): string

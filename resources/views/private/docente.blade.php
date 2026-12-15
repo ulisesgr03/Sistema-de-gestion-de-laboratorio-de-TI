@@ -36,7 +36,7 @@
                     <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
                         Docente
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->matricula ?? $usuario->email }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->email }}</span>
                 </div>
                 <h1 class="text-lg sm:text-2xl font-black mt-1 text-[#0C3B32] leading-tight">
                     {{ $titulosSeccion[$seccion] ?? 'Resumen Académico' }}

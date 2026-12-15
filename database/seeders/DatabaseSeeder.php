@@ -48,15 +48,15 @@ class DatabaseSeeder extends Seeder
             string $email,
             string $password,
             string $name,
-            string $matricula,
-            string $telefono,
+            ?string $matricula,
             string $role
         ): User {
             $normalizedEmail = strtolower(trim($email));
-            $existing = User::withTrashed()
-                ->where('email', $normalizedEmail)
-                ->orWhere('matricula', $matricula)
-                ->first();
+            $query = User::withTrashed()->where('email', $normalizedEmail);
+            if ($matricula !== null && $matricula !== '') {
+                $query->orWhere('matricula', $matricula);
+            }
+            $existing = $query->first();
 
             $payload = [
                 'email' => $normalizedEmail,
@@ -65,7 +65,7 @@ class DatabaseSeeder extends Seeder
                 'password' => Hash::make($password),
                 'activo' => true,
                 'estado' => 'aprobado',
-                'telefono' => $telefono,
+                'telefono' => null,
             ];
 
             if ($existing) {
@@ -89,7 +89,6 @@ class DatabaseSeeder extends Seeder
             $adminPassword,
             'Dr. Alejandro Vance · Admin TI',
             'SGLTI-ADM-001',
-            '55-8000-0001',
             'admin'
         );
 
@@ -100,7 +99,6 @@ class DatabaseSeeder extends Seeder
             $managerPassword,
             'Ing. Carlos Mendoza · Encargado de Laboratorio',
             'SGLTI-ENC-001',
-            '55-8000-0002',
             'encargado'
         );
 
@@ -110,8 +108,7 @@ class DatabaseSeeder extends Seeder
             $teacherEmail,
             $teacherPassword,
             'Dr. Fernando Morales · Docente Titular',
-            'SGLTI-DOC-001',
-            '55-8000-0003',
+            null,
             'docente'
         );
 
@@ -122,7 +119,6 @@ class DatabaseSeeder extends Seeder
             $studentPassword,
             'Daniel Freeman · Alumno Ingeniería',
             'SGLTI-ALU-2026',
-            '55-8000-0004',
             'alumno'
         );
 

@@ -33,7 +33,7 @@
             <p>Para operar el acceso institucional, reservas de salas/equipos y seguimiento de incidencias se recaban únicamente:</p>
             <ul class="list-disc pl-5 space-y-1">
                 <li>Nombre completo y matrícula o clave institucional.</li>
-                <li>Correo electrónico institucional y teléfono de contacto (opcional).</li>
+                <li>Correo electrónico institucional.</li>
                 <li>Rol institucional asignado (Alumno, Docente, Encargado de Laboratorio o Administrador).</li>
                 <li>Registros de auditoría de uso (reservas, reportes de falla y bitácora de seguridad con dirección IP).</li>
             </ul>

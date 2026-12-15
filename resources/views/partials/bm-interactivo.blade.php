@@ -462,10 +462,10 @@
                     </select>
                 </div>
             </div>
-            @if($userRoleSlug === 'alumno')
+            @if($userRoleSlug === 'alumno' && !empty(Auth::user()->matricula))
             <div>
-                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Identificador / Matrícula *</label>
-                <input type="text" name="matricula" id="reserva-matricula" required value="" placeholder="Ej. 252789" autocomplete="off" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono placeholder:text-[#94A3B8] focus:outline-none focus:border-primary">
+                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Matrícula Institucional</label>
+                <input type="text" id="reserva-matricula" readonly value="{{ Auth::user()->matricula }}" class="w-full h-10 px-3 bg-surface-container rounded-lg border border-outline-variant text-xs text-on-surface-variant font-mono cursor-not-allowed focus:outline-none">
             </div>
             @endif
             <div>
@@ -541,13 +541,15 @@
             @csrf
             <input type="hidden" name="sala" id="inc-sala-input" value="L-01">
             <input type="hidden" name="pc" id="inc-pc-input" value="PC-01">
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid {{ $userRoleSlug === 'docente' ? 'grid-cols-1' : 'grid-cols-2' }} gap-2.5">
+                @if($userRoleSlug !== 'docente')
                 <div>
                     <label for="inc-matricula" class="block text-[11px] font-bold text-tertiary uppercase mb-1">1. Matrícula / Clave *</label>
                     <input type="text" name="matricula" id="inc-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="Ej. 252789" class="w-full h-9 px-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
                 </div>
+                @endif
                 <div>
-                    <label for="inc-nombre" class="block text-[11px] font-bold text-tertiary uppercase mb-1">2. Nombre *</label>
+                    <label for="inc-nombre" class="block text-[11px] font-bold text-tertiary uppercase mb-1">{{ $userRoleSlug === 'docente' ? '1.' : '2.' }} Nombre *</label>
                     <input type="text" name="nombre" id="inc-nombre" required value="{{ Auth::check() ? Auth::user()->name : '' }}" placeholder="Nombre completo" class="w-full h-9 px-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-primary">
                 </div>
             </div>
@@ -1553,8 +1555,6 @@
             if ($('reserva-pc-nombre')) $('reserva-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             const estInput = $('reserva-estacion-id');
             if (estInput) estInput.value = actual.id;
-            const matInput = $('reserva-matricula');
-            if (matInput) matInput.value = '';
             const fechaInput = $('reserva-fecha');
             if (fechaInput && (presetFecha || selectedPcDate)) {
                 fechaInput.value = presetFecha || selectedPcDate;
