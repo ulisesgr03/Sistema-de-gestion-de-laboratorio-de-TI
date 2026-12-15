@@ -19,6 +19,7 @@
         background: linear-gradient(180deg, #B5DAF6 0%, #D6ECFA 38%, #EBF5F0 72%, #D7E8D4 100%);
         position: relative;
         overflow: hidden;
+        overflow-anchor: none;
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
@@ -29,9 +30,11 @@
     #bm-3d-scene-container {
         touch-action: none;
         -ms-touch-action: none;
+        overflow-anchor: none;
     }
     #bm-3d-selected-lab-panel {
         touch-action: pan-y;
+        overflow-anchor: none;
     }
     .bm-3d-stage *,
     .bm-3d-stage *::before,
@@ -2698,78 +2701,96 @@
             startLerp();
         }
 
-        function setFloor(mode) {
-            if (!pbEl || !paEl) return;
-            hideLabHoverCard();
-            hideSelectedLabPanel();
-            if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
-            hoverBuilding = false;
-            activeInteriorLabId = null;
-            unmountRoomInteriors();
-
-            document.querySelectorAll('.bm-3d-room').forEach(r => {
-                r.classList.remove('is-selected', 'is-interior-open');
-            });
-            document.querySelectorAll('[data-dir-lab-row]').forEach(el => el.classList.remove('is-dir-active'));
-
-            if (isExteriorMode) {
-                isExteriorMode = false;
-                if (exteriorContainer) exteriorContainer.classList.add('hidden');
-                if (sceneContainer) sceneContainer.classList.remove('hidden');
+        function lockScrollDuringSceneChange(fn) {
+            const sx = window.scrollX;
+            const sy = window.scrollY;
+            fn();
+            if (window.scrollX !== sx || window.scrollY !== sy) {
+                window.scrollTo({ left: sx, top: sy, behavior: 'instant' });
             }
-
-            tgt.panX = 0;
-            tgt.rotX = 50;
-            tgt.rotZ = -14;
-            tgt.scale = 1.02;
-
-            pbEl.classList.toggle('hidden', mode === 'pa');
-            paEl.classList.toggle('hidden', mode === 'pb');
-            updateNavButtons(mode);
-            renderRig();
-            startLerp();
+            requestAnimationFrame(() => {
+                if (window.scrollX !== sx || window.scrollY !== sy) {
+                    window.scrollTo({ left: sx, top: sy, behavior: 'instant' });
+                }
+            });
         }
 
-        // NIVEL 3: Enfoca el salón seleccionado en 3D, instancia sus 20 sillas y 20 PCs y despliega su ficha informativa
+        function setFloor(mode) {
+            if (!pbEl || !paEl) return;
+            lockScrollDuringSceneChange(() => {
+                hideLabHoverCard();
+                hideSelectedLabPanel();
+                if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
+                hoverBuilding = false;
+                activeInteriorLabId = null;
+                unmountRoomInteriors();
+
+                document.querySelectorAll('.bm-3d-room').forEach(r => {
+                    r.classList.remove('is-selected', 'is-interior-open');
+                });
+                document.querySelectorAll('[data-dir-lab-row]').forEach(el => el.classList.remove('is-dir-active'));
+
+                if (isExteriorMode) {
+                    isExteriorMode = false;
+                    if (exteriorContainer) exteriorContainer.classList.add('hidden');
+                    if (sceneContainer) sceneContainer.classList.remove('hidden');
+                }
+
+                tgt.panX = 0;
+                tgt.rotX = 50;
+                tgt.rotZ = -14;
+                tgt.scale = 1.02;
+
+                pbEl.classList.toggle('hidden', mode === 'pa');
+                paEl.classList.toggle('hidden', mode === 'pb');
+                updateNavButtons(mode);
+                renderRig();
+                startLerp();
+            });
+        }
+
+        // NIVEL 3: Enfoca el salón seleccionado en 3D, instancia sus 20 sillas y 20 PCs y despliega su ficha informativa sin auto-scroll
         function openLabCard(labId) {
             const labsData = getLabsData();
             const lab = labsData.find(l => String(l.id) === String(labId) || String(l.codigo) === String(labId));
             if (!lab) return;
 
-            hideLabHoverCard();
+            lockScrollDuringSceneChange(() => {
+                hideLabHoverCard();
 
-            const targetFloorMode = lab.planta === 'Planta Alta' ? 'pa' : 'pb';
-            if (isExteriorMode) {
-                setFloor(targetFloorMode);
-            } else if (lab.planta === 'Planta Alta' && paEl && paEl.classList.contains('hidden')) {
-                setFloor('pa');
-            } else if (lab.planta === 'Planta Baja' && pbEl && pbEl.classList.contains('hidden')) {
-                setFloor('pb');
-            }
+                const targetFloorMode = lab.planta === 'Planta Alta' ? 'pa' : 'pb';
+                if (isExteriorMode) {
+                    setFloor(targetFloorMode);
+                } else if (lab.planta === 'Planta Alta' && paEl && paEl.classList.contains('hidden')) {
+                    setFloor('pa');
+                } else if (lab.planta === 'Planta Baja' && pbEl && pbEl.classList.contains('hidden')) {
+                    setFloor('pb');
+                }
 
-            mountRoomInterior(lab);
-            populateSelectedLabPanel(lab);
+                mountRoomInterior(lab);
+                populateSelectedLabPanel(lab);
 
-            activeInteriorLabId = lab.id;
-            let roomIdx = 0;
-            document.querySelectorAll('.bm-3d-room').forEach(r => {
-                const match = String(r.getAttribute('data-3d-lab-id')) === String(lab.id);
-                r.classList.toggle('is-selected', match);
-                r.classList.toggle('is-interior-open', match);
-                if (match) roomIdx = parseInt(r.getAttribute('data-3d-lab-idx') || '0', 10);
+                activeInteriorLabId = lab.id;
+                let roomIdx = 0;
+                document.querySelectorAll('.bm-3d-room').forEach(r => {
+                    const match = String(r.getAttribute('data-3d-lab-id')) === String(lab.id);
+                    r.classList.toggle('is-selected', match);
+                    r.classList.toggle('is-interior-open', match);
+                    if (match) roomIdx = parseInt(r.getAttribute('data-3d-lab-idx') || '0', 10);
+                });
+                document.querySelectorAll('[data-dir-lab-row]').forEach(row => {
+                    const match = String(row.getAttribute('data-dir-lab-row')) === String(lab.id);
+                    row.classList.toggle('is-dir-active', match);
+                });
+
+                const localX = ROOM_LOCAL_OFFSETS[roomIdx] !== undefined ? ROOM_LOCAL_OFFSETS[roomIdx] : 0;
+                tgt.scale = 1.36;
+                tgt.panX = Math.round(localX * tgt.scale * 0.994);
+                tgt.rotX = 46;
+                tgt.rotZ = -6;
+                updateNavButtons(targetFloorMode);
+                startLerp();
             });
-            document.querySelectorAll('[data-dir-lab-row]').forEach(row => {
-                const match = String(row.getAttribute('data-dir-lab-row')) === String(lab.id);
-                row.classList.toggle('is-dir-active', match);
-            });
-
-            const localX = ROOM_LOCAL_OFFSETS[roomIdx] !== undefined ? ROOM_LOCAL_OFFSETS[roomIdx] : 0;
-            tgt.scale = 1.36;
-            tgt.panX = Math.round(localX * tgt.scale * 0.994);
-            tgt.rotX = 46;
-            tgt.rotZ = -6;
-            updateNavButtons(targetFloorMode);
-            startLerp();
         }
 
         function inspectPc(pcId, labId = null) {

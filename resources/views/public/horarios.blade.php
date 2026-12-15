@@ -77,12 +77,13 @@
                 </div>
             </div>
 
-            {{-- Controles para cambiar de semana --}}
+            {{-- Controles para cambiar de semana (4 semanas / 1 mes) --}}
             <div class="flex items-center justify-between md:justify-end gap-1.5 shrink-0">
                 <button type="button"
+                        data-week-prev="1"
                         onclick="window.PublicScheduleGrid.shiftWeek(-1)"
                         aria-label="Semana anterior"
-                        class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
+                        class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
                     <span class="hidden sm:inline">Anterior</span>
                 </button>
@@ -90,13 +91,14 @@
                         onclick="window.PublicScheduleGrid.resetWeek()"
                         id="pub-week-range-label"
                         class="h-9 px-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] font-mono text-[11px] sm:text-xs font-extrabold cursor-pointer transition whitespace-nowrap"
-                        title="Volver a la semana actual">
-                    Semana actual
+                        title="Volver a Semana 1 de 4">
+                    Semana 1 de 4
                 </button>
                 <button type="button"
+                        data-week-next="1"
                         onclick="window.PublicScheduleGrid.shiftWeek(1)"
                         aria-label="Semana siguiente"
-                        class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
+                        class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1 cursor-pointer transition">
                     <span class="hidden sm:inline">Siguiente</span>
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
                 </button>
@@ -166,9 +168,40 @@
                 <span>Mantenimiento</span>
             </span>
             <span class="inline-flex items-center gap-1.5">
-                <span class="w-3 h-3 rounded-sm bg-white border border-[#CBD5E1]"></span>
+                <span class="w-3 h-3 rounded-sm bg-[#ECFDF5] border border-[#A7F3D0]"></span>
                 <span>Disponible</span>
             </span>
+        </div>
+
+        {{-- NAVEGACIÓN MENSUAL (4 SEMANAS) JUSTO DEBAJO DEL CALENDARIO --}}
+        <div class="pt-3 border-t border-[#DCEAE5] flex items-center justify-between gap-2">
+            <button type="button"
+                    data-week-prev="1"
+                    onclick="window.PublicScheduleGrid.shiftWeek(-1)"
+                    aria-label="Semana anterior"
+                    class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="15 18 9 12 15 6"/></svg>
+                <span class="hidden xs:inline sm:inline">Semana anterior</span>
+                <span class="sm:hidden">Anterior</span>
+            </button>
+
+            <button type="button"
+                    onclick="window.PublicScheduleGrid.resetWeek()"
+                    class="px-3 py-1.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-center cursor-pointer transition min-w-0"
+                    title="Volver a Semana 1 de 4">
+                <span id="pub-week-counter-bottom" class="block text-[11px] sm:text-xs font-black leading-tight">Semana 1 de 4</span>
+                <span id="pub-week-range-bottom" class="block font-mono text-[10px] font-bold text-[#047857]/85 leading-tight mt-0.5">--/-- – --/--</span>
+            </button>
+
+            <button type="button"
+                    data-week-next="1"
+                    onclick="window.PublicScheduleGrid.shiftWeek(1)"
+                    aria-label="Semana siguiente"
+                    class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition shrink-0">
+                <span class="hidden xs:inline sm:inline">Semana siguiente</span>
+                <span class="sm:hidden">Siguiente</span>
+                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><polyline points="9 18 15 12 9 6"/></svg>
+            </button>
         </div>
     </div>
 
@@ -356,8 +389,12 @@ window.PublicScheduleGrid = (function () {
         return m.length > 10 ? m.slice(0, 10) + '…' : m;
     }
 
+    const MAX_WEEK_OFFSET = 3; // 4 semanas completas (Semana 1 de 4 a Semana 4 de 4)
+
     function shiftWeek(delta) {
-        weekOffset += delta;
+        const next = Math.max(0, Math.min(MAX_WEEK_OFFSET, weekOffset + delta));
+        if (next === weekOffset) return;
+        weekOffset = next;
         renderGrid();
     }
 
@@ -498,13 +535,26 @@ window.PublicScheduleGrid = (function () {
                     : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4]');
         });
 
-        // Calcular fechas de la semana seleccionada (Lunes a Sábado)
+        // Calcular fechas de la semana seleccionada (Lunes a Sábado · 4 semanas / 1 mes)
         const monDate = getMondayOfWeek(weekOffset);
         const satDate = new Date(monDate.getFullYear(), monDate.getMonth(), monDate.getDate() + 5);
+        const rangeTxt = `${formatShortDate(monDate)} – ${formatShortDate(satDate)}/${monDate.getFullYear()}`;
+        const weekNumTxt = `Semana ${weekOffset + 1} de ${MAX_WEEK_OFFSET + 1}`;
         const weekRangeEl = document.getElementById('pub-week-range-label');
         if (weekRangeEl) {
-            weekRangeEl.textContent = `${formatShortDate(monDate)} – ${formatShortDate(satDate)}/${monDate.getFullYear()}`;
+            weekRangeEl.textContent = `${weekNumTxt} · ${rangeTxt}`;
         }
+        const weekCounterBottom = document.getElementById('pub-week-counter-bottom');
+        const weekRangeBottom = document.getElementById('pub-week-range-bottom');
+        if (weekCounterBottom) weekCounterBottom.textContent = weekNumTxt;
+        if (weekRangeBottom) weekRangeBottom.textContent = rangeTxt;
+
+        document.querySelectorAll('[data-week-prev]').forEach(btn => {
+            btn.disabled = weekOffset <= 0;
+        });
+        document.querySelectorAll('[data-week-next]').forEach(btn => {
+            btn.disabled = weekOffset >= MAX_WEEK_OFFSET;
+        });
 
         const dayDates = {};
         DIAS.forEach(d => {
@@ -605,7 +655,7 @@ window.PublicScheduleGrid = (function () {
                     emptyBtn.type = 'button';
                     emptyBtn.style.gridColumn = String(colIndex);
                     emptyBtn.style.gridRow = String(r + 1);
-                    emptyBtn.className = `${hideOnMobile} min-h-[42px] sm:min-h-[52px] w-full h-full bg-white hover:bg-[#ECFDF5]/70 border-b border-r border-[#E6F0EC] cursor-pointer transition-colors`;
+                    emptyBtn.className = `${hideOnMobile} min-h-[42px] sm:min-h-[52px] w-full h-full bg-[#ECFDF5] hover:bg-[#D1FAE5] border-b border-r border-[#CBEAE0] cursor-pointer transition-colors`;
                     emptyBtn.title = `Disponible · ${lab.codigo} ${dia.nombre} ${horaStr} - ${finStr}`;
                     emptyBtn.setAttribute('aria-label', `Disponible ${dia.nombre} ${horaStr} a ${finStr}, tocar para solicitar laboratorio`);
                     emptyBtn.onclick = () => openReservaModal(lab, dia, horaStr, finStr, dateIso);

@@ -523,7 +523,7 @@
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#0284C7]"></span><span>Reserva Docente</span></span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FEF3C7] border border-dashed border-[#D97706]"></span><span>Pendiente</span></span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#DC2626]"></span><span>Mantenimiento</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-white border border-[#CBD5E1]"></span><span>Disponible</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#ECFDF5] border border-[#A7F3D0]"></span><span>Disponible</span></span>
             </div>
         </div>
     </section>
@@ -1223,7 +1223,7 @@ window.AdminHorariosCRUD = (function () {
                     const emptyCell = document.createElement('div');
                     emptyCell.style.gridColumn = String(colIndex);
                     emptyCell.style.gridRow = String(r + 1);
-                    emptyCell.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-white border-b border-r border-[#E6F0EC]`;
+                    emptyCell.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-[#ECFDF5] border-b border-r border-[#CBEAE0]`;
                     frag.appendChild(emptyCell);
                     r++;
                     continue;

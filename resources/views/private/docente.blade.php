@@ -298,7 +298,7 @@
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#0284C7]"></span><span>Reserva Docente</span></span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#FEF3C7] border border-dashed border-[#D97706]"></span><span>Pendiente</span></span>
                 <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#DC2626]"></span><span>Mantenimiento</span></span>
-                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-white border border-[#CBD5E1]"></span><span>Disponible</span></span>
+                <span class="inline-flex items-center gap-1.5"><span class="w-3 h-3 rounded-sm bg-[#ECFDF5] border border-[#A7F3D0]"></span><span>Disponible</span></span>
             </div>
 
             {{-- Acciones accesibles debajo del calendario --}}
@@ -1271,7 +1271,7 @@ window.DocenteCalendario = (function () {
                         if (modoFijo) {
                             const keyFijo = `${activeLabId}|${wd.iso}|${horaStr}`;
                             const seleccionado = fijoSel.has(keyFijo);
-                            emptyBtn.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full border-b border-r border-[#E6F0EC] items-center justify-center cursor-pointer transition-colors ${seleccionado ? 'bg-[#D1FAE5] ring-inset ring-2 ring-[#059669]' : 'bg-white hover:bg-[#ECFDF5]'}`;
+                            emptyBtn.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full border-b border-r border-[#CBEAE0] items-center justify-center cursor-pointer transition-colors ${seleccionado ? 'bg-[#A7F3D0] ring-inset ring-2 ring-[#059669]' : 'bg-[#ECFDF5] hover:bg-[#D1FAE5]'}`;
                             emptyBtn.setAttribute('data-tip', `${seleccionado ? 'Quitar' : 'Agregar'} ${wd.nombre} ${horaStr} a la clase fija`);
                             if (seleccionado) {
                                 emptyBtn.innerHTML = `<svg class="w-4 h-4 text-[#047857]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg>`;
@@ -1281,7 +1281,7 @@ window.DocenteCalendario = (function () {
                                 renderAll();
                             };
                         } else {
-                            emptyBtn.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-white hover:bg-[#ECFDF5]/70 border-b border-r border-[#E6F0EC] cursor-pointer transition-colors`;
+                            emptyBtn.className = `${hideSat} min-h-[44px] sm:min-h-[54px] w-full h-full bg-[#ECFDF5] hover:bg-[#D1FAE5] border-b border-r border-[#CBEAE0] cursor-pointer transition-colors`;
                             emptyBtn.setAttribute('data-tip', `Clic para solicitar laboratorio ${lab.codigo} el ${wd.nombre} ${wd.dmy} a las ${horaStr}`);
                             emptyBtn.setAttribute('aria-label', `Disponible ${wd.nombre} ${horaStr}, tocar para solicitar laboratorio`);
                             emptyBtn.onclick = () => openReservaModal(activeLabId, wd.ymd, horaStr);

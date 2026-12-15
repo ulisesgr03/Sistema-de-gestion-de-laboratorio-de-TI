@@ -465,22 +465,6 @@
                 </span>
             </div>
         </div>
-
-        {{-- BLOQUE 3: Acceso Rápido --}}
-        <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs">
-            <div class="grid grid-cols-2 gap-3">
-                <a href="{{ url('/horarios') }}"
-                   class="py-2.5 px-3 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
-                    <svg class="w-3.5 h-3.5 text-[#6EE7B7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span class="truncate">Horarios</span>
-                </a>
-                <a href="{{ url('/software') }}"
-                   class="py-2.5 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                    <svg class="w-3.5 h-3.5 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                    <span class="truncate">Software</span>
-                </a>
-            </div>
-        </div>
     </aside>
 
 </div>
