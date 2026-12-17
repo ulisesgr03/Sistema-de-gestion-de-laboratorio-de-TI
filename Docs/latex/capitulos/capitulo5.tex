@@ -104,3 +104,86 @@ La trazabilidad completa entre requisitos (\texttt{RF-01}--\texttt{RF-10}), caso
 
 \subsection*{Anexo E. Declaraci\'{o}n de uso de Inteligencia Artificial}
 En apego a las buenas pr\'{a}cticas acad\'{e}micas, el equipo de desarrollo declara que utiliz\'{o} asistencia de herramientas de inteligencia artificial como apoyo en la estructuraci\'{o}n de la documentaci\'{o}n en \LaTeX{}, revisi\'{o}n de redacci\'{o}n t\'{e}cnica y auditor\'{i}a de consistencia. Todo el c\'{o}digo fuente del sistema, las decisiones arquitect\'{o}nicas, las consultas a base de datos y los contenidos aqu\'{i} presentados fueron revisados, comprendidos y validados por los autores.
+
+\subsection*{Anexo F. Cat\'{a}logo de rutas principales y endpoints JSON}
+La Tabla~\ref{tab:catalogo_rutas_reales} documenta las rutas reales definidas en \texttt{routes/web.php}, indicando el m\'{e}todo HTTP, el middleware de protecci\'{o}n y el controlador responsable.
+
+{\small
+\begin{longtable}{|p{1.3cm}|p{4.8cm}|p{2.7cm}|p{5.2cm}|}
+    \caption{Cat\'{a}logo de rutas web y endpoints JSON del SGLTI (\texttt{routes/web.php}).}
+    \label{tab:catalogo_rutas_reales} \\
+    \hline
+    \textbf{M\'{e}todo} & \textbf{URI} & \textbf{Middleware} & \textbf{Acci\'{o}n / Prop\'{o}sito} \\
+    \hline
+    \endfirsthead
+    \hline
+    \textbf{M\'{e}todo} & \textbf{URI} & \textbf{Middleware} & \textbf{Acci\'{o}n / Prop\'{o}sito} \\
+    \hline
+    \endhead
+    \hline
+    \endfoot
+    \texttt{GET} & \texttt{/}, \texttt{/salas}, \texttt{/horarios}, \texttt{/software} & P\'{u}blico & Portal principal 3D, salas, horarios y cat\'{a}logo de software. \\
+    \hline
+    \texttt{GET} & \texttt{/contacto}, \texttt{/aviso-de-privacidad}, \texttt{/reportar-averia} & P\'{u}blico & Contacto, aviso de privacidad y formulario de aver\'{i}as. \\
+    \hline
+    \texttt{GET} & \texttt{/api/pc-detalle/\allowbreak\{pcId\}} & P\'{u}blico (JSON) & Carga bajo demanda de hardware/software de una PC v\'{i}a \texttt{fetch()}. \\
+    \hline
+    \texttt{GET} & \texttt{/api/pc-disponibilidad-\allowbreak semanal/\{pcId\}} & P\'{u}blico (JSON) & Bloques semanales ocupados/libres de una estaci\'{o}n v\'{i}a \texttt{fetch()}. \\
+    \hline
+    \texttt{GET} & \texttt{/api/proyector-\allowbreak detalle/\{labId\}} & P\'{u}blico (JSON) & Estado operativo del ca\~{n}\'{o}n proyector de la sala. \\
+    \hline
+    \texttt{POST} & \texttt{/login}, \texttt{/register}, \texttt{/forgot-password} & \texttt{guest} / \texttt{throttle} & Autenticaci\'{o}n, registro institucional y recuperaci\'{o}n por token. \\
+    \hline
+    \texttt{GET} & \texttt{/panel/admin/*} & \texttt{auth}, \texttt{role:admin} & Resumen, accesos, horarios, equipos e indicadores/bit\'{a}cora. \\
+    \hline
+    \texttt{GET} & \texttt{/panel/admin/reportes/\allowbreak exportar-csv}, \texttt{exportar-pdf} & \texttt{auth}, \texttt{role:admin} & Exportaci\'{o}n de reportes en CSV (BOM UTF-8) y PDF nativo. \\
+    \hline
+    \texttt{POST} & \texttt{/panel/admin/importar-csv}, \texttt{desactivar/*}, \texttt{reactivar/*} & \texttt{auth}, \texttt{role:admin} & Carga masiva CSV y bajas l\'{o}gicas/reactivaci\'{o}n (\texttt{SoftDeletes}). \\
+    \hline
+    \texttt{GET} & \texttt{/panel/encargado/*} & \texttt{auth}, \texttt{role:encargado} & Incidencias, equipos, software/licencias y reservas activas. \\
+    \hline
+    \texttt{POST} & \texttt{/panel/pc-estado}, \texttt{/panel/encargado/*} & \texttt{auth}, \texttt{role:encargado,\allowbreak admin} & Control de PCs, ca\~{n}ones, hardware, software, licencias e incidencias. \\
+    \hline
+    \texttt{GET} & \texttt{/panel/docente/*} & \texttt{auth}, \texttt{role:docente} & Horarios fijos, pr\'{a}cticas/clases y requerimientos de software. \\
+    \hline
+    \texttt{POST} & \texttt{/panel/docente/horarios-\allowbreak fijos/solicitar}, \texttt{/panel/reservar-sala} & \texttt{auth}, \texttt{role:docente} & Solicitud de horarios fijos por lote y reserva transaccional de sala. \\
+    \hline
+    \texttt{GET} & \texttt{/panel/alumno/*} & \texttt{auth} & Resumen, apartado de PC (\texttt{PC-01}--\texttt{PC-20}) y pr\'{a}cticas/reportes. \\
+    \hline
+    \texttt{POST} & \texttt{/panel/reservar-pc} & \texttt{auth}, 4 roles & Apartado transaccional de estaci\'{o}n con \texttt{lockForUpdate()}. \\
+    \hline
+    \texttt{GET} & \texttt{/panel/horarios-data} & \texttt{auth} (JSON) & Sincronizaci\'{o}n din\'{a}mica de horarios y reservas en paneles. \\
+    \hline
+\end{longtable}
+}
+
+\subsection*{Anexo G. Cuentas de demostraci\'{o}n y gu\'{i}a de respaldo y actualizaci\'{o}n}
+Las cuentas semilla generadas por \texttt{DatabaseSeeder.php} para evaluaci\'{o}n funcional de los cuatro roles son:
+\begin{itemize}
+    \item \textbf{Administrador:} \texttt{admin@sglti.edu.mx} (Matr\'{i}cula: \texttt{SGLTI-ADM-001}).
+    \item \textbf{Encargado de Laboratorio:} \texttt{encargado@sglti.edu.mx} (Matr\'{i}cula: \texttt{SGLTI-ENC-001}).
+    \item \textbf{Docente:} \texttt{docente@sglti.edu.mx} (Dr. Fernando Morales).
+    \item \textbf{Alumno:} \texttt{alumno@sglti.edu.mx} (Matr\'{i}cula: \texttt{SGLTI-ALU-2026}).
+\end{itemize}
+\noindent\textit{Nota:} Las contrase\~{n}as de demostraci\'{o}n se configuran mediante variables de entorno (\texttt{.env} / \texttt{config/sglti.php}) y no se almacenan en el repositorio p\'{u}blico.
+
+\noindent\textbf{Procedimiento breve de respaldo y actualizaci\'{o}n:}
+\begin{enumerate}
+    \item \textbf{Respaldo de base de datos MariaDB en Docker:} Ejecutar \texttt{docker compose exec db mariadb-dump -u \$DB\_USERNAME -p\$DB\_PASSWORD \$DB\_DATABASE > backup\_sglti.sql} y resguardar el volumen persistente \texttt{mariadb\_data}.
+    \item \textbf{Actualizaci\'{o}n controlada del sistema:} Descargar la nueva versi\'{o}n (\texttt{git pull}), actualizar dependencias (\texttt{composer install --no-dev --optimize-autoloader}), compilar activos (\texttt{npm run build}), aplicar migraciones (\texttt{php artisan migrate --force}) y refrescar cach\'{e} (\texttt{php artisan optimize:clear}).
+\end{enumerate}
+
+\subsection*{Anexo H. Referencia de soporte institucional en el manual de usuario}
+Como complemento al Manual de Usuario por Rol descrito en el Anexo~B, la Figura~\ref{fig:contacto_soporte_manual} ilustra el canal oficial de atenci\'{o}n (\texttt{/contacto}) disponible para alumnos, docentes y visitantes que requieran asistencia sobre cuentas pendientes, reservas acad\'{e}micas, software especializado o soporte t\'{e}cnico, en apego al aviso de privacidad institucional.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/contacto_soporte_manual.jpeg"}
+    \caption{Vista de referencia del m\'{o}dulo de contacto y soporte institucional para orientaci\'{o}n a usuarios del SGLTI.}
+    \label{fig:contacto_soporte_manual}
+    \vspace{0.2cm}
+\end{figure}
+
+\subsection*{Anexo I. Diagramas editables y trazabilidad de migraciones}
+Los diagramas editables del proyecto (arquitectura, entidad-relaci\'{o}n, casos de uso, estados, actividades y despliegue) se resguardan en la carpeta \texttt{Docs/diagramas\_editables/} del repositorio documental, mientras que la evoluci\'{o}n versionada del esquema de base de datos se encuentra documentada en los 31 archivos de \texttt{database/migrations/}, asegurando reproducibilidad completa mediante \texttt{php artisan migrate --seed}.

@@ -1,0 +1,18 @@
+\babel@toc {spanish}{}\relax 
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {1.1}{\ignorespaces Perfiles de usuario y funciones principales en el SGLTI.}}{4}{table.caption.6}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {2.1}{\ignorespaces Comparativa cualitativa entre sistemas de referencia y el SGLTI.}}{8}{table.caption.7}%
+\contentsline {table}{\numberline {2.2}{\ignorespaces Comparativa conceptual de stacks tecnol\'{o}gicos frente a los requerimientos del SGLTI.}}{10}{table.caption.8}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {3.1}{\ignorespaces Requisitos funcionales del SGLTI.}}{15}{table.caption.9}%
+\contentsline {table}{\numberline {3.2}{\ignorespaces Requisitos no funcionales del SGLTI.}}{16}{table.caption.10}%
+\contentsline {table}{\numberline {3.3}{\ignorespaces Casos de uso principales y matriz de trazabilidad del SGLTI.}}{17}{table.caption.11}%
+\contentsline {table}{\numberline {3.4}{\ignorespaces Matriz de roles y permisos por m\'{o}dulo del SGLTI.}}{18}{table.caption.12}%
+\contentsline {table}{\numberline {3.5}{\ignorespaces Estados y transiciones verificadas en el c\'{o}digo fuente.}}{19}{table.caption.13}%
+\contentsline {table}{\numberline {3.6}{\ignorespaces Diccionario de datos de las entidades centrales del SGLTI.}}{21}{table.3.6}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {4.1}{\ignorespaces Estado verificado de cumplimiento por m\'{o}dulo del SGLTI.}}{30}{table.caption.20}%
+\contentsline {table}{\numberline {4.2}{\ignorespaces Suite de pruebas automatizadas implementada en \texttt {tests/}.}}{34}{table.caption.21}%
+\addvspace {10\p@ }
+\contentsline {table}{\numberline {5.1}{\ignorespaces Cat\'{a}logo de rutas web y endpoints JSON del SGLTI (\texttt {routes/web.php}).}}{44}{table.5.1}%

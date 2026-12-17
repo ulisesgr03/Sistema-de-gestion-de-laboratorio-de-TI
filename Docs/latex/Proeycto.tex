@@ -1,7 +1,7 @@
 \documentclass[12pt, letterpaper, oneside, openany]{report}
 \usepackage[utf8]{inputenc}
 \usepackage[T1]{fontenc}
-\usepackage[spanish]{babel}
+\usepackage[spanish, es-tabla]{babel}
 \usepackage[left=2.54cm, right=2.54cm, top=2.54cm, bottom=2.54cm]{geometry}
 \usepackage[table]{xcolor}
 \usepackage{algpseudocode}
@@ -22,10 +22,12 @@
 \usepackage{dirtytalk}
 \usepackage{array}
 \usepackage{tabularx}
+\usepackage{longtable}
+\usepackage{float}
 \usepackage{textcomp}
 \usepackage{csquotes}
 \usepackage[backend=biber, style=ieee, sorting=none]{biblatex}
-\addbibresource{Referencias.bib}
+\addbibresource{referencias.bib}
 \usepackage[colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue]{hyperref}
 
 \lstdefinestyle{mystyle}{
@@ -52,11 +54,40 @@
 % Permite cortes de línea más flexibles en párrafos con identificadores largos
 \setlength{\emergencystretch}{3em}
 \raggedbottom
-\widowpenalty=3000
-\clubpenalty=3000
+\widowpenalty=10000
+\clubpenalty=10000
+\displaywidowpenalty=10000
+\brokenpenalty=10000
+\hyphenpenalty=1500
+\exhyphenpenalty=1500
 
 % Espaciado compacto en listas y encabezados de capítulo para evitar páginas casi vacías
 \setlist{topsep=4pt, itemsep=3pt, parsep=0pt, partopsep=0pt}
+
+% Entornos para Resumen y Abstract (sin \cleardoublepage ni estiramientos que rompan en 2 páginas)
+\newenvironment{resumen}{%
+  \clearpage
+  \thispagestyle{plain}
+  \phantomsection
+  \addcontentsline{toc}{chapter}{Resumen}
+  \vspace*{0.5cm}
+  \begin{center}
+    \bfseries\Large Resumen
+  \end{center}
+  \vspace{0.4cm}
+}{\par\clearpage}
+
+\newenvironment{abstracteng}{%
+  \clearpage
+  \thispagestyle{plain}
+  \phantomsection
+  \addcontentsline{toc}{chapter}{Abstract}
+  \vspace*{0.5cm}
+  \begin{center}
+    \bfseries\Large Abstract
+  \end{center}
+  \vspace{0.4cm}
+}{\par\clearpage}
 
 \makeatletter
 \def\@makechapterhead#1{%
@@ -84,11 +115,17 @@
   }}
 \makeatother
 
-% Configuración global de flotantes para evitar hojas a medio llenar
-\renewcommand{\topfraction}{0.88}
-\renewcommand{\bottomfraction}{0.88}
-\renewcommand{\textfraction}{0.10}
-\renewcommand{\floatpagefraction}{0.80}
+% Configuración global de flotantes para evitar amontonamiento de figuras y hojas vacías
+\setcounter{topnumber}{1}
+\setcounter{bottomnumber}{1}
+\setcounter{totalnumber}{1}
+\renewcommand{\topfraction}{0.85}
+\renewcommand{\bottomfraction}{0.85}
+\renewcommand{\textfraction}{0.15}
+\renewcommand{\floatpagefraction}{0.82}
+\setlength{\floatsep}{18pt plus 4pt minus 2pt}
+\setlength{\textfloatsep}{18pt plus 4pt minus 2pt}
+\setlength{\intextsep}{16pt plus 4pt minus 2pt}
 
 % Configuración global de tablas con cuadrícula completa
 \setlength{\arrayrulewidth}{0.6pt}
@@ -164,6 +201,10 @@ TEXCOCO, EDO. M\'{E}X. \hspace{2.2cm}NOVIEMBRE 2026 \\
   \fi}
 \makeatother
 \tableofcontents
+\clearpage
+\listoffigures
+\clearpage
+\listoftables
 }
 \clearpage
 
@@ -172,6 +213,8 @@ TEXCOCO, EDO. M\'{E}X. \hspace{2.2cm}NOVIEMBRE 2026 \\
 \input{capitulos/capitulo1}
 \input{capitulos/capitulo2}
 \input{capitulos/capitulo3}
+\input{capitulos/capitulo4}
+\input{capitulos/capitulo5}
 \input{capitulos/conclusiones}
 
 \printbibliography[heading=bibintoc, title={Referencias}]

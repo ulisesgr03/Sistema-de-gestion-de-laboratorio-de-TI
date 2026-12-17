@@ -20,21 +20,30 @@ Las Tablas~\ref{tab:req_funcionales} y \ref{tab:req_no_funcionales} sintetizan l
     \caption{Requisitos funcionales del SGLTI.}
     \label{tab:req_funcionales}
     \small
-    \begin{tabular}{p{1.6cm} p{4.2cm} p{9.0cm}}
-        \toprule
+    \begin{tabular}{|p{1.5cm}|p{4.0cm}|p{9.2cm}|}
+        \hline
         \textbf{Clave} & \textbf{Nombre} & \textbf{Descripci\'{o}n verificada en c\'{o}digo} \\
-        \midrule
+        \hline
         RF-01 & Autenticaci\'{o}n y registro & Inicio de sesi\'{o}n por correo o matr\'{i}cula, registro institucional con estado \texttt{pendiente} y recuperaci\'{o}n de contrase\~{n}a (\texttt{AuthController}). \\
+        \hline
         RF-02 & Control por 4 roles & Enrutamiento autom\'{a}tico y paneles privados independientes para \texttt{admin}, \texttt{encargado}, \texttt{docente} y \texttt{alumno}. \\
+        \hline
         RF-03 & Portal y mapa 3D & Visualizaci\'{o}n de 10 salas (\texttt{LAB 1}--\texttt{LAB 10}) y 200 PCs con consulta bajo demanda v\'{i}a \texttt{fetch()} (\texttt{PublicController}). \\
-        RF-04 & Flujo de horarios fijos & Solicitud multi-bloque por docente y aprobaci\'{o}n/rechazo por lote o ID desde administrador (\texttt{solicitarHorarioFijoDocente}, \texttt{resolverHorarioFijoAdmin}). \\
+        \hline
+        RF-04 & Flujo de horarios fijos & Solicitud multi-bloque por docente y aprobaci\'{o}n/rechazo por lote o ID desde administrador (\texttt{solicitarHorario\allowbreak FijoDocente}, \texttt{resolverHorario\allowbreak FijoAdmin}). \\
+        \hline
         RF-05 & Reserva transaccional & Apartado de estaci\'{o}n (\texttt{reservarPc}) y reserva de sala (\texttt{reservarSala}, \texttt{reservarHorario}) con prevenci\'{o}n de colisiones. \\
+        \hline
         RF-06 & Inventario y pr\'{e}stamos & Alta/movimiento de equipos (\texttt{InventarioService}) y pr\'{e}stamos/devoluciones con registro de da\~{n}os (\texttt{PrestamoService}). \\
+        \hline
         RF-07 & Software y licencias & Cat\'{a}logo de software, control de claves/vigencia de licencias e instalaci\'{o}n por equipo o laboratorio (\texttt{AdminReportesController}). \\
+        \hline
         RF-08 & Incidencias y mantenimiento & Reporte p\'{u}blico/privado de aver\'{i}as, seguimiento por prioridad/estado y registro de mantenimientos preventivos o correctivos. \\
+        \hline
         RF-09 & Auditor\'{i}a y bajas l\'{o}gicas & Registro autom\'{a}tico en \texttt{bitacoras} y desactivaci\'{o}n/reactivaci\'{o}n con \texttt{SoftDeletes}. \\
+        \hline
         RF-10 & Reportes y carga CSV & Generaci\'{o}n de indicadores, exportaci\'{o}n CSV (UTF-8 BOM) y PDF nativo (\texttt{SimplePdfGenerator}), e importaci\'{o}n masiva CSV. \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
@@ -43,22 +52,27 @@ Las Tablas~\ref{tab:req_funcionales} y \ref{tab:req_no_funcionales} sintetizan l
     \caption{Requisitos no funcionales del SGLTI.}
     \label{tab:req_no_funcionales}
     \small
-    \begin{tabular}{p{1.6cm} p{3.6cm} p{9.6cm}}
-        \toprule
+    \begin{tabular}{|p{1.5cm}|p{3.5cm}|p{9.7cm}|}
+        \hline
         \textbf{Clave} & \textbf{Atributo} & \textbf{Especificaci\'{o}n t\'{e}cnica} \\
-        \midrule
+        \hline
         RNF-01 & Seguridad & Contrase\~{n}as con Bcrypt, protecci\'{o}n CSRF, limitaci\'{o}n de 5 intentos/minuto en \texttt{login} y recuperaci\'{o}n, y validaci\'{o}n estricta en servidor. \\
+        \hline
         RNF-02 & Concurrencia & Uso de \texttt{DB::transaction()} y \texttt{lockForUpdate()} en reservas para evitar condiciones de carrera. \\
+        \hline
         RNF-03 & Rendimiento & Carga perezosa (\textit{lazy data}) por \texttt{fetch()} en \texttt{/api/pc-detalle}, paginaci\'{o}n (10--15 registros) y cach\'{e} de cat\'{a}logo (\texttt{CatalogoLaboratorios}). \\
+        \hline
         RNF-04 & Portabilidad & Despliegue reproducible mediante \texttt{Dockerfile} (\texttt{php:8.4-apache}) y \texttt{docker-compose.yml} (\texttt{mariadb:11}). \\
+        \hline
         RNF-05 & Mantenibilidad & Separaci\'{o}n MVC con capa de servicios (\texttt{app/Services/}) y migraciones versionadas. \\
+        \hline
         RNF-06 & Usabilidad y errores & Interfaz responsiva con Tailwind CSS 4 y vistas personalizadas en espa\~{n}ol para errores HTTP \texttt{403}, \texttt{404}, \texttt{419}, \texttt{422} y \texttt{500} (\texttt{resources/views/errors/}). \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
 \subsection{Reglas de negocio}
-Del an\'{a}lisis del c\'{o}digo fuente en controladores y servicios se documentan las siguientes reglas de negocio vigentes:
+Del an\'{a}lisis del c\'{o}digo fuente en controladores y servicios se documentan las siguientes reglas de negocio vigentes:\nopagebreak[4]
 \begin{enumerate}
     \item \textbf{RN-01 (Jornada institucional):} Los laboratorios operan exclusivamente de lunes a s\'{a}bado (d\'{i}as ISO 1 a 6) entre las \texttt{07:00} y las \texttt{21:00} horas; los domingos se bloquean autom\'{a}ticamente.
     \item \textbf{RN-02 (Bloqueo temporal):} No se permiten reservas ni apartados en fechas u horas pasadas o en bloques ya iniciados el d\'{i}a en curso.
@@ -76,66 +90,84 @@ La Tabla~\ref{tab:casos_uso_trazabilidad} vincula los casos de uso principales c
     \caption{Casos de uso principales y matriz de trazabilidad del SGLTI.}
     \label{tab:casos_uso_trazabilidad}
     \small
-    \begin{tabular}{p{1.1cm} p{3.5cm} p{2.2cm} p{1.6cm} p{5.4cm}}
-        \toprule
+    \begin{tabular}{|p{1.1cm}|p{3.2cm}|p{2.2cm}|p{1.6cm}|p{5.6cm}|}
+        \hline
         \textbf{ID} & \textbf{Caso de uso} & \textbf{Actor(es)} & \textbf{Req.} & \textbf{Controlador / Servicio / Ruta} \\
-        \midrule
-        CU-01 & Autenticar y aprobar cuentas & Todos / Admin & RF-01, RF-02 & \texttt{AuthController}, \texttt{PanelOperativoController::resolverCuentaUsuario} \\
-        CU-02 & Consultar mapa 3D y PCs JSON & P\'{u}blico / Todos & RF-03 & \texttt{PublicController::index}, \texttt{pcDetalle}, \texttt{pcDisponibilidadSemanal} \\
-        CU-03 & Solicitar y aprobar horario fijo & Docente, Admin & RF-04 & \texttt{solicitarHorarioFijoDocente}, \texttt{resolverHorarioFijoAdmin} \\
-        CU-04 & Reservar sala completa & Docente, Admin & RF-05 & \texttt{PanelOperativoController::reservarSala}, \texttt{PublicController::reservarHorario} \\
-        CU-05 & Apartar estaci\'{o}n (PC) & Alumno, Docente, Enc., Admin & RF-05 & \texttt{PanelOperativoController::reservarPc} (\texttt{ReservaEstacion}) \\
-        CU-06 & Gestionar inventario, software e incidencias & Encargado, Admin & RF-06, RF-07, RF-08 & \texttt{InventarioService}, \texttt{PrestamoService}, \texttt{AdminReportesController} \\
-        CU-07 & Auditar, exportar CSV/PDF e importar CSV & Admin & RF-09, RF-10 & \texttt{AdminReportesController::exportarCsv}, \texttt{exportarPdf}, \texttt{importarCsv} \\
-        \bottomrule
+        \hline
+        CU-01 & Autenticar y aprobar cuentas & Todos / Admin & RF-01, RF-02 & \texttt{AuthController}, \texttt{PanelOperativo\allowbreak Controller::\allowbreak resolverCuentaUsuario} \\
+        \hline
+        CU-02 & Consultar mapa 3D y PCs JSON & P\'{u}blico / Todos & RF-03 & \texttt{PublicController::index}, \texttt{pcDetalle}, \texttt{pcDisponibilidad\allowbreak Semanal} \\
+        \hline
+        CU-03 & Solicitar y aprobar horario fijo & Docente, Admin & RF-04 & \texttt{solicitarHorario\allowbreak FijoDocente}, \texttt{resolverHorario\allowbreak FijoAdmin} \\
+        \hline
+        CU-04 & Reservar sala completa & Docente, Admin & RF-05 & \texttt{PanelOperativo\allowbreak Controller::\allowbreak reservarSala}, \texttt{PublicController::\allowbreak reservarHorario} \\
+        \hline
+        CU-05 & Apartar estaci\'{o}n (PC) & Alumno, Docente, Enc., Admin & RF-05 & \texttt{PanelOperativo\allowbreak Controller::\allowbreak reservarPc} (\texttt{ReservaEstacion}) \\
+        \hline
+        CU-06 & Gestionar inventario, software e incidencias & Encargado, Admin & RF-06, RF-07, RF-08 & \texttt{InventarioService}, \texttt{PrestamoService}, \texttt{AdminReportes\allowbreak Controller} \\
+        \hline
+        CU-07 & Auditar, exportar CSV/PDF e importar CSV & Admin & RF-09, RF-10 & \texttt{AdminReportes\allowbreak Controller::\allowbreak exportarCsv}, \texttt{exportarPdf}, \texttt{importarCsv} \\
+        \hline
     \end{tabular}
 \end{table}
 
 \section{Matriz de roles, flujo principal y transiciones de estado}
 
 \subsection{Matriz de roles y permisos}
-La Tabla~\ref{tab:matriz_roles} resume los permisos operativos verificados en \texttt{routes/web.php} y en los controladores privados.
+La Tabla~\ref{tab:matriz_roles} resume los permisos operativos verificados en \texttt{routes/web.php} y en los controladores privados.\nopagebreak[4]
 
 \begin{table}[H]
     \centering
     \caption{Matriz de roles y permisos por m\'{o}dulo del SGLTI.}
     \label{tab:matriz_roles}
     \small
-    \begin{tabular}{p{4.8cm} c c c c}
-        \toprule
+    \begin{tabular}{|p{5.4cm}|c|c|c|c|}
+        \hline
         \textbf{M\'{o}dulo / Operaci\'{o}n} & \textbf{Admin} & \textbf{Encargado} & \textbf{Docente} & \textbf{Alumno} \\
-        \midrule
+        \hline
         Portal p\'{u}blico, salas, horarios, software y aver\'{i}as & \checkmark & \checkmark & \checkmark & \checkmark \\
+        \hline
         Gesti\'{o}n de cuentas, altas de labs y \texttt{SoftDeletes} & \checkmark & --- & --- & --- \\
+        \hline
         Aprobaci\'{o}n/eliminaci\'{o}n de horarios fijos & \checkmark & --- & Solicita & --- \\
+        \hline
         Reserva de sala completa (\texttt{reservarSala}) & \checkmark & --- & \checkmark & --- \\
+        \hline
         Apartado de estaci\'{o}n individual (\texttt{reservarPc}) & \checkmark & \checkmark & \checkmark & \checkmark \\
+        \hline
         Solicitud de software y registro de pr\'{a}cticas & \checkmark (pr\'{a}ct.) & --- & \checkmark & --- \\
+        \hline
         Cambio estado PC/ca\~{n}\'{o}n, software, licencias, incidencias & \checkmark & \checkmark & --- & Reporta \\
+        \hline
         Exportaci\'{o}n CSV/PDF, importaci\'{o}n CSV y bit\'{a}cora & \checkmark & --- & --- & --- \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
 \subsection{Flujo principal y tabla de transiciones de estado}
-El flujo central del sistema sigue la secuencia: \textit{Autenticaci\'{o}n y validaci\'{o}n de rol} $\rightarrow$ \textit{Consulta de disponibilidad en tiempo real (\texttt{fetch})} $\rightarrow$ \textit{Validaci\'{o}n de reglas temporales y bloqueos} $\rightarrow$ \textit{Transacci\'{o}n at\'{o}mica con \texttt{lockForUpdate()}} $\rightarrow$ \textit{Persistencia de reserva/proceso} $\rightarrow$ \textit{Limpieza de cach\'{e} y registro en \texttt{bitacoras}}. La Tabla~\ref{tab:transiciones_estado} detalla los estados y transiciones de las entidades operativas.
+El flujo central del sistema sigue la secuencia: \textit{Autenticaci\'{o}n y validaci\'{o}n de rol} $\rightarrow$ \textit{Consulta de disponibilidad en tiempo real (\texttt{fetch})} $\rightarrow$ \textit{Validaci\'{o}n de reglas temporales y bloqueos} $\rightarrow$ \textit{Transacci\'{o}n at\'{o}mica con \texttt{lockForUpdate()}} $\rightarrow$ \textit{Persistencia de reserva/proceso} $\rightarrow$ \textit{Limpieza de cach\'{e} y registro en \texttt{bitacoras}}. La Tabla~\ref{tab:transiciones_estado} detalla los estados y transiciones de las entidades operativas.\nopagebreak[4]
 
 \begin{table}[H]
     \centering
     \caption{Estados y transiciones verificadas en el c\'{o}digo fuente.}
     \label{tab:transiciones_estado}
     \small
-    \begin{tabular}{p{2.9cm} p{2.7cm} p{2.8cm} p{5.4cm}}
-        \toprule
+    \begin{tabular}{|p{3.0cm}|p{2.7cm}|p{2.8cm}|p{5.3cm}|}
+        \hline
         \textbf{Entidad} & \textbf{Estado inicial} & \textbf{Estados destino} & \textbf{Evento disparador} \\
-        \midrule
-        \texttt{users} & \texttt{pendiente} & \texttt{aprobado}, \texttt{rechazado} & Resoluci\'{o}n del Administrador (\texttt{resolverCuentaUsuario}). \\
-        \texttt{horarios} (fijo) & \texttt{pendiente} (\texttt{activo=0}) & \texttt{aprobado} (\texttt{activo=1}), \texttt{rechazado} & Aprobaci\'{o}n/rechazo en \texttt{resolverHorarioFijoAdmin}. \\
-        \texttt{reservas\_laboratorio} & \texttt{pendiente} / \texttt{confirmada} & \texttt{aprobada}, \texttt{en\_curso}, \texttt{completada}, \texttt{rechazada}, \texttt{cancelada} & Aprobaci\'{o}n, cierre de sesi\'{o}n, cancelaci\'{o}n o liberaci\'{o}n en \texttt{ReservaService} / panel. \\
+        \hline
+        \texttt{users} & \texttt{pendiente} & \texttt{aprobado}, \texttt{rechazado} & Resoluci\'{o}n del Administrador (\texttt{resolverCuenta\allowbreak Usuario}). \\
+        \hline
+        \texttt{horarios} (fijo) & \texttt{pendiente} (\texttt{activo=0}) & \texttt{aprobado} (\texttt{activo=1}), \texttt{rechazado} & Aprobaci\'{o}n/rechazo en \texttt{resolverHorario\allowbreak FijoAdmin}. \\
+        \hline
+        \texttt{reservas\_\allowbreak laboratorio} & \texttt{pendiente} / \texttt{confirmada} & \texttt{aprobada}, \texttt{en\_curso}, \texttt{completada}, \texttt{rechazada}, \texttt{cancelada} & Aprobaci\'{o}n, cierre de sesi\'{o}n, cancelaci\'{o}n o liberaci\'{o}n en \texttt{ReservaService} / panel. \\
+        \hline
         \texttt{estaciones} / \texttt{equipos} & \texttt{disponible} & \texttt{ocupado}, \texttt{mantenimiento}, \texttt{prestado}, \texttt{baja} & Apartado de PC, pr\'{e}stamo, incidencia, liberaci\'{o}n o baja l\'{o}gica. \\
+        \hline
         \texttt{incidencias} & \texttt{abierta} & \texttt{en\_revision}, \texttt{resuelta} & Atenci\'{o}n t\'{e}cnica o cambio de PC a \texttt{disponible}. \\
+        \hline
         \texttt{mantenimientos} & \texttt{programado} & \texttt{en\_proceso}, \texttt{completado}, \texttt{cancelado} & Ejecuci\'{o}n y cierre por el Encargado. \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
@@ -166,33 +198,50 @@ El esquema relacional se compone de 22 modelos Eloquent (\texttt{Rol}, \texttt{U
 
 La Tabla~\ref{tab:diccionario_datos} presenta el diccionario de datos resumido de las tablas principales definidas en \texttt{database/migrations/}.
 
-\begin{longtable}{p{3.0cm} p{3.1cm} p{2.8cm} p{5.1cm}}
+{\small
+\begin{longtable}{|p{2.9cm}|p{3.2cm}|p{2.9cm}|p{5.0cm}|}
     \caption{Diccionario de datos de las entidades centrales del SGLTI.}
     \label{tab:diccionario_datos} \\
-    \toprule
+    \hline
     \textbf{Tabla} & \textbf{Columna clave} & \textbf{Tipo / Restricci\'{o}n} & \textbf{Descripci\'{o}n y relaciones} \\
-    \midrule
+    \hline
     \endfirsthead
-    \toprule
+    \hline
     \textbf{Tabla} & \textbf{Columna clave} & \textbf{Tipo / Restricci\'{o}n} & \textbf{Descripci\'{o}n y relaciones} \\
-    \midrule
+    \hline
     \endhead
+    \hline
+    \endfoot
     \texttt{users} & \texttt{id}, \texttt{email}, \texttt{matricula}, \texttt{activo}, \texttt{estado} & \texttt{PK}, \texttt{UNIQUE}, \texttt{enum}, \texttt{softDeletes} & Cuentas institucionales; estado (\texttt{pendiente}, \texttt{aprobado}, \texttt{rechazado}). \\
+    \hline
     \texttt{roles} / \texttt{role\_user} & \texttt{id}, \texttt{nombre}, \texttt{role\_id}, \texttt{user\_id} & \texttt{PK}, \texttt{UNIQUE}, \texttt{FK cascade} & Cat\'{a}logo de 4 roles y pivote de asignaci\'{o}n usuario-rol. \\
+    \hline
     \texttt{laboratorios} & \texttt{id}, \texttt{nombre}, \texttt{capacidad}, \texttt{activo}, \texttt{canon\_estado} & \texttt{PK}, \texttt{UNIQUE}, \texttt{softDeletes} & Salas (\texttt{L-01}--\texttt{L-10}) y estado de proyector. \\
+    \hline
     \texttt{estaciones} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{nombre}, \texttt{estado} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE(lab,nombre)} & Estaciones de c\'{o}mputo (\texttt{PC-01}--\texttt{PC-20}); \texttt{softDeletes}. \\
-    \texttt{equipos} & \texttt{id}, \texttt{categoria\_equipo\_id}, \texttt{estacion\_id}, \texttt{codigo\_inventario} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE}, \texttt{softDeletes} & Activos de hardware vinculados a categor\'{i}a y estaci\'{o}n. \\
+    \hline
+    \texttt{equipos} & \texttt{id}, \texttt{categoria\_\allowbreak equipo\_id}, \texttt{estacion\_id}, \texttt{codigo\_\allowbreak inventario} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE}, \texttt{softDeletes} & Activos de hardware vinculados a categor\'{i}a y estaci\'{o}n. \\
+    \hline
     \texttt{horarios} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{user\_id}, \texttt{dia\_semana}, \texttt{estado}, \texttt{solicitud\_lote} & \texttt{PK}, \texttt{FK}, \texttt{index}, \texttt{softDeletes} & Horarios fijos/operaci\'{o}n con rango de fechas y lote de solicitud. \\
-    \texttt{reservas\_laboratorio} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{user\_id}, \texttt{inicio}, \texttt{fin}, \texttt{estado} & \texttt{PK}, \texttt{FK restrict}, \texttt{index} & Reservas de sala completa con control de vigencia. \\
-    \texttt{reservas\_estacion} & \texttt{id}, \texttt{estacion\_id}, \texttt{user\_id}, \texttt{fecha}, \texttt{hora\_inicio}, \texttt{hora\_fin} & \texttt{PK}, \texttt{FK}, \texttt{index} & Apartados individuales por fecha y bloque horario. \\
-    \texttt{asignacion\_equipos} & \texttt{id}, \texttt{equipo\_id}, \texttt{user\_id}, \texttt{fecha\_asignacion}, \texttt{fecha\_limite} & \texttt{PK}, \texttt{FK}, \texttt{index} & Pr\'{e}stamos de equipo con estado f\'{i}sico de entrega y devoluci\'{o}n. \\
+    \hline
+    \texttt{reservas\_\allowbreak laboratorio} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{user\_id}, \texttt{inicio}, \texttt{fin}, \texttt{estado} & \texttt{PK}, \texttt{FK restrict}, \texttt{index} & Reservas de sala completa con control de vigencia. \\
+    \hline
+    \texttt{reservas\_\allowbreak estacion} & \texttt{id}, \texttt{estacion\_id}, \texttt{user\_id}, \texttt{fecha}, \texttt{hora\_inicio}, \texttt{hora\_fin} & \texttt{PK}, \texttt{FK}, \texttt{index} & Apartados individuales por fecha y bloque horario. \\
+    \hline
+    \texttt{asignacion\_\allowbreak equipos} & \texttt{id}, \texttt{equipo\_id}, \texttt{user\_id}, \texttt{fecha\_\allowbreak asignacion}, \texttt{fecha\_limite} & \texttt{PK}, \texttt{FK}, \texttt{index} & Pr\'{e}stamos de equipo con estado f\'{i}sico de entrega y devoluci\'{o}n. \\
+    \hline
     \texttt{software} / \texttt{licencias} & \texttt{id}, \texttt{nombre}, \texttt{software\_id}, \texttt{clave\_licencia} & \texttt{PK}, \texttt{UNIQUE}, \texttt{FK} & Cat\'{a}logo de programas, claves y vigencia de licenciamiento. \\
-    \texttt{instalacion\_software} & \texttt{equipo\_id}, \texttt{software\_id}, \texttt{licencia\_id}, \texttt{instalado\_por} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE(eq,sw)} & Trazabilidad de software instalado por estaci\'{o}n. \\
+    \hline
+    \texttt{instalacion\_\allowbreak software} & \texttt{equipo\_id}, \texttt{software\_id}, \texttt{licencia\_id}, \texttt{instalado\_por} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE(eq,sw)} & Trazabilidad de software instalado por estaci\'{o}n. \\
+    \hline
     \texttt{incidencias} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{equipo\_id}, \texttt{reportado\_por}, \texttt{prioridad}, \texttt{estado} & \texttt{PK}, \texttt{FK}, \texttt{index} & Reportes de fallas t\'{e}cnicas y asignaci\'{o}n de atenci\'{o}n. \\
+    \hline
     \texttt{mantenimientos} & \texttt{id}, \texttt{equipo\_id}, \texttt{laboratorio\_id}, \texttt{user\_id}, \texttt{tipo}, \texttt{estado} & \texttt{PK}, \texttt{FK}, \texttt{index} & Historial de mantenimientos preventivos/correctivos y costo. \\
+    \hline
     \texttt{bitacoras} & \texttt{id}, \texttt{user\_id}, \texttt{accion}, \texttt{modulo}, \texttt{direccion\_ip}, \texttt{fecha} & \texttt{PK}, \texttt{FK null}, \texttt{index} & Auditor\'{i}a cronol\'{o}gica de eventos del sistema. \\
-    \bottomrule
+    \hline
 \end{longtable}
+}
 
 \section{Implementaci\'{o}n por m\'{o}dulos y evidencias t\'{e}cnicas}
 
@@ -257,3 +306,72 @@ Las capturas reales de la aplicaci\'{o}n en ejecuci\'{o}n se incorporar\'{a}n en
     \item \texttt{[CAPTURA PENDIENTE: Panel privado de Alumno (disponibilidad semanal y apartado de PC)]}
     \item \texttt{[CAPTURA PENDIENTE: Reportes exportados en CSV y PDF desde el m\'{o}dulo de administraci\'{o}n]}
 \end{itemize}
+
+\subsection{Evidencias visuales del portal p\'{u}blico y m\'{o}dulos de consulta}
+Con el objetivo de documentar la implementaci\'{o}n real de la capa de presentaci\'{o}n p\'{u}blica (\texttt{resources/views/public/} y \texttt{PublicController}), a continuaci\'{o}n se presentan las capturas operativas del portal institucional de laboratorios, el mapa arquitect\'{o}nico 3D, el listado de salas, la cuadr\'{i}cula semanal de horarios, el cat\'{a}logo de software y el formulario de contacto.
+
+La Figura~\ref{fig:portal_inicio} muestra la pantalla principal del SGLTI (\texttt{/}), renderizada mediante \texttt{resources/views/public/inicio.blade.php}. En ella se sintetizan los cuatro servicios centrales del sistema, el resumen en tiempo real de las 10 salas activas y las 200 estaciones de c\'{o}mputo (disponibles, en uso y en revisi\'{o}n), as\'{i} como el panel lateral de sesiones del d\'{i}a en curso.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/portal_inicio.jpeg"}
+    \caption{Portal institucional inicial del SGLTI con indicadores en tiempo real y accesos a los m\'{o}dulos p\'{u}blicos.}
+    \label{fig:portal_inicio}
+    \vspace{0.2cm}
+\end{figure}
+
+La Figura~\ref{fig:mapa_3d_exterior} presenta el Mapa Arquitect\'{o}nico 3D interactivo implementado en \texttt{resources/views/partials/bm-interactivo.blade.php} y \texttt{estructura-bm-3d.blade.php}. Desde esta vista el usuario alterna entre el edificio exterior, \textit{Planta Baja} y \textit{Planta Alta}, consulta la disponibilidad de cada sala y accede bajo demanda mediante \texttt{fetch()} al estado t\'{e}cnico de las estaciones y proyectores 4K.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/mapa_3d_exterior.jpeg"}
+    \caption{Mapa Arquitect\'{o}nico 3D interactivo del edificio de laboratorios con navegaci\'{o}n por planta y panel de estado t\'{e}cnico.}
+    \label{fig:mapa_3d_exterior}
+    \vspace{0.2cm}
+\end{figure}
+
+En la Figura~\ref{fig:listado_laboratorios} se observa el directorio p\'{u}blico de laboratorios (\texttt{/salas}, vista \texttt{salas.blade.php}), el cual ofrece filtros por disponibilidad y presencia de ca\~{n}\'{o}n 4K, b\'{u}squeda din\'{a}mica y acceso individual a la ficha de cada laboratorio (\texttt{/salas/\{lab\}}), sus peticiones (\texttt{/salas/\{lab\}/peticiones}) y reportes de fallas (\texttt{/salas/\{lab\}/reportes}).\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/listado_laboratorios.jpeg"}
+    \caption{Listado p\'{u}blico de los diez laboratorios de c\'{o}mputo (\texttt{L-01} a \texttt{L-10}) con filtros y barra de b\'{u}squeda.}
+    \label{fig:listado_laboratorios}
+    \vspace{0.2cm}
+\end{figure}
+
+La Figura~\ref{fig:horarios_laboratorios} ilustra la cuadr\'{i}cula semanal de horarios (\texttt{/horarios}, vista \texttt{horarios.blade.php}) de lunes a s\'{a}bado en bloques horarios de 07:00 a 20:00 horas, diferenciando visualmente clases fijas aprobadas (\texttt{FIJA}), reservaciones eventuales (\texttt{RESERVA}) y bloques libres disponibles para solicitud.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/horarios_laboratorios.jpeg"}
+    \caption{Cuadr\'{i}cula semanal de horarios de laboratorios (\texttt{L-01} a \texttt{L-10}) con distinci\'{o}n entre clases fijas, reservas y bloques disponibles.}
+    \label{fig:horarios_laboratorios}
+    \vspace{0.2cm}
+\end{figure}
+
+La Figura~\ref{fig:catalogo_software} exhibe el cat\'{a}logo p\'{u}blico de software licenciado y de c\'{o}digo abierto (\texttt{/software}, vista \texttt{software.blade.php}), donde se muestran los 12 paquetes homologados, su categor\'{i}a, versi\'{o}n instalada en laboratorios frente a la versi\'{o}n oficial reciente, las salas donde se encuentran disponibles y el acceso para que los docentes soliciten instalaciones o actualizaciones (\texttt{POST /software/solicitar}).\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/catalogo_software.jpeg"}
+    \caption{Cat\'{a}logo p\'{u}blico de software licenciado y \textit{open source} con filtros por categor\'{i}a y etiquetas de laboratorio.}
+    \label{fig:catalogo_software}
+    \vspace{0.2cm}
+\end{figure}
+
+Finalmente, la Figura~\ref{fig:contacto_soporte} documenta la vista institucional de contacto y soporte (\texttt{/contacto}, vista \texttt{contacto.blade.php}), que integra los datos de atenci\'{o}n de la Coordinaci\'{o}n de Laboratorios, el enlace al aviso de privacidad (\texttt{/aviso-de-privacidad}) y el formulario protegido contra CSRF para enviar consultas (\texttt{POST /contacto}).\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/contacto_soporte.jpeg"}
+    \caption{Secci\'{o}n p\'{u}blica de contacto, horario de atenci\'{o}n y formulario de comunicaci\'{o}n con la Coordinaci\'{o}n de Laboratorios.}
+    \label{fig:contacto_soporte}
+    \vspace{0.2cm}
+\end{figure}

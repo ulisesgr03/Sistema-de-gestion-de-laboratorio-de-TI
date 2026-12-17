@@ -8,21 +8,30 @@ Con base en la revisi\'{o}n directa del c\'{o}digo fuente del repositorio, la Ta
     \caption{Estado verificado de cumplimiento por m\'{o}dulo del SGLTI.}
     \label{tab:resultados_modulos}
     \small
-    \begin{tabular}{p{3.8cm} p{2.5cm} p{8.5cm}}
-        \toprule
+    \begin{tabular}{|p{3.6cm}|p{2.4cm}|p{8.7cm}|}
+        \hline
         \textbf{Componente / Requisito} & \textbf{Estado actual} & \textbf{Evidencia real en c\'{o}digo} \\
-        \midrule
+        \hline
         Arquitectura MVC + Servicios & Cumplido & 22 modelos Eloquent, 9 controladores, 14 servicios en \texttt{app/Services/} y vistas Blade por perfil. \\
+        \hline
         Control de 4 roles (RBAC) & Cumplido & Roles \texttt{admin}, \texttt{encargado}, \texttt{docente} y \texttt{alumno} con \texttt{CheckRole} en todas las rutas privadas (incluido \texttt{/panel/alumno*}) y sin middlewares duplicados en \texttt{routes/web.php}. \\
+        \hline
         Proceso central transaccional & Cumplido (en controladores) & \texttt{DB::transaction()} + \texttt{lockForUpdate()} en \texttt{reservarPc}, \texttt{reservarSala}, \texttt{reservarHorario} e \texttt{InventarioService}. \\
+        \hline
         Base de datos en 3FN & Parcial & Tablas relacionales con FKs e \'{i}ndices; existen columnas desnormalizadas heredadas (\texttt{docente\_nombre}, \texttt{laboratorios\_asignados}). \\
+        \hline
         Consultas JSON + \texttt{fetch()} & Cumplido & Endpoints \texttt{/api/pc-detalle}, \texttt{/api/pc-disponibilidad-semanal}, \texttt{/api/proyector-detalle} y \texttt{/panel/horarios-data}. \\
+        \hline
         Reportes CSV / PDF e importaci\'{o}n & Cumplido & \texttt{AdminReportesController} (\texttt{exportarCsv} UTF-8 BOM, \texttt{exportarPdf} con \texttt{SimplePdfGenerator}, \texttt{importarCsv}). \\
+        \hline
         Auditor\'{i}a y \texttt{SoftDeletes} & Cumplido & Registro de eventos en \texttt{bitacoras} y baja l\'{o}gica/reactivaci\'{o}n en entidades clave. \\
+        \hline
         Vistas de error HTTP & Cumplido & Plantillas en espa\~{n}ol para \texttt{403}, \texttt{404}, \texttt{419}, \texttt{422} y \texttt{500} en \texttt{resources/views/errors/} con plantilla compartida \texttt{layout.blade.php}. \\
+        \hline
         Docker (\texttt{Dockerfile}/Compose) & Cumplido (local) & Entorno reproducible con \texttt{php:8.4-apache}, \texttt{mariadb:11} y \texttt{phpmyadmin} en \texttt{docker-compose.yml}. \\
+        \hline
         GitHub y despliegue p\'{u}blico & Pendiente & Sin carpeta \texttt{.git} en esta copia (\texttt{[Pendiente de enlazar]}); ejecuci\'{o}n local en \texttt{http://localhost:8000} (\texttt{[URL\_DESPLIEGUE]}). \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
@@ -51,3 +60,108 @@ Al no haberse ejecutado a\'{u}n pruebas de aceptaci\'{o}n ni compilado capturas 
     \item \texttt{[CAPTURA PENDIENTE: Despliegue de vistas personalizadas de error 403, 404, 419, 422 y 500]}
     \item \texttt{[EVIDENCIA PENDIENTE: Registro de ejecuci\'{o}n de pruebas automatizadas PHPUnit / Artisan test]}
 \end{itemize}
+
+\section{Validaci\'{o}n funcional de flujos, seguridad y base de datos}
+Para corroborar la correspondencia entre la arquitectura dise\~{n}ada y el c\'{o}digo fuente implementado en Laravel 13, se verificaron los componentes reales que gobiernan la autenticaci\'{o}n, el control de acceso basado en roles (RBAC), la persistencia relacional y las pruebas automatizadas del repositorio.
+
+\subsection{Verificaci\'{o}n de autenticaci\'{o}n, aprobaci\'{o}n de cuentas y RBAC}
+En \texttt{app/Http/Controllers/AuthController.php}, el acceso al sistema acepta correo institucional o matr\'{i}cula mediante una consulta indexada con carga ansiosa de roles (\texttt{with('roles:id,nombre')}) y verificaci\'{o}n de contrase\~{n}a con hash \textit{Bcrypt} (\texttt{Hash::check()}). Asimismo, el m\'{e}todo \texttt{login()} aplica \texttt{RateLimiter::tooManyAttempts()} con un tope de 5 intentos por minuto por combinaci\'{o}n de identificador e IP, registrando los bloqueos temporales en \texttt{bitacoras}. Las cuentas registradas en \texttt{/register} inician en estado \texttt{pendiente} y \texttt{activo = false}, por lo que el sistema impide su acceso hasta que un Administrador las apruebe en \texttt{POST /panel/usuario-estado} (\texttt{PanelOperativoController::resolverCuentaUsuario}).
+
+En cuanto a la protecci\'{o}n de rutas en \texttt{routes/web.php}, los paneles privados quedan segregados bajo \texttt{middleware('auth')} y el alias \texttt{role}: el Administrador accede a \texttt{/panel/admin/*}, el Encargado a \texttt{/panel/encargado/*}, el Docente a \texttt{/panel/docente/*} y el Alumno a \texttt{/panel/alumno/*}. Las operaciones cr\'{i}ticas de negocio (aprobaci\'{o}n de horarios fijos, baja l\'{o}gica/reactivaci\'{o}n, exportaci\'{o}n CSV/PDF, importaci\'{o}n CSV, cambio de estado de PCs/ca\~{n}ones y solicitud de software) validan el rol requerido tanto en el enrutador como en los controladores.
+
+\subsection{Verificaci\'{o}n de base de datos, migraciones y seeders}
+El esquema relacional en \texttt{database/migrations/} est\'{a} conformado por 31 archivos de migraci\'{o}n que construyen las tablas del n\'{u}cleo de Laravel (\texttt{users}, \texttt{cache}, \texttt{jobs}) y las tablas del dominio SGLTI (\texttt{roles}, \texttt{role\_user}, \texttt{laboratorios}, \texttt{horarios}, \texttt{practicas}, \texttt{usuario\_laboratorio}, \texttt{estaciones}, \texttt{categoria\_equipos}, \texttt{equipos}, \texttt{asignacion\_equipos}, \texttt{procesos}, \texttt{incidencias}, \texttt{movimiento\_equipos}, \texttt{disponibilidad}, \texttt{movimientos}, \texttt{bitacoras}, \texttt{software}, \texttt{licencias}, \texttt{instalacion\_software}, \texttt{reservas\_laboratorio}, \texttt{mantenimientos} y \texttt{reservas\_estacion}), incluyendo columnas de auditor\'{i}a y \texttt{SoftDeletes}.
+
+La poblaci\'{o}n inicial reproducible se implementa en \texttt{database/seeders/RoleSeeder.php} y \texttt{database/seeders/DatabaseSeeder.php}, los cuales siembran de manera idempotente (\texttt{updateOrCreate}):
+\begin{itemize}
+    \item Los 4 roles institucionales (\texttt{admin}, \texttt{encargado}, \texttt{docente}, \texttt{alumno}) y 4 cuentas de demostraci\'{o}n aprobadas y activas (\texttt{admin@sglti.edu.mx}, \texttt{encargado@sglti.edu.mx}, \texttt{docente@sglti.edu.mx} y \texttt{alumno@sglti.edu.mx}).
+    \item Los 10 laboratorios (\texttt{L-01} a \texttt{L-10}) y sus 200 estaciones (\texttt{PC-01} a \texttt{PC-20}) vinculadas a activos de inventario (\texttt{equipos}) con especificaciones de CPU, RAM, almacenamiento, GPU, monitor y sistema operativo.
+    \item Horarios base de operaci\'{o}n de lunes a s\'{a}bado (07:00 a 20:00), malla de horarios fijos docentes, 12 paquetes de software con licencias activas, solicitudes de ejemplo (\texttt{procesos}), reservaciones, incidencias t\'{e}cnicas, un mantenimiento correctivo completado y registros iniciales en \texttt{bitacoras}.
+\end{itemize}
+
+\subsection{Cobertura de la suite de pruebas automatizadas del repositorio}
+El directorio \texttt{tests/} concentra las pruebas funcionales (\textit{Feature}) y unitarias (\textit{Unit}) dise\~{n}adas para validar los requisitos cr\'{i}ticos del sistema. La Tabla~\ref{tab:suite_pruebas} resume los archivos de prueba presentes en el proyecto y el alcance t\'{e}cnico que verifica cada uno.
+
+\begin{table}[H]
+    \centering
+    \caption{Suite de pruebas automatizadas implementada en \texttt{tests/}.}
+    \label{tab:suite_pruebas}
+    \small
+    \begin{tabular}{|p{5.4cm}|p{1.8cm}|p{7.5cm}|}
+        \hline
+        \textbf{Archivo de prueba} & \textbf{Tipo} & \textbf{Alcance verificado en c\'{o}digo} \\
+        \hline
+        \texttt{AuthPublicPages\allowbreak And3DFixTest.php} & Feature & Acceso a vistas p\'{u}blicas, endpoints del mapa 3D y flujos de autenticaci\'{o}n. \\
+        \hline
+        \texttt{CalendarConcurrency\allowbreak LabsAndMaintenanceTest.php} & Feature & Validaci\'{o}n de calendario semanal, rechazo de empalmes concurrentes y estados de mantenimiento. \\
+        \hline
+        \texttt{ComplianceSecurity\allowbreak ReportsAndSoftDeletesTest.php} & Feature & Exportaci\'{o}n CSV/PDF, importaci\'{o}n CSV, bit\'{a}cora de seguridad y bajas l\'{o}gicas con reactivaci\'{o}n. \\
+        \hline
+        \texttt{CriticalFixes\allowbreak VerificationTest.php} & Feature & Verificaci\'{o}n de correcciones cr\'{i}ticas en flujos de reservaci\'{o}n, horarios y permisos. \\
+        \hline
+        \texttt{LaboratorioMiddlewares\allowbreak Test.php} / \texttt{LaboratorioMiddleware\allowbreak Test.php} & Feature & Validaci\'{o}n de \texttt{CheckRole}, \texttt{EnsureUserIsActive} y acceso restringido por laboratorio. \\
+        \hline
+        \texttt{LaboratorioServices\allowbreak Test.php} & Feature & Reglas de negocio en la capa \texttt{app/Services/} (reservas, pr\'{e}stamos, inventario e incidencias). \\
+        \hline
+        \texttt{LaboratorioTI\allowbreak BackendTest.php} & Unit & Pruebas unitarias de modelos, relaciones Eloquent y utilidades de backend. \\
+        \hline
+    \end{tabular}
+\end{table}
+
+\section{Evidencias visuales de autenticaci\'{o}n y paneles privados por rol}
+Las siguientes capturas reales del sistema en ejecuci\'{o}n demuestran la separaci\'{o}n de interfaces y funciones implementadas para la autenticaci\'{o}n institucional y cada uno de los cuatro perfiles operativos.
+
+La Figura~\ref{fig:inicio_sesion} muestra la pantalla de inicio de sesi\'{o}n (\texttt{/login}, vista \texttt{resources/views/auth/login.blade.php}), la cual permite autenticarse mediante correo institucional o matr\'{i}cula, ofrece la opci\'{o}n de mantener sesi\'{o}n, enlace a recuperaci\'{o}n de contrase\~{n}a (\texttt{/forgot-password}) y acceso al registro de nuevas cuentas (\texttt{/register}).\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/inicio_sesion.jpeg"}
+    \caption{Formulario de acceso institucional (\texttt{/login}) con autenticaci\'{o}n por correo o matr\'{i}cula y protecci\'{o}n contra fuerza bruta.}
+    \label{fig:inicio_sesion}
+    \vspace{0.2cm}
+\end{figure}
+
+La Figura~\ref{fig:panel_admin} corresponde al \textit{Resumen Ejecutivo} del Panel Privado del Administrador (\texttt{/panel/admin}, vista \texttt{resources/views/private/admin.blade.php}). En la parte superior se despliegan los indicadores globales (equipos disponibles, cuentas pendientes, clases fijas y equipos en revisi\'{o}n), seguidos por las tarjetas de acceso a \textit{Cuentas y Accesos}, \textit{Horarios y Reservas}, \textit{Laboratorios y Equipos} e \textit{Indicadores y Bit\'{a}cora}, adem\'{a}s del panorama consolidado de capacidad de \texttt{L-01} a \texttt{L-10}.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/panel_admin.jpeg"}
+    \caption{Panel privado del Administrador (\texttt{/panel/admin}) con indicadores ejecutivos y panorama de capacidad de las 10 salas.}
+    \label{fig:panel_admin}
+    \vspace{0.2cm}
+\end{figure}
+
+La Figura~\ref{fig:panel_encargado} presenta el \textit{Resumen Operativo} del Encargado de Laboratorio (\texttt{/panel/encargado}, vista \texttt{resources/views/private/encargado.blade.php}), enfocado en el control diario de tickets de incidencias abiertas, administraci\'{o}n de las 200 estaciones y ca\~{n}ones 4K, gesti\'{o}n de software/licencias y supervisi\'{o}n o liberaci\'{o}n anticipada de reservaciones activas.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/panel_encargado.jpeg"}
+    \caption{Panel privado del Encargado de Laboratorio (\texttt{/panel/encargado}) con contadores operativos y accesos de mantenimiento.}
+    \label{fig:panel_encargado}
+    \vspace{0.2cm}
+\end{figure}
+
+La Figura~\ref{fig:panel_docente} muestra el \textit{Resumen Acad\'{e}mico} del Docente (\texttt{/panel/docente}, vista \texttt{resources/views/private/docente.blade.php}), donde el profesor visualiza sus clases fijas semanales asignadas, accede r\'{a}pidamente a solicitar laboratorio o software (\texttt{L-01} a \texttt{L-10}) y gestiona sus horarios, pr\'{a}cticas y requerimientos de software.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/panel_docente.jpeg"}
+    \caption{Panel privado del Docente (\texttt{/panel/docente}) con listado de horarios fijos semanales y accesos de solicitud de sala y software.}
+    \label{fig:panel_docente}
+    \vspace{0.2cm}
+\end{figure}
+
+Por \'{u}ltimo, la Figura~\ref{fig:panel_alumno} exhibe el \textit{Resumen del Alumno} (\texttt{/panel/alumno}, vista \texttt{resources/views/private/alumno.blade.php}), desde el cual el estudiante puede apartar una computadora disponible en cualquiera de los diez laboratorios, consultar sus pr\'{a}cticas y reportes activos, abrir el Mapa 3D p\'{u}blico o levantar un reporte de falla en PC.\nopagebreak[4]
+
+\begin{figure}[H]
+    \centering
+    \vspace{0.2cm}
+    \includegraphics[width=0.82\textwidth]{"../imagenes/panel_alumno.jpeg"}
+    \caption{Panel privado del Alumno (\texttt{/panel/alumno}) con acceso directo a apartado de PC, pr\'{a}cticas, portal 3D y reporte de fallas.}
+    \label{fig:panel_alumno}
+    \vspace{0.2cm}
+\end{figure}

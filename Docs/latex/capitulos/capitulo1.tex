@@ -13,7 +13,7 @@ De forma tradicional, la asignaci\'{o}n de laboratorios de c\'{o}mputo, el pr\'{
 En el contexto espec\'{i}fico de la Universidad Polit\'{e}cnica de Texcoco, la operaci\'{o}n simult\'{a}nea de diez salas de c\'{o}mputo distribuidas en dos niveles exige un mecanismo unificado que atienda tanto a usuarios internos con distintos niveles de privilegio como a la consulta p\'{u}blica de disponibilidad, horarios y reporte de aver\'{i}as. Como respuesta a esta necesidad, se dise\~{n}\'{o} el proyecto SGLTI integrando capacidades modernas de validaci\'{o}n concurrente, trazabilidad institucional y visualizaci\'{o}n espacial en 3D.
 
 \section{Planteamiento del problema}
-La ausencia de una plataforma centralizada y transaccional para administrar los laboratorios de TI genera diversas problem\'{a}ticas operativas y de control:
+La ausencia de una plataforma centralizada y transaccional para administrar los laboratorios de TI genera diversas problem\'{a}ticas operativas y de control:\nopagebreak[4]
 
 \begin{itemize}
     \item \textbf{Conflictos y empalmes en reservaciones:} Sin validaci\'{o}n at\'{o}mica en servidor, dos usuarios pueden solicitar la misma sala o estaci\'{o}n en un mismo bloque horario, o traslapar una reservaci\'{o}n eventual con una clase fija previamente aprobada.
@@ -26,7 +26,7 @@ La ausencia de una plataforma centralizada y transaccional para administrar los 
 \noindent A partir de lo anterior se plantea la siguiente pregunta rectora: \textit{\textquestiondown C\'{o}mo centralizar y automatizar la gesti\'{o}n operativa, acad\'{e}mica y de inventario de diez laboratorios de TI y 200 estaciones de trabajo mediante una aplicaci\'{o}n web segura, transaccional y auditable?}
 
 \section{Justificaci\'{o}n}
-El desarrollo del SGLTI se justifica desde cuatro perspectivas complementarias:
+El desarrollo del SGLTI se justifica desde cuatro perspectivas complementarias:\nopagebreak[4]
 
 \begin{itemize}
     \item \textbf{Operativa:} Unifica en una sola plataforma la consulta de disponibilidad, el apartado de estaciones, la reserva de salas completas, el control de horarios fijos y la mesa de incidencias, reduciendo tiempos de gesti\'{o}n y errores por coordinaci\'{o}n manual.
@@ -49,29 +49,30 @@ Desarrollar e implementar una plataforma web institucional denominada \textbf{Si
 \end{enumerate}
 
 \section{Usuarios beneficiados}
-El sistema atiende directamente a cuatro perfiles institucionales y al p\'{u}blico visitante en consultas abiertas:
+El sistema atiende directamente a cuatro perfiles institucionales y al p\'{u}blico visitante en consultas abiertas:\nopagebreak[4]
 
 \begin{table}[H]
     \centering
     \caption{Perfiles de usuario y funciones principales en el SGLTI.}
     \label{tab:usuarios_beneficiados}
-    \begin{tabular}{p{3.6cm} p{11.4cm}}
-        \toprule
+    \small
+    \begin{tabular}{|p{3.6cm}|p{11.4cm}|}
+        \hline
         \textbf{Rol / Perfil} & \textbf{Responsabilidades y beneficios principales} \\
-        \midrule
+        \hline
         Administrador & Aprobaci\'{o}n y gesti\'{o}n de cuentas, aprobaci\'{o}n o rechazo de horarios fijos docentes, alta de laboratorios, baja l\'{o}gica/reactivaci\'{o}n, liberaci\'{o}n de estaciones, consulta de bit\'{a}cora, importaci\'{o}n CSV y exportaci\'{o}n de reportes CSV/PDF. \\
-        \addlinespace
+        \hline
         Encargado de Laboratorio & Control operativo de salas, cambio de estado de PCs y proyectores, gesti\'{o}n de inventario de hardware, cat\'{a}logo de software, licencias e instalaciones, atenci\'{o}n de incidencias y registro de mantenimientos. \\
-        \addlinespace
+        \hline
         Docente & Consulta de disponibilidad, env\'{i}o de solicitudes de horarios fijos por periodo, reservaci\'{o}n de salas completas, registro de pr\'{a}cticas acad\'{e}micas y solicitud de instalaci\'{o}n de software. \\
-        \addlinespace
+        \hline
         Alumno & Consulta de disponibilidad en tiempo real de salas y PCs, apartado de estaciones individuales por bloque horario, seguimiento de pr\'{a}cticas y reporte de aver\'{i}as. \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
 \section{Alcance}
-El proyecto abarca el ciclo completo de an\'{a}lisis, dise\~{n}o, implementaci\'{o}n y validaci\'{o}n del sistema web SGLTI para la gesti\'{o}n de \texttt{LAB 1} a \texttt{LAB 10} (200 estaciones totales), cubriendo:
+El proyecto abarca el ciclo completo de an\'{a}lisis, dise\~{n}o, implementaci\'{o}n y validaci\'{o}n del sistema web SGLTI para la gesti\'{o}n de \texttt{LAB 1} a \texttt{LAB 10} (200 estaciones totales), cubriendo:\nopagebreak[4]
 
 \begin{itemize}
     \item Portal p\'{u}blico con mapa arquitect\'{o}nico 3D, consulta de salas, horarios de lunes a s\'{a}bado, cat\'{a}logo de software, contacto, aviso de privacidad y reporte de aver\'{i}as.

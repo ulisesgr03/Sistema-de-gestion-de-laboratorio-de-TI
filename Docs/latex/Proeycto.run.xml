@@ -82,7 +82,7 @@
       <file>Proeycto.bcf</file>
     </requires>
     <requires type="editable">
-      <file>Referencias.bib</file>
+      <file>referencias.bib</file>
     </requires>
   </external>
 </requests>

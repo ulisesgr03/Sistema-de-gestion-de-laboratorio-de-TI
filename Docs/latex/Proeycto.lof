@@ -1,0 +1,18 @@
+\babel@toc {spanish}{}\relax 
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {3.1}{\ignorespaces Portal institucional inicial del SGLTI con indicadores en tiempo real y accesos a los m\'{o}dulos p\'{u}blicos.}}{25}{figure.caption.14}%
+\contentsline {figure}{\numberline {3.2}{\ignorespaces Mapa Arquitect\'{o}nico 3D interactivo del edificio de laboratorios con navegaci\'{o}n por planta y panel de estado t\'{e}cnico.}}{26}{figure.caption.15}%
+\contentsline {figure}{\numberline {3.3}{\ignorespaces Listado p\'{u}blico de los diez laboratorios de c\'{o}mputo (\texttt {L-01} a \texttt {L-10}) con filtros y barra de b\'{u}squeda.}}{26}{figure.caption.16}%
+\contentsline {figure}{\numberline {3.4}{\ignorespaces Cuadr\'{i}cula semanal de horarios de laboratorios (\texttt {L-01} a \texttt {L-10}) con distinci\'{o}n entre clases fijas, reservas y bloques disponibles.}}{27}{figure.caption.17}%
+\contentsline {figure}{\numberline {3.5}{\ignorespaces Cat\'{a}logo p\'{u}blico de software licenciado y \textit {open source} con filtros por categor\'{i}a y etiquetas de laboratorio.}}{28}{figure.caption.18}%
+\contentsline {figure}{\numberline {3.6}{\ignorespaces Secci\'{o}n p\'{u}blica de contacto, horario de atenci\'{o}n y formulario de comunicaci\'{o}n con la Coordinaci\'{o}n de Laboratorios.}}{28}{figure.caption.19}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {4.1}{\ignorespaces Formulario de acceso institucional (\texttt {/login}) con autenticaci\'{o}n por correo o matr\'{i}cula y protecci\'{o}n contra fuerza bruta.}}{35}{figure.caption.22}%
+\contentsline {figure}{\numberline {4.2}{\ignorespaces Panel privado del Administrador (\texttt {/panel/admin}) con indicadores ejecutivos y panorama de capacidad de las 10 salas.}}{36}{figure.caption.23}%
+\contentsline {figure}{\numberline {4.3}{\ignorespaces Panel privado del Encargado de Laboratorio (\texttt {/panel/encargado}) con contadores operativos y accesos de mantenimiento.}}{36}{figure.caption.24}%
+\contentsline {figure}{\numberline {4.4}{\ignorespaces Panel privado del Docente (\texttt {/panel/docente}) con listado de horarios fijos semanales y accesos de solicitud de sala y software.}}{37}{figure.caption.25}%
+\contentsline {figure}{\numberline {4.5}{\ignorespaces Panel privado del Alumno (\texttt {/panel/alumno}) con acceso directo a apartado de PC, pr\'{a}cticas, portal 3D y reporte de fallas.}}{38}{figure.caption.26}%
+\addvspace {10\p@ }
+\contentsline {figure}{\numberline {5.1}{\ignorespaces Vista de referencia del m\'{o}dulo de contacto y soporte institucional para orientaci\'{o}n a usuarios del SGLTI.}}{46}{figure.caption.41}%

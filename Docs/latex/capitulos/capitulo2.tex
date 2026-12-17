@@ -16,17 +16,22 @@ Frente a estas alternativas que requieren integrar m\'{u}ltiples herramientas in
     \caption{Comparativa cualitativa entre sistemas de referencia y el SGLTI.}
     \label{tab:comparativa_sistemas}
     \small
-    \begin{tabular}{p{2.7cm} p{2.5cm} p{2.5cm} p{2.5cm} p{2.8cm}}
-        \toprule
+    \begin{tabular}{|p{2.7cm}|p{2.5cm}|p{2.5cm}|p{2.5cm}|p{2.8cm}|}
+        \hline
         \textbf{Criterio} & \textbf{GLPI \cite{glpi2026}} & \textbf{Snipe-IT \cite{snipeit2026}} & \textbf{LibreBooking \cite{librebooking2026}} & \textbf{SGLTI (Propuesta)} \\
-        \midrule
+        \hline
         Enfoque principal & ITSM e inventario & Activos y licencias & Reserva de espacios & Gesti\'{o}n integral de labs TI \\
+        \hline
         Horarios fijos + aprobaci\'{o}n & No nativo & No & Limitado a cuotas & S\'{i} (Docente $\rightarrow$ Admin) \\
+        \hline
         Reserva PC / sala con bloqueo & No nativo & Solo pr\'{e}stamo activo & S\'{i} (agenda) & S\'{i} (\texttt{lockForUpdate}) \\
+        \hline
         Mapa espacial 3D & No & No & No & S\'{i} (WebGL / CSS3D) \\
+        \hline
         Incidencias y mantenimiento & S\'{i} & B\'{a}sico & No & S\'{i} (integrado a PCs) \\
+        \hline
         Reportes CSV / PDF & S\'{i} & S\'{i} (CSV) & Limitado & S\'{i} (CSV BOM y PDF) \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
@@ -53,21 +58,25 @@ Para seleccionar la plataforma de desarrollo del SGLTI se evaluaron arquitectura
     \caption{Comparativa conceptual de stacks tecnol\'{o}gicos frente a los requerimientos del SGLTI.}
     \label{tab:comparativa_stacks}
     \small
-    \begin{tabular}{p{2.7cm} p{2.5cm} p{2.6cm} p{2.5cm} p{2.7cm}}
-        \toprule
+    \begin{tabular}{|p{2.7cm}|p{2.5cm}|p{2.6cm}|p{2.5cm}|p{2.7cm}|}
+        \hline
         \textbf{Tecnolog\'{i}a} & \textbf{Modelo} & \textbf{ORM / Migraciones} & \textbf{Seguridad base} & \textbf{Adecuaci\'{o}n al SGLTI} \\
-        \midrule
+        \hline
         React / Angular \cite{react2026,angular2026} & SPA cliente & Externo (API aparte) & Requiere API propia & Mayor complejidad de despliegue \\
+        \hline
         Next.js \cite{nextjs2026} & SSR / Full-stack JS & Externo (Prisma/otros) & Requiere librer\'{i}as & Curva adicional de integraci\'{o}n \\
+        \hline
         Astro \cite{astro2026} & Contenido / Islas & Externo & Limitado para ERP & No ideal para paneles RBAC \\
+        \hline
         Express \cite{expressjs2026} & Micromarco Node.js & Externo & Manual por middleware & Alto c\'{o}digo repetitivo inicial \\
+        \hline
         PHP 8.4 + Laravel 13 \cite{php84,laravel13} & MVC + Blade + \texttt{fetch} & Eloquent integrado & CSRF, Auth, RateLimit & \textbf{Elegido (cohesivo y r\'{a}pido)} \\
-        \bottomrule
+        \hline
     \end{tabular}
 \end{table}
 
 \subsection{Patr\'{o}n MVC y capa de servicios en el proyecto}
-Laravel implementa el patr\'{o}n \textbf{Modelo-Vista-Controlador (MVC)} \cite{laravel13}, el cual separa el sistema en tres responsabilidades:
+Laravel implementa el patr\'{o}n \textbf{Modelo-Vista-Controlador (MVC)} \cite{laravel13}, el cual separa el sistema en tres responsabilidades:\nopagebreak[4]
 \begin{enumerate}
     \item \textbf{Modelo (\texttt{app/Models/}):} Representa las entidades del dominio (\texttt{Laboratorio}, \texttt{Estacion}, \texttt{Equipo}, \texttt{Horario}, \texttt{ReservaLaboratorio}, \texttt{ReservaEstacion}, \texttt{Incidencia}, \texttt{Bitacora}, entre otras) y sus relaciones Eloquent.
     \item \textbf{Vista (\texttt{resources/views/}):} Plantillas Blade compiladas en servidor con Tailwind CSS 4 y Vite 7, enriquecidas puntualmente con JavaScript (\texttt{fetch()} y WebGL/CSS3D) para evitar recargas completas en consultas bajo demanda.
