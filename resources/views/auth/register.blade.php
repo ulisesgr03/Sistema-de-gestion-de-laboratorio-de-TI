@@ -125,7 +125,7 @@
     <header class="w-full max-w-5xl mx-auto pt-2">
         <div class="rounded-2xl border border-[#DCEAE5] p-3 flex items-center justify-between bg-white shadow-xs">
             <a href="{{ url('/') }}" class="flex items-center gap-3 pl-1 pr-3" title="Volver al Mapa 3D">
-                <div class="w-10 h-10 rounded-xl bg-[#0D4A3E] flex items-center justify-center shrink-0 shadow-xs">
+                <div class="w-10 h-10 rounded-xl bg-[#559E8E] flex items-center justify-center shrink-0 shadow-xs">
                     <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none">
                         <rect x="8.5" y="3.5" width="7" height="4.5" rx="1.2" stroke="#A7F3D0" stroke-width="1.8"/>
                         <path d="M12 8V12.5M5.5 12.5H18.5M5.5 12.5V15.5M12 12.5V15.5M18.5 12.5V15.5" stroke="#6EE7B7" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round"/>
@@ -149,6 +149,7 @@
                 <a href="{{ url('/software') }}" class="px-3.5 py-1.5 rounded-full hover:bg-[#EFF7F4] hover:text-[#0C3B32] transition">Software</a>
             </div>
             <div class="flex items-center gap-2">
+                @include('partials.desktop-view-btn')
                 @include('partials.theme-toggle-btn')
                 <a href="{{ route('login') }}"
                    class="h-9 px-4 rounded-full text-white font-extrabold text-xs flex items-center transition hover:bg-[#09352C] bg-[#0D4A3E] shadow-xs">
@@ -182,11 +183,14 @@
             </div>
 
             @if ($errors->any())
-                <div class="p-3.5 rounded-xl border border-[#FECDD3] text-xs font-bold space-y-1 bg-[#FFF1F2] text-[#BE123C]">
+                <div onclick="this.remove()" title="Presiona para cerrar esta notificación" class="cursor-pointer p-3.5 rounded-xl border border-[#FECDD3] text-xs font-bold space-y-1 bg-[#FFF1F2] text-[#BE123C]">
                     @foreach ($errors->all() as $error)
-                        <p class="flex items-center gap-2">
-                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
-                            <span>{{ $error }}</span>
+                        <p class="flex items-center justify-between gap-2">
+                            <span class="flex items-center gap-2">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="15" y1="9" x2="9" y2="15"/><line x1="9" y1="9" x2="15" y2="15"/></svg>
+                                <span>{{ $error }}</span>
+                            </span>
+                            <span class="text-[10px] font-mono opacity-75 shrink-0">✕</span>
                         </p>
                     @endforeach
                 </div>
@@ -209,39 +213,34 @@
                             Correo Institucional *
                         </label>
                         <input type="email" id="email" name="email" value="{{ old('email') }}" required
-                               placeholder="usuario@metalnet.edu"
+                               placeholder="usuario@sglti.edu.mx"
                                class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
                     </div>
                     <div>
-                        <label for="matricula" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
-                            Matrícula / ID *
-                        </label>
-                        <input type="text" id="matricula" name="matricula" value="{{ old('matricula') }}" required
-                               placeholder="MN-ALU-2026"
-                               class="w-full h-11 px-3.5 rounded-xl border border-outline-variant font-mono text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-primary">
-                    </div>
-                </div>
-
-                <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                    <div>
                         <label for="rol" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
-                            Perfil Institucional *
+                            Rol Institucional *
                         </label>
                         <select id="rol" name="rol" required
                                 class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface cursor-pointer">
-                            <option value="alumno" {{ old('rol') === 'alumno' ? 'selected' : '' }}>Alumno (Prácticas y Reserva PC)</option>
-                            <option value="docente" {{ old('rol') === 'docente' ? 'selected' : '' }}>Docente (Salas y Bloques Académicos)</option>
-                            <option value="encargado" {{ old('rol') === 'encargado' ? 'selected' : '' }}>Encargado de Laboratorio (Operación e Inventario)</option>
+                            <option value="alumno" {{ old('rol', 'alumno') === 'alumno' ? 'selected' : '' }}>Alumno</option>
+                            <option value="docente" {{ old('rol') === 'docente' ? 'selected' : '' }}>Docente</option>
+                            <option value="encargado" {{ old('rol') === 'encargado' ? 'selected' : '' }}>Encargado de Laboratorio</option>
                         </select>
                     </div>
-                    <div>
-                        <label for="telefono" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
-                            Extensión / Teléfono
-                        </label>
-                        <input type="text" id="telefono" name="telefono" value="{{ old('telefono') }}"
-                               placeholder="Ext. 8000"
-                               class="w-full h-11 px-3.5 rounded-xl border border-outline-variant text-sm font-semibold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-on-surface">
-                    </div>
+                </div>
+
+                <div id="matricula-field-group">
+                    <label for="matricula" class="block text-[11px] font-extrabold uppercase tracking-wider mb-1 text-on-surface-variant">
+                        Matrícula / ID *
+                    </label>
+                    <input type="text" id="matricula" name="matricula" value="{{ old('matricula') }}" required
+                           placeholder="Ej. 252789"
+                           class="w-full h-11 px-3.5 rounded-xl border border-outline-variant font-mono text-sm font-bold focus:outline-none focus:border-primary focus:bg-surface-container-lowest transition-colors bg-surface-container-low text-primary">
+                </div>
+
+                <div id="rol-approval-notice" class="p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5">
+                    <svg id="rol-notice-icon" class="w-4 h-4 shrink-0 mt-0.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
+                    <span id="rol-notice-text">Todas las cuentas nuevas (<strong>Alumno</strong>, <strong>Docente</strong> y <strong>Encargado de Laboratorio</strong>) quedan en estado <strong>pendiente de aprobación</strong> hasta que un Administrador autorice la solicitud.</span>
                 </div>
 
                 <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
@@ -266,7 +265,7 @@
                 <button type="submit"
                         class="w-full h-11 rounded-xl text-white font-black text-sm flex items-center justify-center gap-2 cursor-pointer transition hover:bg-primary-container shadow-sm bg-primary mt-2">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M16 21v-2a4 4 0 0 0-4-4H5a4 4 0 0 0-4 4v2"/><circle cx="8.5" cy="7" r="4"/><line x1="20" y1="8" x2="20" y2="14"/><line x1="23" y1="11" x2="17" y2="11"/></svg>
-                    <span>Completar Registro e Ingresar</span>
+                    <span id="register-submit-label">Completar Registro</span>
                 </button>
             </form>
 
@@ -276,6 +275,36 @@
             </div>
         </div>
     </main>
+
+    <script>
+        (function () {
+            var rolSelect = document.getElementById('rol');
+            var noticeBox = document.getElementById('rol-approval-notice');
+            var noticeText = document.getElementById('rol-notice-text');
+            var submitLabel = document.getElementById('register-submit-label');
+            var matriculaGroup = document.getElementById('matricula-field-group');
+            var matriculaInput = document.getElementById('matricula');
+            if (!rolSelect || !noticeBox || !noticeText) return;
+
+            function syncRolNotice() {
+                var val = rolSelect.value;
+                var label = val === 'docente' ? 'Docente' : (val === 'encargado' ? 'Encargado de Laboratorio' : 'Alumno');
+                noticeBox.className = 'p-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-xs font-semibold flex items-start gap-2.5';
+                noticeText.innerHTML = 'Las cuentas de <strong>' + label + '</strong> quedan en estado <strong>pendiente de aprobación</strong> hasta que el Administrador autorice la solicitud.';
+                if (submitLabel) submitLabel.textContent = 'Enviar Solicitud de Registro';
+
+                if (matriculaGroup && matriculaInput) {
+                    var isDocente = val === 'docente';
+                    matriculaGroup.classList.toggle('hidden', isDocente);
+                    matriculaInput.required = !isDocente;
+                    if (isDocente) matriculaInput.value = '';
+                }
+            }
+
+            rolSelect.addEventListener('change', syncRolNotice);
+            syncRolNotice();
+        })();
+    </script>
 
     <footer class="text-center text-xs pb-2 text-outline">
         <a href="{{ url('/') }}" class="text-primary hover:underline font-semibold">Volver al Inicio (Mapa 3D)</a>

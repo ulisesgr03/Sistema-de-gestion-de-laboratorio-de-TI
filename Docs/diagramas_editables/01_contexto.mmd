@@ -1,0 +1,22 @@
+flowchart LR
+    VP["Visitante Publico"]
+    AL["Alumno (role:alumno)"]
+    DO["Docente (role:docente)"]
+    EN["Encargado de Laboratorio (role:encargado)"]
+    AD["Administrador (role:admin)"]
+
+    SGLTI["Sistema de Gestion de Laboratorios de TI (SGLTI)\nPHP 8.4 + Laravel 13 (MVC)"]
+
+    DB[("MariaDB 11 / SQLite 3")]
+    NAV["Navegador Web\n(WebGL / CSS3D + fetch JSON)"]
+    SMTP["Servidor SMTP\n(CuentaAceptadaMail / Reset Password)"]
+
+    VP -->|"Consulta salas, mapa 3D, horarios, software y averias"| SGLTI
+    AL -->|"Disponibilidad semanal, apartado de PC y reportes"| SGLTI
+    DO -->|"Solicitud de horario fijo, reserva de sala, practicas y software"| SGLTI
+    EN -->|"Control de PCs/canon, software/licencias, incidencias y mantenimientos"| SGLTI
+    AD -->|"Aprobacion cuentas/horarios, alta labs, SoftDeletes, bitacora y CSV/PDF"| SGLTI
+
+    SGLTI <-->|"Eloquent ORM y DB::transaction()"| DB
+    SGLTI <-->|"HTML Blade y respuestas JSON"| NAV
+    SGLTI -->|"Notificaciones de cuenta y recuperacion"| SMTP

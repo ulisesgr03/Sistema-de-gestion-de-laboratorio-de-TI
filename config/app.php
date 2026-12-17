@@ -13,11 +13,11 @@ return [
     |
     */
 
-    'name' => env('APP_NAME', 'Gestión de Laboratorios'),
+    'name' => env('APP_NAME', 'Sistema de Gestión de Laboratorio de TI'),
 
-    'institution_name' => env('APP_INSTITUTION_NAME', 'Gestión de Laboratorios'),
+    'institution_name' => env('APP_INSTITUTION_NAME', 'Sistema de Gestión de Laboratorio de TI'),
 
-    'institution_full' => env('APP_INSTITUTION_FULL', 'Gestión de Laboratorios · Ingeniería en Sistemas'),
+    'institution_full' => env('APP_INSTITUTION_FULL', 'Sistema de Gestión de Laboratorio de TI · Ingeniería en Sistemas'),
 
     /*
     |--------------------------------------------------------------------------

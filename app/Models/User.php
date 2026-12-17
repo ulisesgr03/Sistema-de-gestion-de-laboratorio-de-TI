@@ -6,13 +6,14 @@ use Database\Factories\UserFactory;
 use Illuminate\Database\Eloquent\Factories\HasFactory;
 use Illuminate\Database\Eloquent\Relations\BelongsToMany;
 use Illuminate\Database\Eloquent\Relations\HasMany;
+use Illuminate\Database\Eloquent\SoftDeletes;
 use Illuminate\Foundation\Auth\User as Authenticatable;
 use Illuminate\Notifications\Notifiable;
 
 class User extends Authenticatable
 {
     /** @use HasFactory<UserFactory> */
-    use HasFactory, Notifiable;
+    use HasFactory, Notifiable, SoftDeletes;
 
     protected $fillable = [
         'name',
@@ -139,6 +140,70 @@ class User extends Authenticatable
         return $query->where('activo', true);
     }
 
+    public function resolvedRoleNames(): array
+    {
+        if ($this->cachedRoleNames !== null) {
+            return $this->cachedRoleNames;
+        }
+
+        if ($this->relationLoaded('roles')) {
+            $names = $this->roles
+                ->map(fn ($r) => strtolower(trim((string) $r->nombre)))
+                ->all();
+            $this->cachedRoleNames = $names;
+            $this->syncRolesToSession($names);
+
+            return $names;
+        }
+
+        if ($this->id && !app()->runningUnitTests()) {
+            try {
+                if (request()->hasSession()) {
+                    $fromSession = request()->session()->get('auth_role_names_' . $this->id);
+                    if (is_array($fromSession) && !empty($fromSession)) {
+                        return $this->cachedRoleNames = $fromSession;
+                    }
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        $this->load('roles:id,nombre');
+        $names = $this->roles
+            ->map(fn ($r) => strtolower(trim((string) $r->nombre)))
+            ->all();
+        $this->cachedRoleNames = $names;
+        $this->syncRolesToSession($names);
+
+        return $names;
+    }
+
+    public function syncRolesToSession(?array $names = null): void
+    {
+        if (!$this->id || app()->runningUnitTests()) {
+            return;
+        }
+        try {
+            if (request()->hasSession() && \Illuminate\Support\Facades\Auth::id() === $this->id) {
+                request()->session()->put('auth_role_names_' . $this->id, $names ?? ($this->cachedRoleNames ?? []));
+            }
+        } catch (\Throwable $e) {
+        }
+    }
+
+    public function forgetRolesSessionCache(): void
+    {
+        if (!$this->id) {
+            return;
+        }
+        try {
+            if (request()->hasSession()) {
+                request()->session()->forget('auth_role_names_' . $this->id);
+            }
+        } catch (\Throwable $e) {
+        }
+    }
+
     public function hasRole(string|array $roles): bool
     {
         $roleList = is_array($roles) ? $roles : func_get_args();
@@ -154,15 +219,7 @@ class User extends Authenticatable
             'estudiante' => ['alumno', 'estudiante', 'student'],
         ];
 
-        if ($this->cachedRoleNames === null) {
-            if (!$this->relationLoaded('roles')) {
-                $this->load('roles:id,nombre');
-            }
-            $this->cachedRoleNames = $this->roles
-                ->map(fn ($r) => strtolower(trim((string) $r->nombre)))
-                ->all();
-        }
-        $userRoles = $this->cachedRoleNames;
+        $userRoles = $this->resolvedRoleNames();
 
         foreach ($roleList as $role) {
             foreach (explode(',', (string) $role) as $part) {
@@ -208,11 +265,13 @@ class User extends Authenticatable
                 $this->roles()->syncWithoutDetaching([$roleModel->id]);
                 $this->unsetRelation('roles');
                 $this->cachedRoleNames = null;
+                $this->forgetRolesSessionCache();
             }
         } elseif ($role instanceof Rol) {
             $this->roles()->syncWithoutDetaching([$role->id]);
             $this->unsetRelation('roles');
             $this->cachedRoleNames = null;
+            $this->forgetRolesSessionCache();
         }
     }
 
@@ -228,6 +287,7 @@ class User extends Authenticatable
         }
         $this->unsetRelation('roles');
         $this->cachedRoleNames = null;
+        $this->forgetRolesSessionCache();
     }
 
     public function isAdmin(): bool

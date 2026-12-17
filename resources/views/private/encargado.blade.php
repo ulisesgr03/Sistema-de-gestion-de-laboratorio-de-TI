@@ -4,6 +4,7 @@
 
 @section('content')
 @php
+    $seccion = $seccion ?? 'resumen';
     $labsList = $laboratorios ?? $bmLabs ?? [];
     $incidenciasList = $incidencias ?? collect();
     $mantenimientosList = $mantenimientos ?? collect();
@@ -11,96 +12,123 @@
     $solicitudesList = $solicitudesOperativas ?? collect();
     $reservasSalasList = $reservasSalasHoy ?? collect();
     $estacionesOcupadasList = $estacionesOcupadasHoy ?? collect();
+    $swTotalCount = method_exists($softwareList, 'total') ? $softwareList->total() : $softwareList->count();
+    $titulosSeccion = [
+        'resumen' => 'Resumen Operativo',
+        'incidencias' => 'Incidencias y Mantenimiento',
+        'equipos' => 'Laboratorios y Equipos',
+        'software' => 'Software y Licencias',
+        'reservas' => 'Supervisión de Reservas',
+    ];
 @endphp
 
-<div class="space-y-8">
+<div class="space-y-6">
     {{-- ======================================================================= --}}
-    {{-- CABECERA OPERATIVA DEL ENCARGADO CON ILUSTRACIÓN SVG Y KPIS PASTEL      --}}
+    {{-- CABECERA LIMPIA DEL ENCARGADO DE LABORATORIO                            --}}
     {{-- ======================================================================= --}}
-    <div class="relative overflow-hidden p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-6 bg-white shadow-xs">
-        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-72 h-52 opacity-20 text-[#10B981]" viewBox="0 0 280 200" fill="none" aria-hidden="true">
-            <rect x="130" y="28" width="120" height="82" rx="10" stroke="#0D4A3E" stroke-width="2.4" fill="#A7F3D0" fill-opacity="0.35"/>
-            <circle cx="80" cy="64" r="6" fill="#10B981"/>
-            <circle cx="96" cy="134" r="5" fill="#0D4A3E"/>
-            <path d="M80 64 L130 68 M96 134 L146 110" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4"/>
-        </svg>
-
-        <div class="relative z-10 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+    <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-4 bg-white shadow-xs">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
             </div>
-            <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
-                        Rol Fijo: Encargado de Laboratorio
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
+                        Encargado de Laboratorio
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? 'MN-ENC-010' }} · {{ $usuario->email ?? 'encargado@metalnet.edu' }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->matricula ?? 'SGLTI-ENC-001' }}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
-                    Centro de Operación Técnica, Mantenimiento e Inventario
+                <h1 class="text-lg sm:text-2xl font-black mt-1 text-[#0C3B32] leading-tight">
+                    {{ $titulosSeccion[$seccion] ?? 'Resumen Operativo' }}
                 </h1>
             </div>
         </div>
 
-        {{-- KPIs Operativos con contenedores SVG pastel w-11 h-11 --}}
-        <div class="relative z-10 grid grid-cols-2 sm:grid-cols-3 lg:grid-cols-6 gap-3 font-mono">
-            <div class="px-3.5 py-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-[#EFF7F4] text-[#0D4A3E] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
-                </span>
-                <div>
-                    <span class="text-lg font-black block leading-none text-[#0C3B32]">{{ $totales['labs'] ?? 10 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#526E68] mt-1 block">Salas</span>
-                </div>
+        <div class="grid grid-cols-2 sm:grid-cols-4 gap-2.5 font-mono w-full lg:w-auto">
+            <div class="px-3 py-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]">
+                <span id="enc-kpi-disp" class="text-base font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#047857] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-disp" class="text-lg font-black block leading-none text-[#047857]">{{ $totales['disponible'] ?? 88 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#047857] mt-1 block">Libres</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]">
+                <span id="enc-kpi-ocup" class="text-base font-black block leading-none text-[#B45309]">{{ $totales['ocupado'] ?? 96 }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] mt-1 block">En uso</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#B45309] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-ocup" class="text-lg font-black block leading-none text-[#B45309]">{{ $totales['ocupado'] ?? 96 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#B45309] mt-1 block">En Uso</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2]">
+                <span id="enc-kpi-incidencias" class="text-base font-black block leading-none text-[#BE123C]">{{ $incidenciasAbiertasCount ?? 0 }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">Incidencias</span>
             </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#BE123C] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-mant" class="text-lg font-black block leading-none text-[#BE123C]">{{ $totales['mantenimiento'] ?? 16 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">En Falla</span>
-                </div>
-            </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#BE123C] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><line x1="12" y1="8" x2="12" y2="12"/><line x1="12" y1="16" x2="12.01" y2="16"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-incidencias" class="text-lg font-black block leading-none text-[#BE123C]">{{ $incidenciasAbiertasCount ?? 0 }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#BE123C] mt-1 block">Tickets</span>
-                </div>
-            </div>
-            <div class="px-3.5 py-3 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF] flex items-center gap-2.5">
-                <span class="w-11 h-11 rounded-xl flex items-center justify-center bg-white text-[#0284C7] shrink-0">
-                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                </span>
-                <div>
-                    <span id="enc-kpi-software" class="text-lg font-black block leading-none text-[#0284C7]">{{ $softwareList->count() }}</span>
-                    <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Software</span>
-                </div>
+            <div class="px-3 py-2.5 rounded-xl border border-[#BAE6FD] bg-[#F0F9FF]">
+                <span id="enc-kpi-software" class="text-base font-black block leading-none text-[#0284C7]">{{ $swTotalCount }}</span>
+                <span class="text-[10px] font-sans font-extrabold uppercase text-[#0284C7] mt-1 block">Software</span>
             </div>
         </div>
     </div>
 
+    @if($seccion === 'resumen')
+        <section class="grid grid-cols-1 sm:grid-cols-2 xl:grid-cols-4 gap-5">
+            <a href="{{ route('panel.encargado.incidencias') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFF1F2] text-[#BE123C] border border-[#FECDD3]">
+                        {{ $incidenciasAbiertasCount ?? 0 }} abiertas
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Incidencias y Mantenimiento</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Atender tickets de avería, registrar mantenimientos y restaurar equipos en falla.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.encargado.equipos') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                        {{ $totales['labs'] ?? 10 }} labs · 200 PCs
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Laboratorios y Equipos</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Control operativo de estaciones, cañones 4K y actualización rápida de estado por PC.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.encargado.software') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                        {{ $solicitudesPendientesCount ?? 0 }} solicitudes
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Software y Licencias</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Administrar programas instalados, licencias, hardware de salas y peticiones docentes.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.encargado.reservas') }}" class="group p-5 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                        {{ $totales['ocupado'] ?? 0 }} en uso
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Horarios y Reservas</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Supervisar reservas activas del día y liberar estaciones anticipadamente.</p>
+                </div>
+            </a>
+        </section>
+    @endif
+
+    @if($seccion === 'incidencias')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 1: CENTRO DE INCIDENCIAS Y HISTORIAL DE MANTENIMIENTO            --}}
     {{-- ======================================================================= --}}
@@ -115,6 +143,17 @@
                 <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
                     Centro de Incidencias y Historial de Mantenimiento
                 </h2>
+                <form method="GET" action="{{ route('panel.encargado.incidencias') }}" class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <input type="text" name="q_inc" value="{{ $qInc ?? '' }}" placeholder="Buscar incidencia por título o detalle..."
+                           class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                    <select name="est_inc" class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#0C3B32]">
+                        <option value="">Todos los estados</option>
+                        <option value="abierta" {{ ($estInc ?? '') === 'abierta' ? 'selected' : '' }}>Abierta</option>
+                        <option value="en_revision" {{ ($estInc ?? '') === 'en_revision' ? 'selected' : '' }}>En revisión</option>
+                        <option value="resuelta" {{ ($estInc ?? '') === 'resuelta' ? 'selected' : '' }}>Resuelta</option>
+                    </select>
+                    <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#0D4A3E] text-white font-extrabold cursor-pointer">Filtrar</button>
+                </form>
             </div>
 
             <div class="flex flex-wrap items-center gap-3 shrink-0">
@@ -167,14 +206,24 @@
                             $labCodeTag = sprintf('L-%02d', $labNum);
                             $estInc = $inc->estado ?? 'abierta';
                             $cardCls = match($estInc) {
-                                'resuelta'    => 'border-[#A7F3D0] bg-[#ECFDF5]/60',
-                                'en_revision' => 'border-[#FDE68A] bg-[#FFFBEB]',
-                                default       => 'border-[#FECDD3] bg-[#FFF1F2]',
+                                'resuelta'    => 'border-[#99D5C9] border-l-[#10B981] bg-white',
+                                'en_revision' => 'border-[#99D5C9] border-l-[#0EA5E9] bg-white',
+                                default       => 'border-[#99D5C9] border-l-[#64748B] bg-white',
+                            };
+                            $iconBoxCls = match($estInc) {
+                                'resuelta'    => 'bg-[#D1FAE5] border-[#6EE7B7] text-[#065F46]',
+                                'en_revision' => 'bg-[#E0F2FE] border-[#7DD3FC] text-[#0369A1]',
+                                default       => 'bg-[#DBEAFE] border-[#94A3B8] text-[#334155]',
+                            };
+                            $dotColInc = match($estInc) {
+                                'resuelta'    => '#10B981',
+                                'en_revision' => '#0EA5E9',
+                                default       => '#64748B',
                             };
                             $badgeCls = match($estInc) {
-                                'resuelta'    => 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]',
-                                'en_revision' => 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]',
-                                default       => 'border-[#FECDD3] bg-white text-[#BE123C]',
+                                'resuelta'    => 'border-[#6EE7B7] bg-[#D1FAE5] text-[#065F46]',
+                                'en_revision' => 'border-[#7DD3FC] bg-[#E0F2FE] text-[#0369A1]',
+                                default       => 'border-[#64748B] bg-[#DBEAFE] text-[#334155]',
                             };
                             $labelEstado = match($estInc) {
                                 'resuelta'    => 'Resuelto (PC Disponible)',
@@ -184,19 +233,25 @@
                         @endphp
                         <div id="enc-inc-card-{{ $inc->id }}"
                              data-inc-estado="{{ $estInc }}"
-                             class="js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition {{ $cardCls }}">
-                            <div class="flex flex-wrap items-start justify-between gap-2">
-                                <div class="min-w-0 flex-1">
-                                    <div class="flex flex-wrap items-center gap-2">
-                                        <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-[11px] font-extrabold">{{ $labCodeTag }} · {{ $pcCode }}</span>
-                                        <span class="px-2 py-0.5 rounded-md border border-[#DCEAE5] bg-white/80 font-mono text-[10px] font-bold text-[#526E68]">
-                                            Prioridad: {{ strtoupper($inc->prioridad ?? 'ALTA') }}
-                                        </span>
+                             class="js-enc-inc-card p-4 sm:p-5 rounded-2xl border border-l-[4px] shadow-2xs hover:shadow-sm space-y-3.5 text-xs transition {{ $cardCls }}">
+                            <div class="flex flex-wrap items-start justify-between gap-3">
+                                <div class="flex items-start gap-3 min-w-0 flex-1">
+                                    <span class="w-10 h-10 rounded-xl border {{ $iconBoxCls }} flex items-center justify-center shrink-0">
+                                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                                    </span>
+                                    <div class="min-w-0 flex-1">
+                                        <div class="flex flex-wrap items-center gap-1.5">
+                                            <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $dotColInc }};"></span>
+                                            <span class="px-2.5 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#5EEAD4] font-mono text-[10.5px] font-extrabold">{{ $labCodeTag }} · {{ $pcCode }}</span>
+                                            <span class="px-2 py-0.5 rounded-full border border-[#94A3B8] bg-[#E2E8F0] font-mono text-[10px] font-bold text-[#334155]">
+                                                Prioridad: {{ strtoupper($inc->prioridad ?? 'ALTA') }}
+                                            </span>
+                                        </div>
+                                        <p class="font-black text-sm text-[#0C3B32] mt-1.5">{{ $inc->titulo }}</p>
+                                        <p class="text-xs text-[#526E68] mt-1 pl-2.5 border-l-2 border-[#14B8A6]/40 leading-relaxed">{{ $inc->descripcion }}</p>
                                     </div>
-                                    <p class="font-extrabold text-sm text-[#0C3B32] mt-1.5">{{ $inc->titulo }}</p>
-                                    <p class="text-xs text-[#526E68] mt-0.5 leading-relaxed">{{ $inc->descripcion }}</p>
                                 </div>
-                                <span id="enc-inc-badge-{{ $inc->id }}" class="px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 {{ $badgeCls }}">
+                                <span id="enc-inc-badge-{{ $inc->id }}" class="px-3 py-1 rounded-full border text-[10px] font-extrabold uppercase shrink-0 {{ $badgeCls }}">
                                     {{ $labelEstado }}
                                 </span>
                             </div>
@@ -301,7 +356,7 @@
                             <p class="font-bold text-[#0C3B32] leading-snug">{{ $mant->descripcion }}</p>
                             <div class="flex items-center justify-between text-[11px] text-[#526E68] pt-1 border-t border-[#DCEAE5]">
                                 <span>Técnico: <strong class="text-[#0C3B32]">{{ $mant->tecnico?->name ?? 'Ing. Roberto Salazar' }}</strong></span>
-                                <span class="font-mono">{{ $mant->fecha ? \Carbon\Carbon::parse($mant->fecha)->format('d/m/Y') : now()->format('d/m/Y') }}</span>
+                                <span class="font-mono">{{ ($mant->fecha_inicio ?? $mant->fecha) ? \Carbon\Carbon::parse($mant->fecha_inicio ?? $mant->fecha)->format('d/m/Y') : now()->format('d/m/Y') }}</span>
                             </div>
                         </div>
                     @empty
@@ -317,7 +372,9 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if($seccion === 'equipos')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 2: CONTROL OPERATIVO DE LABORATORIOS (10 LABS / 200 PCS + CAÑÓN) --}}
     {{-- ======================================================================= --}}
@@ -353,9 +410,9 @@
                         </div>
                         <p class="text-xs font-extrabold text-[#0C3B32] truncate" title="{{ $labCard['nombre'] }}">{{ $labCard['nombre_corto'] }}</p>
                         <div class="mt-2 flex items-center justify-between font-mono text-[11px] font-bold">
-                            <span class="text-[#047857]"><strong data-lab-free-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['disponible'] }}</strong>L</span>
-                            <span class="text-[#B45309]"><strong data-lab-busy-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['ocupado'] }}</strong>O</span>
-                            <span class="text-[#BE123C]">{{ $labCard['conteo']['mantenimiento'] }}F</span>
+                            <span class="text-[#047857]" title="Equipos disponibles"><strong data-lab-free-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['disponible'] }}</strong> eq.</span>
+                            <span class="text-[#B45309]" title="Equipos ocupados"><strong data-lab-busy-count="{{ $labCard['id'] }}">{{ $labCard['conteo']['ocupado'] }}</strong> ocup.</span>
+                            <span class="text-[#BE123C]" title="En falla / revisión">{{ $labCard['conteo']['mantenimiento'] }} rev.</span>
                         </div>
                     </div>
 
@@ -447,9 +504,9 @@
                                     <span class="px-2 py-0.5 rounded-md border border-[#DCEAE5] bg-white text-[10.5px] font-bold text-[#526E68]">{{ $labItem['planta'] }}</span>
                                 </div>
                                 <div class="flex items-center gap-3 font-mono text-[11.5px]">
-                                    <span class="text-[#047857] font-extrabold">{{ $labItem['conteo']['disponible'] }} Disp.</span>
-                                    <span class="text-[#B45309] font-extrabold">{{ $labItem['conteo']['ocupado'] }} Ocup.</span>
-                                    <span class="text-[#BE123C] font-extrabold">{{ $labItem['conteo']['mantenimiento'] }} No disp.</span>
+                                    <span class="text-[#047857] font-extrabold">{{ $labItem['conteo']['disponible'] }} Equipos disponibles</span>
+                                    <span class="text-[#B45309] font-extrabold">{{ $labItem['conteo']['ocupado'] }} Ocupados</span>
+                                    <span class="text-[#BE123C] font-extrabold">{{ $labItem['conteo']['mantenimiento'] }} No disponibles</span>
                                 </div>
                             </div>
 
@@ -466,7 +523,9 @@
             </div>
         </div>
     </section>
+    @endif
 
+    @if($seccion === 'software')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 3: INVENTARIO DE HARDWARE Y SOFTWARE (CRUD COMPLETO)             --}}
     {{-- ======================================================================= --}}
@@ -631,8 +690,122 @@
                 @endif
             </div>
         </div>
-    </section>
 
+        {{-- CONTROL DE LICENCIAS E INSTALACIONES POR EQUIPO / LABORATORIO --}}
+        <div class="pt-6 border-t border-[#DCEAE5] grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
+            <div class="p-5 rounded-2xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-4">
+                <h3 class="text-sm font-black text-[#0C3B32]">Control de Licencias de Software</h3>
+                <form method="POST" action="{{ route('panel.encargado.licencia.store') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    @csrf
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Software *</label>
+                        <select name="software_id" required class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            @foreach($softwareList as $swOpt)
+                                <option value="{{ $swOpt->id }}">{{ $swOpt->nombre }} ({{ $swOpt->version }})</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Tipo de Licencia *</label>
+                        <input type="text" name="tipo" required value="Académica / Volumen" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-semibold text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Clave de Licencia *</label>
+                        <input type="text" name="clave_licencia" required placeholder="SGLTI-LIC-2026" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono font-bold text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Cantidad *</label>
+                        <input type="number" name="cantidad_licencias" required min="1" value="200" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono font-bold text-[#0C3B32]">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Inicio *</label>
+                        <input type="date" name="fecha_inicio" required value="{{ now()->format('Y-m-d') }}" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Vencimiento</label>
+                        <input type="date" name="fecha_vencimiento" value="{{ now()->addYear()->format('Y-m-d') }}" class="w-full h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white font-mono">
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Estado *</label>
+                        <select name="estado" class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            <option value="activa">Activa</option>
+                            <option value="por_vencer">Por vencer</option>
+                            <option value="vencida">Vencida</option>
+                            <option value="suspendida">Suspendida</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full h-9 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white font-extrabold cursor-pointer transition">Guardar Licencia</button>
+                    </div>
+                </form>
+
+                <div class="space-y-2 pt-2 border-t border-[#DCEAE5]">
+                    @forelse($licenciasLista ?? [] as $lic)
+                        <div class="p-2.5 rounded-xl bg-white border border-[#DCEAE5] flex items-center justify-between gap-2 text-[11px]">
+                            <div class="min-w-0">
+                                <strong class="text-[#0C3B32] block truncate">{{ optional($lic->software)->nombre ?? 'Software' }}</strong>
+                                <span class="font-mono text-[#526E68]">{{ $lic->clave_licencia }} · {{ $lic->cantidad_licencias }} lic.</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold uppercase text-[10px]">{{ $lic->estado }}</span>
+                        </div>
+                    @empty
+                        <p class="text-xs text-[#526E68] text-center py-2">Sin licencias registradas.</p>
+                    @endforelse
+                </div>
+            </div>
+
+            <div class="p-5 rounded-2xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-4">
+                <h3 class="text-sm font-black text-[#0C3B32]">Instalaciones de Software por Laboratorio</h3>
+                <form method="POST" action="{{ route('panel.encargado.instalacion.store') }}" class="grid grid-cols-1 sm:grid-cols-2 gap-3 text-xs">
+                    @csrf
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Software *</label>
+                        <select name="software_id" required class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            @foreach($softwareList as $swOpt)
+                                <option value="{{ $swOpt->id }}">{{ $swOpt->nombre }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Laboratorio *</label>
+                        <select name="laboratorio_id" required class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            @foreach($labsList as $lOpt)
+                                <option value="{{ $lOpt['id'] }}">{{ $lOpt['codigo'] }} · {{ $lOpt['nombre_corto'] }}</option>
+                            @endforeach
+                        </select>
+                    </div>
+                    <div>
+                        <label class="block text-[10.5px] font-extrabold uppercase text-[#526E68] mb-1">Estado *</label>
+                        <select name="estado" class="w-full h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-white font-bold text-[#0C3B32]">
+                            <option value="instalado">Instalado</option>
+                            <option value="actualizado">Actualizado</option>
+                            <option value="pendiente">Pendiente</option>
+                        </select>
+                    </div>
+                    <div class="flex items-end">
+                        <button type="submit" class="w-full h-9 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white font-extrabold cursor-pointer transition">Registrar Instalación</button>
+                    </div>
+                </form>
+
+                <div class="space-y-2 pt-2 border-t border-[#DCEAE5] max-h-52 overflow-y-auto">
+                    @forelse($instalacionesLista ?? [] as $inst)
+                        <div class="p-2.5 rounded-xl bg-white border border-[#DCEAE5] flex items-center justify-between gap-2 text-[11px]">
+                            <div class="min-w-0">
+                                <strong class="text-[#0C3B32] block truncate">{{ optional($inst->software)->nombre ?? 'Software' }}</strong>
+                                <span class="font-mono text-[#526E68]">{{ optional($inst->equipo)->codigo_inventario ?? 'Equipo' }}</span>
+                            </div>
+                            <span class="px-2 py-0.5 rounded-md bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD] font-extrabold uppercase text-[10px]">{{ $inst->estado }}</span>
+                        </div>
+                    @empty
+                        <p class="text-xs text-[#526E68] text-center py-2">Sin instalaciones individuales registradas aún.</p>
+                    @endforelse
+                </div>
+            </div>
+        </div>
+    </section>
+    @endif
+
+    @if($seccion === 'reservas')
     {{-- ======================================================================= --}}
     {{-- MÓDULO 4: SUPERVISIÓN DE RESERVAS DEL DÍA Y LIBERACIÓN DE ESTACIONES    --}}
     {{-- ======================================================================= --}}
@@ -647,6 +820,17 @@
                 <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
                     Supervisión de Reservas del Día (Docentes y Alumnos)
                 </h2>
+                <form method="GET" action="{{ route('panel.encargado.reservas') }}" class="mt-3 flex flex-wrap items-center gap-2 text-xs">
+                    <input type="text" name="q_res" value="{{ $qRes ?? '' }}" placeholder="Buscar reserva por materia o motivo..."
+                           class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-semibold text-[#0C3B32] focus:outline-none focus:border-[#0D4A3E]">
+                    <select name="est_res" class="h-9 px-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] font-bold text-[#0C3B32]">
+                        <option value="">Todos los estados</option>
+                        <option value="confirmada" {{ ($estRes ?? '') === 'confirmada' ? 'selected' : '' }}>Confirmada</option>
+                        <option value="aprobada" {{ ($estRes ?? '') === 'aprobada' ? 'selected' : '' }}>Aprobada</option>
+                        <option value="pendiente" {{ ($estRes ?? '') === 'pendiente' ? 'selected' : '' }}>Pendiente</option>
+                    </select>
+                    <button type="submit" class="h-9 px-3.5 rounded-xl bg-[#0D4A3E] text-white font-extrabold cursor-pointer">Filtrar</button>
+                </form>
                 <p class="text-xs text-[#526E68] mt-0.5">
                     Supervisa las estaciones ocupadas y las reservas de sala programadas. Si un equipo presenta falla técnica durante una práctica, libéralo o márcalo en mantenimiento con un clic.
                 </p>
@@ -661,7 +845,7 @@
                         Estaciones en Uso Actual (Prácticas de Alumnos)
                     </h3>
                     <span id="enc-occupied-count-badge" class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] font-mono text-xs font-extrabold">
-                        {{ $estacionesOcupadasList->count() }} en uso
+                        {{ method_exists($estacionesOcupadasList, 'total') ? $estacionesOcupadasList->total() : $estacionesOcupadasList->count() }} en uso
                     </span>
                 </div>
 
@@ -715,6 +899,12 @@
                         <p class="text-xs text-[#526E68] py-4 text-center">No hay estaciones individuales ocupadas en este momento.</p>
                     @endforelse
                 </div>
+
+                @if(method_exists($estacionesOcupadasList, 'hasPages') && $estacionesOcupadasList->hasPages())
+                    <div class="pt-2">
+                        {{ $estacionesOcupadasList->links() }}
+                    </div>
+                @endif
             </div>
 
             {{-- Columna Derecha (5 cols): Reservas de Sala Completas (Docentes) --}}
@@ -724,7 +914,7 @@
                         Reservas Eventuales de Sala (Docentes)
                     </h3>
                     <span class="px-2.5 py-0.5 rounded-lg border border-[#BAE6FD] bg-[#F0F9FF] text-[#0284C7] font-mono text-xs font-extrabold">
-                        {{ $reservasSalasList->count() }} activas
+                        {{ method_exists($reservasSalasList, 'total') ? $reservasSalasList->total() : $reservasSalasList->count() }} activas
                     </span>
                 </div>
 
@@ -734,7 +924,7 @@
                             <div class="flex items-start justify-between gap-2">
                                 <div>
                                     <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-[10.5px] font-extrabold">
-                                        {{ sprintf('L-%02d', $resSala->laboratorio_id ?? 1) }} · {{ \Carbon\Carbon::parse($resSala->fecha)->format('d/m/Y') }}
+                                        {{ sprintf('L-%02d', $resSala->laboratorio_id ?? 1) }} · {{ ($resSala->inicio ?? $resSala->fecha) ? \Carbon\Carbon::parse($resSala->inicio ?? $resSala->fecha)->format('d/m/Y') : now()->format('d/m/Y') }}
                                     </span>
                                     <p class="font-extrabold text-[#0C3B32] mt-1.5">{{ $resSala->motivo ?? 'Práctica Académica' }}</p>
                                     <span class="text-[11px] text-[#526E68] block mt-0.5">
@@ -742,7 +932,7 @@
                                     </span>
                                 </div>
                                 <span class="font-mono text-[11px] font-extrabold text-[#0284C7]">
-                                    {{ substr((string)$resSala->hora_inicio, 0, 5) }} - {{ substr((string)$resSala->hora_fin, 0, 5) }}
+                                    {{ $resSala->inicio ? \Carbon\Carbon::parse($resSala->inicio)->format('H:i') : substr((string)$resSala->hora_inicio, 0, 5) }} - {{ $resSala->fin ? \Carbon\Carbon::parse($resSala->fin)->format('H:i') : substr((string)$resSala->hora_fin, 0, 5) }}
                                 </span>
                             </div>
 
@@ -771,6 +961,7 @@
             </div>
         </div>
     </section>
+    @endif
 </div>
 
 {{-- ======================================================================= --}}
@@ -1033,7 +1224,9 @@
         </form>
     </div>
 </div>
+@endsection
 
+@push('scripts')
 <script>
 window.switchEncLabTab = function (containerId, targetPanel, btn) {
     const container = document.getElementById(containerId);
@@ -1043,8 +1236,8 @@ window.switchEncLabTab = function (containerId, targetPanel, btn) {
         p.classList.toggle('hidden', !isMatch);
         if (isMatch) {
             const lazyHolder = p.querySelector('[data-lazy-pc-grid]');
-            if (lazyHolder && window.MetalNetPC && typeof window.MetalNetPC.renderGridInto === 'function') {
-                window.MetalNetPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
+            if (lazyHolder && window.LabTIPC && typeof window.LabTIPC.renderGridInto === 'function') {
+                window.LabTIPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
             }
         }
     });
@@ -1132,10 +1325,8 @@ window.EncargadoApp = (function () {
             if (res.ok && data.success) {
                 const card = document.getElementById(`enc-sw-card-${id}`);
                 if (card) card.remove();
-                if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
             }
         } catch (err) {
-            if (window.MetalNetUI) window.MetalNetUI.toast('No se pudo eliminar el software.', 'error');
         }
     }
 
@@ -1166,78 +1357,82 @@ window.EncargadoApp = (function () {
 
     function initEncargadoView() {
         const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || '';
+        const lockSubmit = (formEl, fn, lbl = 'Procesando...') => {
+            if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                return window.LabTIUI.withSubmitLock(formEl, fn, lbl);
+            }
+            return fn();
+        };
 
         // 1. AJAX: Cambiar estado de Incidencia + Actualizar PC + Agregar Historial de Mantenimiento
         document.querySelectorAll('.js-ajax-inc-estado, #form-enc-new-incidencia').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        if (window.MetalNetPC && data.estacion_id) {
-                            window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado_pc);
-                        }
-                        updateKpis(data.totales);
-
-                        const card = document.getElementById(`enc-inc-card-${data.incidencia_id}`);
-                        const badge = document.getElementById(`enc-inc-badge-${data.incidencia_id}`);
-                        if (card && badge) {
-                            card.setAttribute('data-inc-estado', data.estado_incidencia);
-                            if (data.estado_incidencia === 'resuelta') {
-                                card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#A7F3D0] bg-[#ECFDF5]/60';
-                                badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]';
-                                badge.textContent = 'Resuelto (PC Disponible)';
-                            } else if (data.estado_incidencia === 'en_revision') {
-                                card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FDE68A] bg-[#FFFBEB]';
-                                badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]';
-                                badge.textContent = 'En Revisión (PC No disp.)';
-                            } else {
-                                card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FECDD3] bg-[#FFF1F2]';
-                                badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FECDD3] bg-white text-[#BE123C]';
-                                badge.textContent = 'Pendiente (PC No disp.)';
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
-                        }
-
-                        if (data.mantenimiento) {
-                            const mList = document.getElementById('enc-mantenimientos-list');
-                            if (mList) {
-                                const mRow = document.createElement('div');
-                                mRow.className = 'p-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/60 space-y-2 text-xs bm-reveal';
-                                mRow.innerHTML = `
-                                    <div class="flex items-center justify-between gap-2">
-                                        <span class="font-mono font-extrabold text-[#0D4A3E]">${esc(data.estacion_id)} · ${esc(String(data.mantenimiento.tipo).toUpperCase())}</span>
-                                        <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10px] font-extrabold uppercase">${esc(data.mantenimiento.estado)}</span>
-                                    </div>
-                                    <p class="font-bold text-[#0C3B32] leading-snug">${esc(data.mantenimiento.descripcion)}</p>
-                                    <div class="flex items-center justify-between text-[11px] text-[#526E68] pt-1 border-t border-[#DCEAE5]">
-                                        <span>Técnico: <strong class="text-[#0C3B32]">${esc(data.mantenimiento.tecnico)}</strong></span>
-                                        <span class="font-mono">${esc(data.mantenimiento.fecha)}</span>
-                                    </div>
-                                `;
-                                mList.prepend(mRow);
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            if (window.LabTIPC && data.estacion_id) {
+                                window.LabTIPC.actualizarVisualPc(data.estacion_id, data.estado_pc);
                             }
-                        }
+                            updateKpis(data.totales);
 
-                        closeIncidenciaModal();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                    } else if (window.MetalNetUI) {
-                        window.MetalNetUI.toast((data && data.message) || 'Error al actualizar incidencia.', 'error');
+                            const card = document.getElementById(`enc-inc-card-${data.incidencia_id}`);
+                            const badge = document.getElementById(`enc-inc-badge-${data.incidencia_id}`);
+                            if (card && badge) {
+                                card.setAttribute('data-inc-estado', data.estado_incidencia);
+                                if (data.estado_incidencia === 'resuelta') {
+                                    card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#A7F3D0] bg-[#ECFDF5]/60';
+                                    badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]';
+                                    badge.textContent = 'Resuelto (PC Disponible)';
+                                } else if (data.estado_incidencia === 'en_revision') {
+                                    card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FDE68A] bg-[#FFFBEB]';
+                                    badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]';
+                                    badge.textContent = 'En Revisión (PC No disp.)';
+                                } else {
+                                    card.className = 'js-enc-inc-card p-5 rounded-2xl border space-y-3.5 text-xs transition border-[#FECDD3] bg-[#FFF1F2]';
+                                    badge.className = 'px-3 py-1 rounded-xl border text-[10.5px] font-extrabold uppercase shrink-0 border-[#FECDD3] bg-white text-[#BE123C]';
+                                    badge.textContent = 'Pendiente (PC No disp.)';
+                                }
+                            }
+
+                            if (data.mantenimiento) {
+                                const mList = document.getElementById('enc-mantenimientos-list');
+                                if (mList) {
+                                    const mRow = document.createElement('div');
+                                    mRow.className = 'p-4 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]/60 space-y-2 text-xs bm-reveal';
+                                    mRow.innerHTML = `
+                                        <div class="flex items-center justify-between gap-2">
+                                            <span class="font-mono font-extrabold text-[#0D4A3E]">${esc(data.estacion_id)} · ${esc(String(data.mantenimiento.tipo).toUpperCase())}</span>
+                                            <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-[10px] font-extrabold uppercase">${esc(data.mantenimiento.estado)}</span>
+                                        </div>
+                                        <p class="font-bold text-[#0C3B32] leading-snug">${esc(data.mantenimiento.descripcion)}</p>
+                                        <div class="flex items-center justify-between text-[11px] text-[#526E68] pt-1 border-t border-[#DCEAE5]">
+                                            <span>Técnico: <strong class="text-[#0C3B32]">${esc(data.mantenimiento.tecnico)}</strong></span>
+                                            <span class="font-mono">${esc(data.mantenimiento.fecha)}</span>
+                                        </div>
+                                    `;
+                                    mList.prepend(mRow);
+                                }
+                            }
+
+                            closeIncidenciaModal();
+                        }
+                    } catch (err) {
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al actualizar incidencia.', 'error');
-                }
+                }, 'Guardando...');
             });
         });
 
@@ -1245,40 +1440,40 @@ window.EncargadoApp = (function () {
         document.querySelectorAll('.js-ajax-canon-toggle').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const labId = fd.get('laboratorio_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    const labId = fd.get('laboratorio_id');
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const isCanonOn = Boolean(data.canon_activo);
+                            const badge = document.getElementById(`enc-canon-badge-${labId}`);
+                            if (badge) {
+                                badge.textContent = isCanonOn ? 'Cañón Activo' : 'Sin Cañón';
+                                badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
+                                    (isCanonOn ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
+                            }
+                            f.querySelector('input[name="canon_activo"]').value = isCanonOn ? '0' : '1';
+                            f.querySelector('input[name="canon_estado"]').value = isCanonOn ? 'mantenimiento' : 'operativo';
+                            const btn = f.querySelector('button[type="submit"]');
+                            if (btn) {
+                                btn.textContent = isCanonOn ? 'Apagar Cañón' : 'Activar Cañón';
+                            }
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const isCanonOn = Boolean(data.canon_activo);
-                        const badge = document.getElementById(`enc-canon-badge-${labId}`);
-                        if (badge) {
-                            badge.textContent = isCanonOn ? 'Cañón Activo' : 'Sin Cañón';
-                            badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
-                                (isCanonOn ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
-                        }
-                        this.querySelector('input[name="canon_activo"]').value = isCanonOn ? '0' : '1';
-                        this.querySelector('input[name="canon_estado"]').value = isCanonOn ? 'mantenimiento' : 'operativo';
-                        const btn = this.querySelector('button[type="submit"]');
-                        if (btn) {
-                            btn.textContent = isCanonOn ? 'Apagar Cañón' : 'Activar Cañón';
-                        }
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar el estado del cañón.', 'error');
-                }
+                }, 'Aplicando...');
             });
         });
 
@@ -1286,30 +1481,30 @@ window.EncargadoApp = (function () {
         const quickPcForm = document.getElementById('form-enc-quick-pc');
         if (quickPcForm && quickPcForm.dataset.ajaxBound !== '1') {
             quickPcForm.dataset.ajaxBound = '1';
-            quickPcForm.addEventListener('submit', async function (e) {
+            quickPcForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(quickPcForm, async () => {
+                    const fd = new FormData(quickPcForm);
+                    try {
+                        const res = await fetch(quickPcForm.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            if (window.LabTIPC && data.estacion_id) {
+                                window.LabTIPC.actualizarVisualPc(data.estacion_id, data.estado);
+                            }
+                            updateKpis(data.totales);
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        if (window.MetalNetPC && data.estacion_id) {
-                            window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.estado);
-                        }
-                        updateKpis(data.totales);
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al cambiar estado de estación.', 'error');
-                }
+                }, 'Aplicando...');
             });
         }
 
@@ -1317,59 +1512,59 @@ window.EncargadoApp = (function () {
         const swForm = document.getElementById('form-enc-software');
         if (swForm && swForm.dataset.ajaxBound !== '1') {
             swForm.dataset.ajaxBound = '1';
-            swForm.addEventListener('submit', async function (e) {
+            swForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success && data.software) {
-                        const sw = data.software;
-                        const existing = document.getElementById(`enc-sw-card-${sw.id}`);
-                        const cardHtml = `
-                            <div>
-                                <div class="flex items-start justify-between gap-2">
-                                    <div>
-                                        <span class="text-[10.5px] font-extrabold uppercase text-[#047857]">${esc(sw.categoria)}</span>
-                                        <h4 class="text-sm font-black text-[#0C3B32] mt-0.5">${esc(sw.nombre)}</h4>
-                                    </div>
-                                    <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-[10.5px] font-extrabold shrink-0">${esc(sw.version)}</span>
-                                </div>
-                                <p class="text-[11.5px] text-[#526E68] mt-1.5 line-clamp-2">${esc(sw.descripcion || '')}</p>
-                            </div>
-                            <div class="pt-2.5 border-t border-[#DCEAE5] space-y-2">
-                                <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
-                                    <span class="font-bold text-[#0C3B32]">${esc(sw.licencia_tipo)}</span>
-                                    <span class="font-mono font-bold text-[#0D4A3E]">${esc(sw.laboratorios_asignados)}</span>
-                                </div>
-                            </div>
-                        `;
-                        if (existing) {
-                            existing.innerHTML = cardHtml;
-                        } else {
-                            const grid = document.getElementById('enc-software-grid');
-                            if (grid) {
-                                const div = document.createElement('div');
-                                div.id = `enc-sw-card-${sw.id}`;
-                                div.className = 'p-4 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/60 flex flex-col justify-between gap-3 text-xs bm-reveal';
-                                div.innerHTML = cardHtml;
-                                grid.prepend(div);
+                lockSubmit(swForm, async () => {
+                    const fd = new FormData(swForm);
+                    try {
+                        const res = await fetch(swForm.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success && data.software) {
+                            const sw = data.software;
+                            const existing = document.getElementById(`enc-sw-card-${sw.id}`);
+                            const cardHtml = `
+                                <div>
+                                    <div class="flex items-start justify-between gap-2">
+                                        <div>
+                                            <span class="text-[10.5px] font-extrabold uppercase text-[#047857]">${esc(sw.categoria)}</span>
+                                            <h4 class="text-sm font-black text-[#0C3B32] mt-0.5">${esc(sw.nombre)}</h4>
+                                        </div>
+                                        <span class="px-2.5 py-0.5 rounded-lg bg-[#0D4A3E] text-white font-mono text-[10.5px] font-extrabold shrink-0">${esc(sw.version)}</span>
+                                    </div>
+                                    <p class="text-[11.5px] text-[#526E68] mt-1.5 line-clamp-2">${esc(sw.descripcion || '')}</p>
+                                </div>
+                                <div class="pt-2.5 border-t border-[#DCEAE5] space-y-2">
+                                    <div class="flex flex-wrap items-center justify-between gap-1 text-[11px]">
+                                        <span class="font-bold text-[#0C3B32]">${esc(sw.licencia_tipo)}</span>
+                                        <span class="font-mono font-bold text-[#0D4A3E]">${esc(sw.laboratorios_asignados)}</span>
+                                    </div>
+                                </div>
+                            `;
+                            if (existing) {
+                                existing.innerHTML = cardHtml;
+                            } else {
+                                const grid = document.getElementById('enc-software-grid');
+                                if (grid) {
+                                    const div = document.createElement('div');
+                                    div.id = `enc-sw-card-${sw.id}`;
+                                    div.className = 'p-4 rounded-2xl border border-[#A7F3D0] bg-[#ECFDF5]/60 flex flex-col justify-between gap-3 text-xs bm-reveal';
+                                    div.innerHTML = cardHtml;
+                                    grid.prepend(div);
+                                }
+                            }
+                            closeSoftwareModal();
                         }
-                        closeSoftwareModal();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al guardar el software.', 'error');
-                }
+                }, 'Guardando...');
             });
         }
 
@@ -1377,39 +1572,39 @@ window.EncargadoApp = (function () {
         const hwForm = document.getElementById('form-enc-hardware');
         if (hwForm && hwForm.dataset.ajaxBound !== '1') {
             hwForm.dataset.ajaxBound = '1';
-            hwForm.addEventListener('submit', async function (e) {
+            hwForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(hwForm, async () => {
+                    const fd = new FormData(hwForm);
+                    try {
+                        const res = await fetch(hwForm.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const lab = LABS.find(l => Number(l.id) === Number(data.laboratorio_id));
+                            if (lab) {
+                                lab.hardware = data.hardware;
+                                lab.software = data.software;
+                                lab.canon = Boolean(data.canon_activo);
+                            }
+                            const badge = document.getElementById(`enc-canon-badge-${data.laboratorio_id}`);
+                            if (badge) {
+                                badge.textContent = data.canon_activo ? 'Cañón Activo' : 'Sin Cañón';
+                                badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
+                                    (data.canon_activo ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
+                            }
+                            closeHardwareModal();
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const lab = LABS.find(l => Number(l.id) === Number(data.laboratorio_id));
-                        if (lab) {
-                            lab.hardware = data.hardware;
-                            lab.software = data.software;
-                            lab.canon = Boolean(data.canon_activo);
-                        }
-                        const badge = document.getElementById(`enc-canon-badge-${data.laboratorio_id}`);
-                        if (badge) {
-                            badge.textContent = data.canon_activo ? 'Cañón Activo' : 'Sin Cañón';
-                            badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold ' +
-                                (data.canon_activo ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]');
-                        }
-                        closeHardwareModal();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al actualizar hardware del laboratorio.', 'error');
-                }
+                }, 'Guardando...');
             });
         }
 
@@ -1417,74 +1612,77 @@ window.EncargadoApp = (function () {
         document.querySelectorAll('.js-ajax-liberar-estacion').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        if (data.estacion_id) {
-                            const row = document.getElementById(`enc-oc-row-${data.estacion_id}`);
-                            if (row) row.remove();
-                            if (window.MetalNetPC) {
-                                window.MetalNetPC.actualizarVisualPc(data.estacion_id, data.nuevo_estado_pc);
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            if (data.estacion_id) {
+                                const row = document.getElementById(`enc-oc-row-${data.estacion_id}`);
+                                if (row) row.remove();
+                                if (window.LabTIPC) {
+                                    window.LabTIPC.actualizarVisualPc(data.estacion_id, data.nuevo_estado_pc);
+                                }
+                            }
+                            if (data.reserva_id) {
+                                const sRow = document.getElementById(`enc-res-sala-${data.reserva_id}`);
+                                if (sRow) sRow.remove();
+                            }
+                            updateKpis(data.totales);
                         }
-                        if (data.reserva_id) {
-                            const sRow = document.getElementById(`enc-res-sala-${data.reserva_id}`);
-                            if (sRow) sRow.remove();
-                        }
-                        updateKpis(data.totales);
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al liberar la reserva.', 'error');
-                }
+                }, 'Liberando...');
             });
         });
 
-        // 7. AJAX: Resolver Solicitudes Operativas
+        // 7. AJAX: Resolver Solicitudes Operativas (Notificar únicamente al aprobar/confirmar)
         document.querySelectorAll('.js-ajax-sol-form').forEach(f => {
             if (f.dataset.ajaxBound === '1') return;
             f.dataset.ajaxBound = '1';
-            f.addEventListener('submit', async function (e) {
+            f.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const procId = fd.get('proceso_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token || fd.get('_token') || '',
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                lockSubmit(f, async () => {
+                    const fd = new FormData(f);
+                    const procId = fd.get('proceso_id');
+                    try {
+                        const res = await fetch(f.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token || fd.get('_token') || '',
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            const badge = document.querySelector(`[data-sol-badge="${procId}"]`);
+                            const actions = document.querySelector(`[data-sol-actions="${procId}"]`);
+                            if (badge) {
+                                badge.textContent = data.estado;
+                                badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold uppercase shrink-0 ' +
+                                    (data.estado === 'aprobado' ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
+                            }
+                            if (actions) actions.remove();
+                            if (window.LabTIUI && data.estado === 'aprobado') {
+                                window.LabTIUI.toast(data.message || 'Solicitud aprobada correctamente.', 'ok');
+                            }
                         }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        const badge = document.querySelector(`[data-sol-badge="${procId}"]`);
-                        const actions = document.querySelector(`[data-sol-actions="${procId}"]`);
-                        if (badge) {
-                            badge.textContent = data.estado;
-                            badge.className = 'px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold uppercase shrink-0 ' +
-                                (data.estado === 'aprobado' ? 'border-[#A7F3D0] bg-[#ECFDF5] text-[#047857]' : 'border-[#FECDD3] bg-[#FFF1F2] text-[#BE123C]');
-                        }
-                        if (actions) actions.remove();
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
+                    } catch (err) {
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error al resolver solicitud.', 'error');
-                }
+                }, 'Procesando...');
             });
         });
     }
@@ -1508,4 +1706,4 @@ window.EncargadoApp = (function () {
     };
 })();
 </script>
-@endsection
+@endpush

@@ -22,6 +22,7 @@ class CatalogoLaboratorios
     private static ?array $labsCache = null;
     private static ?array $totalesCache = null;
     private static ?array $jsCache = null;
+    private static ?array $jsLigeroCache = null;
     private static ?array $resumenSalasCache = null;
     private static ?array $solicitudesCache = null;
     private static ?array $softwareCache = null;
@@ -34,13 +35,18 @@ class CatalogoLaboratorios
         self::$labsCache = null;
         self::$totalesCache = null;
         self::$jsCache = null;
+        self::$jsLigeroCache = null;
         self::$resumenSalasCache = null;
         self::$solicitudesCache = null;
         self::$softwareCache = null;
         self::$horariosFijosCache = null;
         self::$reservasEventualesCache = null;
         try {
-            \Illuminate\Support\Facades\Cache::forget('metalnet.catalogo.live_state');
+            $cache = \Illuminate\Support\Facades\Cache::store();
+            $cache->forget('sglti.catalogo.live_state');
+            $cache->forget('sglti.catalogo.horarios_fijos');
+            $cache->forget('sglti.catalogo.reservas_eventuales');
+            $cache->forget('sglti.catalogo.software');
         } catch (\Throwable $e) {
             // Ignorar si el contenedor de caché no está inicializado
         }
@@ -58,7 +64,7 @@ class CatalogoLaboratorios
     }
 
     /**
-     * Días escolares principales (Lunes a Viernes).
+     * Días escolares principales (Lunes a Sábado).
      */
     public static function diasEscolares(): array
     {
@@ -68,72 +74,74 @@ class CatalogoLaboratorios
             3 => 'Miércoles',
             4 => 'Jueves',
             5 => 'Viernes',
+            6 => 'Sábado',
         ];
     }
 
     /**
-     * Semilla base de Horarios Fijos de Docentes para los 10 laboratorios (Lunes a Viernes).
+     * Semilla base de Horarios Fijos de Docentes para los 10 laboratorios (Lunes a Sábado).
      */
     public static function horariosFijosSemilla(): array
     {
         return [
-            // L-01 Redes Cisco
-            ['laboratorio_id' => 1, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Conmutación y Redes LAN', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-401', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 1, 'dia_semana' => 1, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Ruteo WAN y BGP Avanzado', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-801', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 1, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Seguridad Perimetral y Firewalls ASA', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-SEC-901', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 1, 'dia_semana' => 3, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Conmutación y Redes LAN', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-401', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 1, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Ruteo WAN y BGP Avanzado', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-RED-801', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 1, 'dia_semana' => 5, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Telemetría y Redes Definidas por Software', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-RED-702', 'modalidad' => 'Clase Fija'],
+            // L-01
+            ['laboratorio_id' => 1, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Conmutación y Redes LAN', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'SGLTI-RED-401', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 1, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Ruteo WAN y BGP Avanzado', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'SGLTI-RED-801', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Seguridad Perimetral y Firewalls ASA', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'SGLTI-SEC-901', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 3, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Conmutación y Redes LAN', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'SGLTI-RED-401', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Ruteo WAN y BGP Avanzado', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'SGLTI-RED-801', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 5, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Telemetría y Redes Definidas por Software', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'SGLTI-RED-702', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 1, 'dia_semana' => 6, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Certificación CCNA Intensiva Sabatina', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'SGLTI-RED-SAB', 'modalidad' => 'Clase Fija'],
 
-            // L-02 Sistemas Operativos y Virtualización
-            ['laboratorio_id' => 2, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Arquitectura x86-64 y Ensamblador', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-SYS-301', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 2, 'dia_semana' => 2, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Kernels y Contenedores Linux', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-502', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 2, 'dia_semana' => 3, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Síntesis Digital VHDL / FPGA', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-701', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 2, 'dia_semana' => 4, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Kernels y Contenedores Linux', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-502', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 2, 'dia_semana' => 5, 'hora_inicio' => '15:00', 'hora_fin' => '17:00', 'materia' => 'Administración de Hipervisores VMware', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-503', 'modalidad' => 'Clase Fija'],
+            // L-02
+            ['laboratorio_id' => 2, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Arquitectura x86-64 y Ensamblador', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-SYS-301', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 2, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Kernels y Contenedores Linux', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-SYS-502', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 3, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Síntesis Digital VHDL / FPGA', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-EMB-701', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 4, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Kernels y Contenedores Linux', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-SYS-502', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 2, 'dia_semana' => 5, 'hora_inicio' => '15:00', 'hora_fin' => '17:00', 'materia' => 'Administración de Hipervisores VMware', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-SYS-503', 'modalidad' => 'Clase Fija'],
 
-            // L-03 Ingeniería de Software y DevOps
-            ['laboratorio_id' => 3, 'dia_semana' => 1, 'hora_inicio' => '08:00', 'hora_fin' => '10:00', 'materia' => 'Arquitectura Limpia y Patrones POO', 'docente_nombre' => 'Mtra. Patricia Rivas', 'grupo' => 'MN-SW-202', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 3, 'dia_semana' => 2, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Microservicios y Contenedores Docker', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-SW-702', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 3, 'dia_semana' => 3, 'hora_inicio' => '08:00', 'hora_fin' => '10:00', 'materia' => 'Arquitectura Limpia y Patrones POO', 'docente_nombre' => 'Mtra. Patricia Rivas', 'grupo' => 'MN-SW-202', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 3, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Integración Continua y Pipelines CI/CD', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-SW-801', 'modalidad' => 'Clase Fija'],
+            // L-03
+            ['laboratorio_id' => 3, 'dia_semana' => 1, 'hora_inicio' => '08:00', 'hora_fin' => '10:00', 'materia' => 'Arquitectura Limpia y Patrones POO', 'docente_nombre' => 'Mtra. Patricia Rivas', 'grupo' => 'SGLTI-SW-202', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 3, 'dia_semana' => 2, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Microservicios y Contenedores Docker', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'SGLTI-SW-702', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 3, 'dia_semana' => 3, 'hora_inicio' => '08:00', 'hora_fin' => '10:00', 'materia' => 'Arquitectura Limpia y Patrones POO', 'docente_nombre' => 'Mtra. Patricia Rivas', 'grupo' => 'SGLTI-SW-202', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 3, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Integración Continua y Pipelines CI/CD', 'docente_nombre' => 'Ing. Carlos Mendoza', 'grupo' => 'SGLTI-SW-801', 'modalidad' => 'Clase Fija'],
 
-            // L-04 IA y Ciencia de Datos
-            ['laboratorio_id' => 4, 'dia_semana' => 1, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Deep Learning & Redes Convolucionales', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'MN-IA-902', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 4, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Minería de Datos y Pipelines LLM', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-IA-801', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 4, 'dia_semana' => 3, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Deep Learning & Redes Convolucionales', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'MN-IA-902', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 4, 'dia_semana' => 5, 'hora_inicio' => '16:00', 'hora_fin' => '18:00', 'materia' => 'Cómputo Paralelo CUDA y Tensor Cores', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-IA-904', 'modalidad' => 'Clase Fija'],
+            // L-04
+            ['laboratorio_id' => 4, 'dia_semana' => 1, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Deep Learning & Redes Convolucionales', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'SGLTI-IA-902', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 4, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Minería de Datos y Pipelines LLM', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'SGLTI-IA-801', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 4, 'dia_semana' => 3, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Deep Learning & Redes Convolucionales', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'SGLTI-IA-902', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 4, 'dia_semana' => 5, 'hora_inicio' => '16:00', 'hora_fin' => '18:00', 'materia' => 'Cómputo Paralelo CUDA y Tensor Cores', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'SGLTI-IA-904', 'modalidad' => 'Clase Fija'],
 
-            // L-05 IoT y Sistemas Embebidos
-            ['laboratorio_id' => 5, 'dia_semana' => 1, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Microcontroladores ARM Cortex-M (STM32)', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-601', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 5, 'dia_semana' => 3, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Redes de Sensores y Telemetría MQTT', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-EMB-703', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 5, 'dia_semana' => 4, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Instrumentación y Electrónica Digital', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-302', 'modalidad' => 'Clase Fija'],
+            // L-05
+            ['laboratorio_id' => 5, 'dia_semana' => 1, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Microcontroladores ARM Cortex-M (STM32)', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-EMB-601', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 5, 'dia_semana' => 3, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Redes de Sensores y Telemetría MQTT', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'SGLTI-EMB-703', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 5, 'dia_semana' => 4, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Instrumentación y Electrónica Digital', 'docente_nombre' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-EMB-302', 'modalidad' => 'Clase Fija'],
 
-            // L-06 Cómputo General y Simulación
-            ['laboratorio_id' => 6, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Métodos Numéricos con MATLAB', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-MAT-402', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 6, 'dia_semana' => 4, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Métodos Numéricos con MATLAB', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'MN-MAT-402', 'modalidad' => 'Clase Fija'],
+            // L-06
+            ['laboratorio_id' => 6, 'dia_semana' => 2, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Métodos Numéricos con MATLAB', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-MAT-402', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 6, 'dia_semana' => 4, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Métodos Numéricos con MATLAB', 'docente_nombre' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-MAT-402', 'modalidad' => 'Clase Fija'],
 
-            // L-07 Ciberseguridad y Operaciones SOC
-            ['laboratorio_id' => 7, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Criptografía Aplicada y PKI', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'MN-SEC-704', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 7, 'dia_semana' => 2, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Pentesting y Auditoría Forense', 'docente_nombre' => 'Mtro. Roberto Hernández', 'grupo' => 'MN-SEC-903', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 7, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Respuesta a Incidentes SOC', 'docente_nombre' => 'Mtro. Roberto Hernández', 'grupo' => 'MN-SEC-903', 'modalidad' => 'Clase Fija'],
+            // L-07
+            ['laboratorio_id' => 7, 'dia_semana' => 1, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Criptografía Aplicada y PKI', 'docente_nombre' => 'Dr. Fernando Morales · Docente Titular', 'grupo' => 'SGLTI-SEC-704', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 7, 'dia_semana' => 2, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Pentesting y Auditoría Forense', 'docente_nombre' => 'Mtro. Roberto Hernández', 'grupo' => 'SGLTI-SEC-903', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 7, 'dia_semana' => 4, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Respuesta a Incidentes SOC', 'docente_nombre' => 'Mtro. Roberto Hernández', 'grupo' => 'SGLTI-SEC-903', 'modalidad' => 'Clase Fija'],
 
-            // L-08 Bases de Datos y Cloud Computing
-            ['laboratorio_id' => 8, 'dia_semana' => 1, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Bases de Datos Distribuidas y NoSQL', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'MN-BD-602', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 8, 'dia_semana' => 3, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Orquestación en Kubernetes y Cloud', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-CLD-803', 'modalidad' => 'Clase Fija'],
+            // L-08
+            ['laboratorio_id' => 8, 'dia_semana' => 1, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Bases de Datos Distribuidas y NoSQL', 'docente_nombre' => 'Dra. Elena Ramírez', 'grupo' => 'SGLTI-BD-602', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 8, 'dia_semana' => 3, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Orquestación en Kubernetes y Cloud', 'docente_nombre' => 'Dr. Gonzalo Ortiz', 'grupo' => 'SGLTI-CLD-803', 'modalidad' => 'Clase Fija'],
 
-            // L-09 Multimedia, Motores 3D y VR
-            ['laboratorio_id' => 9, 'dia_semana' => 2, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Modelado Poligonal e Iluminación PBR', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-VR-504', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 9, 'dia_semana' => 4, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Graficación por Computadora y Shaders', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-VR-705', 'modalidad' => 'Clase Fija'],
+            // L-09
+            ['laboratorio_id' => 9, 'dia_semana' => 2, 'hora_inicio' => '07:00', 'hora_fin' => '09:00', 'materia' => 'Modelado Poligonal e Iluminación PBR', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'SGLTI-VR-504', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 9, 'dia_semana' => 4, 'hora_inicio' => '09:00', 'hora_fin' => '11:00', 'materia' => 'Graficación por Computadora y Shaders', 'docente_nombre' => 'Mtro. Daniel Cruz', 'grupo' => 'SGLTI-VR-705', 'modalidad' => 'Clase Fija'],
 
-            // L-10 Robótica y Automatización Industrial
-            ['laboratorio_id' => 10, 'dia_semana' => 3, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Control PID y Dinámica de Manipuladores', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-ROB-803', 'modalidad' => 'Clase Fija'],
-            ['laboratorio_id' => 10, 'dia_semana' => 5, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Automatización con PLC y Redes PROFINET', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-ROB-901', 'modalidad' => 'Clase Fija'],
+            // L-10
+            ['laboratorio_id' => 10, 'dia_semana' => 3, 'hora_inicio' => '11:00', 'hora_fin' => '13:00', 'materia' => 'Control PID y Dinámica de Manipuladores', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'SGLTI-ROB-803', 'modalidad' => 'Clase Fija'],
+            ['laboratorio_id' => 10, 'dia_semana' => 5, 'hora_inicio' => '13:00', 'hora_fin' => '15:00', 'materia' => 'Automatización con PLC y Redes PROFINET', 'docente_nombre' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'SGLTI-ROB-901', 'modalidad' => 'Clase Fija'],
         ];
     }
 
     /**
-     * Obtiene todos los Horarios Fijos de Docentes desde la tabla `horarios` en MariaDB/SQLite.
+     * Obtiene todos los Horarios Fijos aprobados de Docentes desde la tabla `horarios`.
      * Si la tabla aún no tiene horarios fijos sembrados, los inicializa automáticamente.
      */
     public static function horariosFijos(): array
@@ -142,31 +150,40 @@ class CatalogoLaboratorios
             return self::$horariosFijosCache;
         }
 
-        try {
+        $computeHorarios = function (): array {
+            $hasApprovalCols = Schema::hasColumn('horarios', 'estado');
             $colsHorario = ['id', 'laboratorio_id', 'user_id', 'docente_nombre', 'materia', 'grupo', 'modalidad', 'tipo', 'dia_semana', 'hora_inicio', 'hora_fin', 'activo'];
+            if ($hasApprovalCols) {
+                $colsHorario = array_merge($colsHorario, ['estado', 'fecha_inicio', 'fecha_fin', 'alcance_periodo', 'solicitud_lote']);
+            }
             $rows = Horario::fijos()
                 ->select($colsHorario)
-                ->with(['docente:id,name,matricula,email'])
+                ->with(['docente:id,name'])
                 ->orderBy('laboratorio_id')
                 ->orderBy('dia_semana')
                 ->orderBy('hora_inicio')
                 ->get();
 
             if ($rows->isEmpty() && !app()->runningUnitTests()) {
-                self::asegurarSemillaHorariosFijos();
-                $rows = Horario::fijos()
-                    ->select($colsHorario)
-                    ->with(['docente:id,name,matricula,email'])
-                    ->orderBy('laboratorio_id')
-                    ->orderBy('dia_semana')
-                    ->orderBy('hora_inicio')
-                    ->get();
+                $anyCount = Horario::whereNotNull('materia')->where('materia', '!=', '')->count();
+                if ($anyCount === 0) {
+                    self::asegurarSemillaHorariosFijos();
+                    $rows = Horario::fijos()
+                        ->select($colsHorario)
+                        ->with(['docente:id,name'])
+                        ->orderBy('laboratorio_id')
+                        ->orderBy('dia_semana')
+                        ->orderBy('hora_inicio')
+                        ->get();
+                }
             }
 
             $items = [];
             foreach ($rows as $h) {
                 $labId = (int) $h->laboratorio_id;
                 $docClean = trim((string) preg_replace('/^[¿?\x{FFFD}\s·•\-]+/u', '', str_replace('¿', '', (string) $h->docente_label))) ?: 'Docente Titular';
+                $fIni = $hasApprovalCols && $h->fecha_inicio ? $h->fecha_inicio->format('Y-m-d') : null;
+                $fFin = $hasApprovalCols && $h->fecha_fin ? $h->fecha_fin->format('Y-m-d') : null;
                 $items[] = [
                     'id' => (int) $h->id,
                     'laboratorio_id' => $labId,
@@ -174,19 +191,206 @@ class CatalogoLaboratorios
                     'user_id' => $h->user_id ? (int) $h->user_id : null,
                     'docente_nombre' => $docClean,
                     'materia' => $h->materia,
-                    'grupo' => $h->grupo ?: 'MN-TI-801',
+                    'grupo' => $h->grupo ?: 'SGLTI-TI-801',
                     'modalidad' => $h->modalidad ?: 'Clase Fija',
                     'dia_semana' => (int) $h->dia_semana,
                     'dia_nombre' => $h->dia_nombre,
                     'hora_inicio' => $h->hora_inicio_corto,
                     'hora_fin' => $h->hora_fin_corto,
                     'rango' => $h->hora_inicio_corto . ' - ' . $h->hora_fin_corto,
+                    'estado' => $hasApprovalCols ? ($h->estado ?: 'aprobado') : 'aprobado',
+                    'fecha_inicio' => $fIni,
+                    'fecha_fin' => $fFin,
+                    'fecha_rango_label' => ($fIni && $fFin) ? (\Carbon\Carbon::parse($fIni)->format('d/m/Y') . ' al ' . \Carbon\Carbon::parse($fFin)->format('d/m/Y')) : 'Permanente',
+                    'alcance_periodo' => $hasApprovalCols ? ($h->alcance_periodo ?: 'cuatrimestre') : 'cuatrimestre',
+                    'solicitud_lote' => $hasApprovalCols ? $h->solicitud_lote : null,
                 ];
             }
 
-            return self::$horariosFijosCache = $items;
+            return $items;
+        };
+
+        try {
+            if (!app()->runningUnitTests()) {
+                return self::$horariosFijosCache = \Illuminate\Support\Facades\Cache::remember(
+                    'sglti.catalogo.horarios_fijos',
+                    60,
+                    $computeHorarios
+                );
+            }
+
+            return self::$horariosFijosCache = $computeHorarios();
         } catch (\Throwable $e) {
             return self::$horariosFijosCache = [];
+        }
+    }
+
+    /**
+     * Obtiene las solicitudes pendientes (o filtradas por docente) de horarios fijos creadas por Docentes.
+     */
+    public static function horariosFijosPendientes(?int $docenteUserId = null): array
+    {
+        try {
+            if (!Schema::hasTable('horarios')) {
+                return [];
+            }
+
+            $hasApprovalCols = Schema::hasColumn('horarios', 'estado');
+            $query = Horario::pendientesAprobacion()
+                ->with(['docente:id,name,matricula,email'])
+                ->orderByDesc('id');
+
+            if ($docenteUserId !== null) {
+                $query->where('user_id', $docenteUserId);
+            }
+
+            $rows = $query->get();
+            $items = [];
+            foreach ($rows as $h) {
+                $labId = (int) $h->laboratorio_id;
+                $fIni = $hasApprovalCols && $h->fecha_inicio ? $h->fecha_inicio->format('Y-m-d') : null;
+                $fFin = $hasApprovalCols && $h->fecha_fin ? $h->fecha_fin->format('Y-m-d') : null;
+                $alcance = $hasApprovalCols ? ($h->alcance_periodo ?: 'cuatrimestre') : 'cuatrimestre';
+                $items[] = [
+                    'id' => (int) $h->id,
+                    'laboratorio_id' => $labId,
+                    'lab_codigo' => sprintf('L-%02d', $labId),
+                    'lab_label' => sprintf('Lab %d (%s)', $labId, sprintf('L-%02d', $labId)),
+                    'user_id' => $h->user_id ? (int) $h->user_id : null,
+                    'docente_nombre' => $h->docente_label,
+                    'docente_matricula' => $h->docente?->matricula ?? 'SGLTI-DOC',
+                    'materia' => $h->materia,
+                    'grupo' => $h->grupo ?: 'SGLTI-TI-801',
+                    'modalidad' => $h->modalidad ?: 'Clase Fija',
+                    'dia_semana' => (int) $h->dia_semana,
+                    'dia_nombre' => $h->dia_nombre,
+                    'hora_inicio' => $h->hora_inicio_corto,
+                    'hora_fin' => $h->hora_fin_corto,
+                    'rango' => $h->hora_inicio_corto . ' - ' . $h->hora_fin_corto,
+                    'estado' => $hasApprovalCols ? ($h->estado ?: 'pendiente') : 'pendiente',
+                    'fecha_inicio' => $fIni,
+                    'fecha_fin' => $fFin,
+                    'fecha_rango_label' => ($fIni && $fFin) ? (\Carbon\Carbon::parse($fIni)->format('d/m/Y') . ' al ' . \Carbon\Carbon::parse($fFin)->format('d/m/Y')) : 'Por definir',
+                    'alcance_periodo' => $alcance,
+                    'alcance_label' => $alcance === 'cuatrimestre' ? 'Por cuatrimestre' : 'Por días elegidos',
+                    'solicitud_lote' => $hasApprovalCols ? ($h->solicitud_lote ?: ('IND-' . $h->id)) : ('IND-' . $h->id),
+                    'creado_hace' => $h->created_at ? $h->created_at->diffForHumans() : 'Reciente',
+                ];
+            }
+            return $items;
+        } catch (\Throwable $e) {
+            return [];
+        }
+    }
+
+    /**
+     * Garantiza que los 10 laboratorios y sus 200 estaciones/equipos existan en BD con especificaciones completas.
+     */
+    public static function asegurarInfraestructuraBase(): void
+    {
+        try {
+            $catalogo = self::laboratorios();
+            $catPc = \App\Models\CategoriaEquipo::firstOrCreate(
+                ['nombre' => 'Estaciones de Cómputo (PC)'],
+                ['descripcion' => 'Workstations fijas instaladas en los 10 laboratorios.']
+            );
+
+            foreach ($catalogo as $labData) {
+                $specs = $labData['specs_detalladas'] ?? [];
+                $hwFull = $labData['hardware'] ?? implode(', ', array_filter([
+                    $specs['cpu'] ?? null,
+                    $specs['ram'] ?? null,
+                    $specs['almacenamiento'] ?? null,
+                    $specs['gpu'] ?? null,
+                    $specs['monitor'] ?? null,
+                ]));
+                $swFull = is_array($labData['software'] ?? null)
+                    ? implode(', ', $labData['software'])
+                    : (string) ($labData['software'] ?? '');
+
+                $labModel = Laboratorio::firstOrCreate(
+                    ['id' => $labData['id']],
+                    [
+                        'nombre' => $labData['nombre'],
+                        'ubicacion' => $labData['ubicacion'],
+                        'descripcion' => $hwFull . ' | Software: ' . $swFull,
+                        'hardware_especificaciones' => $hwFull,
+                        'software_instalado' => $swFull,
+                        'capacidad' => 20,
+                        'activo' => true,
+                        'canon_activo' => (bool) ($labData['canon'] ?? true),
+                        'canon_estado' => $labData['canon_estado'] ?? (($labData['canon'] ?? true) ? 'Cañón 4K Activo' : 'Sin Cañón'),
+                    ]
+                );
+
+                // Completar especificaciones y homologar identificador limpio de laboratorio
+                $dirtyLab = false;
+                if ($labModel->nombre !== $labData['nombre']) {
+                    $labModel->nombre = $labData['nombre'];
+                    $dirtyLab = true;
+                }
+                if (empty($labModel->hardware_especificaciones)) {
+                    $labModel->hardware_especificaciones = $hwFull;
+                    $dirtyLab = true;
+                }
+                if (empty($labModel->software_instalado)) {
+                    $labModel->software_instalado = $swFull;
+                    $dirtyLab = true;
+                }
+                if (empty($labModel->descripcion)) {
+                    $labModel->descripcion = $hwFull . ' | Software: ' . $swFull;
+                    $dirtyLab = true;
+                }
+                if ($dirtyLab) {
+                    $labModel->save();
+                }
+
+                $estCount = Estacion::where('laboratorio_id', $labModel->id)->count();
+                if ($estCount < 20) {
+                    foreach (($labData['pcs'] ?? []) as $pcData) {
+                        $estacion = Estacion::firstOrCreate(
+                            [
+                                'laboratorio_id' => $labModel->id,
+                                'nombre' => $pcData['codigo'],
+                            ],
+                            [
+                                'ubicacion' => $pcData['estado'] === 'mantenimiento'
+                                    ? 'En diagnóstico técnico · Revisión de hardware/red'
+                                    : ($pcData['estado'] === 'ocupado' ? 'En sesión académica activa' : 'Disponible para práctica'),
+                                'estado' => $pcData['estado'],
+                            ]
+                        );
+
+                        $obsCompleta = sprintf(
+                            'CPU: %s | RAM: %s | Almacenamiento: %s | GPU: %s | Monitor: %s | SO: %s | Software: %s',
+                            $specs['cpu'] ?? 'Workstation CPU',
+                            $specs['ram'] ?? '32 GB DDR5',
+                            $specs['almacenamiento'] ?? '1 TB NVMe PCIe 4.0',
+                            $specs['gpu'] ?? 'Gráficos Integrados / Dedicados',
+                            $specs['monitor'] ?? 'Monitor 24" IPS FHD',
+                            $specs['os'] ?? 'Dual Boot Ubuntu / Windows 11 Pro',
+                            $swFull
+                        );
+
+                        \App\Models\Equipo::updateOrCreate(
+                            ['codigo_inventario' => $pcData['inventario']],
+                            [
+                                'categoria_equipo_id' => $catPc->id,
+                                'estacion_id' => $estacion->id,
+                                'nombre' => "{$labData['codigo']} · {$pcData['codigo']}",
+                                'marca' => 'Sistema de Gestión de Laboratorio de TI · Workstation',
+                                'modelo' => $labData['hardware_corto'] ?: ($specs['cpu'] ?? 'Workstation TI'),
+                                'numero_serie' => 'SN-' . $pcData['inventario'],
+                                'fecha_adquisicion' => '2026-01-15',
+                                'estado' => $estacion->estado ?: $pcData['estado'],
+                                'observaciones' => $obsCompleta,
+                            ]
+                        );
+                    }
+                }
+            }
+        } catch (\Throwable $e) {
+            // Continuar de forma segura si la base de datos está en proceso de migración
         }
     }
 
@@ -196,28 +400,19 @@ class CatalogoLaboratorios
     public static function asegurarSemillaHorariosFijos(): void
     {
         try {
+            self::asegurarInfraestructuraBase();
+
             if (Horario::fijos()->count() > 0) {
                 return;
             }
 
-            for ($i = 1; $i <= 10; $i++) {
-                Laboratorio::firstOrCreate(
-                    ['id' => $i],
-                    [
-                        'nombre' => sprintf('LAB %d (L-%02d)', $i, $i),
-                        'ubicacion' => $i <= 5 ? 'Planta Baja' : 'Planta Alta',
-                        'capacidad' => 20,
-                        'activo' => true,
-                    ]
-                );
-            }
-
-            $docenteTitular = User::where('email', env('TEACHER_EMAIL', 'docente@metalnet.edu'))->first()
+            $docenteTitular = User::where('email', env('TEACHER_EMAIL', 'docente@sglti.edu.mx'))->first()
                 ?? User::whereHas('roles', fn ($q) => $q->whereRaw("LOWER(nombre) IN ('docente', 'maestro', 'profesor')"))->first();
 
+            $hasEstadoCol = Schema::hasColumn('horarios', 'estado');
             foreach (self::horariosFijosSemilla() as $seed) {
                 $esDocenteTitular = $docenteTitular && str_contains(strtolower($seed['docente_nombre']), 'fernando morales');
-                Horario::create([
+                $payload = [
                     'laboratorio_id' => $seed['laboratorio_id'],
                     'user_id' => $esDocenteTitular ? $docenteTitular->id : null,
                     'docente_nombre' => $esDocenteTitular ? $docenteTitular->name : $seed['docente_nombre'],
@@ -229,7 +424,11 @@ class CatalogoLaboratorios
                     'hora_inicio' => $seed['hora_inicio'] . ':00',
                     'hora_fin' => $seed['hora_fin'] . ':00',
                     'activo' => true,
-                ]);
+                ];
+                if ($hasEstadoCol) {
+                    $payload['estado'] = 'aprobado';
+                }
+                Horario::create($payload);
             }
         } catch (\Throwable $e) {
             // Ignorar si la base de datos no está lista
@@ -245,12 +444,12 @@ class CatalogoLaboratorios
             return self::$reservasEventualesCache;
         }
 
-        try {
-            $rows = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo', 'created_at'])
-                ->with('usuario:id,name,matricula')
+        $computeReservas = function (): array {
+            $rows = ReservaLaboratorio::select(['id', 'laboratorio_id', 'user_id', 'inicio', 'fin', 'estado', 'motivo'])
+                ->with('usuario:id,name')
                 ->whereIn('estado', ['confirmada', 'aprobada', 'pendiente'])
                 ->orderByDesc('inicio')
-                ->limit(150)
+                ->limit(80)
                 ->get();
 
             $items = [];
@@ -290,7 +489,19 @@ class CatalogoLaboratorios
                 ];
             }
 
-            return self::$reservasEventualesCache = $items;
+            return $items;
+        };
+
+        try {
+            if (!app()->runningUnitTests()) {
+                return self::$reservasEventualesCache = \Illuminate\Support\Facades\Cache::remember(
+                    'sglti.catalogo.reservas_eventuales',
+                    60,
+                    $computeReservas
+                );
+            }
+
+            return self::$reservasEventualesCache = $computeReservas();
         } catch (\Throwable $e) {
             return self::$reservasEventualesCache = [];
         }
@@ -311,18 +522,57 @@ class CatalogoLaboratorios
 
         $fetchLiveState = function (): array {
             $states = [];
+            $countsByLab = [];
             $reservasMap = [];
+            $labsOverrides = [];
 
             try {
                 $estacionesDb = Estacion::select(['laboratorio_id', 'nombre', 'estado', 'ubicacion'])->get();
                 foreach ($estacionesDb as $est) {
-                    $states[$est->laboratorio_id . ':' . strtoupper(trim($est->nombre))] = [
+                    $lId = (int) $est->laboratorio_id;
+                    $states[$lId . ':' . strtoupper(trim($est->nombre))] = [
                         'estado' => $est->estado,
                         'ubicacion' => $est->ubicacion,
                     ];
+                    if (!isset($countsByLab[$lId])) {
+                        $countsByLab[$lId] = ['total' => 0, 'disponible' => 0, 'ocupado' => 0, 'mantenimiento' => 0];
+                    }
+                    $countsByLab[$lId]['total']++;
+                    $stKey = in_array($est->estado, ['disponible', 'ocupado', 'mantenimiento'], true) ? $est->estado : 'disponible';
+                    $countsByLab[$lId][$stKey]++;
                 }
             } catch (\Throwable $e) {
                 // Fallback limpio en caso de migración en curso
+            }
+
+            try {
+                $dbLabs = Laboratorio::select([
+                    'id',
+                    'nombre',
+                    'ubicacion',
+                    'capacidad',
+                    'activo',
+                    'canon_activo',
+                    'canon_estado',
+                    'hardware_especificaciones',
+                    'software_instalado',
+                ])->get();
+
+                foreach ($dbLabs as $dbLab) {
+                    $labsOverrides[(int) $dbLab->id] = [
+                        'id' => (int) $dbLab->id,
+                        'nombre' => $dbLab->nombre,
+                        'ubicacion' => $dbLab->ubicacion,
+                        'capacidad' => (int) ($dbLab->capacidad ?: 20),
+                        'activo' => (bool) $dbLab->activo,
+                        'canon_activo' => $dbLab->canon_activo,
+                        'canon_estado' => $dbLab->canon_estado,
+                        'hardware_especificaciones' => $dbLab->hardware_especificaciones,
+                        'software_instalado' => $dbLab->software_instalado,
+                    ];
+                }
+            } catch (\Throwable $e) {
+                // Fallback limpio
             }
 
             try {
@@ -363,19 +613,33 @@ class CatalogoLaboratorios
                 // Fallback limpio en caso de migración en curso
             }
 
-            return ['states' => $states, 'reservas' => $reservasMap];
+            return [
+                'states' => $states,
+                'counts' => $countsByLab,
+                'labs' => $labsOverrides,
+                'reservas' => $reservasMap,
+            ];
         };
 
-        $live = $fetchLiveState();
+        try {
+            $live = !app()->runningUnitTests()
+                ? \Illuminate\Support\Facades\Cache::remember('sglti.catalogo.live_state', 60, $fetchLiveState)
+                : $fetchLiveState();
+        } catch (\Throwable $e) {
+            $live = $fetchLiveState();
+        }
+
         $dbStates = $live['states'] ?? [];
+        $dbCountsByLab = $live['counts'] ?? [];
+        $dbLabsMap = $live['labs'] ?? [];
         $activeReservas = $live['reservas'] ?? [];
 
         $base = [
             [
                 'id' => 1,
                 'codigo' => 'L-01',
-                'etiqueta_mapa' => 'LAB 1',
-                'nombre_corto' => 'Redes Cisco y Telecomunicaciones',
+                'etiqueta_mapa' => 'Lab 1',
+                'nombre_corto' => 'Lab 1',
                 'icono' => 'router',
                 'imagen' => '/images/labs/lab-01-redes-cisco.svg',
                 'planta' => 'Planta Baja',
@@ -385,7 +649,7 @@ class CatalogoLaboratorios
                 'estado_badge' => 'En Clase',
                 'asignatura' => 'Ruteo WAN y BGP Avanzado',
                 'docente' => 'Mtro. Fernando Morales',
-                'grupo' => 'MN-RED-801',
+                'grupo' => 'SGLTI-RED-801',
                 'canon' => true,
                 'canon_estado' => 'Cañón 4K Activo',
                 'aforo_max' => 20,
@@ -408,10 +672,10 @@ class CatalogoLaboratorios
                 'mantenimiento' => [10, 20],
                 'disponibles' => [4, 8, 12, 15, 16],
                 'horarios_horas' => [
-                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Conmutación y Redes LAN', 'docente' => 'Mtro. Fernando Morales', 'grupo' => 'MN-RED-401', 'pcs_uso' => 18],
-                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Ruteo WAN y BGP Avanzado', 'docente' => 'Mtro. Fernando Morales', 'grupo' => 'MN-RED-801', 'pcs_uso' => 13],
+                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Conmutación y Redes LAN', 'docente' => 'Mtro. Fernando Morales', 'grupo' => 'SGLTI-RED-401', 'pcs_uso' => 18],
+                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Ruteo WAN y BGP Avanzado', 'docente' => 'Mtro. Fernando Morales', 'grupo' => 'SGLTI-RED-801', 'pcs_uso' => 13],
                     ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre Certificación CCNA', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Evaluación Práctica Firewalls ASA', 'docente' => 'Ing. Carlos Mendoza', 'grupo' => 'MN-SEC-901', 'pcs_uso' => 18],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Evaluación Práctica Firewalls ASA', 'docente' => 'Ing. Carlos Mendoza', 'grupo' => 'SGLTI-SEC-901', 'pcs_uso' => 18],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Simulación Topológica Abierta', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Acceso Abierto Vespertino', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
@@ -419,8 +683,8 @@ class CatalogoLaboratorios
             [
                 'id' => 2,
                 'codigo' => 'L-02',
-                'etiqueta_mapa' => 'LAB 2',
-                'nombre_corto' => 'Sistemas Operativos y Virtualización',
+                'etiqueta_mapa' => 'Lab 2',
+                'nombre_corto' => 'Lab 2',
                 'icono' => 'memory',
                 'imagen' => '/images/labs/lab-02-sistemas-operativos.svg',
                 'planta' => 'Planta Baja',
@@ -430,7 +694,7 @@ class CatalogoLaboratorios
                 'estado_badge' => 'En Clase',
                 'asignatura' => 'Kernels y Contenedores Linux',
                 'docente' => 'Dra. Laura Sánchez',
-                'grupo' => 'MN-SYS-502',
+                'grupo' => 'SGLTI-SYS-502',
                 'canon' => false,
                 'canon_estado' => 'Sin Cañón',
                 'aforo_max' => 20,
@@ -453,19 +717,19 @@ class CatalogoLaboratorios
                 'mantenimiento' => [7],
                 'disponibles' => [3, 11, 14, 19],
                 'horarios_horas' => [
-                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Arquitectura x86-64 y Ensamblador', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'MN-SYS-301', 'pcs_uso' => 19],
-                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Kernels y Contenedores Linux', 'docente' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-502', 'pcs_uso' => 15],
-                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Síntesis Digital VHDL / FPGA', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-701', 'pcs_uso' => 16],
+                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Arquitectura x86-64 y Ensamblador', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-SYS-301', 'pcs_uso' => 19],
+                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Kernels y Contenedores Linux', 'docente' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-SYS-502', 'pcs_uso' => 15],
+                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Síntesis Digital VHDL / FPGA', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-EMB-701', 'pcs_uso' => 16],
                     ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Laboratorio Abierto de Hipervisores', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre Sistemas Operativos', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
-                    ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Examen Práctico SysAdmin Linux', 'docente' => 'Dra. Laura Sánchez', 'grupo' => 'MN-SYS-503', 'pcs_uso' => 19],
+                    ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Examen Práctico SysAdmin Linux', 'docente' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-SYS-503', 'pcs_uso' => 19],
                 ],
             ],
             [
                 'id' => 3,
                 'codigo' => 'L-03',
-                'etiqueta_mapa' => 'LAB 3',
-                'nombre_corto' => 'Ingeniería de Software y DevOps',
+                'etiqueta_mapa' => 'Lab 3',
+                'nombre_corto' => 'Lab 3',
                 'icono' => 'terminal',
                 'imagen' => '/images/labs/lab-03-ing-software.svg',
                 'planta' => 'Planta Baja',
@@ -498,10 +762,10 @@ class CatalogoLaboratorios
                 'mantenimiento' => [6],
                 'disponibles' => [1, 2, 4, 5, 8, 9, 11, 13, 14, 15, 17, 18, 19],
                 'horarios_horas' => [
-                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Arquitectura Limpia y Patrones POO', 'docente' => 'Mtra. Patricia Rivas', 'grupo' => 'MN-SW-202', 'pcs_uso' => 19],
+                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Arquitectura Limpia y Patrones POO', 'docente' => 'Mtra. Patricia Rivas', 'grupo' => 'SGLTI-SW-202', 'pcs_uso' => 19],
                     ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Desarrollo Libre Full-Stack', 'docente' => 'Ing. Carlos Mendoza', 'grupo' => 'Abierto', 'pcs_uso' => 6],
                     ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Sesión Abierta Proyectos CI/CD', 'docente' => 'Ing. Carlos Mendoza', 'grupo' => 'Abierto', 'pcs_uso' => 5],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Microservicios y Contenedores Docker', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-SW-702', 'pcs_uso' => 18],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Microservicios y Contenedores Docker', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'SGLTI-SW-702', 'pcs_uso' => 18],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Estaciones Abiertas Ingeniería SW', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Estaciones Abiertas Ingeniería SW', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
@@ -509,8 +773,8 @@ class CatalogoLaboratorios
             [
                 'id' => 4,
                 'codigo' => 'L-04',
-                'etiqueta_mapa' => 'LAB 4',
-                'nombre_corto' => 'IA y Ciencia de Datos',
+                'etiqueta_mapa' => 'Lab 4',
+                'nombre_corto' => 'Lab 4',
                 'icono' => 'neurology',
                 'imagen' => '/images/labs/lab-04-ia-datos.svg',
                 'planta' => 'Planta Baja',
@@ -520,7 +784,7 @@ class CatalogoLaboratorios
                 'estado_badge' => 'En Práctica',
                 'asignatura' => 'Deep Learning & Redes Convolucionales',
                 'docente' => 'Dra. Elena Ramírez',
-                'grupo' => 'MN-IA-902',
+                'grupo' => 'SGLTI-IA-902',
                 'canon' => true,
                 'canon_estado' => 'Cañón Laser 4K',
                 'aforo_max' => 20,
@@ -543,19 +807,19 @@ class CatalogoLaboratorios
                 'mantenimiento' => [3, 15],
                 'disponibles' => [7, 12, 18, 19],
                 'horarios_horas' => [
-                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Modelos Probabilísticos e IA Clásica', 'docente' => 'Dra. Elena Ramírez', 'grupo' => 'MN-IA-701', 'pcs_uso' => 17],
-                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Deep Learning & Redes Convolucionales', 'docente' => 'Dra. Elena Ramírez', 'grupo' => 'MN-IA-902', 'pcs_uso' => 14],
-                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Minería de Datos y Pipelines LLM', 'docente' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-IA-801', 'pcs_uso' => 16],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Cluster GPU Abierto para Entrenamiento', 'docente' => 'Investigación MN', 'grupo' => 'Abierto', 'pcs_uso' => 0],
-                    ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Cluster GPU Abierto para Tesis', 'docente' => 'Investigación MN', 'grupo' => 'Abierto', 'pcs_uso' => 0],
-                    ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Evaluación de Cómputo Paralelo CUDA', 'docente' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-IA-904', 'pcs_uso' => 18],
+                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Modelos Probabilísticos e IA Clásica', 'docente' => 'Dra. Elena Ramírez', 'grupo' => 'SGLTI-IA-701', 'pcs_uso' => 17],
+                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Deep Learning & Redes Convolucionales', 'docente' => 'Dra. Elena Ramírez', 'grupo' => 'SGLTI-IA-902', 'pcs_uso' => 14],
+                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Minería de Datos y Pipelines LLM', 'docente' => 'Dr. Gonzalo Ortiz', 'grupo' => 'SGLTI-IA-801', 'pcs_uso' => 16],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Cluster GPU Abierto para Entrenamiento', 'docente' => 'Investigación SGLTI', 'grupo' => 'Abierto', 'pcs_uso' => 0],
+                    ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Cluster GPU Abierto para Tesis', 'docente' => 'Investigación SGLTI', 'grupo' => 'Abierto', 'pcs_uso' => 0],
+                    ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Evaluación de Cómputo Paralelo CUDA', 'docente' => 'Dr. Gonzalo Ortiz', 'grupo' => 'SGLTI-IA-904', 'pcs_uso' => 18],
                 ],
             ],
             [
                 'id' => 5,
                 'codigo' => 'L-05',
-                'etiqueta_mapa' => 'LAB 5',
-                'nombre_corto' => 'IoT y Sistemas Embebidos',
+                'etiqueta_mapa' => 'Lab 5',
+                'nombre_corto' => 'Lab 5',
                 'icono' => 'developer_board',
                 'imagen' => '/images/labs/lab-05-embebidos-iot.svg',
                 'planta' => 'Planta Baja',
@@ -588,10 +852,10 @@ class CatalogoLaboratorios
                 'mantenimiento' => [5, 14],
                 'disponibles' => [1, 3, 4, 6, 8, 10, 13, 15, 16, 18, 20],
                 'horarios_horas' => [
-                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Instrumentación y Electrónica Digital', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-302', 'pcs_uso' => 16],
+                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Instrumentación y Electrónica Digital', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-EMB-302', 'pcs_uso' => 16],
                     ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Bancos de Prototipado IoT Libres', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'Abierto', 'pcs_uso' => 7],
-                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Microcontroladores ARM Cortex-M (STM32)', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'MN-EMB-601', 'pcs_uso' => 18],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Redes de Sensores y Telemetría MQTT', 'docente' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-EMB-703', 'pcs_uso' => 17],
+                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Microcontroladores ARM Cortex-M (STM32)', 'docente' => 'Dr. Arturo Vega', 'grupo' => 'SGLTI-EMB-601', 'pcs_uso' => 18],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Redes de Sensores y Telemetría MQTT', 'docente' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'SGLTI-EMB-703', 'pcs_uso' => 17],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Taller Abierto de Sistemas Embebidos', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Taller Abierto de Sistemas Embebidos', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
@@ -599,8 +863,8 @@ class CatalogoLaboratorios
             [
                 'id' => 6,
                 'codigo' => 'L-06',
-                'etiqueta_mapa' => 'LAB 6',
-                'nombre_corto' => 'Cómputo General y Simulación',
+                'etiqueta_mapa' => 'Lab 6',
+                'nombre_corto' => 'Lab 6',
                 'icono' => 'desktop_windows',
                 'imagen' => '/images/labs/lab-06-computo-general.svg',
                 'planta' => 'Planta Alta',
@@ -635,8 +899,8 @@ class CatalogoLaboratorios
                 'horarios_horas' => [
                     ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre Matutina', 'docente' => 'Encargado de Turno', 'grupo' => 'Abierto', 'pcs_uso' => 5],
                     ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre e Investigación', 'docente' => 'Encargado de Turno', 'grupo' => 'Abierto', 'pcs_uso' => 6],
-                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Métodos Numéricos con MATLAB', 'docente' => 'Dra. Laura Sánchez', 'grupo' => 'MN-MAT-402', 'pcs_uso' => 19],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Examen Departamental de Simulación', 'docente' => 'Comité Académico', 'grupo' => 'MN-GEN-500', 'pcs_uso' => 19],
+                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Métodos Numéricos con MATLAB', 'docente' => 'Dra. Laura Sánchez', 'grupo' => 'SGLTI-MAT-402', 'pcs_uso' => 19],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Examen Departamental de Simulación', 'docente' => 'Comité Académico', 'grupo' => 'SGLTI-GEN-500', 'pcs_uso' => 19],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Sala Abierta para Alumnos', 'docente' => 'Encargado de Turno', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Sala Abierta Vespertina', 'docente' => 'Encargado de Turno', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
@@ -644,8 +908,8 @@ class CatalogoLaboratorios
             [
                 'id' => 7,
                 'codigo' => 'L-07',
-                'etiqueta_mapa' => 'LAB 7',
-                'nombre_corto' => 'Ciberseguridad y Operaciones SOC',
+                'etiqueta_mapa' => 'Lab 7',
+                'nombre_corto' => 'Lab 7',
                 'icono' => 'shield_lock',
                 'imagen' => '/images/labs/lab-07-ciberseguridad-soc.svg',
                 'planta' => 'Planta Alta',
@@ -655,7 +919,7 @@ class CatalogoLaboratorios
                 'estado_badge' => 'En Clase',
                 'asignatura' => 'Pentesting y Auditoría Forense',
                 'docente' => 'Mtro. Roberto Hernández',
-                'grupo' => 'MN-SEC-903',
+                'grupo' => 'SGLTI-SEC-903',
                 'canon' => true,
                 'canon_estado' => 'Cañón FHD Activo',
                 'aforo_max' => 20,
@@ -678,10 +942,10 @@ class CatalogoLaboratorios
                 'mantenimiento' => [4, 18],
                 'disponibles' => [2, 9, 15, 20],
                 'horarios_horas' => [
-                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Criptografía Aplicada y PKI', 'docente' => 'Mtro. Fernando Morales', 'grupo' => 'MN-SEC-704', 'pcs_uso' => 17],
-                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Pentesting y Auditoría Forense', 'docente' => 'Mtro. Roberto Hernández', 'grupo' => 'MN-SEC-903', 'pcs_uso' => 14],
+                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Criptografía Aplicada y PKI', 'docente' => 'Mtro. Fernando Morales', 'grupo' => 'SGLTI-SEC-704', 'pcs_uso' => 17],
+                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Pentesting y Auditoría Forense', 'docente' => 'Mtro. Roberto Hernández', 'grupo' => 'SGLTI-SEC-903', 'pcs_uso' => 14],
                     ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Entorno Sandbox CTF Abierto', 'docente' => 'Guardia SOC', 'grupo' => 'Abierto', 'pcs_uso' => 0],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Evaluación de Respuesta a Incidentes', 'docente' => 'Mtro. Roberto Hernández', 'grupo' => 'MN-SEC-903', 'pcs_uso' => 18],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Examen', 'titulo' => 'Evaluación de Respuesta a Incidentes', 'docente' => 'Mtro. Roberto Hernández', 'grupo' => 'SGLTI-SEC-903', 'pcs_uso' => 18],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre de Seguridad Ofensiva', 'docente' => 'Guardia SOC', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre de Seguridad Ofensiva', 'docente' => 'Guardia SOC', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
@@ -689,8 +953,8 @@ class CatalogoLaboratorios
             [
                 'id' => 8,
                 'codigo' => 'L-08',
-                'etiqueta_mapa' => 'LAB 8',
-                'nombre_corto' => 'Bases de Datos y Cloud Computing',
+                'etiqueta_mapa' => 'Lab 8',
+                'nombre_corto' => 'Lab 8',
                 'icono' => 'cloud_done',
                 'imagen' => '/images/labs/lab-08-bases-datos-cloud.svg',
                 'planta' => 'Planta Alta',
@@ -725,8 +989,8 @@ class CatalogoLaboratorios
                 'horarios_horas' => [
                     ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre SQL y Modelado', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 4],
                     ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Cluster Cloud Abierto', 'docente' => 'Dra. Elena Ramírez', 'grupo' => 'Abierto', 'pcs_uso' => 7],
-                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Bases de Datos Distribuidas y NoSQL', 'docente' => 'Dra. Elena Ramírez', 'grupo' => 'MN-BD-602', 'pcs_uso' => 18],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Orquestación en Kubernetes y Cloud', 'docente' => 'Dr. Gonzalo Ortiz', 'grupo' => 'MN-CLD-803', 'pcs_uso' => 17],
+                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Bases de Datos Distribuidas y NoSQL', 'docente' => 'Dra. Elena Ramírez', 'grupo' => 'SGLTI-BD-602', 'pcs_uso' => 18],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Orquestación en Kubernetes y Cloud', 'docente' => 'Dr. Gonzalo Ortiz', 'grupo' => 'SGLTI-CLD-803', 'pcs_uso' => 17],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Laboratorio Abierto de Datos', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Laboratorio Abierto de Datos', 'docente' => 'Guardia Técnica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
@@ -734,8 +998,8 @@ class CatalogoLaboratorios
             [
                 'id' => 9,
                 'codigo' => 'L-09',
-                'etiqueta_mapa' => 'LAB 9',
-                'nombre_corto' => 'Multimedia, Motores 3D y VR',
+                'etiqueta_mapa' => 'Lab 9',
+                'nombre_corto' => 'Lab 9',
                 'icono' => 'view_in_ar',
                 'imagen' => '/images/labs/lab-09-multimedia-vr.svg',
                 'planta' => 'Planta Alta',
@@ -745,7 +1009,7 @@ class CatalogoLaboratorios
                 'estado_badge' => 'En Práctica',
                 'asignatura' => 'Graficación por Computadora y Shaders',
                 'docente' => 'Mtro. Daniel Cruz',
-                'grupo' => 'MN-VR-705',
+                'grupo' => 'SGLTI-VR-705',
                 'canon' => true,
                 'canon_estado' => 'Cañón 4K Activo',
                 'aforo_max' => 20,
@@ -768,10 +1032,10 @@ class CatalogoLaboratorios
                 'mantenimiento' => [2, 9, 17],
                 'disponibles' => [5, 6, 12, 15, 20],
                 'horarios_horas' => [
-                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Modelado Poligonal e Iluminación PBR', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-VR-504', 'pcs_uso' => 16],
-                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Graficación por Computadora y Shaders', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-VR-705', 'pcs_uso' => 12],
+                    ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Modelado Poligonal e Iluminación PBR', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'SGLTI-VR-504', 'pcs_uso' => 16],
+                    ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Graficación por Computadora y Shaders', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'SGLTI-VR-705', 'pcs_uso' => 12],
                     ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Granja de Render y Práctica Libre 3D', 'docente' => 'Guardia Multimedia', 'grupo' => 'Abierto', 'pcs_uso' => 0],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Entornos Inmersivos y Motores VR', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'MN-VR-903', 'pcs_uso' => 17],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Entornos Inmersivos y Motores VR', 'docente' => 'Mtro. Daniel Cruz', 'grupo' => 'SGLTI-VR-903', 'pcs_uso' => 17],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Estaciones Abiertas Render & XR', 'docente' => 'Guardia Multimedia', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Estaciones Abiertas Render & XR', 'docente' => 'Guardia Multimedia', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
@@ -779,8 +1043,8 @@ class CatalogoLaboratorios
             [
                 'id' => 10,
                 'codigo' => 'L-10',
-                'etiqueta_mapa' => 'LAB 10',
-                'nombre_corto' => 'Robótica y Automatización Industrial',
+                'etiqueta_mapa' => 'Lab 10',
+                'nombre_corto' => 'Lab 10',
                 'icono' => 'precision_manufacturing',
                 'imagen' => '/images/labs/lab-10-robotica-industrial.svg',
                 'planta' => 'Planta Alta',
@@ -815,69 +1079,116 @@ class CatalogoLaboratorios
                 'horarios_horas' => [
                     ['hora' => '07:00', 'rango' => '07:00 - 09:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Celdas de Manufactura Abiertas', 'docente' => 'Guardia Robótica', 'grupo' => 'Abierto', 'pcs_uso' => 4],
                     ['hora' => '09:00', 'rango' => '09:00 - 11:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre Simulación ROS 2', 'docente' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'Abierto', 'pcs_uso' => 6],
-                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Control PID y Dinámica de Manipuladores', 'docente' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-ROB-803', 'pcs_uso' => 18],
-                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Automatización con PLC y Redes PROFINET', 'docente' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'MN-ROB-901', 'pcs_uso' => 19],
+                    ['hora' => '11:00', 'rango' => '11:00 - 13:00', 'estado' => 'ocupado', 'modalidad' => 'Clase', 'titulo' => 'Control PID y Dinámica de Manipuladores', 'docente' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'SGLTI-ROB-803', 'pcs_uso' => 18],
+                    ['hora' => '13:00', 'rango' => '13:00 - 15:00', 'estado' => 'ocupado', 'modalidad' => 'Práctica', 'titulo' => 'Automatización con PLC y Redes PROFINET', 'docente' => 'Mtro. Juan Pablo Ruiz', 'grupo' => 'SGLTI-ROB-901', 'pcs_uso' => 19],
                     ['hora' => '15:00', 'rango' => '15:00 - 17:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre Robótica Móvil', 'docente' => 'Guardia Robótica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                     ['hora' => '17:00', 'rango' => '17:00 - 19:00', 'estado' => 'libre', 'modalidad' => 'Abierto', 'titulo' => 'Práctica Libre Robótica Móvil', 'docente' => 'Guardia Robótica', 'grupo' => 'Abierto', 'pcs_uso' => 0],
                 ],
             ],
         ];
 
-        $dbLabsMap = [];
-        try {
-            $dbLabsMap = Laboratorio::select([
-                'id',
-                'nombre',
-                'ubicacion',
-                'capacidad',
-                'activo',
-                'canon_activo',
-                'canon_estado',
-                'hardware_especificaciones',
-                'software_instalado',
-            ])
-                ->withCount([
-                    'estaciones',
-                    'estaciones as estaciones_disponibles_count' => fn ($q) => $q->where('estado', 'disponible'),
-                    'estaciones as estaciones_ocupadas_count' => fn ($q) => $q->where('estado', 'ocupado'),
-                    'estaciones as estaciones_mantenimiento_count' => fn ($q) => $q->where('estado', 'mantenimiento'),
-                ])
-                ->get()
-                ->keyBy('id')
-                ->all();
-        } catch (\Throwable $e) {
-            $dbLabsMap = [];
+        // Incorporar laboratorios adicionales dados de alta dinámicamente en BD (ID > 10 o personalizados)
+        $baseIds = array_map(fn ($b) => (int) $b['id'], $base);
+        foreach ($dbLabsMap as $dbId => $dbRow) {
+            if (in_array((int) $dbId, $baseIds, true) || empty($dbRow['activo'])) {
+                continue;
+            }
+            $cap = max(1, (int) ($dbRow['capacidad'] ?? 20));
+            $code = sprintf('L-%02d', (int) $dbId);
+            $ubic = (string) ($dbRow['ubicacion'] ?: 'Planta Alta · Edificio TI');
+            $planta = stripos($ubic, 'baja') !== false ? 'Planta Baja' : 'Planta Alta';
+            $base[] = [
+                'id' => (int) $dbId,
+                'codigo' => $code,
+                'nombre' => (string) ($dbRow['nombre'] ?: "Lab {$dbId} ({$code})"),
+                'nombre_corto' => (string) ($dbRow['nombre'] ?: "Lab {$dbId}"),
+                'planta' => $planta,
+                'ubicacion' => $ubic,
+                'especialidad' => $code,
+                'imagen' => '/images/labs/lab-06.svg',
+                'tipo' => 'libre',
+                'estado_badge' => 'Disponible · Práctica Libre',
+                'asignatura' => 'Práctica Libre de Ingeniería',
+                'docente' => 'Coordinación de Sistemas',
+                'grupo' => 'Abierto',
+                'canon' => (bool) ($dbRow['canon_activo'] ?? false),
+                'canon_estado' => (string) ($dbRow['canon_estado'] ?: (!empty($dbRow['canon_activo']) ? 'Cañón 4K Activo' : 'Sin Cañón')),
+                'capacidad' => $cap,
+                'aforo_max' => $cap,
+                'horas_libres' => 12,
+                'horas_ocupadas' => 0,
+                'horas_libres_rangos' => ['07:00 - 20:00'],
+                'hardware' => (string) ($dbRow['hardware_especificaciones'] ?: 'Intel Core i7, 32GB RAM, 1TB SSD NVMe'),
+                'specs_detalladas' => [
+                    'cpu' => 'Intel Core i7-13700',
+                    'ram' => '32 GB DDR5',
+                    'gpu' => 'Integrados',
+                    'almacenamiento' => '1 TB SSD NVMe',
+                    'monitor' => 'Monitor 24" IPS FHD',
+                    'os' => 'Ubuntu 24.04 LTS / Windows 11 Pro',
+                ],
+                'software' => (string) ($dbRow['software_instalado'] ?: 'VS Code, Git, Docker, Python 3'),
+                'proximo_cambio' => '20:00 h',
+                'mantenimiento' => [],
+                'disponibles' => range(1, $cap),
+                'horarios_horas' => [],
+            ];
         }
 
         $labs = [];
         foreach ($base as $lab) {
             $dbLab = $dbLabsMap[$lab['id']] ?? null;
             if ($dbLab) {
-                if ($dbLab->canon_activo !== null) {
-                    $lab['canon'] = (bool) $dbLab->canon_activo;
+                if (!empty($dbLab['capacidad'])) {
+                    $lab['capacidad'] = (int) $dbLab['capacidad'];
+                    $lab['aforo_max'] = (int) $dbLab['capacidad'];
                 }
-                if (!empty($dbLab->canon_estado)) {
-                    $lab['canon_estado'] = $dbLab->canon_estado;
+                if (($dbLab['canon_activo'] ?? null) !== null) {
+                    $lab['canon'] = (bool) $dbLab['canon_activo'];
+                }
+                if (!empty($dbLab['canon_estado'])) {
+                    $lab['canon_estado'] = $dbLab['canon_estado'];
                 } else {
                     $lab['canon_estado'] = $lab['canon'] ? 'Cañón 4K Activo' : 'Sin Cañón';
                 }
-                if (!empty($dbLab->hardware_especificaciones)) {
-                    $lab['hardware'] = $dbLab->hardware_especificaciones;
+                if (!empty($dbLab['hardware_especificaciones'])) {
+                    $lab['hardware'] = $dbLab['hardware_especificaciones'];
+                    $hwParts = preg_split('/\s*[·|]\s*/u', (string) $dbLab['hardware_especificaciones']) ?: [];
+                    if (count($hwParts) >= 3) {
+                        $lab['specs_detalladas']['cpu'] = trim($hwParts[0]) ?: ($lab['specs_detalladas']['cpu'] ?? '');
+                        $lab['specs_detalladas']['ram'] = trim($hwParts[1]) ?: ($lab['specs_detalladas']['ram'] ?? '');
+                        $lab['specs_detalladas']['almacenamiento'] = trim($hwParts[2]) ?: ($lab['specs_detalladas']['almacenamiento'] ?? '');
+                        if (!empty($hwParts[3])) {
+                            $lab['specs_detalladas']['monitor'] = trim($hwParts[3]);
+                        }
+                    }
                 }
-                if (!empty($dbLab->software_instalado)) {
-                    $lab['software'] = $dbLab->software_instalado;
+                if (!empty($dbLab['software_instalado'])) {
+                    $lab['software'] = $dbLab['software_instalado'];
                 }
             }
 
-            $lab['nombre'] = "{$lab['etiqueta_mapa']} ({$lab['codigo']}) · {$lab['nombre_corto']}";
-            $lab['especialidad'] = $lab['nombre_corto'];
-            $lab['red'] = '192.168.' . $lab['id'] . '0.0/24';
+            $lab['etiqueta_mapa'] = 'Lab ' . $lab['id'];
+            $lab['nombre_corto'] = 'Lab ' . $lab['id'];
+            $lab['nombre'] = "Lab {$lab['id']} ({$lab['codigo']})";
+            $lab['especialidad'] = $lab['codigo'];
+            $lab['red'] = $lab['codigo'];
             $lab['imagen_banner'] = asset(ltrim($lab['imagen'], '/'));
             $lab['hw_detallado'] = $lab['specs_detalladas'] ?? [];
-            $lab['hardware_lista'] = array_map('trim', explode(',', $lab['hardware']));
-            $lab['software_lista'] = array_map('trim', explode(',', $lab['software']));
+            $lab['hardware_lista'] = array_values(array_filter(array_map('trim', preg_split('/[,·]+/u', (string) $lab['hardware']) ?: [])));
+            $lab['software_lista'] = array_values(array_filter(array_map('trim', explode(',', (string) $lab['software']))));
             $lab['hardware_corto'] = implode(' · ', array_slice($lab['hardware_lista'], 0, 2));
             $lab['software_chips'] = $lab['software_lista'];
+            $specsLabDesc = $lab['specs_detalladas'] ?? [];
+            $lab['descripcion_equipo'] = sprintf(
+                'Estación de trabajo equipada con procesador %s, memoria %s, almacenamiento %s, gráficos %s, %s y sistema operativo %s.',
+                $specsLabDesc['cpu'] ?? ($lab['hardware_lista'][0] ?? 'Intel Core i7'),
+                $specsLabDesc['ram'] ?? ($lab['hardware_lista'][1] ?? '32 GB RAM'),
+                $specsLabDesc['almacenamiento'] ?? ($lab['hardware_lista'][2] ?? '1 TB SSD NVMe'),
+                $specsLabDesc['gpu'] ?? 'Integrados',
+                $specsLabDesc['monitor'] ?? 'Monitor 24" IPS FHD',
+                $specsLabDesc['os'] ?? 'Ubuntu 24.04 / Windows 11 Pro'
+            );
 
             $resActiva = $activeReservas[$lab['id']] ?? null;
             $tieneClaseOExamen = false;
@@ -917,7 +1228,8 @@ class CatalogoLaboratorios
                 $conteo[$st]++;
             }
 
-            if ($dbLab && (int) $dbLab->estaciones_count > 0) {
+            $labCounts = $dbCountsByLab[$lab['id']] ?? null;
+            if ($labCounts && ($labCounts['total'] ?? 0) > 0) {
                 $hasNamedStations = false;
                 for ($nIdx = 1; $nIdx <= 20; $nIdx++) {
                     if (isset($dbStates[$lab['id'] . ':PC-' . str_pad((string) $nIdx, 2, '0', STR_PAD_LEFT)])) {
@@ -927,9 +1239,9 @@ class CatalogoLaboratorios
                 }
                 if (!$hasNamedStations) {
                     $conteo = [
-                        'disponible' => (int) $dbLab->estaciones_disponibles_count,
-                        'ocupado' => (int) $dbLab->estaciones_ocupadas_count,
-                        'mantenimiento' => (int) $dbLab->estaciones_mantenimiento_count,
+                        'disponible' => (int) ($labCounts['disponible'] ?? 0),
+                        'ocupado' => (int) ($labCounts['ocupado'] ?? 0),
+                        'mantenimiento' => (int) ($labCounts['mantenimiento'] ?? 0),
                     ];
                 }
             }
@@ -1021,16 +1333,22 @@ class CatalogoLaboratorios
     }
 
     /**
-     * Payload ligero para carga inicial (solo resúmenes, conteos y códigos/estados de PC; Hardware/Software se consultan por AJAX).
+     * Payload estructurado para carga en cliente con las 200 estaciones y especificaciones completas de los 10 laboratorios.
      */
     public static function paraJsLigero(): array
     {
-        return array_map(function ($lab) {
+        if (self::$jsLigeroCache !== null) {
+            return self::$jsLigeroCache;
+        }
+
+        return self::$jsLigeroCache = array_map(function ($lab) {
+            $specs = $lab['specs_detalladas'] ?? [];
             return [
                 'id' => $lab['id'],
                 'codigo' => $lab['codigo'],
                 'etiqueta' => $lab['etiqueta_mapa'],
                 'nombre' => $lab['nombre'],
+                'nombre_corto' => $lab['nombre_corto'],
                 'corto' => $lab['nombre_corto'],
                 'planta' => $lab['planta'],
                 'ubicacion' => $lab['ubicacion'],
@@ -1046,8 +1364,14 @@ class CatalogoLaboratorios
                 'canon_estado' => $lab['canon_estado'],
                 'horas_libres' => $lab['horas_libres'],
                 'horas_ocupadas' => $lab['horas_ocupadas'],
-                'hardware' => array_slice($lab['hardware_lista'] ?? [], 0, 4),
-                'software' => array_slice($lab['software_lista'] ?? [], 0, 6),
+                'hardware_corto' => $lab['hardware_corto'] ?? '',
+                'descripcion_equipo' => $lab['descripcion_equipo'] ?? '',
+                'specs_detalladas' => $specs,
+                'hw_detallado' => $specs,
+                'hardware' => $lab['hardware_lista'] ?? [],
+                'hardware_lista' => $lab['hardware_lista'] ?? [],
+                'software' => $lab['software_lista'] ?? [],
+                'software_lista' => $lab['software_lista'] ?? [],
                 'conteo' => $lab['conteo'],
                 'libres' => $lab['libres'],
                 'ocupadas' => $lab['ocupadas'],
@@ -1057,7 +1381,13 @@ class CatalogoLaboratorios
                     'id' => $pc['id'],
                     'numero' => $pc['numero'],
                     'codigo' => $pc['codigo'],
+                    'inventario' => $pc['inventario'],
                     'estado' => $pc['estado'],
+                    'estado_label' => $pc['estado_label'],
+                    'detalle' => $pc['usuario'],
+                    'averia_detalle' => $pc['averia_detalle'],
+                    'descripcion_equipo' => $lab['descripcion_equipo'] ?? '',
+                    'lab_id' => $lab['id'],
                 ], $lab['pcs']),
             ];
         }, self::laboratorios());
@@ -1093,6 +1423,8 @@ class CatalogoLaboratorios
                 'libres' => $lab['libres'],
                 'ocupadas' => $lab['ocupadas'],
                 'mantenimiento' => $lab['mantenimiento'],
+                'hardware_corto' => $lab['hardware_corto'] ?? '',
+                'descripcion_equipo' => $lab['descripcion_equipo'] ?? '',
                 'hw_detallado' => $lab['specs_detalladas'] ?? [],
                 'hardware_lista' => $lab['hardware_lista'] ?? [],
                 'software_lista' => $lab['software_lista'] ?? [],
@@ -1101,14 +1433,67 @@ class CatalogoLaboratorios
     }
 
     /**
+     * Normaliza cualquier identificador de estación (ej. LAB2-PC5, L-02-PC-05, 2:PC-05 o ID numérico en BD) al formato canónico LAB{N}-PC{NN}.
+     */
+    public static function normalizarPcId(string|int $rawPcId, ?int $fallbackLabId = null): ?string
+    {
+        $clean = strtoupper(trim((string) $rawPcId));
+        if ($clean === '') {
+            return null;
+        }
+
+        if (ctype_digit($clean)) {
+            try {
+                $est = Estacion::select(['id', 'laboratorio_id', 'nombre'])->find((int) $clean);
+                if ($est) {
+                    $pNum = max(1, min(20, (int) preg_replace('/\D+/', '', (string) $est->nombre) ?: 1));
+                    return sprintf('LAB%d-PC%02d', (int) $est->laboratorio_id, $pNum);
+                }
+            } catch (\Throwable $e) {
+            }
+        }
+
+        if (preg_match('/^(?:LAB|L)-?0*(\d+)[:\-_\s]+PC-?0*(\d+)$/i', $clean, $m)) {
+            $lNum = (int) $m[1];
+            $pNum = (int) $m[2];
+            if ($lNum >= 1 && $lNum <= 10 && $pNum >= 1 && $pNum <= 20) {
+                return sprintf('LAB%d-PC%02d', $lNum, $pNum);
+            }
+        }
+
+        if ($fallbackLabId && $fallbackLabId >= 1 && $fallbackLabId <= 10 && preg_match('/^PC-?0*(\d+)$/i', $clean, $m)) {
+            $pNum = (int) $m[1];
+            if ($pNum >= 1 && $pNum <= 20) {
+                return sprintf('LAB%d-PC%02d', $fallbackLabId, $pNum);
+            }
+        }
+
+        return $clean;
+    }
+
+    /**
      * Obtiene bajo demanda (Lazy Data) el detalle completo de Hardware y Software de una PC específica.
      */
     public static function detallePc(string $pcId): ?array
     {
-        $needle = strtoupper(trim($pcId));
+        $canonical = self::normalizarPcId($pcId) ?? strtoupper(trim($pcId));
         foreach (self::laboratorios() as $lab) {
             foreach ($lab['pcs'] as $pc) {
-                if (strtoupper($pc['id']) === $needle || (strtoupper($lab['codigo'] . '-' . $pc['codigo']) === $needle)) {
+                if (
+                    strtoupper($pc['id']) === $canonical ||
+                    strtoupper($lab['codigo'] . '-' . $pc['codigo']) === $canonical
+                ) {
+                    $specs = $lab['specs_detalladas'] ?? [];
+                    $hwCompleto = [
+                        'cpu' => $specs['cpu'] ?? ($lab['hardware_lista'][0] ?? 'Intel Core i7-13700 (16 núcleos / 24 hilos)'),
+                        'ram' => $specs['ram'] ?? ($lab['hardware_lista'][1] ?? '32 GB DDR5 Dual Channel'),
+                        'gpu' => $specs['gpu'] ?? 'Gráficos Integrados UHD 770 / Aceleración por Hardware',
+                        'almacenamiento' => $specs['almacenamiento'] ?? ($lab['hardware_lista'][2] ?? '1 TB SSD NVMe PCIe 4.0'),
+                        'monitor' => $specs['monitor'] ?? ($lab['hardware_lista'][3] ?? 'Monitor 24" IPS Full HD Antirreflejante'),
+                        'perifericos' => $specs['perifericos'] ?? 'Teclado Mecánico y Mouse Óptico Institucional',
+                        'os' => $specs['os'] ?? 'Dual Boot: Ubuntu 24.04 LTS / Windows 11 Pro',
+                    ];
+
                     return [
                         'id' => $pc['id'],
                         'numero' => $pc['numero'],
@@ -1116,16 +1501,16 @@ class CatalogoLaboratorios
                         'inventario' => $pc['inventario'],
                         'estado' => $pc['estado'],
                         'estado_label' => $pc['estado_label'],
-                        'ip' => $pc['ip'],
                         'detalle' => $pc['usuario'],
                         'averia_detalle' => $pc['averia_detalle'],
+                        'descripcion_equipo' => $lab['descripcion_equipo'] ?? '',
                         'lab_id' => $lab['id'],
                         'lab_codigo' => $lab['codigo'],
                         'lab_nombre' => $lab['nombre'],
                         'lab_ubicacion' => $lab['ubicacion'],
-                        'hw' => $lab['specs_detalladas'] ?? [],
+                        'hw' => $hwCompleto,
                         'hardware_lista' => $lab['hardware_lista'] ?? [],
-                        'software' => $lab['software_lista'] ?? [],
+                        'software' => !empty($lab['software_lista']) ? $lab['software_lista'] : ['Visual Studio Code', 'Git CLI', 'Ubuntu 24.04 LTS'],
                     ];
                 }
             }
@@ -1228,6 +1613,7 @@ class CatalogoLaboratorios
                 'horas_libres_rangos' => $lab['horas_libres_rangos'],
                 'horarios' => $lab['horarios_horas'],
                 'hardware' => $lab['hardware_lista'],
+                'descripcion_equipo' => $lab['descripcion_equipo'] ?? '',
                 'specs_detalladas' => $lab['specs_detalladas'],
                 'hw_detallado' => $lab['specs_detalladas'],
                 'software' => $lab['software_lista'],
@@ -1244,9 +1630,9 @@ class CatalogoLaboratorios
                     'inventario' => $pc['inventario'],
                     'estado' => $pc['estado'],
                     'estado_label' => $pc['estado_label'],
-                    'ip' => $pc['ip'],
                     'detalle' => $pc['usuario'],
                     'averia_detalle' => $pc['averia_detalle'],
+                    'descripcion_equipo' => $lab['descripcion_equipo'] ?? '',
                 ], $lab['pcs']),
             ];
         }, self::laboratorios());
@@ -1264,7 +1650,8 @@ class CatalogoLaboratorios
         ?string $tituloSesionDocente = null
     ): array {
         $pcs = [];
-        for ($i = 1; $i <= 20; $i++) {
+        $totalPcs = max(1, (int) ($lab['capacidad'] ?? $lab['aforo_max'] ?? 20));
+        for ($i = 1; $i <= $totalPcs; $i++) {
             $num = str_pad((string) $i, 2, '0', STR_PAD_LEFT);
             $codigo = "PC-{$num}";
             $dbKey = $lab['id'] . ':' . $codigo;
@@ -1319,13 +1706,13 @@ class CatalogoLaboratorios
                 'id' => "LAB{$lab['id']}-PC{$num}",
                 'numero' => $num,
                 'codigo' => $codigo,
-                'inventario' => sprintf('MN-INV-%02d-%03d', $lab['id'], $i),
+                'inventario' => sprintf('SGLTI-INV-%02d-%03d', $lab['id'], $i),
                 'estado' => $estado,
                 'estado_label' => $label,
                 'imagen_estado' => $imgEstado,
-                'ip' => "10.24.{$lab['id']}0." . (100 + $i),
                 'usuario' => $usuario,
                 'averia_detalle' => $averiaDetalle,
+                'descripcion_equipo' => $lab['descripcion_equipo'] ?? '',
                 'lab_id' => $lab['id'],
             ];
         }
@@ -1356,7 +1743,7 @@ class CatalogoLaboratorios
                     'origen' => 'proceso',
                     'tipo' => $proc->tipo,
                     'solicitante' => $proc->usuario->name ?? 'Usuario Gestión de Laboratorios',
-                    'matricula' => $proc->usuario->matricula ?? ($proc->usuario->email ?? 'MN-USR'),
+                    'matricula' => $proc->usuario->matricula ?? ($proc->usuario->email ?? 'SGLTI-USR'),
                     'lab' => $proc->laboratorio ? ('L-' . str_pad((string) $proc->laboratorio->id, 2, '0', STR_PAD_LEFT)) : 'L-01',
                     'equipo' => $proc->tipo,
                     'horario' => $proc->created_at ? $proc->created_at->format('d/m H:i') : 'Hoy',
@@ -1372,10 +1759,10 @@ class CatalogoLaboratorios
         }
 
         $defaults = [
-            ['id' => 'SOL-101', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Reserva de Sala (Examen)', 'solicitante' => 'Mtro. Fernando Morales', 'matricula' => 'MN-DOC-0412', 'lab' => 'L-01', 'equipo' => 'Sala completa (20 PCs)', 'horario' => 'Hoy 13:00 – 15:00', 'hora' => '13:00 – 15:00', 'motivo' => 'Evaluación Práctica Ruteo WAN', 'estado' => 'pendiente', 'hace' => '4 min', 'prioridad' => 'alta'],
-            ['id' => 'SOL-102', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Préstamo Hardware / Cañón', 'solicitante' => 'Dra. Laura Sánchez', 'matricula' => 'MN-DOC-0198', 'lab' => 'L-02', 'equipo' => 'Proyector Laser 4K Portátil', 'horario' => 'Hoy 11:00 – 13:00', 'hora' => '11:00 – 13:00', 'motivo' => 'Sesión de Kernels en L-02 (sala sin cañón fijo)', 'estado' => 'pendiente', 'hace' => '8 min', 'prioridad' => 'critica'],
-            ['id' => 'SOL-103', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Actualización Software', 'solicitante' => 'Dr. Arturo Vega', 'matricula' => 'MN-DOC-0310', 'lab' => 'L-05', 'equipo' => 'STM32CubeIDE v1.17.0 en PC-01..20', 'horario' => 'Mañana 07:00', 'hora' => '07:00 – 09:00', 'motivo' => 'Soporte para nuevos paquetes HAL ARM Cortex-M', 'estado' => 'pendiente', 'hace' => '15 min', 'prioridad' => 'alta'],
-            ['id' => 'SOL-104', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Reserva Estación GPU', 'solicitante' => 'Alumno Ingeniería TI', 'matricula' => 'MN-ALU-2026', 'lab' => 'L-04', 'equipo' => 'PC-07 · RTX 4070', 'horario' => 'Hoy 13:00 – 15:00', 'hora' => '13:00 – 15:00', 'motivo' => 'Entrenamiento de red neuronal con PyTorch 2.4', 'estado' => 'pendiente', 'hace' => '22 min', 'prioridad' => 'media'],
+            ['id' => 'SOL-101', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Solicitud de Laboratorio (Examen)', 'solicitante' => 'Mtro. Fernando Morales', 'matricula' => 'SGLTI-DOC-0412', 'lab' => 'L-01', 'equipo' => 'Laboratorio completo (20 PCs)', 'horario' => 'Hoy 13:00 – 15:00', 'hora' => '13:00 – 15:00', 'motivo' => 'Evaluación Práctica Ruteo WAN', 'estado' => 'pendiente', 'hace' => '4 min', 'prioridad' => 'alta'],
+            ['id' => 'SOL-102', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Préstamo Hardware / Cañón', 'solicitante' => 'Dra. Laura Sánchez', 'matricula' => 'SGLTI-DOC-0198', 'lab' => 'L-02', 'equipo' => 'Proyector Laser 4K Portátil', 'horario' => 'Hoy 11:00 – 13:00', 'hora' => '11:00 – 13:00', 'motivo' => 'Sesión de Kernels en L-02 (laboratorio sin cañón fijo)', 'estado' => 'pendiente', 'hace' => '8 min', 'prioridad' => 'critica'],
+            ['id' => 'SOL-103', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Actualización Software', 'solicitante' => 'Dr. Arturo Vega', 'matricula' => 'SGLTI-DOC-0310', 'lab' => 'L-05', 'equipo' => 'STM32CubeIDE v1.17.0 en PC-01..20', 'horario' => 'Mañana 07:00', 'hora' => '07:00 – 09:00', 'motivo' => 'Soporte para nuevos paquetes HAL ARM Cortex-M', 'estado' => 'pendiente', 'hace' => '15 min', 'prioridad' => 'alta'],
+            ['id' => 'SOL-104', 'db_id' => null, 'origen' => 'seed', 'tipo' => 'Reserva Estación GPU', 'solicitante' => 'Alumno Ingeniería TI', 'matricula' => 'SGLTI-ALU-2026', 'lab' => 'L-04', 'equipo' => 'PC-07 · RTX 4070', 'horario' => 'Hoy 13:00 – 15:00', 'hora' => '13:00 – 15:00', 'motivo' => 'Entrenamiento de red neuronal con PyTorch 2.4', 'estado' => 'pendiente', 'hace' => '22 min', 'prioridad' => 'media'],
         ];
 
         return self::$solicitudesCache = array_merge($items, $defaults);
@@ -1742,13 +2129,13 @@ class CatalogoLaboratorios
     public static function instrumental(): array
     {
         return [
-            ['codigo' => 'MN-PAN-PRO-01', 'nombre' => 'Cañón Proyector Laser Portátil FHD', 'categoria' => 'Proyección', 'icono' => 'videocam', 'marca' => 'Epson PowerLite L200', 'serie' => 'MN-EP-1022', 'ubicacion' => 'Almacén E-102 · Estante A1', 'disponibles' => 3, 'total' => 4, 'observaciones' => 'Para laboratorios sin cañón fijo (L-02, L-05, L-08, L-10). Incluye cable HDMI trenzado.'],
-            ['codigo' => 'MN-PAN-OSC-01', 'nombre' => 'Osciloscopio Digital 4 Canales 100MHz', 'categoria' => 'Medición', 'icono' => 'monitor_heart', 'marca' => 'Rigol DS1104Z Plus', 'serie' => 'MN-DS-2041', 'ubicacion' => 'Almacén E-102 · Estante B2', 'disponibles' => 5, 'total' => 6, 'observaciones' => 'Incluye 4 sondas atenuadoras x10 calibradas.'],
-            ['codigo' => 'MN-PAN-FTE-02', 'nombre' => 'Fuente DC Triple Programable 30V/3A', 'categoria' => 'Medición', 'icono' => 'bolt', 'marca' => 'Siglent SPD3303X-E', 'serie' => 'MN-SP-1809', 'ubicacion' => 'Almacén E-102 · Estante B3', 'disponibles' => 6, 'total' => 8, 'observaciones' => 'Puntas banana de seguridad y protección OVP/OCP.'],
-            ['codigo' => 'MN-PAN-RPI-04', 'nombre' => 'Kit Raspberry Pi 5 (8GB RAM + NVMe Hat)', 'categoria' => 'Embebidos', 'icono' => 'developer_board', 'marca' => 'Raspberry Pi Ltd', 'serie' => 'MN-RPI5-09', 'ubicacion' => 'Gabinete L-05 · Cajón 2', 'disponibles' => 9, 'total' => 15, 'observaciones' => 'Carcasa con disipador activo y fuente USB-C 27W.'],
-            ['codigo' => 'MN-PAN-ESP-05', 'nombre' => 'Kit Desarrollo IoT ESP32-S3 + Sensores', 'categoria' => 'Embebidos', 'icono' => 'sensors', 'marca' => 'Espressif Systems', 'serie' => 'MN-ESP-77', 'ubicacion' => 'Gabinete L-05 · Cajón 4', 'disponibles' => 14, 'total' => 20, 'observaciones' => 'Protoboard doble, módulo OLED I2C, sensores BME280 e IMU.'],
-            ['codigo' => 'MN-PAN-CON-06', 'nombre' => 'Kit Consola Cisco RJ45 a USB-C + Tester', 'categoria' => 'Redes', 'icono' => 'cable', 'marca' => 'Cisco Systems', 'serie' => 'MN-CAB-221', 'ubicacion' => 'Rack L-01 · Gaveta Cisco', 'disponibles' => 16, 'total' => 20, 'observaciones' => 'Para configuración directa de switches y routers en L-01 y L-07.'],
-            ['codigo' => 'MN-PAN-VR-07', 'nombre' => 'Visor Realidad Mixta Meta Quest 3 (128GB)', 'categoria' => 'Multimedia', 'icono' => 'view_in_ar', 'marca' => 'Meta Reality Labs', 'serie' => 'MN-MQ3-012', 'ubicacion' => 'Gabinete L-09 · Caja XR', 'disponibles' => 4, 'total' => 6, 'observaciones' => 'Incluye cable Link fibra óptica 5m para estaciones de L-09.'],
+            ['codigo' => 'SGLTI-PAN-PRO-01', 'nombre' => 'Cañón Proyector Laser Portátil FHD', 'categoria' => 'Proyección', 'icono' => 'videocam', 'marca' => 'Epson PowerLite L200', 'serie' => 'SGLTI-EP-1022', 'ubicacion' => 'Almacén E-102 · Estante A1', 'disponibles' => 3, 'total' => 4, 'observaciones' => 'Para laboratorios sin cañón fijo (L-02, L-05, L-08, L-10). Incluye cable HDMI trenzado.'],
+            ['codigo' => 'SGLTI-PAN-OSC-01', 'nombre' => 'Osciloscopio Digital 4 Canales 100MHz', 'categoria' => 'Medición', 'icono' => 'monitor_heart', 'marca' => 'Rigol DS1104Z Plus', 'serie' => 'SGLTI-DS-2041', 'ubicacion' => 'Almacén E-102 · Estante B2', 'disponibles' => 5, 'total' => 6, 'observaciones' => 'Incluye 4 sondas atenuadoras x10 calibradas.'],
+            ['codigo' => 'SGLTI-PAN-FTE-02', 'nombre' => 'Fuente DC Triple Programable 30V/3A', 'categoria' => 'Medición', 'icono' => 'bolt', 'marca' => 'Siglent SPD3303X-E', 'serie' => 'SGLTI-SP-1809', 'ubicacion' => 'Almacén E-102 · Estante B3', 'disponibles' => 6, 'total' => 8, 'observaciones' => 'Puntas banana de seguridad y protección OVP/OCP.'],
+            ['codigo' => 'SGLTI-PAN-RPI-04', 'nombre' => 'Kit Raspberry Pi 5 (8GB RAM + NVMe Hat)', 'categoria' => 'Embebidos', 'icono' => 'developer_board', 'marca' => 'Raspberry Pi Ltd', 'serie' => 'SGLTI-RPI5-09', 'ubicacion' => 'Gabinete L-05 · Cajón 2', 'disponibles' => 9, 'total' => 15, 'observaciones' => 'Carcasa con disipador activo y fuente USB-C 27W.'],
+            ['codigo' => 'SGLTI-PAN-ESP-05', 'nombre' => 'Kit Desarrollo IoT ESP32-S3 + Sensores', 'categoria' => 'Embebidos', 'icono' => 'sensors', 'marca' => 'Espressif Systems', 'serie' => 'SGLTI-ESP-77', 'ubicacion' => 'Gabinete L-05 · Cajón 4', 'disponibles' => 14, 'total' => 20, 'observaciones' => 'Protoboard doble, módulo OLED I2C, sensores BME280 e IMU.'],
+            ['codigo' => 'SGLTI-PAN-CON-06', 'nombre' => 'Kit Consola Cisco RJ45 a USB-C + Tester', 'categoria' => 'Redes', 'icono' => 'cable', 'marca' => 'Cisco Systems', 'serie' => 'SGLTI-CAB-221', 'ubicacion' => 'Rack L-01 · Gaveta Cisco', 'disponibles' => 16, 'total' => 20, 'observaciones' => 'Para configuración directa de switches y routers en L-01 y L-07.'],
+            ['codigo' => 'SGLTI-PAN-VR-07', 'nombre' => 'Visor Realidad Mixta Meta Quest 3 (128GB)', 'categoria' => 'Multimedia', 'icono' => 'view_in_ar', 'marca' => 'Meta Reality Labs', 'serie' => 'SGLTI-MQ3-012', 'ubicacion' => 'Gabinete L-09 · Caja XR', 'disponibles' => 4, 'total' => 6, 'observaciones' => 'Incluye cable Link fibra óptica 5m para estaciones de L-09.'],
         ];
     }
 }

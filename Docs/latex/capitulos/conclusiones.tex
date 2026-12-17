@@ -1,0 +1,18 @@
+\chapter*{Conclusiones}
+\addcontentsline{toc}{chapter}{Conclusiones}
+
+El \textbf{Sistema de Gestión de Laboratorios de TI} cumplió con los objetivos planteados para la administración centralizada de los diez laboratorios del área de Ingeniería en Sistemas. A partir del trabajo realizado se obtienen las siguientes conclusiones:
+
+\begin{enumerate}
+    \item La integración de \textbf{Laravel 13}, \textbf{PHP 8.4} y bases de datos relacionales (\textbf{MariaDB/\allowbreak SQLite}) bajo el patrón MVC permitió centralizar en una sola plataforma el control de usuarios, horarios fijos, reservas, el inventario de 200 computadoras y los proyectores, el software y sus licencias, las incidencias, los mantenimientos y la bitácora de seguridad.
+
+    \item El \textbf{Mapa Arquitectónico 3D} de tres niveles, construido con \textbf{WebGL} y \textbf{CSS3D}, facilita ubicar los laboratorios, verificar la disponibilidad de cada estación e inspeccionar las computadoras y los proyectores mediante modales compactos, sin obstruir los paneles informativos laterales.
+
+    \item El control de acceso por roles fijos (Administrador, Encargado de Laboratorio, Docente y Alumno), apoyado en \textit{middlewares} de autenticación, rol, estado de la cuenta y bitácora, garantiza que cada usuario realice únicamente las operaciones que le corresponden y que las reservas solo puedan efectuarlas usuarios autenticados.
+
+    \item La \textbf{metodología híbrida} resultó adecuada para el proyecto: la planificación por fases dio estabilidad al análisis, al diseño de la base de datos y a la documentación, mientras que las iteraciones incrementales permitieron refinar con rapidez la interfaz, el Mapa 3D y el rendimiento.
+
+    \item Las técnicas de optimización aplicadas (aislamiento del motor 3D, geometría instanciada, consultas Eloquent sin problemas $N+1$, caché de roles y catálogos, carga bajo demanda con \texttt{fetch} y paginación) redujeron de forma notable el número de consultas por petición y el tiempo de carga de los paneles, lo que favorece la escalabilidad del sistema en un entorno institucional real.
+\end{enumerate}
+
+Como trabajo futuro, se propone incorporar notificaciones automáticas a los usuarios sobre el estado de sus reservas y solicitudes, así como reportes estadísticos exportables sobre el uso de los laboratorios.

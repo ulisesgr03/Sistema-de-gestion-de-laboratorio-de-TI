@@ -6,6 +6,7 @@
 @php
     $labs = $laboratoriosDetallados ?? $bmLabs ?? [];
     $totales = $totales ?? $bmTotales ?? ['total' => 200, 'disponible' => 88, 'ocupado' => 96, 'mantenimiento' => 16, 'labs' => 10, 'sin_canon' => 4];
+    $totalLabs = $totalLabs ?? ($totales['labs'] ?? 10);
 
     $plantaBajaList = array_values(array_filter($labs, fn($l) => ($l['planta'] ?? 'Planta Baja') === 'Planta Baja'));
     $plantaAltaList = array_values(array_filter($labs, fn($l) => ($l['planta'] ?? '') === 'Planta Alta'));
@@ -77,6 +78,92 @@
     }
 </style>
 
+{{-- ── PRESENTACIÓN CLARA: A QUIÉN ESTÁ DIRIGIDO EL SISTEMA ── --}}
+<section class="mt-2 sm:mt-3 mb-6 rounded-2xl border border-[#DCEAE5] bg-white p-5 sm:p-6 shadow-xs space-y-5" aria-label="Información del sistema y perfiles de usuario">
+    <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
+        <div class="space-y-1.5">
+            <span class="inline-flex items-center gap-1.5 px-2.5 py-0.5 rounded-full bg-[#ECFDF5] border border-[#A7F3D0] text-[10px] font-extrabold uppercase tracking-wider text-[#047857]">
+                Portal Institucional de Laboratorios de TI
+            </span>
+            <h1 class="text-xl sm:text-2xl font-black text-[#0C3B32] tracking-tight">
+                Sistema de Gestión de Laboratorios de Ingeniería en Sistemas
+            </h1>
+            <p class="text-xs sm:text-sm text-[#526E68] max-w-3xl">
+                Consulta en tiempo real la disponibilidad de los 10 laboratorios, sus 200 estaciones de cómputo, horarios semanales y software instalado. Inicia sesión únicamente cuando necesites apartar una PC o solicitar una sala.
+            </p>
+        </div>
+        <div class="flex flex-wrap items-center gap-2.5 shrink-0">
+            @auth
+                <a href="{{ Auth::user()->dashboardRoute() }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 transition shadow-xs">
+                    <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="18" height="18" rx="2"/><path d="M3 9h18"/><path d="M9 21V9"/></svg>
+                    <span>Ir a mi Panel ({{ Auth::user()->primaryRoleLabel() }})</span>
+                </a>
+            @else
+                <a href="{{ route('login', ['motivo' => 'reservar']) }}"
+                   class="px-4 py-2.5 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center gap-2 transition shadow-xs">
+                    <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M15 3h4a2 2 0 0 1 2 2v14a2 2 0 0 1-2 2h-4"/><polyline points="10 17 15 12 10 7"/><line x1="15" y1="12" x2="3" y2="12"/></svg>
+                    <span>Iniciar Sesión para Reservar</span>
+                </a>
+            @endauth
+            <a href="{{ route('public.salas') }}"
+               class="px-4 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-2 transition">
+                <span>Ver Laboratorios</span>
+            </a>
+        </div>
+    </div>
+
+    <div class="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-4">
+        <a href="{{ route('public.salas') }}" class="group p-4 sm:p-5 rounded-xl border border-[#C6E4DC] bg-[#EDF7F4]/65 hover:bg-[#EDF7F4] transition-colors space-y-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-white border border-[#CFE7E0] text-[#2A9D8F] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#113831] leading-snug">Laboratorios en tiempo real</h2>
+            </div>
+            <p class="text-xs text-[#3E635B] leading-relaxed">
+                Consulta al instante el estado de los 10 laboratorios (L-01 a L-10) y sus 200 estaciones de cómputo desde el mapa 3D o el listado de salas.
+            </p>
+        </a>
+
+        <a href="{{ route('software.index') }}" class="group p-4 sm:p-5 rounded-xl border border-[#C6E4DC] bg-[#EDF7F4]/65 hover:bg-[#EDF7F4] transition-colors space-y-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-white border border-[#CFE7E0] text-[#2C5E56] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#113831] leading-snug">Catálogo de software instalado</h2>
+            </div>
+            <p class="text-xs text-[#3E635B] leading-relaxed">
+                Explora el software licenciado y open source homologado en cada sala, sus versiones vigentes y los equipos donde se encuentra disponible.
+            </p>
+        </a>
+
+        <a href="{{ route('public.horarios') }}" class="group p-4 sm:p-5 rounded-xl border border-[#C6E4DC] bg-[#EDF7F4]/65 hover:bg-[#EDF7F4] transition-colors space-y-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-white border border-[#CFE7E0] text-[#456973] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#113831] leading-snug">Reserva de estaciones y salas</h2>
+            </div>
+            <p class="text-xs text-[#3E635B] leading-relaxed">
+                Revisa los horarios semanales, aparta una computadora individual para práctica libre o gestiona solicitudes de laboratorio completo.
+            </p>
+        </a>
+
+        <a href="{{ route('public.averia') }}" class="group p-4 sm:p-5 rounded-xl border border-[#C6E4DC] bg-[#EDF7F4]/65 hover:bg-[#EDF7F4] transition-colors space-y-2.5">
+            <div class="flex items-center gap-2.5">
+                <span class="w-9 h-9 rounded-lg bg-white border border-[#CFE7E0] text-[#5F7A76] flex items-center justify-center shrink-0">
+                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                </span>
+                <h2 class="text-sm font-black text-[#113831] leading-snug">Reporte de fallas técnicas</h2>
+            </div>
+            <p class="text-xs text-[#3E635B] leading-relaxed">
+                Notifica incidencias de hardware, red, software o proyectores en cualquier estación para agilizar el diagnóstico y mantenimiento.
+            </p>
+        </a>
+    </div>
+</section>
+
 {{-- ── LAYOUT ANCHO DE 3 COLUMNAS EN ESCRITORIOS GRANDES (Grid 12 Columnas en xl:) ── --}}
 <div class="grid grid-cols-1 xl:grid-cols-12 gap-6 lg:gap-8 items-start">
 
@@ -95,46 +182,60 @@
                 </span>
             </div>
 
-            {{-- Planta Baja (LAB 1 a LAB 5) --}}
+            {{-- Planta Baja (Lab 1 a Lab 5) --}}
             <div>
                 <div class="flex items-center justify-between mb-2.5 px-0.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
                         Planta Baja
                     </span>
                     <span class="text-[10px] font-mono font-bold text-[#047857]">
-                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaBajaList)) }} libres
+                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaBajaList)) }} equipos disponibles
                     </span>
                 </div>
                 <div class="space-y-2">
                     @foreach($plantaBajaList as $lab)
                         @php
                             $libresLab = (int)($lab['libres'] ?? $lab['conteo']['disponible'] ?? 0);
-                            $totalLab  = (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20);
+                            $totalLab  = max(1, (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20));
+                            $pctLab    = min(100, max(0, round(($libresLab / $totalLab) * 100)));
                             $enClase   = ($lab['en_sesion_docente'] ?? false) || in_array($lab['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($lab['estado_badge'] ?? ''), 'clase');
                             $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
 
                             if ($enClase || $enPract) {
-                                $dotCol = '#F59E0B';
-                                $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+                                $dotCol = '#0EA5E9';
+                                $pillCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
+                                $iconCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
                             } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
-                                $dotCol = '#F43F5E';
-                                $pillCls = 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
+                                $dotCol = '#64748B';
+                                $pillCls = 'bg-[#DBEAFE] text-[#334155] border-[#64748B]';
+                                $iconCls = 'bg-[#E2E8F0] text-[#334155] border-[#94A3B8]';
                             } else {
                                 $dotCol = '#10B981';
-                                $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
+                                $pillCls = 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]';
+                                $iconCls = 'bg-[#CCFBF1] text-[#0F766E] border-[#5EEAD4]';
                             }
 
                             $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
                         @endphp
                         <button type="button"
                                 data-dir-lab-row="{{ $lab['id'] }}"
-                                onclick="window.MetalNet3D.openLabCard('{{ $lab['id'] }}')"
-                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
-                                <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight">{{ $labShortLabel }}</span>
+                                onclick="window.LabTI3D.openLabCard('{{ $lab['id'] }}')"
+                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-white shadow-2xs text-left flex items-center justify-between gap-2 cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-lg border {{ $iconCls }} flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
+                                        <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight truncate">{{ $labShortLabel }}</span>
+                                    </div>
+                                    <div class="w-16 h-1 rounded-full bg-[#E5EFEA] overflow-hidden mt-1">
+                                        <div class="h-full rounded-full" style="width: {{ $pctLab }}%; background: {{ $dotCol }};"></div>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-extrabold border {{ $pillCls }}">
+                            <span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-extrabold border shrink-0 {{ $pillCls }}">
                                 {{ $libresLab }}/{{ $totalLab }}
                             </span>
                         </button>
@@ -142,46 +243,60 @@
                 </div>
             </div>
 
-            {{-- Planta Alta (LAB 6 a LAB 10) --}}
+            {{-- Planta Alta (Lab 6 a Lab 10) --}}
             <div class="pt-4 border-t border-[#DCEAE5]">
                 <div class="flex items-center justify-between mb-2.5 px-0.5">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0C3B32]">
                         Planta Alta
                     </span>
-                    <span class="text-[10px] font-mono font-bold text-[#047857]">
-                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaAltaList)) }} libres
+                    <span class="text-[10px] font-mono font-bold text-[#0F766E]">
+                        {{ array_sum(array_map(fn($l) => (int)($l['libres'] ?? $l['conteo']['disponible'] ?? 0), $plantaAltaList)) }} equipos disponibles
                     </span>
                 </div>
                 <div class="space-y-2">
                     @foreach($plantaAltaList as $lab)
                         @php
                             $libresLab = (int)($lab['libres'] ?? $lab['conteo']['disponible'] ?? 0);
-                            $totalLab  = (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20);
+                            $totalLab  = max(1, (int)($lab['total'] ?? count($lab['pcs'] ?? []) ?: 20));
+                            $pctLab    = min(100, max(0, round(($libresLab / $totalLab) * 100)));
                             $enClase   = ($lab['en_sesion_docente'] ?? false) || in_array($lab['tipo'] ?? '', ['clase', 'taller']) || str_contains(strtolower($lab['estado_badge'] ?? ''), 'clase');
                             $enPract   = str_contains(strtolower($lab['estado_badge'] ?? ''), 'práctica') || str_contains(strtolower($lab['estado_badge'] ?? ''), 'practica');
 
                             if ($enClase || $enPract) {
-                                $dotCol = '#F59E0B';
-                                $pillCls = 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]';
+                                $dotCol = '#0EA5E9';
+                                $pillCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
+                                $iconCls = 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]';
                             } elseif (($lab['estado_general'] ?? '') === 'Mantenimiento') {
-                                $dotCol = '#F43F5E';
-                                $pillCls = 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]';
+                                $dotCol = '#64748B';
+                                $pillCls = 'bg-[#DBEAFE] text-[#334155] border-[#64748B]';
+                                $iconCls = 'bg-[#E2E8F0] text-[#334155] border-[#94A3B8]';
                             } else {
                                 $dotCol = '#10B981';
-                                $pillCls = 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]';
+                                $pillCls = 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]';
+                                $iconCls = 'bg-[#CCFBF1] text-[#0F766E] border-[#5EEAD4]';
                             }
 
                             $labShortLabel = $lab['etiqueta_mapa'] ?? ('LAB ' . $lab['id']);
                         @endphp
                         <button type="button"
                                 data-dir-lab-row="{{ $lab['id'] }}"
-                                onclick="window.MetalNet3D.openLabCard('{{ $lab['id'] }}')"
-                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-left flex items-center justify-between gap-2 cursor-pointer">
-                            <div class="flex items-center gap-2.5 min-w-0">
-                                <span class="w-2.5 h-2.5 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
-                                <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight">{{ $labShortLabel }}</span>
+                                onclick="window.LabTI3D.openLabCard('{{ $lab['id'] }}')"
+                                class="gl-dir-row w-full px-3 py-2.5 rounded-xl border border-[#DCEAE5] bg-white shadow-2xs text-left flex items-center justify-between gap-2 cursor-pointer">
+                            <div class="flex items-center gap-2 min-w-0">
+                                <span class="w-7 h-7 rounded-lg border {{ $iconCls }} flex items-center justify-center shrink-0">
+                                    <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="7" rx="1.8"/><rect x="2" y="14" width="20" height="7" rx="1.8"/><line x1="6" y1="6.5" x2="6.01" y2="6.5"/><line x1="6" y1="17.5" x2="6.01" y2="17.5"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <div class="flex items-center gap-1.5">
+                                        <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $dotCol }};"></span>
+                                        <span class="font-mono text-xs font-extrabold text-[#0C3B32] tracking-tight truncate">{{ $labShortLabel }}</span>
+                                    </div>
+                                    <div class="w-16 h-1 rounded-full bg-[#E5EFEA] overflow-hidden mt-1">
+                                        <div class="h-full rounded-full" style="width: {{ $pctLab }}%; background: {{ $dotCol }};"></div>
+                                    </div>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-full font-mono text-[11px] font-extrabold border {{ $pillCls }}">
+                            <span class="px-2 py-0.5 rounded-full font-mono text-[10.5px] font-extrabold border shrink-0 {{ $pillCls }}">
                                 {{ $libresLab }}/{{ $totalLab }}
                             </span>
                         </button>
@@ -200,8 +315,8 @@
                          role="progressbar"
                          aria-label="Ocupación total del edificio: {{ $pctOcupacionGlobal }}%">
                         <div class="h-full bg-[#F59E0B]" style="width: {{ $pctOcupacionGlobal }}%;" title="{{ $ocupadasEdificio }} en uso"></div>
-                        <div class="h-full bg-[#10B981]" style="width: {{ $pctLibresGlobal }}%;" title="{{ $libresEdificio }} disponibles"></div>
-                        <div class="h-full bg-[#F43F5E]" style="width: {{ $pctMantGlobal }}%;" title="{{ $mantEdificio }} no disponibles"></div>
+                        <div class="h-full bg-[#10B981]" style="width: {{ $pctLibresGlobal }}%;" title="{{ $libresEdificio }} equipos disponibles"></div>
+                        <div class="h-full bg-[#F43F5E]" style="width: {{ $pctMantGlobal }}%;" title="{{ $mantEdificio }} equipos no disponibles"></div>
                     </div>
                 </div>
             </div>
@@ -215,26 +330,26 @@
         {{-- 4 Tarjetas KPI Superiores --}}
         <section>
             <div class="grid grid-cols-2 lg:grid-cols-4 gap-6">
-                {{-- 10 Laboratorios (Neutro / Totales) --}}
-                <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs flex items-center justify-between">
-                    <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#526E68] truncate">
+                {{-- 10 Labs (Neutro / Totales) --}}
+                <div class="px-4 py-5 sm:p-5 2xl:p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs flex items-center justify-between gap-2 overflow-hidden">
+                    <div class="min-w-0">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#526E68] whitespace-nowrap truncate">
                             Salas Activas
                         </span>
-                        <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#1E293B]">
-                            {{ $totales['labs'] ?? 10 }} Labs
+                        <span class="text-lg sm:text-2xl xl:text-lg 2xl:text-2xl font-black font-mono leading-none mt-1.5 block text-[#1E293B] whitespace-nowrap">
+                            {{ $totalLabs }} Labs
                         </span>
                     </div>
-                    <span class="w-11 h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0D4A3E] flex items-center justify-center shrink-0">
+                    <span class="w-10 h-10 2xl:w-11 2xl:h-11 rounded-xl border border-[#E2E8F0] bg-[#F8FAFC] text-[#0D4A3E] flex items-center justify-center shrink-0">
                         <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/><path d="M2 12l10 5 10-5"/></svg>
                     </span>
                 </div>
 
-                {{-- Estaciones Disponibles (Verde Menta) --}}
+                {{-- Equipos Disponibles (Verde Menta) --}}
                 <a href="{{ route('public.salas') }}"
                    class="p-6 rounded-2xl border border-[#A7F3D0] bg-white text-left transition hover:border-[#047857] shadow-xs flex items-center justify-between">
                     <div>
-                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#047857]">Disponibles</span>
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider block text-[#047857]">Equipos disponibles</span>
                         <span class="text-2xl sm:text-3xl font-black font-mono leading-none mt-1.5 block text-[#047857]" data-total-count="disponible">{{ $totales['disponible'] }}</span>
                     </div>
                     <span class="w-11 h-11 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] flex items-center justify-center shrink-0">
@@ -268,6 +383,14 @@
             </div>
         </section>
 
+        {{-- Instrucciones breves de uso del Mapa 3D y Solicitudes --}}
+        <div class="rounded-2xl border border-[#DCEAE5] bg-white px-5 py-3.5 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+            <div class="flex items-start sm:items-center gap-2.5">
+                <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Cómo usar</span>
+                <span><strong>1.</strong> Haz clic en el edificio exterior o elige <strong>Planta Baja / Planta Alta</strong> y presiona cualquier laboratorio para desplegar su ficha e interior 3D. <strong>2.</strong> Haz clic sobre cualquier PC (<strong>01</strong> a <strong>20</strong>) o el cañón para ver su información detallada. <strong>3.</strong> Para <strong>Solicitar laboratorio</strong>, entra a <a href="{{ route('public.salas') }}" class="text-[#0D4A3E] font-extrabold hover:underline">Laboratorios</a> o <a href="{{ url('/horarios') }}" class="text-[#0D4A3E] font-extrabold hover:underline">Horarios</a> e inicia sesión con tu cuenta institucional.</span>
+            </div>
+        </div>
+
         {{-- Lienzo Interactivo del Mapa 3D --}}
         @include('partials.estructura-bm-3d', ['labs' => $labs])
     </div>
@@ -291,24 +414,30 @@
             <div class="space-y-2.5">
                 @foreach($sesionesDia as $ses)
                     <button type="button"
-                            onclick="window.MetalNet3D.openLabCard('{{ $ses['id'] }}')"
-                            class="w-full p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] hover:border-[#A7F3D0] text-left transition cursor-pointer block">
-                        <div class="flex items-center justify-between gap-2 mb-1">
-                            <div class="flex items-center gap-1.5">
-                                <span class="px-2 py-0.5 rounded-md font-mono text-[10.5px] font-extrabold bg-white border border-[#DCEAE5] text-[#0D4A3E]">
+                            onclick="window.LabTI3D.openLabCard('{{ $ses['id'] }}')"
+                            class="w-full p-3 rounded-xl border border-[#99D5C9] border-l-[3px] {{ $ses['activa'] ? 'border-l-[#0EA5E9]' : 'border-l-[#14B8A6]' }} bg-white hover:bg-[#F0FDFA] hover:border-[#14B8A6] shadow-2xs text-left transition cursor-pointer block">
+                        <div class="flex items-center justify-between gap-2 mb-1.5">
+                            <div class="flex items-center gap-1.5 min-w-0">
+                                <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $ses['activa'] ? '#0EA5E9' : '#14B8A6' }};"></span>
+                                <span class="px-2 py-0.5 rounded-full font-mono text-[10px] font-extrabold bg-[#CCFBF1] border border-[#5EEAD4] text-[#0F766E] shrink-0">
                                     {{ $ses['codigo'] }}
                                 </span>
-                                <span class="font-mono text-[10.5px] font-bold text-[#526E68]">
+                                <span class="font-mono text-[10px] font-bold text-[#526E68] truncate">
                                     {{ $ses['horario'] }}
                                 </span>
                             </div>
-                            <span class="px-2 py-0.5 rounded text-[9.5px] font-extrabold border {{ $ses['activa'] ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]' : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]' }}">
+                            <span class="px-2 py-0.5 rounded-full text-[9.5px] font-extrabold border shrink-0 {{ $ses['activa'] ? 'bg-[#E0F2FE] text-[#0369A1] border-[#7DD3FC]' : 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]' }}">
                                 {{ $ses['modalidad'] }}
                             </span>
                         </div>
-                        <p class="text-xs font-extrabold text-[#0C3B32] truncate">
-                            {{ $ses['materia'] }}
-                        </p>
+                        <div class="pl-2 border-l-2 {{ $ses['activa'] ? 'border-[#0EA5E9]/45' : 'border-[#14B8A6]/45' }}">
+                            <p class="text-xs font-extrabold text-[#0C3B32] truncate">
+                                {{ $ses['materia'] }}
+                            </p>
+                            <p class="text-[10.5px] font-semibold text-[#526E68] truncate mt-0.5">
+                                {{ $ses['docente'] }}
+                            </p>
+                        </div>
                     </button>
                 @endforeach
             </div>
@@ -342,7 +471,7 @@
                                 $mCount = (int)($lf['mantenimiento'] ?? $lf['conteo']['mantenimiento'] ?? 0);
                             @endphp
                             <button type="button"
-                                    onclick="window.MetalNet3D.openLabCard('{{ $lf['id'] }}')"
+                                    onclick="window.LabTI3D.openLabCard('{{ $lf['id'] }}')"
                                     class="px-2 py-0.5 rounded-md bg-white hover:bg-[#FFE4E6] text-[#BE123C] border border-[#FECDD3] font-mono text-[10.5px] font-extrabold transition cursor-pointer">
                                 {{ $lf['codigo'] }} ({{ $mCount }})
                             </button>
@@ -364,22 +493,6 @@
                 <span class="font-mono text-base font-black text-[#0284C7]">
                     {{ $conCanonCount }}/{{ $totalLabsCount }}
                 </span>
-            </div>
-        </div>
-
-        {{-- BLOQUE 3: Acceso Rápido --}}
-        <div class="rounded-2xl border border-[#DCEAE5] bg-white p-6 shadow-xs">
-            <div class="grid grid-cols-2 gap-3">
-                <a href="{{ url('/horarios') }}"
-                   class="py-2.5 px-3 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold flex items-center justify-center gap-1.5 transition shadow-xs">
-                    <svg class="w-3.5 h-3.5 text-[#6EE7B7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                    <span class="truncate">Horarios</span>
-                </a>
-                <a href="{{ url('/software') }}"
-                   class="py-2.5 px-3 rounded-xl bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] border border-[#DCEAE5] text-xs font-extrabold flex items-center justify-center gap-1.5 transition">
-                    <svg class="w-3.5 h-3.5 text-[#0D4A3E] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="16 18 22 12 16 6"/><polyline points="8 6 2 12 8 18"/></svg>
-                    <span class="truncate">Software</span>
-                </a>
             </div>
         </div>
     </aside>

@@ -1,49 +1,53 @@
-\chapter{Resultados y Conclusiones}
+\chapter{Resultados}
 
-En este capítulo se presentan los resultados funcionales obtenidos tras la construcción e integración del \textbf{Sistema de Gestión de Laboratorios de TI}, las pruebas cuantitativas de rendimiento en servidor y cliente después de las optimizaciones aplicadas, y las conclusiones generales del equipo de trabajo.
+\section{Estado real de implementaci\'{o}n por m\'{o}dulo}
+Con base en la revisi\'{o}n directa del c\'{o}digo fuente del repositorio, la Tabla~\ref{tab:resultados_modulos} documenta el nivel de cumplimiento alcanzado en cada componente respecto a los objetivos planteados en el Cap\'{i}tulo~1 y a los requerimientos de 6\textdegree{} cuatrimestre.
 
-\section{Resultados Funcionales Alcanzados}
-
-La plataforma cumplió íntegramente con los objetivos planteados para la administración centralizada de los diez laboratorios del área de Ingeniería en Sistemas:
-
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Visualización Arquitectónica 3D en Tres Niveles:} El portal público permite transitar de forma fluida desde el edificio universitario exterior en WebGL (Nivel 1) hacia las plantas arquitectónicas con techos diferenciados de concreto y terracota y tarjetas informativas ancladas al puntero (Nivel 2), hasta el interior detallado de cada salón con piso de loseta, pizarrón, sillas, proyector 3D interactivo y 20 computadoras clicables con modales técnicos centrados (Nivel 3), conservando visibles los paneles laterales fijos de directorio y actividad en vivo.
-    \item \textbf{Sincronización Exacta de Horarios y Disponibilidad:} La cuadrícula interactiva de Horarios Semanales despliega sin pérdida de estado las \textbf{33 Clases Fijas} docentes en bloques ámbar, las reservas eventuales en azul cielo y los espacios libres en verde menta, mostrando en cada bloque el desglose real de estaciones disponibles, ocupadas y en mantenimiento directamente desde la base de datos (totalizando en las pruebas operativas 58 disponibles, 123 ocupadas y 19 en mantenimiento sobre las 200 estaciones).
-    \item \textbf{Operación Segura por Rol y Trazabilidad:} Los paneles privados de Administrador, Encargado de Laboratorio, Docente y Alumno operan con permisos aislados, liberación inmediata de estaciones en un clic, gestión integral de fallas/mantenimientos, control de licencias de software y registro auditable en la bitácora institucional.
-\end{itemize}
-
-\section{Evaluación de Rendimiento y Optimización}
-
-Para verificar el impacto de las optimizaciones de código, aislamiento del motor 3D, eliminación de consultas $N+1$, serialización ligera y carga bajo demanda vía AJAX (\texttt{fetch}), se ejecutó la compilación de producción con \textbf{Vite 7} (\texttt{npm run build}), la limpieza de cachés de vistas y rutas de \textbf{Laravel 13} (\texttt{php artisan view:clear} y \texttt{php artisan route:clear}) y una batería de mediciones HTTP sobre todas las rutas principales del sistema.
-
-En la compilación de activos \textit{frontend} se obtuvieron paquetes compactos de producción de \texttt{75.29 KB} en CSS (\texttt{15.34 KB} comprimido con \textit{gzip}) y \texttt{51.52 KB} en JavaScript (\texttt{19.51 KB} con \textit{gzip}). Por su parte, la Tabla~\ref{tab:metricas_rendimiento} resume la reducción del tamaño de respuesta HTML y del número de consultas SQL por petición:
-
-\begin{table}[htbp]
-\centering
-\caption{Comparativa de tamaño de respuesta y consultas SQL antes y después de la optimización}
-\label{tab:metricas_rendimiento}
-\renewcommand{\arraystretch}{1.22}
-\begin{tabularx}{\textwidth}{|X|c|c|c|c|}
-\hline
-\rowcolor[HTML]{E5F2ED}
-\textbf{Ruta / Módulo Evaluado} & \textbf{Payload Antes} & \textbf{Payload Optimizado} & \textbf{Reducción HTML} & \textbf{Consultas SQL (Antes $\rightarrow$ Ahora)} \\ \hline
-\texttt{/} (Mapa Arquitectónico 3D) & 572.0 KB & \textbf{344.0 KB} & $-39.9\%$ & $3 \rightarrow \mathbf{3}$ \\ \hline
-\texttt{/horarios} (Horarios Semanales) & 365.0 KB & \textbf{112.9 KB} & $-69.1\%$ & $7 \rightarrow \mathbf{7}$ \\ \hline
-\texttt{/panel/admin} (Dashboard Admin) & 501.0 KB & \textbf{245.2 KB} & $-51.1\%$ & $27 \rightarrow \mathbf{25}$ \\ \hline
-\texttt{/panel/encargado} (Encargado) & 837.0 KB & \textbf{406.4 KB} & $-51.4\%$ & $41 \rightarrow \mathbf{32}$ \\ \hline
-\texttt{/panel/docente} (Docente) & 422.0 KB & \textbf{166.9 KB} & $-60.5\%$ & $29 \rightarrow \mathbf{17}$ \\ \hline
-\texttt{/panel/alumno} (Alumno) & 568.0 KB & \textbf{150.6 KB} & $-73.5\%$ & $28 \rightarrow \mathbf{17}$ \\ \hline
-\texttt{/api/pc-detalle/\{pcId\}} (AJAX) & Carga masiva & \textbf{1.3 KB} & Bajo demanda & $\mathbf{3}$ consultas ($22.5\text{ ms}$) \\ \hline
-\texttt{/api/proyector-detalle/\{id\}} (AJAX) & Carga masiva & \textbf{0.6 KB} & Bajo demanda & $\mathbf{4}$ consultas ($9.5\text{ ms}$) \\ \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \caption{Estado verificado de cumplimiento por m\'{o}dulo del SGLTI.}
+    \label{tab:resultados_modulos}
+    \small
+    \begin{tabular}{p{3.8cm} p{2.5cm} p{8.5cm}}
+        \toprule
+        \textbf{Componente / Requisito} & \textbf{Estado actual} & \textbf{Evidencia real en c\'{o}digo} \\
+        \midrule
+        Arquitectura MVC + Servicios & Cumplido & 22 modelos Eloquent, 9 controladores, 14 servicios en \texttt{app/Services/} y vistas Blade por perfil. \\
+        Control de 4 roles (RBAC) & Cumplido & Roles \texttt{admin}, \texttt{encargado}, \texttt{docente} y \texttt{alumno} con \texttt{CheckRole} en todas las rutas privadas (incluido \texttt{/panel/alumno*}) y sin middlewares duplicados en \texttt{routes/web.php}. \\
+        Proceso central transaccional & Cumplido (en controladores) & \texttt{DB::transaction()} + \texttt{lockForUpdate()} en \texttt{reservarPc}, \texttt{reservarSala}, \texttt{reservarHorario} e \texttt{InventarioService}. \\
+        Base de datos en 3FN & Parcial & Tablas relacionales con FKs e \'{i}ndices; existen columnas desnormalizadas heredadas (\texttt{docente\_nombre}, \texttt{laboratorios\_asignados}). \\
+        Consultas JSON + \texttt{fetch()} & Cumplido & Endpoints \texttt{/api/pc-detalle}, \texttt{/api/pc-disponibilidad-semanal}, \texttt{/api/proyector-detalle} y \texttt{/panel/horarios-data}. \\
+        Reportes CSV / PDF e importaci\'{o}n & Cumplido & \texttt{AdminReportesController} (\texttt{exportarCsv} UTF-8 BOM, \texttt{exportarPdf} con \texttt{SimplePdfGenerator}, \texttt{importarCsv}). \\
+        Auditor\'{i}a y \texttt{SoftDeletes} & Cumplido & Registro de eventos en \texttt{bitacoras} y baja l\'{o}gica/reactivaci\'{o}n en entidades clave. \\
+        Vistas de error HTTP & Cumplido & Plantillas en espa\~{n}ol para \texttt{403}, \texttt{404}, \texttt{419}, \texttt{422} y \texttt{500} en \texttt{resources/views/errors/} con plantilla compartida \texttt{layout.blade.php}. \\
+        Docker (\texttt{Dockerfile}/Compose) & Cumplido (local) & Entorno reproducible con \texttt{php:8.4-apache}, \texttt{mariadb:11} y \texttt{phpmyadmin} en \texttt{docker-compose.yml}. \\
+        GitHub y despliegue p\'{u}blico & Pendiente & Sin carpeta \texttt{.git} en esta copia (\texttt{[Pendiente de enlazar]}); ejecuci\'{o}n local en \texttt{http://localhost:8000} (\texttt{[URL\_DESPLIEGUE]}). \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-Como se observa en la Tabla~\ref{tab:metricas_rendimiento}, el peso inicial de las vistas se redujo entre un \textbf{39.9\% y un 73.5\%}, mientras que la instanciación bajo demanda en el Nivel 3 del Mapa 3D eliminó cerca de $1,400$ nodos tridimensionales ocultos del árbol DOM inicial, permitiendo sostener una tasa fluida de \textbf{60 cuadros por segundo (FPS)} y tiempos de respuesta en servidor inferiores a $85\text{ ms}$ en los paneles operativos.
+\section{Resultados en transaccionalidad, consultas \texttt{fetch} y reportes}
+En el flujo central de operaci\'{o}n, la combinaci\'{o}n de validaciones temporales (lunes a s\'{a}bado, bloqueo de fechas pasadas e impedimento por mantenimiento o incidencia cr\'{i}tica) con transacciones \texttt{DB::transaction()} y bloqueos de fila \texttt{lockForUpdate()} resuelve de forma determinista el riesgo de doble asignaci\'{o}n sobre una misma sala o estaci\'{o}n. Asimismo, el mecanismo de solicitud de horarios fijos por docentes y aprobaci\'{o}n administrativa por lotes (\texttt{SGLTI-HF-...}) garantiza que ninguna reserva eventual se empalme con clases oficiales aprobadas.
 
-\section{Conclusiones}
+En la capa de interfaz, la separaci\'{o}n entre vistas Blade y consultas as\'{i}ncronas JSON mediante \texttt{fetch()} permite inspeccionar bajo demanda las especificaciones de hardware/software de cada PC, su disponibilidad horaria semanal y el estado del proyector sin recargar la p\'{a}gina completa. En el m\'{o}dulo administrativo, \texttt{AdminReportesController} consolida indicadores por laboratorio y permite descargar archivos CSV (compatibles con Excel mediante BOM UTF-8) y reportes PDF nativos sin librer\'{i}as externas adicionales.
 
+\section{Resultados de contenedorizaci\'{o}n en Docker}
+La definici\'{o}n de infraestructura en \texttt{Dockerfile} y \texttt{docker-compose.yml} integra el servidor web Apache con PHP 8.4 (\texttt{server} en el puerto \texttt{8000}), el motor relacional \texttt{mariadb:11} con verificaci\'{o}n de salud (\textit{healthcheck}) y persistencia en volumen (\texttt{mariadb\_data}), y el gestor \texttt{phpmyadmin} en el puerto \texttt{8081}. Como mejora pendiente de empaquetado, resta automatizar la compilaci\'{o}n de recursos est\'{a}ticos con Vite (\texttt{npm run build}) y la ejecuci\'{o}n controlada de migraciones dentro del arranque del contenedor.
+
+\section{Brechas t\'{e}cnicas y pendientes reales de cierre}
+De la auditor\'{i}a t\'{e}cnica realizada sobre el estado actual del proyecto se identifican los siguientes puntos abiertos previos a la evaluaci\'{o}n final:
 \begin{enumerate}
-    \item La integración de \textbf{Laravel 13}, \textbf{PHP 8.3} y bases de datos relacionales (\textbf{MariaDB / SQLite}) bajo el patrón MVC permitió centralizar en una sola plataforma el control de usuarios, horarios fijos, reservas, inventario de 200 computadoras, software, licencias, incidencias, mantenimientos y bitácoras de seguridad.
-    \item La incorporación de un \textbf{Mapa Arquitectónico 3D} combinando \textbf{WebGL} y \textbf{CSS3D} mejoró significativamente la experiencia visual e intuitiva para ubicar laboratorios, verificar disponibilidad por estación e inspeccionar tanto las computadoras como los proyectores de cada aula mediante modales compactos sin obstruir los paneles informativos laterales.
-    \item La aplicación de técnicas de optimización —aislamiento de ciclos \texttt{requestAnimationFrame}, geometría instanciada con \texttt{<template>}, consultas Eloquent optimizadas sin problemas $N+1$, carga bajo demanda con \texttt{fetch} y paginación— demostró ser determinante para garantizar rapidez, escalabilidad y bajo consumo de recursos en entornos institucionales reales.
+    \item \textbf{Endurecimiento de servicios:} Trasladar la l\'{o}gica de negocio restante desde \texttt{PanelOperativoController} hacia \texttt{ReservaService} y \texttt{PrestamoService}, y envolver sus operaciones m\'{u}ltiples en \texttt{DB::transaction()}. (El middleware \texttt{role:alumno} y la limpieza de duplicados en \texttt{routes/web.php} ya quedaron resueltos).
+    \item \textbf{Depuraci\'{o}n estricta a 3FN:} Evaluar la eliminaci\'{o}n o sincronizaci\'{o}n normalizada de columnas heredadas (\texttt{horarios.docente\_nombre}, \texttt{software.laboratorios\_asignados}, \texttt{laboratorios.hardware\_especificaciones} y \texttt{software\_instalado}).
+    \item \textbf{Publicaci\'{o}n y pruebas documentadas:} Enlazar el repositorio oficial en GitHub (\texttt{[Pendiente de enlazar]}), publicar el entorno productivo (\texttt{[URL\_DESPLIEGUE]}) y ejecutar la bater\'{i}a formal de pruebas funcionales y de concurrencia sin omitir casos.
 \end{enumerate}
+
+\section{Evidencias visuales y de validaci\'{o}n pendientes}
+Al no haberse ejecutado a\'{u}n pruebas de aceptaci\'{o}n ni compilado capturas finales de producci\'{o}n, las evidencias comprobatorias quedar\'{a}n integradas en los siguientes marcadores:
+\begin{itemize}
+    \item \texttt{[CAPTURA PENDIENTE: Ejecuci\'{o}n de docker compose up y acceso en http://localhost:8000]}
+    \item \texttt{[CAPTURA PENDIENTE: Validaci\'{o}n de rechazo de empalmes y bloqueo de horarios pasados]}
+    \item \texttt{[CAPTURA PENDIENTE: Descarga de reportes CSV y PDF desde el panel de Administrador]}
+    \item \texttt{[CAPTURA PENDIENTE: Despliegue de vistas personalizadas de error 403, 404, 419, 422 y 500]}
+    \item \texttt{[EVIDENCIA PENDIENTE: Registro de ejecuci\'{o}n de pruebas automatizadas PHPUnit / Artisan test]}
+\end{itemize}

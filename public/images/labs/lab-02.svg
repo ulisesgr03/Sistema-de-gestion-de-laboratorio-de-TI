@@ -115,6 +115,6 @@
     <text x="24" y="159" fill="#99DDC8" font-family="monospace" font-size="8">[ 0.124] kvm: Nested Virtualization enabled</text>
     <text x="24" y="171" fill="#C5D9C0" font-family="monospace" font-size="8">[ 0.158] kvm-intel: EPT 4-level page walks active</text>
     <text x="24" y="183" fill="#95BF74" font-family="monospace" font-size="8">[ 0.201] vhost-net: 10000 Mbps tap0 assigned</text>
-    <text x="24" y="196" fill="#99DDC8" font-family="monospace" font-size="9">root@metalnet-node2:~# █</text>
+    <text x="24" y="196" fill="#99DDC8" font-family="monospace" font-size="9">root@sglti-node2:~# █</text>
   </g>
 </svg>

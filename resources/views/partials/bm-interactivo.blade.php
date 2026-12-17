@@ -1,15 +1,16 @@
 {{--
-    Capa interactiva global · MetalNet · Laboratorios de Ingeniería en Sistemas.
+    Capa interactiva global · Sistema de Gestión de Laboratorio de TI · Laboratorios de Ingeniería en Sistemas.
     - Tarjeta flotante (hover) y ficha técnica interactiva (modal) de cada computadora (PC-01 a PC-20).
     - Apartar computadora / Reportar fallo en equipo / Cambiar estado o Reparar avería (Admin/Encargado).
     - Modal interactivo de Solicitud de Software / Actualización / Hardware al Administrador.
     - Modal "Mapa de laboratorios" con detalles técnicos completos de cada sala.
 --}}
 @php
-    if (!empty($GLOBALS['__bm_interactivo_rendered'])) {
+    if (request()->attributes->get('__bm_interactivo_rendered')) {
         return;
     }
-    $GLOBALS['__bm_interactivo_rendered'] = true;
+    request()->attributes->set('__bm_interactivo_rendered', true);
+    $isPrivateDashboard = (bool) ($isPrivateShell ?? false);
     $bmLabsList = $bmLabs ?? [];
     $userRoleSlug = Auth::check() ? Auth::user()->primaryRoleSlug() : null;
     $isStaff = in_array($userRoleSlug, ['admin', 'encargado'], true);
@@ -219,7 +220,7 @@
 
     /* ---------- Tarjeta flotante de PC (Popover) ---------- */
     .pc-popover {
-        position: fixed; z-index: 70; width: 20rem;
+        position: fixed; z-index: 9990; width: 20rem;
         background: #FFFFFF; border: 1px solid #DCEAE5; border-radius: 1rem;
         padding: .95rem; box-shadow: 0 16px 36px -8px rgba(12, 59, 50, .14);
         opacity: 0; transform: translateY(4px) scale(.98);
@@ -229,10 +230,13 @@
     .pc-popover.is-open { opacity: 1; transform: none; pointer-events: auto; }
     .pc-popover[hidden] { display: none; }
 
-    /* ---------- Modales ---------- */
-    .bm-modal { position: fixed; inset: 0; z-index: 80; display: flex; align-items: center; justify-content: center; padding: 1rem; }
+    /* ---------- Jerarquía Estricta de Capas Visuales (Modales y Paneles) ---------- */
+    .bm-modal { position: fixed; inset: 0; z-index: 60; display: flex; align-items: center; justify-content: center; padding: 1rem; }
     .bm-modal[hidden] { display: none; }
-    .bm-modal--top { z-index: 90; }
+    #modal-mapa-labs { z-index: 40 !important; }
+    #mn-class-drawer { z-index: 50 !important; }
+    #pc-detail-modal { z-index: 9999 !important; }
+    .bm-modal--top { z-index: 10010 !important; }
     .bm-modal__backdrop { position: absolute; inset: 0; background: rgba(12, 59, 50, .45); backdrop-filter: blur(4px); }
     .bm-modal__panel {
         position: relative; width: 100%; max-height: calc(100vh - 2rem); overflow-y: auto;
@@ -243,7 +247,7 @@
 
     /* ---------- Tooltip Oscuro Minimalista y Sistema de Notificaciones Toast ---------- */
     #bm-tooltip {
-        position: fixed; z-index: 130; max-width: 19rem; padding: .5rem .8rem;
+        position: fixed; z-index: 10030 !important; max-width: 19rem; padding: .5rem .8rem;
         border-radius: .65rem; background: #0C3B32; color: #F8FBFA; border: 1px solid rgba(16, 185, 129, .45);
         box-shadow: 0 12px 28px -6px rgba(12, 59, 50, .38);
         font-size: 11px; font-weight: 700; line-height: 1.4; pointer-events: none;
@@ -251,7 +255,7 @@
     }
     #bm-tooltip.is-open { opacity: 1; transform: none; }
     #bm-toasts {
-        position: fixed; z-index: 125; right: 1.25rem; bottom: 1.25rem;
+        position: fixed; z-index: 10020 !important; right: 1.25rem; bottom: 1.25rem;
         display: flex; flex-direction: column; gap: .6rem; max-width: 24rem; width: calc(100vw - 2.5rem);
         pointer-events: none;
     }
@@ -276,19 +280,15 @@
             </div>
             <span class="text-[11px] text-on-surface-variant block mt-0.5 truncate" data-pop="lab"></span>
         </div>
-        <span class="text-[10px] font-mono font-bold text-primary shrink-0" data-pop="ip"></span>
+        <span class="text-[10px] font-mono font-bold text-tertiary shrink-0" data-pop="inv"></span>
     </div>
     <div class="mt-2.5 flex items-center gap-1.5 text-[11px] text-on-surface-variant">
         <svg class="w-3.5 h-3.5 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
         <span data-pop="detalle" class="truncate"></span>
     </div>
     <div class="mt-2.5">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1">Especificaciones clave</div>
-        <div class="flex flex-wrap gap-1" data-pop="hardware"></div>
-    </div>
-    <div class="mt-2">
-        <div class="text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1">Software activo</div>
-        <div class="flex flex-wrap gap-1" data-pop="software"></div>
+        <div class="text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1">Descripción del equipo</div>
+        <p class="text-[11px] text-on-surface leading-snug line-clamp-3" data-pop="descripcion"></p>
     </div>
     <div class="mt-3 grid grid-cols-2 gap-2">
         <button type="button" data-pc-action="reservar" class="inline-flex items-center justify-center gap-1.5 px-2.5 py-2 rounded-lg bg-primary hover:bg-primary-container text-on-primary text-[11px] font-bold transition-colors disabled:opacity-40 disabled:cursor-not-allowed">
@@ -301,16 +301,16 @@
         </button>
     </div>
     <button type="button" data-pc-action="ficha" class="mt-2.5 w-full inline-flex items-center justify-center gap-1 text-[11px] font-bold text-primary hover:underline">
-        Inspeccionar ficha técnica completa
+        Ver detalle del equipo
         <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
     </button>
 </div>
 
-{{-- Modal Compacto y Centrado: Ficha Técnica Interactiva de Estación (PC-01 a PC-20) --}}
-<div id="pc-detail-modal" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="modal-pc-codigo" hidden>
+{{-- Modal Compacto y Centrado: Ficha Técnica Interactiva de Estación (PC-01 a PC-20) — Nivel Raíz Body z-[9999] --}}
+<div id="pc-detail-modal" class="bm-modal z-[9999]" role="dialog" aria-modal="true" aria-labelledby="modal-pc-codigo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-xl">
-        {{-- Cabecera compacta con ilustración técnica del equipo y código de estación --}}
+        {{-- Cabecera limpia sin datos duplicados ni dirección IP --}}
         <div class="bg-surface-container-low px-5 py-3.5 border-b border-surface-container-highest flex items-center justify-between gap-3">
             <div class="flex items-center gap-3 min-w-0">
                 <div class="w-12 h-10 rounded-xl bg-surface-container-lowest border border-surface-container-highest flex items-center justify-center p-1.5 shrink-0">
@@ -320,7 +320,7 @@
                     <div class="flex flex-wrap items-center gap-2">
                         <h3 class="text-base font-extrabold font-mono text-on-surface" id="modal-pc-codigo">L-01 · PC-01</h3>
                         <span id="modal-pc-badge" class="px-2 py-0.5 rounded-md text-[11px] font-bold">Disponible</span>
-                        <span id="modal-pc-inv" class="px-2 py-0.5 rounded bg-surface-container-lowest border border-surface-container-highest font-mono text-[10.5px] text-tertiary">MN-INV-01-001</span>
+                        <span id="modal-pc-inv" class="px-2 py-0.5 rounded bg-surface-container-lowest border border-surface-container-highest font-mono text-[10.5px] text-tertiary">SGLTI-INV-01-001</span>
                     </div>
                     <span class="text-[11px] text-on-surface-variant block truncate mt-0.5" id="modal-pc-lab"></span>
                 </div>
@@ -331,49 +331,48 @@
         </div>
 
         <div class="px-5 py-4 space-y-3.5">
-            {{-- Banner visual del equipo + telemetría rápida --}}
-            <div class="grid grid-cols-1 sm:grid-cols-12 gap-3 items-center bg-surface-container-low p-3 rounded-xl border border-surface-container-highest">
-                <div class="sm:col-span-4 flex justify-center">
-                    <img src="{{ asset('images/equipos/pc-workstation-ficha.svg') }}" alt="Esquema Workstation Gestión de Laboratorios" class="h-20 object-contain">
-                </div>
-                <div class="sm:col-span-8 grid grid-cols-2 gap-2 text-xs">
-                    <div class="p-2 bg-surface-container-lowest rounded-lg border border-surface-container-highest">
-                        <span class="block text-[10px] font-bold uppercase text-tertiary">Estado Actual</span>
-                        <span class="font-bold text-on-surface mt-0.5 block" id="modal-pc-estado">Disponible</span>
-                    </div>
-                    <div class="p-2 bg-surface-container-lowest rounded-lg border border-surface-container-highest">
-                        <span class="block text-[10px] font-bold uppercase text-tertiary">Dirección IPv4 LAN</span>
-                        <span class="font-mono font-bold text-primary mt-0.5 block" id="modal-pc-ip"></span>
-                    </div>
-                    <div class="col-span-2 p-2 bg-surface-container-lowest rounded-lg border border-surface-container-highest flex items-center gap-2">
-                        <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <span class="text-on-surface font-medium truncate" id="modal-pc-detalle"></span>
-                    </div>
-                </div>
+            {{-- Actividad / Disponibilidad de este equipo --}}
+            <div class="p-3 bg-surface-container-low rounded-xl border border-surface-container-highest flex items-center gap-2.5 text-xs">
+                <svg class="w-4 h-4 text-primary shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
+                <span class="text-on-surface font-semibold" id="modal-pc-detalle"></span>
             </div>
 
-            {{-- Especificaciones detalladas de Hardware --}}
+            {{-- Descripción del equipo (sin textos repetidos ni opción de pedir software) --}}
             <div class="rounded-xl border border-surface-container-highest bg-surface-container-low overflow-hidden">
                 <div class="px-3.5 py-2 bg-surface-container border-b border-surface-container-highest flex items-center justify-between">
                     <span class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-on-surface">
-                        <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/><path d="M15 2v2M15 20v2M2 15h2M2 9h2M20 15h2M20 9h2M9 2v2M9 20v2"/></svg>
-                        Especificaciones de Hardware
+                        <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="4" y="4" width="16" height="16" rx="2"/><rect x="9" y="9" width="6" height="6"/></svg>
+                        Descripción del Equipo
                     </span>
-                    <span class="text-[10.5px] font-mono font-bold text-primary" id="modal-pc-sala"></span>
                 </div>
-                <div class="p-3 grid grid-cols-1 sm:grid-cols-2 gap-2 text-xs" id="modal-pc-hw-grid"></div>
+                <div class="p-3.5 text-xs text-on-surface leading-relaxed font-medium" id="modal-pc-descripcion-equipo"></div>
             </div>
 
-            {{-- Software instalado en este equipo con versiones --}}
+            {{-- Programas disponibles en el equipo --}}
             <div class="rounded-xl border border-surface-container-highest bg-surface-container-low overflow-hidden">
                 <div class="px-3.5 py-2 bg-surface-container border-b border-surface-container-highest flex items-center justify-between">
                     <span class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-on-surface">
                         <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-                        Software Instalado
+                        Programas Instalados
                     </span>
                     <span class="text-[10.5px] font-mono text-tertiary" id="modal-pc-sw-count"></span>
                 </div>
                 <div class="p-3 flex flex-wrap gap-1.5" id="modal-pc-software"></div>
+            </div>
+
+            {{-- Disponibilidad Semanal de la PC (Permite elegir el día y horario a consultar o apartar) --}}
+            <div class="rounded-xl border border-surface-container-highest bg-surface-container-low overflow-hidden">
+                <div class="px-3.5 py-2 bg-surface-container border-b border-surface-container-highest flex items-center justify-between gap-2">
+                    <span class="flex items-center gap-2 text-[11px] font-bold uppercase tracking-wider text-on-surface">
+                        <svg class="w-3.5 h-3.5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/></svg>
+                        Disponibilidad Semanal (Elige el día)
+                    </span>
+                    <span class="text-[10px] font-mono font-bold text-tertiary" id="modal-pc-week-range">Cargando...</span>
+                </div>
+                <div class="p-3 space-y-2.5">
+                    <div id="modal-pc-week-days" class="grid grid-cols-6 gap-1 text-center"></div>
+                    <div id="modal-pc-day-slots" class="flex flex-wrap gap-1.5 text-[10.5px]"></div>
+                </div>
             </div>
 
             <div id="modal-pc-feedback" class="hidden p-3 rounded-xl text-xs font-semibold"></div>
@@ -432,7 +431,8 @@
     </div>
 </div>
 
-{{-- Sub-modal: Apartar esta computadora --}}
+{{-- Sub-modal: Apartar esta computadora (solo usuarios autenticados) --}}
+@auth
 <div id="modal-reserva-rapida" class="bm-modal bm-modal--top" role="dialog" aria-modal="true" aria-labelledby="reserva-titulo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-md p-6">
@@ -448,10 +448,26 @@
         <form id="form-reserva-rapida" method="POST" action="{{ route('panel.reservar-pc') }}" class="mt-4 space-y-4">
             @csrf
             <input type="hidden" name="estacion_id" id="reserva-estacion-id" value="">
-            <div>
-                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Identificador / Matrícula</label>
-                <input type="text" id="reserva-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="Ej. MN-ALU-2026" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+                <div>
+                    <label for="reserva-fecha" class="block text-xs font-bold text-tertiary uppercase mb-1">Día de reserva *</label>
+                    <input type="date" name="fecha" id="reserva-fecha" required min="{{ now()->format('Y-m-d') }}" @if($userRoleSlug === 'alumno') max="{{ now()->addWeeks(4)->format('Y-m-d') }}" @endif value="{{ now()->format('Y-m-d') }}" class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+                </div>
+                <div>
+                    <label for="reserva-hora-inicio" class="block text-xs font-bold text-tertiary uppercase mb-1">Hora de inicio *</label>
+                    <select name="hora_inicio" id="reserva-hora-inicio" required class="w-full h-10 px-3 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface font-mono focus:outline-none focus:border-primary">
+                        @foreach(['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'] as $hOpt)
+                            <option value="{{ $hOpt }}">{{ $hOpt }}</option>
+                        @endforeach
+                    </select>
+                </div>
             </div>
+            @if($userRoleSlug === 'alumno' && !empty(Auth::user()->matricula))
+            <div>
+                <label for="reserva-matricula" class="block text-xs font-bold text-tertiary uppercase mb-1">Matrícula Institucional</label>
+                <input type="text" id="reserva-matricula" readonly value="{{ Auth::user()->matricula }}" class="w-full h-10 px-3 bg-surface-container rounded-lg border border-outline-variant text-xs text-on-surface-variant font-mono cursor-not-allowed focus:outline-none">
+            </div>
+            @endif
             <div>
                 <span class="block text-xs font-bold text-tertiary uppercase mb-1.5">Duración de práctica libre</span>
                 <div class="flex flex-wrap gap-2">
@@ -471,6 +487,7 @@
         </form>
     </div>
 </div>
+@endauth
 
 {{-- Sub-modal: Aviso de inicio de sesión requerido --}}
 <div id="modal-login-forzoso" class="bm-modal bm-modal--top" role="dialog" aria-modal="true" aria-labelledby="login-forzoso-titulo" hidden>
@@ -482,7 +499,7 @@
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
                 </span>
                 <div>
-                    <h4 class="text-base font-extrabold text-on-surface" id="login-forzoso-titulo">Autenticación requerida</h4>
+                    <h4 class="text-base font-extrabold text-on-surface" id="login-forzoso-titulo">Inicia sesión para continuar</h4>
                     <span class="text-[11px] text-on-surface-variant block">Recurso: <strong id="login-forzoso-pc" class="font-mono text-primary">PC-01</strong></span>
                 </div>
             </div>
@@ -491,18 +508,23 @@
             </button>
         </div>
         <div class="mt-4 space-y-4 text-xs text-on-surface-variant">
-            <p class="leading-relaxed">
-                Para apartar estaciones de cómputo, reservar laboratorios o solicitar instalación de software, inicia sesión con tu cuenta institucional de <strong class="text-on-surface">Gestión de Laboratorios</strong>.
+            <p class="leading-relaxed text-on-surface font-semibold">
+                Inicia sesión para apartar una estación o solicitar un laboratorio.
             </p>
-            <div class="flex items-center justify-end gap-2 pt-2">
-                <button type="button" data-close-modal class="px-4 py-2 bg-surface-container hover:bg-surface-container-high rounded-lg text-xs font-semibold text-on-surface">Cerrar</button>
-                <a href="{{ route('login') }}" id="lf-ir-login" class="px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-xs font-bold">Ir a Acceso Institucional</a>
+            <p class="leading-relaxed">
+                Accede con tu cuenta institucional o crea una cuenta nueva para reservar equipos, solicitar salas o reportar incidencias técnicas.
+            </p>
+            <div class="flex flex-wrap items-center justify-end gap-2 pt-2">
+                <button type="button" data-close-modal class="px-3.5 py-2 bg-surface-container hover:bg-surface-container-high rounded-lg text-xs font-semibold text-on-surface cursor-pointer">Cerrar</button>
+                <a href="{{ route('register') }}" class="px-4 py-2 bg-[#EDF7F4] hover:bg-[#DCF0EA] text-[#113831] border border-[#C6E4DC] rounded-lg text-xs font-bold transition">Registrarse</a>
+                <a href="{{ route('login') }}" id="lf-ir-login" class="px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-xs font-bold transition">Iniciar sesión</a>
             </div>
         </div>
     </div>
 </div>
 
-{{-- Sub-modal: Reportar fallo en este equipo --}}
+{{-- Sub-modal: Reportar fallo en este equipo (solo usuarios autenticados) --}}
+@auth
 <div id="modal-incidencia-rapida" class="bm-modal bm-modal--top" role="dialog" aria-modal="true" aria-labelledby="incidencia-titulo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-md p-6">
@@ -519,13 +541,15 @@
             @csrf
             <input type="hidden" name="sala" id="inc-sala-input" value="L-01">
             <input type="hidden" name="pc" id="inc-pc-input" value="PC-01">
-            <div class="grid grid-cols-2 gap-2.5">
+            <div class="grid {{ $userRoleSlug === 'docente' ? 'grid-cols-1' : 'grid-cols-2' }} gap-2.5">
+                @if($userRoleSlug !== 'docente')
                 <div>
                     <label for="inc-matricula" class="block text-[11px] font-bold text-tertiary uppercase mb-1">1. Matrícula / Clave *</label>
-                    <input type="text" name="matricula" id="inc-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="MN-ALU-2026" class="w-full h-9 px-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
+                    <input type="text" name="matricula" id="inc-matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="Ej. 252789" class="w-full h-9 px-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
                 </div>
+                @endif
                 <div>
-                    <label for="inc-nombre" class="block text-[11px] font-bold text-tertiary uppercase mb-1">2. Nombre *</label>
+                    <label for="inc-nombre" class="block text-[11px] font-bold text-tertiary uppercase mb-1">{{ $userRoleSlug === 'docente' ? '1.' : '2.' }} Nombre *</label>
                     <input type="text" name="nombre" id="inc-nombre" required value="{{ Auth::check() ? Auth::user()->name : '' }}" placeholder="Nombre completo" class="w-full h-9 px-2.5 bg-surface-container-lowest rounded-lg border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-primary">
                 </div>
             </div>
@@ -549,8 +573,10 @@
         </form>
     </div>
 </div>
+@endauth
 
-{{-- Modal Global: Solicitar Software / Actualización / Hardware al Administrador --}}
+{{-- Modal Global: Solicitar Instalación de Software (EXCLUSIVO Rol Docente) --}}
+@if($userRoleSlug === 'docente')
 <div id="modal-solicitar-software" class="bm-modal bm-modal--top" role="dialog" aria-modal="true" aria-labelledby="solicitud-sw-titulo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-lg p-6">
@@ -560,8 +586,8 @@
                     <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/><polyline points="3.27 6.96 12 12.01 20.73 6.96"/><line x1="12" x2="12" y1="22.08" y2="12"/></svg>
                 </div>
                 <div>
-                    <h4 class="text-base font-extrabold text-on-surface" id="solicitud-sw-titulo">Solicitar Software / Recurso al Administrador</h4>
-                    <span class="text-[11px] text-on-surface-variant block">El ticket se enviará en tiempo real a la consola del Administrador de Gestión de Laboratorios</span>
+                    <h4 class="text-base font-extrabold text-on-surface" id="solicitud-sw-titulo">Solicitar Instalación de Software (Docente)</h4>
+                    <span class="text-[11px] text-on-surface-variant block">Solicitud exclusiva para Docentes · Se enviará para revisión y aprobación</span>
                 </div>
             </div>
             <button type="button" data-close-modal aria-label="Cerrar" class="text-tertiary hover:text-on-surface">
@@ -571,56 +597,48 @@
 
         <form id="form-solicitar-software" method="POST" action="{{ route('panel.solicitar-recurso') }}" class="mt-4 space-y-3.5">
             @csrf
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-tertiary mb-1">Tipo de Solicitud *</label>
-                    <select name="tipo" id="sol-sw-tipo" class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-bold text-on-surface">
-                        <option value="Software">Instalación / Actualización de Software</option>
-                        <option value="Hardware">Préstamo de Hardware / Periféricos</option>
-                        <option value="Mesa">Asignación de Mesa de Trabajo</option>
-                    </select>
-                </div>
-                <div>
-                    <label class="block text-[11px] font-bold uppercase text-tertiary mb-1">Laboratorio Destino *</label>
-                    <select name="sala" id="sol-sw-sala" class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-bold text-on-surface">
-                        @foreach($bmLabsList as $labOpt)
-                            <option value="{{ $labOpt['codigo'] }}">{{ $labOpt['codigo'] }} · {{ $labOpt['nombre_corto'] }}</option>
-                        @endforeach
-                    </select>
-                </div>
+            <input type="hidden" name="tipo" id="sol-sw-tipo" value="Software">
+            <div>
+                <label class="block text-[11px] font-bold uppercase text-tertiary mb-1">Laboratorio Destino *</label>
+                <select name="sala" id="sol-sw-sala" class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs font-bold text-on-surface">
+                    @foreach($bmLabsList as $labOpt)
+                        <option value="{{ $labOpt['codigo'] }}">{{ $labOpt['nombre'] ?? ($labOpt['etiqueta'] . ' (' . $labOpt['codigo'] . ')') }}</option>
+                    @endforeach
+                </select>
             </div>
             <div>
-                <label class="block text-[11px] font-bold uppercase text-tertiary mb-1">Software, Paquete o Equipo Requerido *</label>
-                <input type="text" name="recurso" id="sol-sw-recurso" required placeholder="Ej. PyTorch 2.6 + CUDA 12.6, Analizador Lógico, etc." class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-primary">
+                <label class="block text-[11px] font-bold uppercase text-tertiary mb-1">Software o Paquete Académico Requerido *</label>
+                <input type="text" name="recurso" id="sol-sw-recurso" required placeholder="Ej. PyTorch 2.6 + CUDA 12.6" class="w-full h-10 px-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-primary">
             </div>
             <div>
                 <label class="block text-[11px] font-bold uppercase text-tertiary mb-1">Justificación Académica / Versión / Módulos *</label>
-                <textarea name="descripcion" id="sol-sw-desc" rows="3" required placeholder="Indica la asignatura, versión requerida o detalles para el Administrador..." class="w-full p-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-primary"></textarea>
+                <textarea name="descripcion" id="sol-sw-desc" rows="3" required placeholder="Indica la asignatura, versión requerida y detalles de instalación..." class="w-full p-3 rounded-lg bg-surface-container-lowest border border-outline-variant text-xs text-on-surface focus:outline-none focus:border-primary"></textarea>
             </div>
             <div class="pt-2 flex items-center justify-end gap-2">
                 <button type="button" data-close-modal class="px-4 py-2 bg-surface-container hover:bg-surface-container-high rounded-lg text-xs font-semibold text-on-surface">Cancelar</button>
-                <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-xs font-bold cursor-pointer">Enviar Solicitud al Admin</button>
+                <button type="submit" class="px-5 py-2 bg-primary hover:bg-primary-container text-on-primary rounded-lg text-xs font-bold cursor-pointer">Enviar Solicitud</button>
             </div>
         </form>
     </div>
 </div>
+@endif
 
-{{-- Modal: Mapa Maestro y Detalle Técnico de Laboratorios (200 PCs) --}}
-<div id="modal-mapa-labs" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="mapa-labs-titulo" hidden>
+{{-- Modal: Mapa Maestro y Detalle Técnico de Laboratorios (200 PCs) — Capa Inferior z-40 --}}
+<div id="modal-mapa-labs" class="bm-modal z-40" role="dialog" aria-modal="true" aria-labelledby="mapa-labs-titulo" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
     <div class="bm-modal__panel sm:max-w-5xl" data-pc-scope>
         <div class="sticky top-0 z-10 bg-surface-container-lowest px-5 sm:px-6 pt-4 pb-3 border-b border-surface-container-highest">
             <div class="flex items-center justify-between gap-3">
                 <div class="flex items-center gap-2.5">
                     <svg class="w-5 h-5 text-primary" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polygon points="3 6 9 3 15 6 21 3 21 18 15 21 9 18 3 21"/><line x1="9" x2="9" y1="3" y2="18"/><line x1="15" x2="15" y1="6" y2="21"/></svg>
-                    <h3 class="text-lg font-extrabold text-on-surface" id="mapa-labs-titulo">Detalle Técnico y Plano de Sala (200 Estaciones)</h3>
+                    <h3 class="text-lg font-extrabold text-on-surface" id="mapa-labs-titulo">Detalle de Equipos por Laboratorio (200 Equipos)</h3>
                 </div>
                 <div class="flex items-center gap-2">
                     <div class="hidden md:flex items-center gap-1 bg-surface-container-low px-2 py-1 rounded-xl border border-surface-container-highest">
-                        <button type="button" class="bm-chip is-active" data-pc-filter="todos">Todas</button>
-                        <button type="button" class="bm-chip" data-pc-filter="disponible"><span class="bm-dot bg-[#16a34a]"></span>Disponible</button>
-                        <button type="button" class="bm-chip" data-pc-filter="ocupado"><span class="bm-dot bg-[#eab308]"></span>Ocupado</button>
-                        <button type="button" class="bm-chip" data-pc-filter="mantenimiento"><span class="bm-dot bg-[#dc2626]"></span>No disponible</button>
+                        <button type="button" class="bm-chip is-active" data-pc-filter="todos">Todos</button>
+                        <button type="button" class="bm-chip" data-pc-filter="disponible"><span class="bm-dot bg-[#16a34a]"></span>Equipos disponibles</button>
+                        <button type="button" class="bm-chip" data-pc-filter="ocupado"><span class="bm-dot bg-[#eab308]"></span>Ocupados</button>
+                        <button type="button" class="bm-chip" data-pc-filter="mantenimiento"><span class="bm-dot bg-[#dc2626]"></span>No disponibles</button>
                     </div>
                     <button type="button" data-close-modal aria-label="Cerrar" class="w-8 h-8 rounded-lg bg-surface-container hover:bg-surface-container-high border border-surface-container-highest text-on-surface-variant hover:text-on-surface flex items-center justify-center transition-colors">
                         <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
@@ -630,8 +648,8 @@
             <div class="mt-3 flex items-center gap-2 overflow-x-auto pb-1" data-tabs="mapa-modal">
                 @foreach($bmLabsList as $i => $labMapa)
                     <button type="button" class="bm-tab {{ $i === 0 ? 'is-active' : '' }}" data-tab="{{ $labMapa['id'] }}">
-                        <span class="font-mono font-extrabold">{{ $labMapa['codigo'] }}</span>
-                        <span class="hidden lg:inline font-semibold opacity-90">· {{ $labMapa['nombre_corto'] }}</span>
+                        <span class="font-mono font-extrabold">{{ $labMapa['etiqueta'] ?? ('Lab ' . $labMapa['id']) }}</span>
+                        <span class="hidden lg:inline font-semibold opacity-90">({{ $labMapa['codigo'] }})</span>
                     </button>
                 @endforeach
             </div>
@@ -647,9 +665,9 @@
 <div id="bm-tooltip" role="tooltip"></div>
 <div id="bm-toasts" aria-live="polite"></div>
 
-{{-- Panel Deslizable (Drawer) de Detalles de Clase, Horario, Software y Cañón --}}
-<div id="mn-class-drawer" class="fixed inset-0 z-[85] hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-class-title">
-    <div class="absolute inset-0 bg-[#0C3B32]/40 backdrop-blur-xs transition-opacity" onclick="window.MetalNetUI.closeClassDrawer()"></div>
+{{-- Panel Deslizable (Drawer) de Detalles de Clase, Horario, Descripción de Equipos y Cañón --}}
+<div id="mn-class-drawer" class="fixed inset-0 z-50 hidden" role="dialog" aria-modal="true" aria-labelledby="drawer-class-title">
+    <div class="absolute inset-0 bg-[#0C3B32]/40 backdrop-blur-xs transition-opacity" onclick="window.LabTIUI.closeClassDrawer()"></div>
     <aside class="absolute top-0 right-0 bottom-0 w-full max-w-md bg-white border-l border-[#DCEAE5] shadow-2xl flex flex-col justify-between overflow-y-auto p-6 sm:p-7 bm-reveal">
         <div class="space-y-5">
             <div class="flex items-start justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
@@ -659,9 +677,9 @@
                         <span id="drw-type-badge" class="px-2.5 py-0.5 rounded-lg text-xs font-extrabold border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309]">Clase Fija</span>
                     </div>
                     <h3 id="drawer-class-title" class="text-lg font-black text-[#0C3B32] leading-snug">Conmutación y Redes LAN</h3>
-                    <p id="drw-lab-name" class="text-xs font-semibold text-[#526E68] mt-0.5">LAB 1 (L-01) · Redes Cisco y Telecomunicaciones</p>
+                    <p id="drw-lab-name" class="text-xs font-semibold text-[#526E68] mt-0.5">Lab 1 (L-01)</p>
                 </div>
-                <button type="button" onclick="window.MetalNetUI.closeClassDrawer()" class="w-9 h-9 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#526E68] hover:text-[#0C3B32] flex items-center justify-center cursor-pointer shrink-0">
+                <button type="button" onclick="window.LabTIUI.closeClassDrawer()" class="w-9 h-9 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#526E68] hover:text-[#0C3B32] flex items-center justify-center cursor-pointer shrink-0">
                     <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><line x1="18" x2="6" y1="6" y2="18"/><line x1="6" x2="18" y1="6" y2="18"/></svg>
                 </button>
             </div>
@@ -677,7 +695,7 @@
                 </div>
                 <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA]">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Grupo / Modalidad</span>
-                    <span id="drw-grupo" class="font-mono font-bold text-[#0C3B32] mt-1 block">MN-RED-401</span>
+                    <span id="drw-grupo" class="font-mono font-bold text-[#0C3B32] mt-1 block">SGLTI-RED-401</span>
                 </div>
                 <div class="p-3.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA]">
                     <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block">Estado del Cañón</span>
@@ -686,13 +704,13 @@
             </div>
 
             <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Software Instalado en Laboratorio</span>
-                <div id="drw-software" class="flex flex-wrap gap-1.5"></div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Descripción de los Equipos</span>
+                <div id="drw-hardware" class="text-xs text-[#0C3B32] leading-relaxed font-medium"></div>
             </div>
 
             <div class="p-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-2">
-                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Especificaciones de Hardware (20 Estaciones)</span>
-                <div id="drw-hardware" class="flex flex-wrap gap-1.5"></div>
+                <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Programas Instalados</span>
+                <div id="drw-software" class="flex flex-wrap gap-1.5"></div>
             </div>
         </div>
 
@@ -701,13 +719,14 @@
                 <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="2" y="3" width="20" height="14" rx="2"/><line x1="8" x2="16" y1="21" y2="21"/><line x1="12" x2="12" y1="17" y2="21"/></svg>
                 <span>Ver Estado de las 20 PCs</span>
             </button>
-            <button type="button" onclick="window.MetalNetUI.closeClassDrawer()" class="py-2.5 px-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-bold cursor-pointer transition">
+            <button type="button" onclick="window.LabTIUI.closeClassDrawer()" class="py-2.5 px-4 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-bold cursor-pointer transition">
                 Cerrar
             </button>
         </div>
     </aside>
 </div>
 
+@unless($isPrivateDashboard)
 {{-- Modal Compacto y Centrado: Ficha Técnica del Proyector / Cañón 3D --}}
 <div id="projector-detail-modal" class="bm-modal" role="dialog" aria-modal="true" aria-labelledby="proj-modal-title" hidden>
     <div class="bm-modal__backdrop" data-close-modal></div>
@@ -772,6 +791,7 @@
         </div>
     </div>
 </div>
+@endunless
 
 <script>
     (function () {
@@ -802,15 +822,63 @@
                 salas: @json(url('/salas')),
                 horarios: @json(url('/horarios')),
                 pcDetalle: @json(url('/api/pc-detalle')),
+                pcDisponibilidadSemanal: @json(url('/api/pc-disponibilidad-semanal')),
                 proyectorDetalle: @json(url('/api/proyector-detalle')),
             }
         });
     })();
 
-    window.MetalNetUI = (function () {
+    window.LabTIUI = (function () {
         const stack = [];
+        const SPINNER_SVG = '<svg class="w-3.5 h-3.5 animate-spin shrink-0 inline-block mr-1.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><path d="M21 12a9 9 0 1 1-6.219-8.56"/></svg>';
+
+        function ensureRootBodyLayers() {
+            if (!document.body) return;
+            // Garantizar orden estricto en la raíz de <body>:
+            // panel de laboratorio (z-40) -> drawer (z-50) -> popover (z-[9990]) -> ficha PC (z-[9999]) -> submodales (z-[10010]) -> toasts/tooltip
+            const orderedRootIds = [
+                'modal-mapa-labs',
+                'mn-class-drawer',
+                'projector-detail-modal',
+                'pc-popover',
+                'pc-detail-modal',
+                'modal-reserva-rapida',
+                'modal-login-forzoso',
+                'modal-incidencia-rapida',
+                'modal-solicitar-software',
+                'bm-toasts',
+                'bm-tooltip'
+            ];
+            orderedRootIds.forEach(layerId => {
+                const el = document.getElementById(layerId);
+                if (el && el.parentElement !== document.body) {
+                    document.body.appendChild(el);
+                } else if (el && layerId === 'pc-detail-modal') {
+                    // Asegurar que #pc-detail-modal quede en DOM después de #modal-mapa-labs en <body>
+                    const mapa = document.getElementById('modal-mapa-labs');
+                    if (mapa && (el.compareDocumentPosition(mapa) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                        document.body.appendChild(el);
+                    }
+                }
+            });
+            // Re-posicionar submodales y toasts después de #pc-detail-modal si se movió
+            ['modal-reserva-rapida', 'modal-login-forzoso', 'modal-incidencia-rapida', 'modal-solicitar-software', 'bm-toasts', 'bm-tooltip'].forEach(topId => {
+                const topEl = document.getElementById(topId);
+                const pcModal = document.getElementById('pc-detail-modal');
+                if (topEl && pcModal && (topEl.compareDocumentPosition(pcModal) & Node.DOCUMENT_POSITION_FOLLOWING)) {
+                    document.body.appendChild(topEl);
+                }
+            });
+        }
+
+        if (document.readyState === 'loading') {
+            document.addEventListener('DOMContentLoaded', ensureRootBodyLayers, { once: true });
+        } else {
+            ensureRootBodyLayers();
+        }
 
         function openModal(id) {
+            ensureRootBodyLayers();
             const m = document.getElementById(id);
             if (!m) return;
             m.hidden = false;
@@ -825,6 +893,42 @@
             const i = stack.indexOf(id);
             if (i > -1) stack.splice(i, 1);
             if (!stack.length) document.documentElement.style.overflow = '';
+        }
+
+        async function withSubmitLock(formEl, asyncTask, loadingLabel = 'Procesando...') {
+            if (!formEl) return;
+            if (formEl.dataset.submitting === '1') {
+                return;
+            }
+            formEl.dataset.submitting = '1';
+            const submitBtn = formEl.querySelector('button[type="submit"], input[type="submit"]');
+            let prevHtml = null;
+            let prevVal = null;
+            if (submitBtn) {
+                submitBtn.disabled = true;
+                submitBtn.classList.add('opacity-70', 'cursor-not-allowed');
+                if (submitBtn.tagName === 'BUTTON') {
+                    prevHtml = submitBtn.innerHTML;
+                    submitBtn.innerHTML = '<span class="inline-flex items-center justify-center">' + SPINNER_SVG + '<span>' + loadingLabel + '</span></span>';
+                } else {
+                    prevVal = submitBtn.value;
+                    submitBtn.value = loadingLabel;
+                }
+            }
+            try {
+                return await asyncTask();
+            } finally {
+                delete formEl.dataset.submitting;
+                if (submitBtn) {
+                    submitBtn.disabled = false;
+                    submitBtn.classList.remove('opacity-70', 'cursor-not-allowed');
+                    if (submitBtn.tagName === 'BUTTON' && prevHtml !== null) {
+                        submitBtn.innerHTML = prevHtml;
+                    } else if (prevVal !== null) {
+                        submitBtn.value = prevVal;
+                    }
+                }
+            }
         }
 
         function closeTop() {
@@ -862,7 +966,8 @@
                 wrap.firstElementChild.remove();
             }
             const t = document.createElement('div');
-            t.className = 'bm-toast bm-toast--' + tone;
+            t.className = 'bm-toast bm-toast--' + tone + ' cursor-pointer';
+            t.title = 'Presiona para quitar esta notificación';
             let iconSvg = '<svg class="w-4 h-4 shrink-0 text-[#10B981]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M22 11.08V12a10 10 0 1 1-5.93-9.14"/><polyline points="22 4 12 14.01 9 11.01"/></svg>';
             if (tone === 'error') {
                 iconSvg = '<svg class="w-4 h-4 shrink-0 text-[#BE123C]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M10.29 3.86 1.82 18a2 2 0 0 0 1.71 3h16.94a2 2 0 0 0 1.71-3L13.71 3.86a2 2 0 0 0-3.42 0z"/><line x1="12" y1="9" x2="12" y2="13"/><line x1="12" y1="17" x2="12.01" y2="17"/></svg>';
@@ -877,7 +982,10 @@
                 '<button type="button" aria-label="Cerrar notificación" class="w-5 h-5 rounded-md flex items-center justify-center opacity-70 hover:opacity-100 cursor-pointer shrink-0">' +
                     '<svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><line x1="18" y1="6" x2="6" y2="18"/><line x1="6" y1="6" x2="18" y2="18"/></svg>' +
                 '</button>';
-            t.querySelector('button').onclick = () => t.remove();
+            t.addEventListener('click', (ev) => {
+                ev.stopPropagation();
+                t.remove();
+            });
             wrap.appendChild(t);
             setTimeout(() => {
                 if (!t.isConnected) return;
@@ -895,11 +1003,15 @@
                 window.location.href = url;
                 return;
             }
+            if (window.BM_DATA.userRole !== 'docente') {
+                toast('Acceso restringido: Únicamente los usuarios con rol Docente pueden solicitar instalación de software.', 'error');
+                return;
+            }
             const inputRec = document.getElementById('sol-sw-recurso');
             const selectTipo = document.getElementById('sol-sw-tipo');
             const selectSala = document.getElementById('sol-sw-sala');
             if (inputRec && nombreSw) inputRec.value = nombreSw;
-            if (selectTipo && tipo) selectTipo.value = tipo;
+            if (selectTipo) selectTipo.value = 'Software';
             if (selectSala && sala) selectSala.value = sala;
             openModal('modal-solicitar-software');
         }
@@ -973,7 +1085,7 @@
             if (labNameEl) labNameEl.textContent = (lab.nombre || info.lab_codigo || 'Laboratorio') + ' · ' + (lab.ubicacion || 'Campus TI');
             if (docenteEl) docenteEl.textContent = cleanDoc(info.docente_nombre || lab.docente || 'Docente Titular');
             if (horarioEl) horarioEl.textContent = (info.dia_nombre || info.fecha_label || 'Lunes') + ' · ' + (info.rango || (info.hora_inicio + ' - ' + info.hora_fin));
-            if (grupoEl) grupoEl.textContent = 'Grupo ' + (info.grupo || 'MN-TI-801') + ' · ' + (info.modalidad || 'Clase');
+            if (grupoEl) grupoEl.textContent = 'Grupo ' + (info.grupo || 'SGLTI-TI-801') + ' · ' + (info.modalidad || 'Clase');
             if (canonEl) {
                 canonEl.textContent = lab.canon ? (lab.canon_estado || 'Cañón 4K Activo') : 'Sin Cañón Fijo';
                 canonEl.className = 'font-extrabold mt-1 block ' + (lab.canon ? 'text-[#047857]' : 'text-[#526E68]');
@@ -985,16 +1097,13 @@
                 swEl.innerHTML = swArr.map(s => '<span class="bm-sw-chip">' + esc(s) + '</span>').join('');
             }
             if (hwEl) {
-                const hwArr = Array.isArray(lab.hardware_lista)
-                    ? lab.hardware_lista
-                    : (Array.isArray(lab.hardware) ? lab.hardware : String(lab.hardware || '').split(',').map(s => s.trim()).filter(Boolean));
-                hwEl.innerHTML = hwArr.map(h => '<span class="bm-sw-chip">' + esc(h) + '</span>').join('');
+                hwEl.textContent = lab.descripcion_equipo || (Array.isArray(lab.hardware_lista) ? lab.hardware_lista.join(' · ') : String(lab.hardware || 'Estación institucional homologada.'));
             }
             if (btnInspect) {
                 btnInspect.onclick = () => {
                     closeClassDrawer();
-                    if (window.MetalNetPC && window.MetalNetPC.abrirMapa) {
-                        window.MetalNetPC.abrirMapa(lab.id || info.laboratorio_id || 1);
+                    if (window.LabTIPC && window.LabTIPC.abrirMapa) {
+                        window.LabTIPC.abrirMapa(lab.id || info.laboratorio_id || 1);
                     }
                 };
             }
@@ -1007,7 +1116,27 @@
             if (drw) drw.classList.add('hidden');
         }
 
-        return { openModal, closeModal, closeTop, toggle, activateTab, toast, abrirSolicitudSoftware, openClassDrawer, closeClassDrawer };
+        // Protección global contra doble clic en formularios tradicionales (login, register, logout, etc.)
+        document.addEventListener('submit', e => {
+            const form = e.target;
+            if (!(form instanceof HTMLFormElement) || e.defaultPrevented) return;
+            if (form.dataset.ajaxBound === '1') return;
+            if (form.dataset.submitting === '1') {
+                e.preventDefault();
+                return;
+            }
+            form.dataset.submitting = '1';
+            const btn = form.querySelector('button[type="submit"], input[type="submit"]');
+            if (btn) {
+                btn.disabled = true;
+                btn.classList.add('opacity-70', 'cursor-not-allowed');
+                if (btn.tagName === 'BUTTON' && !btn.dataset.keepText) {
+                    btn.innerHTML = '<span class="inline-flex items-center justify-center">' + SPINNER_SVG + '<span>Procesando...</span></span>';
+                }
+            }
+        });
+
+        return { openModal, closeModal, closeTop, toggle, activateTab, toast, abrirSolicitudSoftware, openClassDrawer, closeClassDrawer, withSubmitLock, ensureRootBodyLayers };
     })();
 
     function toggleElement(elementId, iconId = null) {
@@ -1017,19 +1146,91 @@
         if (iconId) { const ic = document.getElementById(iconId); if (ic) ic.classList.toggle('rotate-180'); }
     }
 
-    window.MetalNetPC = (function () {
-        const LABS = window.BM_DATA.labs || [];
+    window.LabTIPC = (function () {
+        const LABS = (window.BM_DATA && window.BM_DATA.labs) || [];
+        function getLabs() {
+            return (window.BM_DATA && Array.isArray(window.BM_DATA.labs) && window.BM_DATA.labs.length)
+                ? window.BM_DATA.labs
+                : LABS;
+        }
         const PCS = {};
-        LABS.forEach(l => (l.pcs || []).forEach(p => {
-            p.lab = l;
-            p.original = p.estado;
-            const pcNumInt = parseInt(p.numero, 10) || 1;
-            p.ip = p.ip || ('10.24.' + l.id + '0.' + (100 + pcNumInt));
-            p.detalle = p.detalle || (p.estado === 'disponible'
-                ? 'Disponible para reserva inmediata'
-                : (p.estado === 'mantenimiento' ? 'No disponible temporalmente · En diagnóstico técnico' : 'En sesión activa'));
-            PCS[p.id] = p;
-        }));
+        let pcsHydratedCount = 0;
+
+        function normalizePcId(rawId, fallbackLabId = null) {
+            const str = String(rawId ?? '').trim().toUpperCase();
+            if (!str) return '';
+            const mLabPc = str.match(/^(?:LAB|L)-?0*(\d+)[:\-_\s]+PC-?0*(\d+)$/i);
+            if (mLabPc) {
+                return 'LAB' + parseInt(mLabPc[1], 10) + '-PC' + String(parseInt(mLabPc[2], 10)).padStart(2, '0');
+            }
+            if (fallbackLabId) {
+                const mPcOnly = str.match(/^PC-?0*(\d+)$/i);
+                if (mPcOnly) {
+                    return 'LAB' + parseInt(fallbackLabId, 10) + '-PC' + String(parseInt(mPcOnly[1], 10)).padStart(2, '0');
+                }
+            }
+            return str;
+        }
+
+        function ensurePcsMap() {
+            const currentLabs = (window.BM_DATA && Array.isArray(window.BM_DATA.labs) && window.BM_DATA.labs.length)
+                ? window.BM_DATA.labs
+                : LABS;
+            if (pcsHydratedCount === currentLabs.length && Object.keys(PCS).length >= 200) {
+                return PCS;
+            }
+            pcsHydratedCount = currentLabs.length;
+            currentLabs.forEach(l => {
+                const labHwList = Array.isArray(l.hardware_lista) && l.hardware_lista.length
+                    ? l.hardware_lista
+                    : (Array.isArray(l.hardware) ? l.hardware : String(l.hardware || '').split(',').map(s => s.trim()).filter(Boolean));
+                const labSwList = Array.isArray(l.software_lista) && l.software_lista.length
+                    ? l.software_lista
+                    : (Array.isArray(l.software) ? l.software : String(l.software || '').split(',').map(s => s.trim()).filter(Boolean));
+                l.hardware = labHwList;
+                l.software = labSwList;
+                l.hw_detallado = l.hw_detallado || l.specs_detalladas || {
+                    cpu: labHwList[0] || 'Intel Core i7-13700 (16 núcleos / 24 hilos)',
+                    ram: labHwList[1] || '32 GB DDR5 Dual Channel',
+                    gpu: 'Gráficos Integrados / Aceleración por Hardware',
+                    almacenamiento: labHwList[2] || '1 TB SSD NVMe PCIe 4.0',
+                    monitor: labHwList[3] || 'Monitor 24" IPS Full HD',
+                    perifericos: 'Teclado Mecánico y Mouse Óptico Institucional',
+                    os: 'Dual Boot: Ubuntu 24.04 LTS / Windows 11 Pro'
+                };
+
+                const pcsArr = Array.isArray(l.pcs) && l.pcs.length ? l.pcs : Array.from({ length: 20 }, (_, idx) => {
+                    const n = String(idx + 1).padStart(2, '0');
+                    return { id: 'LAB' + l.id + '-PC' + n, numero: n, codigo: 'PC-' + n, estado: 'disponible' };
+                });
+                l.pcs = pcsArr;
+
+                pcsArr.forEach(p => {
+                    const pcNumInt = parseInt(p.numero, 10) || parseInt(String(p.codigo || '').replace(/\D+/g, ''), 10) || 1;
+                    const numPad = String(pcNumInt).padStart(2, '0');
+                    p.id = normalizePcId(p.id || ('LAB' + l.id + '-PC' + numPad), l.id);
+                    p.numero = p.numero || numPad;
+                    p.codigo = p.codigo || ('PC-' + numPad);
+                    p.inventario = p.inventario || ('SGLTI-INV-' + String(l.id).padStart(2, '0') + '-' + String(pcNumInt).padStart(3, '0'));
+                    p.lab = l;
+                    p.original = p.estado;
+                    p.detalle = p.detalle || (p.estado === 'disponible'
+                        ? 'Disponible para reserva inmediata'
+                        : (p.estado === 'mantenimiento' ? 'No disponible temporalmente · En diagnóstico técnico' : 'En sesión activa'));
+                    p.hw = p.hw || l.hw_detallado;
+                    p.descripcion_equipo = p.descripcion_equipo || l.descripcion_equipo || '';
+                    p.sw_versiones = (p.sw_versiones && p.sw_versiones.length) ? p.sw_versiones : labSwList;
+                    PCS[p.id] = p;
+                });
+            });
+            return PCS;
+        }
+
+        function getPc(id, fallbackLabId = null) {
+            ensurePcsMap();
+            const norm = normalizePcId(id, fallbackLabId);
+            return PCS[norm] || PCS[id];
+        }
 
         const LABEL = {
             disponible: 'Disponible',
@@ -1057,26 +1258,38 @@
             return window.BM_DATA.assets.pcOcupada;
         }
 
+        function buildEquipmentDescription(p) {
+            if (p.descripcion_equipo) return p.descripcion_equipo;
+            if (p.lab && p.lab.descripcion_equipo) return p.lab.descripcion_equipo;
+            const hw = p.hw || (p.lab && p.lab.hw_detallado) || {};
+            const labHw = (p.lab && p.lab.hardware) || [];
+            return 'Estación equipada con procesador ' + (hw.cpu || labHw[0] || 'Intel Core i7') +
+                ', memoria ' + (hw.ram || labHw[1] || '32 GB RAM') +
+                ', almacenamiento ' + (hw.almacenamiento || labHw[2] || '1 TB SSD NVMe') +
+                ' y ' + (hw.monitor || labHw[3] || 'Monitor 24" IPS FHD') + '.';
+        }
+
         function llenarPopover(p) {
             const pop = $('pc-popover');
             if (!pop) return;
             pop.querySelector('[data-pop="codigo"]').textContent = p.lab.codigo + ' · ' + p.codigo;
             pop.querySelector('[data-pop="lab"]').textContent = p.lab.nombre;
-            pop.querySelector('[data-pop="ip"]').textContent = p.ip;
+            const invEl = pop.querySelector('[data-pop="inv"]');
+            if (invEl) invEl.textContent = p.inventario || '';
             pop.querySelector('[data-pop="detalle"]').textContent = p.detalle;
             const b = pop.querySelector('[data-pop="badge"]');
             b.textContent = LABEL[p.estado] || 'Disponible';
             b.className = 'px-2 py-0.5 rounded text-[10px] font-bold ' + (BADGE[p.estado] || BADGE.disponible);
-            pop.querySelector('[data-pop="hardware"]').innerHTML = p.lab.hardware.slice(0, 3).map(h => '<span class="bm-sw-chip">' + esc(h) + '</span>').join('');
-            const sw = p.lab.software || [];
-            pop.querySelector('[data-pop="software"]').innerHTML = sw.slice(0, 4).map(s => '<span class="bm-sw-chip">' + esc(s) + '</span>').join('') + (sw.length > 4 ? '<span class="bm-sw-chip text-primary">+' + (sw.length - 4) + '</span>' : '');
+            const descEl = pop.querySelector('[data-pop="descripcion"]');
+            if (descEl) descEl.textContent = buildEquipmentDescription(p);
             const btn = pop.querySelector('[data-pc-action="reservar"]');
-            btn.disabled = p.estado !== 'disponible';
-            pop.querySelector('[data-pop="reservar-label"]').textContent = p.estado === 'disponible' ? 'Apartar PC' : LABEL[p.estado];
+            const isDocente = (window.BM_DATA && window.BM_DATA.userRole === 'docente');
+            btn.disabled = !isDocente && p.estado !== 'disponible';
+            pop.querySelector('[data-pop="reservar-label"]').textContent = isDocente ? 'Solicitar laboratorio' : (p.estado === 'disponible' ? 'Apartar PC' : LABEL[p.estado]);
         }
 
         function mostrarPopover(tile) {
-            const p = PCS[tile.dataset.pcId]; if (!p) return;
+            const p = getPc(tile.dataset.pcId); if (!p) return;
             actual = p;
             const pop = $('pc-popover'); if (!pop) return;
             llenarPopover(p);
@@ -1118,23 +1331,26 @@
         const proyectorDetailCache = new Map();
 
         async function fetchPcDetalle(pcId) {
-            if (pcDetailCache.has(pcId)) {
-                return pcDetailCache.get(pcId);
+            const normId = normalizePcId(pcId);
+            if (pcDetailCache.has(normId)) {
+                return pcDetailCache.get(normId);
             }
-            const res = await fetch('/api/pc-detalle/' + encodeURIComponent(pcId), {
+            const baseEndpoint = (window.BM_DATA && window.BM_DATA.urls && window.BM_DATA.urls.pcDetalle) || '/api/pc-detalle';
+            const res = await fetch(baseEndpoint + '/' + encodeURIComponent(normId), {
                 method: 'GET',
                 credentials: 'same-origin',
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
             });
             const data = await res.json();
             if (data && data.success && data.pc) {
-                pcDetailCache.set(pcId, data);
-                if (PCS[pcId]) {
-                    PCS[pcId].hw = data.pc.hw || {};
-                    PCS[pcId].sw_versiones = data.pc.software || [];
-                    PCS[pcId].inventario = data.pc.inventario || PCS[pcId].inventario;
-                    PCS[pcId].ip = data.pc.ip || PCS[pcId].ip;
-                    PCS[pcId].detalle = data.pc.detalle || PCS[pcId].detalle;
+                pcDetailCache.set(normId, data);
+                const pRef = getPc(normId);
+                if (pRef) {
+                    pRef.hw = data.pc.hw || pRef.hw || {};
+                    pRef.descripcion_equipo = data.pc.descripcion_equipo || pRef.descripcion_equipo || '';
+                    pRef.sw_versiones = (Array.isArray(data.pc.software) && data.pc.software.length) ? data.pc.software : pRef.sw_versiones;
+                    pRef.inventario = data.pc.inventario || pRef.inventario;
+                    pRef.detalle = data.pc.detalle || pRef.detalle;
                 }
             }
             return data;
@@ -1145,7 +1361,8 @@
             if (proyectorDetailCache.has(key)) {
                 return proyectorDetailCache.get(key);
             }
-            const res = await fetch('/api/proyector-detalle/' + encodeURIComponent(key), {
+            const baseProjUrl = (window.BM_DATA && window.BM_DATA.urls && window.BM_DATA.urls.proyectorDetalle) || '/api/proyector-detalle';
+            const res = await fetch(baseProjUrl + '/' + encodeURIComponent(key), {
                 method: 'GET',
                 credentials: 'same-origin',
                 headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
@@ -1159,39 +1376,54 @@
         }
 
         function renderPcHwSwInModal(p) {
-            const hw = p.hw || (p.lab && p.lab.hw_detallado) || {};
-            const labHw = (p.lab && p.lab.hardware) || [];
-            const hwItems = [
-                ['Procesador (CPU)', hw.cpu || labHw[0] || 'Workstation CPU'],
-                ['Memoria RAM', hw.ram || labHw[1] || '32 GB DDR5'],
-                ['Gráficos (GPU)', hw.gpu || 'Integrada / Dedicada'],
-                ['Almacenamiento SSD/NVMe', hw.almacenamiento || labHw[2] || '1 TB NVMe PCIe 4.0'],
-                ['Monitor', hw.monitor || labHw[3] || 'Monitor 27" IPS'],
-                ['Periféricos y Red', (hw.perifericos || 'Teclado y Mouse óptico') + ' · ' + (hw.os || 'Dual Boot')],
-            ];
-            $('modal-pc-hw-grid').innerHTML = hwItems.map(([k, v]) => (
-                '<div class="p-2.5 rounded-lg bg-surface-container-lowest border border-surface-container-highest">' +
-                    '<span class="block text-[10px] font-bold uppercase text-tertiary">' + esc(k) + '</span>' +
-                    '<span class="font-semibold text-on-surface mt-0.5 block">' + esc(v) + '</span>' +
-                '</div>'
-            )).join('');
-
+            const descBox = $('modal-pc-descripcion-equipo');
+            if (descBox) {
+                descBox.textContent = buildEquipmentDescription(p);
+            }
             const swList = (p.sw_versiones && p.sw_versiones.length) ? p.sw_versiones : ((p.lab && p.lab.software) || []);
-            $('modal-pc-software').innerHTML = swList.map(s => '<span class="bm-sw-chip">' + esc(s) + '</span>').join('');
-            $('modal-pc-sw-count').textContent = swList.length + ' aplicaciones activas';
+            if ($('modal-pc-software')) {
+                $('modal-pc-software').innerHTML = swList.map(s => '<span class="bm-sw-chip">' + esc(s) + '</span>').join('');
+            }
+            if ($('modal-pc-sw-count')) {
+                $('modal-pc-sw-count').textContent = swList.length + ' programas';
+            }
         }
 
-        async function abrirFicha(id) {
-            const p = PCS[id] || actual; if (!p) return;
+        async function abrirFicha(id, fallbackLabId = null) {
+            let p = (id ? getPc(id, fallbackLabId) : null) || actual;
+            if (!p && id) {
+                const normId = normalizePcId(id, fallbackLabId);
+                const m = normId.match(/^LAB(\d+)-PC(\d+)$/i);
+                const inferredLabId = m ? parseInt(m[1], 10) : (parseInt(fallbackLabId, 10) || 1);
+                const inferredNum = m ? String(parseInt(m[2], 10)).padStart(2, '0') : '01';
+                const labRef = getLabs().find(l => Number(l.id) === inferredLabId) || {
+                    id: inferredLabId,
+                    codigo: 'L-' + String(inferredLabId).padStart(2, '0'),
+                    nombre: 'Laboratorio ' + inferredLabId,
+                    ubicacion: 'Edificio de Laboratorios de TI',
+                    hardware: [],
+                    software: []
+                };
+                p = {
+                    id: normId,
+                    numero: inferredNum,
+                    codigo: 'PC-' + inferredNum,
+                    inventario: 'SGLTI-INV-' + String(inferredLabId).padStart(2, '0') + '-' + String(parseInt(inferredNum, 10)).padStart(3, '0'),
+                    estado: 'disponible',
+                    detalle: 'Cargando información de estación...',
+                    lab: labRef,
+                    hw: labRef.hw_detallado || {},
+                    sw_versiones: labRef.software || []
+                };
+                PCS[p.id] = p;
+            }
+            if (!p) return;
             actual = p;
             ocultarPopover(true);
 
             $('modal-pc-codigo').textContent = p.lab.codigo + ' · ' + p.codigo;
             $('modal-pc-lab').textContent = p.lab.nombre + ' · ' + p.lab.ubicacion;
-            $('modal-pc-ip').textContent = p.ip;
-            $('modal-pc-sala').textContent = 'Inventario: ' + (p.inventario || ('MN-INV-' + p.id));
-            if ($('modal-pc-inv')) $('modal-pc-inv').textContent = p.inventario || ('MN-INV-' + p.id);
-            $('modal-pc-estado').textContent = LABEL[p.estado] || 'Disponible';
+            if ($('modal-pc-inv')) $('modal-pc-inv').textContent = p.inventario || ('SGLTI-INV-' + p.id);
             $('modal-pc-detalle').textContent = p.detalle;
 
             const imgEl = $('modal-pc-img');
@@ -1207,56 +1439,147 @@
             if (staffSelect) staffSelect.value = p.estado === 'reservado' ? 'ocupado' : p.estado;
 
             const btn = $('btn-reservar-equipo');
-            btn.disabled = p.estado !== 'disponible';
-            $('btn-reservar-label').textContent = p.estado === 'disponible' ? 'Apartar esta computadora' : (p.estado === 'ocupado' ? 'Estación ocupada' : 'Estación no disponible');
-
-            MetalNetUI.openModal('pc-detail-modal');
-
-            if (p.hw && p.sw_versiones && p.sw_versiones.length) {
-                renderPcHwSwInModal(p);
-                return;
+            const isDocente = (window.BM_DATA && window.BM_DATA.userRole === 'docente');
+            if (isDocente) {
+                btn.disabled = false;
+                $('btn-reservar-label').textContent = 'Solicitar laboratorio';
+            } else {
+                btn.disabled = p.estado !== 'disponible';
+                $('btn-reservar-label').textContent = p.estado === 'disponible' ? 'Apartar esta computadora' : (p.estado === 'ocupado' ? 'Equipo ocupado' : 'Equipo no disponible');
             }
 
-            $('modal-pc-hw-grid').innerHTML = '<div class="col-span-2 p-3 rounded-lg bg-surface-container-lowest border border-surface-container-highest text-xs font-semibold text-on-surface-variant">Cargando especificaciones de hardware y software...</div>';
-            $('modal-pc-software').innerHTML = '';
+            renderPcHwSwInModal(p);
+            LabTIUI.openModal('pc-detail-modal');
+            loadPcWeeklyAvailability(p.id);
 
             try {
                 await fetchPcDetalle(p.id);
                 if (actual && actual.id === p.id) {
-                    $('modal-pc-ip').textContent = p.ip;
-                    $('modal-pc-sala').textContent = 'Inventario: ' + (p.inventario || ('MN-INV-' + p.id));
-                    if ($('modal-pc-inv')) $('modal-pc-inv').textContent = p.inventario || ('MN-INV-' + p.id);
+                    if ($('modal-pc-inv')) $('modal-pc-inv').textContent = p.inventario || ('SGLTI-INV-' + p.id);
                     $('modal-pc-detalle').textContent = p.detalle;
+                    renderPcHwSwInModal(p);
                 }
             } catch (e) {}
-            if (actual && actual.id === p.id) {
-                renderPcHwSwInModal(p);
+        }
+
+        let selectedPcDate = null;
+        let selectedPcHour = null;
+
+        async function loadPcWeeklyAvailability(pcId) {
+            const daysEl = $('modal-pc-week-days');
+            const slotsEl = $('modal-pc-day-slots');
+            const rangeEl = $('modal-pc-week-range');
+            if (!daysEl || !slotsEl) return;
+            daysEl.innerHTML = '<span class="col-span-6 text-[11px] text-tertiary py-1">Consultando disponibilidad semanal...</span>';
+            slotsEl.innerHTML = '';
+
+            try {
+                const base = (window.BM_DATA && window.BM_DATA.urls && window.BM_DATA.urls.pcDisponibilidadSemanal) || '/api/pc-disponibilidad-semanal';
+                const res = await fetch(base + '/' + encodeURIComponent(pcId), {
+                    headers: { 'Accept': 'application/json', 'X-Requested-With': 'XMLHttpRequest' }
+                });
+                const data = await res.json();
+                if (!res.ok || !data || !data.success || !Array.isArray(data.dias)) {
+                    daysEl.innerHTML = '<span class="col-span-6 text-[11px] text-tertiary">No se pudo cargar la disponibilidad semanal.</span>';
+                    return;
+                }
+                if (rangeEl) rangeEl.textContent = data.semana_inicio + ' a ' + data.semana_fin;
+
+                const defaultDay = data.dias.find(d => d.es_hoy && !d.es_pasado) || data.dias.find(d => !d.es_pasado) || data.dias[0];
+                selectedPcDate = defaultDay ? defaultDay.fecha : null;
+                selectedPcHour = null;
+
+                const renderDaySlots = (dayObj) => {
+                    selectedPcDate = dayObj.fecha;
+                    daysEl.querySelectorAll('[data-pc-week-day]').forEach(btn => {
+                        const isSel = btn.getAttribute('data-pc-week-day') === dayObj.fecha;
+                        btn.className = 'py-1.5 px-1 rounded-lg border text-[10px] font-bold transition cursor-pointer flex flex-col items-center ' +
+                            (isSel
+                                ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]'
+                                : (dayObj.es_pasado ? 'bg-slate-100 text-slate-400 border-slate-200' : 'bg-white text-[#0C3B32] border-[#DCEAE5] hover:border-[#0D4A3E]'));
+                    });
+                    if (dayObj.en_mantenimiento) {
+                        slotsEl.innerHTML = '<span class="px-2.5 py-1 rounded-lg bg-[#FFF1F2] border border-[#FECDD3] text-[#BE123C] font-bold">Equipo bloqueado por mantenimiento o incidencia crítica.</span>';
+                        return;
+                    }
+                    slotsEl.innerHTML = (dayObj.slots || []).map(sl => {
+                        if (sl.estado === 'libre') {
+                            return `<button type="button" data-pick-pc-slot="${esc(sl.hora_inicio)}" class="px-2 py-1 rounded-lg bg-[#ECFDF5] hover:bg-[#0D4A3E] hover:text-white border border-[#A7F3D0] text-[#047857] font-mono font-bold transition cursor-pointer" title="${esc(sl.motivo)}">${esc(sl.hora_inicio)}</button>`;
+                        }
+                        if (sl.estado === 'ocupado') {
+                            return `<span class="px-2 py-1 rounded-lg bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] font-mono font-bold opacity-85" title="${esc(sl.motivo)}">${esc(sl.hora_inicio)}</span>`;
+                        }
+                        return `<span class="px-2 py-1 rounded-lg bg-slate-100 border border-slate-200 text-slate-400 font-mono" title="${esc(sl.motivo)}">${esc(sl.hora_inicio)}</span>`;
+                    }).join('');
+
+                    slotsEl.querySelectorAll('[data-pick-pc-slot]').forEach(sbtn => {
+                        sbtn.addEventListener('click', () => {
+                            selectedPcHour = sbtn.getAttribute('data-pick-pc-slot');
+                            abrirReserva(selectedPcDate, selectedPcHour);
+                        });
+                    });
+                };
+
+                daysEl.innerHTML = '';
+                data.dias.forEach(d => {
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.setAttribute('data-pc-week-day', d.fecha);
+                    btn.innerHTML = `<span>${esc(d.dia_corto)}</span><span class="font-mono text-[9px] opacity-80">${esc(d.fecha_corta)}</span>`;
+                    btn.onclick = () => renderDaySlots(d);
+                    daysEl.appendChild(btn);
+                });
+                if (defaultDay) renderDaySlots(defaultDay);
+            } catch (e) {
+                daysEl.innerHTML = '<span class="col-span-6 text-[11px] text-tertiary">Disponibilidad semanal no disponible.</span>';
             }
         }
 
-        function abrirReserva() {
-            if (!actual || actual.estado !== 'disponible') return;
+        function abrirReserva(presetFecha = null, presetHora = null) {
+            if (!actual) return;
             ocultarPopover(true);
+            // Si es Docente en su Dashboard, unificar la reserva hacia el flujo único reactivo de reserva de sala por fecha
+            if (window.BM_DATA && window.BM_DATA.userRole === 'docente' && window.DocenteCalendario && typeof window.DocenteCalendario.openQuickReserveForLab === 'function') {
+                LabTIUI.closeModal('pc-detail-modal');
+                window.DocenteCalendario.openQuickReserveForLab(actual.lab.id);
+                return;
+            }
+            if (actual.estado === 'mantenimiento') return;
             if (!window.BM_DATA.loggedIn) {
                 $('login-forzoso-pc').textContent = actual.lab.codigo + ' · ' + actual.codigo;
                 const link = $('lf-ir-login');
-                if (link) link.href = window.BM_DATA.urls.login + '?pc=' + encodeURIComponent(actual.id);
-                MetalNetUI.openModal('modal-login-forzoso');
+                if (link) link.href = window.BM_DATA.urls.login + '?motivo=reservar&pc=' + encodeURIComponent(actual.id);
+                LabTIUI.openModal('modal-login-forzoso');
                 return;
             }
-            $('reserva-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
+            if ($('reserva-pc-nombre')) $('reserva-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             const estInput = $('reserva-estacion-id');
             if (estInput) estInput.value = actual.id;
-            MetalNetUI.openModal('modal-reserva-rapida');
+            const fechaInput = $('reserva-fecha');
+            if (fechaInput && (presetFecha || selectedPcDate)) {
+                fechaInput.value = presetFecha || selectedPcDate;
+            }
+            const horaInput = $('reserva-hora-inicio');
+            if (horaInput && (presetHora || selectedPcHour)) {
+                horaInput.value = presetHora || selectedPcHour;
+            }
+            LabTIUI.openModal('modal-reserva-rapida');
         }
 
         function abrirIncidencia() {
             if (!actual) return;
             ocultarPopover(true);
-            $('incidencia-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
+            if (!window.BM_DATA.loggedIn) {
+                $('login-forzoso-pc').textContent = actual.lab.codigo + ' · ' + actual.codigo;
+                const link = $('lf-ir-login');
+                if (link) link.href = window.BM_DATA.urls.login + '?motivo=reservar&pc=' + encodeURIComponent(actual.id);
+                LabTIUI.openModal('modal-login-forzoso');
+                return;
+            }
+            if ($('incidencia-pc-nombre')) $('incidencia-pc-nombre').textContent = actual.lab.codigo + ' · ' + actual.codigo;
             if ($('inc-sala-input')) $('inc-sala-input').value = actual.lab.codigo;
             if ($('inc-pc-input')) $('inc-pc-input').value = actual.codigo;
-            MetalNetUI.openModal('modal-incidencia-rapida');
+            LabTIUI.openModal('modal-incidencia-rapida');
         }
 
         function filtrar(scope, estado) {
@@ -1270,12 +1593,13 @@
         function renderLazyLabPanel(labId) {
             const panel = document.querySelector('#mapa-modal-panels [data-lazy-lab="' + labId + '"]');
             if (!panel || panel.dataset.rendered === '1') return;
-            const l = LABS.find(x => String(x.id) === String(labId));
+            ensurePcsMap();
+            const l = getLabs().find(x => String(x.id) === String(labId));
             if (!l) return;
             panel.dataset.rendered = '1';
 
-            const hwChips = (l.hardware || []).map(hw => '<span class="bm-sw-chip">' + esc(hw) + '</span>').join('');
             const swChips = (l.software || []).map(sw => '<span class="bm-sw-chip">' + esc(sw) + '</span>').join('');
+            const descEquipo = l.descripcion_equipo || ((l.hardware || []).join(' · '));
             const pcsHtml = (l.pcs || []).map(pc => {
                 const imgSrc = getImgForState(pc.estado);
                 const stUi = LABEL[pc.estado] || 'Ocupado';
@@ -1295,7 +1619,6 @@
                                 '<div class="flex flex-wrap items-center gap-2">' +
                                     '<h3 class="text-base font-bold text-on-surface truncate">' + esc(l.nombre) + '</h3>' +
                                     '<span class="px-2.5 py-0.5 text-[11px] rounded-md font-bold ' + esc(l.badge_color || 'bg-[#FFFBEB] text-[#B45309] border border-[#EAB308]/60') + '">' + esc(l.badge) + '</span>' +
-                                    '<span class="px-2 py-0.5 rounded bg-surface-container text-on-surface-variant font-mono text-[11px] font-bold border border-surface-container-highest">Subred ' + esc(l.red || ('192.168.' + l.id + '0.0/24')) + '</span>' +
                                 '</div>' +
                                 '<div class="text-xs text-on-surface-variant flex flex-wrap items-center gap-x-3 gap-y-1 mt-1">' +
                                     '<span>' + esc(l.ubicacion) + ' (' + esc(l.planta) + ')</span>' +
@@ -1305,25 +1628,28 @@
                             '</div>' +
                         '</div>' +
                         '<div class="mn-legend-capsule shrink-0">' +
-                            '<span class="mn-legend-item"><span class="mn-legend-dot mn-legend-dot--free"></span><span>Disponible (<strong class="font-mono text-status-available">' + (l.conteo ? l.conteo.disponible : 0) + '</strong>)</span></span>' +
-                            '<span class="mn-legend-item"><span class="mn-legend-dot mn-legend-dot--busy"></span><span>Ocupado (<strong class="font-mono text-status-occupied">' + (l.conteo ? l.conteo.ocupado : 0) + '</strong>)</span></span>' +
-                            '<span class="mn-legend-item"><span class="mn-legend-dot mn-legend-dot--down"></span><span>No disponible (<strong class="font-mono text-status-unavailable">' + (l.conteo ? l.conteo.mantenimiento : 0) + '</strong>)</span></span>' +
+                            '<span class="mn-legend-item"><span class="mn-legend-dot mn-legend-dot--free"></span><span>Equipos disponibles (<strong class="font-mono text-status-available">' + (l.conteo ? l.conteo.disponible : 0) + '</strong>)</span></span>' +
+                            '<span class="mn-legend-item"><span class="mn-legend-dot mn-legend-dot--busy"></span><span>Ocupados (<strong class="font-mono text-status-occupied">' + (l.conteo ? l.conteo.ocupado : 0) + '</strong>)</span></span>' +
+                            '<span class="mn-legend-item"><span class="mn-legend-dot mn-legend-dot--down"></span><span>No disponibles (<strong class="font-mono text-status-unavailable">' + (l.conteo ? l.conteo.mantenimiento : 0) + '</strong>)</span></span>' +
                         '</div>' +
                     '</div>' +
                     '<div class="p-4 bg-surface-container-low border border-surface-container-highest rounded-xl text-xs grid grid-cols-1 md:grid-cols-3 gap-4">' +
                         '<div>' +
-                            '<span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1.5">Sesión Actual y Red</span>' +
+                            '<span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1.5">Sesión Actual</span>' +
                             '<p class="font-bold text-on-surface">' + esc(l.asignatura) + '</p>' +
                             '<p class="text-on-surface-variant mt-0.5">' + esc(l.docente) + ' · Grupo ' + esc(l.grupo) + '</p>' +
-                            '<p class="font-mono text-[11px] text-primary font-semibold mt-1">IPv4 VLAN: ' + esc(l.red || ('192.168.' + l.id + '0.0/24')) + ' · Próximo cambio: ' + esc(l.proximo_cambio || '11:00 h') + '</p>' +
+                            '<p class="font-mono text-[11px] text-primary font-semibold mt-1">Próximo cambio: ' + esc(l.proximo_cambio || '11:00 h') + '</p>' +
                         '</div>' +
-                        '<div><span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1.5">Hardware Instalado por Estación</span><div class="flex flex-wrap gap-1.5">' + hwChips + '</div></div>' +
-                        '<div><span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1.5">Software Homologado en Sala</span><div class="flex flex-wrap gap-1.5">' + swChips + '</div></div>' +
+                        '<div class="md:col-span-2">' +
+                            '<span class="flex items-center gap-1.5 text-[10px] font-bold uppercase tracking-wider text-tertiary mb-1.5">Descripción de los Equipos</span>' +
+                            '<p class="text-on-surface font-semibold leading-relaxed">' + esc(descEquipo) + '</p>' +
+                            '<div class="flex flex-wrap gap-1.5 mt-2">' + swChips + '</div>' +
+                        '</div>' +
                     '</div>' +
                     '<div class="relative bg-surface-container-lowest border border-surface-container-highest rounded-2xl p-4 sm:p-6">' +
                         '<div class="flex flex-wrap items-center justify-between gap-2 pb-3 mb-5 border-b border-surface-container-highest text-xs font-bold text-on-surface-variant">' +
                             '<div class="inline-flex items-center gap-2 px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-on-surface"><span>Estrado Docente y Pizarrón (' + esc(l.canon_estado) + ')</span></div>' +
-                            '<span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-lg bg-surface-container-low border border-surface-container-highest text-on-surface-variant">Rack IDF · SW-' + esc(l.codigo) + '</span>' +
+                            '<span class="font-mono text-[11px] font-bold text-primary">' + esc(l.nombre) + ' · 20 equipos</span>' +
                         '</div>' +
                         '<div class="pc-grid pc-grid--full" data-lab-grid="' + esc(l.id) + '">' + pcsHtml + '</div>' +
                     '</div>' +
@@ -1337,18 +1663,19 @@
         });
 
         function abrirMapa(lab, pcId = null, filtro = 'todos') {
-            let l = LABS.find(x => x.id == lab || x.codigo === lab);
+            const labsArr = getLabs();
+            let l = labsArr.find(x => x.id == lab || x.codigo === lab);
             if (!l && lab !== null && lab !== undefined && !isNaN(parseInt(lab, 10))) {
                 const idx = parseInt(lab, 10);
-                if (LABS[idx]) l = LABS[idx];
+                if (labsArr[idx]) l = labsArr[idx];
             }
-            if (!l) l = LABS[0];
+            if (!l) l = labsArr[0];
             if (!l) return;
             renderLazyLabPanel(l.id);
-            MetalNetUI.activateTab('mapa-modal', l.id);
+            LabTIUI.activateTab('mapa-modal', l.id);
             const modal = $('modal-mapa-labs');
             filtrar(modal.querySelector('[data-pc-scope]') || modal, filtro);
-            MetalNetUI.openModal('modal-mapa-labs');
+            LabTIUI.openModal('modal-mapa-labs');
             if (pcId) {
                 setTimeout(() => {
                     const t = modal.querySelector('[data-pc-id="' + pcId + '"]');
@@ -1373,17 +1700,20 @@
                 return;
             }
 
-            const tile = e.target.closest('.pc-tile[data-pc-id]');
-            if (tile) {
+            const tile = e.target.closest('[data-pc-id], [data-open-pc]');
+            if (tile && !tile.classList.contains('bm-3d-desk-unit')) {
+                const targetPcId = tile.dataset.pcId || tile.dataset.openPc;
+                if (!targetPcId) return;
                 const picker = tile.closest('[data-pc-picker]');
-                const p = PCS[tile.dataset.pcId];
+                const p = getPc(targetPcId);
                 if (picker) {
                     picker.querySelectorAll('.pc-tile.is-picked').forEach(t => t.classList.remove('is-picked'));
                     tile.classList.add('is-picked');
                     document.dispatchEvent(new CustomEvent('bm:pc-pick', { detail: { pc: p, lab: p ? p.lab : null } }));
                     return;
                 }
-                abrirFicha(tile.dataset.pcId);
+                e.preventDefault();
+                abrirFicha(targetPcId);
             }
         });
 
@@ -1409,11 +1739,11 @@
         }
 
         document.addEventListener('keydown', e => {
-            if (e.key === 'Escape') { ocultarPopover(true); MetalNetUI.closeTop(); }
+            if (e.key === 'Escape') { ocultarPopover(true); LabTIUI.closeTop(); }
         });
 
         function actualizarVisualPc(pcId, nuevoEstado) {
-            const p = PCS[pcId];
+            const p = getPc(pcId);
             if (p) {
                 p.estado = nuevoEstado;
             }
@@ -1432,7 +1762,7 @@
             document.querySelectorAll('.bm-3d-desk-unit[data-pc-id="' + pcId + '"] .bm-3d-monitor').forEach(mon => {
                 mon.className = 'bm-3d-monitor is-' + nuevoEstado;
             });
-            window.dispatchEvent(new CustomEvent('metalnet:pc-updated', { detail: { pcId, estado: nuevoEstado } }));
+            window.dispatchEvent(new CustomEvent('labti:pc-updated', { detail: { pcId, estado: nuevoEstado } }));
         }
 
         function getCsrfToken(formData = null) {
@@ -1440,132 +1770,152 @@
                 (formData && formData.get('_token')) || '';
         }
 
-        // Interceptar form-staff-pc-estado con AJAX reactivo y toast
+        // Interceptar form-staff-pc-estado con AJAX reactivo, bloqueo anti-doble clic y toast
         const staffForm = $('form-staff-pc-estado');
         if (staffForm) {
-            staffForm.addEventListener('submit', async function (e) {
+            staffForm.dataset.ajaxBound = '1';
+            staffForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                const pcId = formData.get('estacion_id');
-                const nuevoEstado = formData.get('estado');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                LabTIUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    const pcId = formData.get('estacion_id');
+                    const nuevoEstado = formData.get('estado');
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data && data.success) {
+                            actualizarVisualPc(data.estacion_id || pcId, data.estado || nuevoEstado);
+                            LabTIUI.closeModal('pc-detail-modal');
                         }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        actualizarVisualPc(data.estacion_id || pcId, data.estado || nuevoEstado);
-                        MetalNetUI.closeModal('pc-detail-modal');
-                        MetalNetUI.toast(data.message || 'Estado de estación actualizado correctamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'Error al actualizar estación.', 'error');
+                    } catch (err) {
                     }
-                } catch (err) {
-                    MetalNetUI.toast('No fue posible actualizar el estado de la estación.', 'error');
-                }
+                }, 'Aplicando...');
             });
         }
 
-        // Interceptar form-incidencia-rapida con AJAX reactivo y toast
+        // Interceptar form-incidencia-rapida con AJAX reactivo y bloqueo anti-doble clic
         const incForm = $('form-incidencia-rapida');
         if (incForm) {
-            incForm.addEventListener('submit', async function (e) {
+            incForm.dataset.ajaxBound = '1';
+            incForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                const salaCode = formData.get('sala') || 'L-01';
-                const pcCode = formData.get('pc') || 'PC-01';
-                const labFound = LABS.find(l => l.codigo === salaCode);
-                const pcIdTarget = (labFound ? ('LAB' + labFound.id) : 'LAB1') + '-' + pcCode.replace('-', '');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                LabTIUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    const salaCode = formData.get('sala') || 'L-01';
+                    const pcCode = formData.get('pc') || 'PC-01';
+                    const labFound = LABS.find(l => l.codigo === salaCode);
+                    const pcIdTarget = (labFound ? ('LAB' + labFound.id) : 'LAB1') + '-' + pcCode.replace('-', '');
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.status === 401) {
+                            LabTIUI.closeModal('modal-incidencia-rapida');
+                            LabTIUI.openModal('modal-login-forzoso');
+                            LabTIUI.toast((data && data.message) || 'Debes iniciar sesión para reportar una falla.', 'error');
+                        } else if (res.ok && data && data.success) {
+                            actualizarVisualPc(pcIdTarget, 'mantenimiento');
+                            LabTIUI.closeModal('modal-incidencia-rapida');
+                            LabTIUI.closeModal('pc-detail-modal');
+                            LabTIUI.toast(data.message || 'Fallo reportado exitosamente.', 'ok');
+                        } else {
+                            LabTIUI.toast((data && data.message) || 'No fue posible registrar el reporte.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        actualizarVisualPc(pcIdTarget, 'mantenimiento');
-                        MetalNetUI.closeModal('modal-incidencia-rapida');
-                        MetalNetUI.closeModal('pc-detail-modal');
-                        MetalNetUI.toast(data.message || 'Reporte de falla enviado exitosamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'Error al enviar reporte de falla.', 'error');
+                    } catch (err) {
+                        LabTIUI.toast('No fue posible enviar el reporte técnico.', 'error');
                     }
-                } catch (err) {
-                    MetalNetUI.toast('No fue posible registrar el reporte de falla.', 'error');
-                }
+                }, 'Enviando...');
             });
         }
 
-        // Interceptar form-reserva-rapida con AJAX reactivo y toast
+        // Interceptar form-reserva-rapida con AJAX reactivo, bloqueo anti-doble clic y toast
         const resForm = $('form-reserva-rapida');
         if (resForm) {
-            resForm.addEventListener('submit', async function (e) {
+            resForm.dataset.ajaxBound = '1';
+            resForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                const pcId = formData.get('estacion_id');
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        actualizarVisualPc(data.estacion_id || pcId, 'ocupado');
-                        MetalNetUI.closeModal('modal-reserva-rapida');
-                        MetalNetUI.closeModal('pc-detail-modal');
-                        MetalNetUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'No fue posible apartar la estación.', 'error');
+                LabTIUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    const pcId = formData.get('estacion_id');
+                    const pObj = getPc(pcId);
+                    if (pObj && pObj.lab && !formData.get('laboratorio_id')) {
+                        formData.append('laboratorio_id', pObj.lab.id);
                     }
-                } catch (err) {
-                    MetalNetUI.toast('No fue posible procesar la reserva de la estación.', 'error');
-                }
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.status === 401) {
+                            LabTIUI.closeModal('modal-reserva-rapida');
+                            LabTIUI.openModal('modal-login-forzoso');
+                            LabTIUI.toast((data && data.message) || 'Debes iniciar sesión para realizar una reserva.', 'error');
+                        } else if (res.ok && data && data.success) {
+                            actualizarVisualPc(data.estacion_id || pcId, 'ocupado');
+                            LabTIUI.closeModal('modal-reserva-rapida');
+                            LabTIUI.closeModal('pc-detail-modal');
+                            LabTIUI.toast(data.message || 'Estación apartada exitosamente.', 'ok');
+                        } else {
+                            LabTIUI.toast((data && data.message) || 'No fue posible apartar la estación.', 'error');
+                        }
+                    } catch (err) {
+                        LabTIUI.toast('No fue posible procesar la reserva de la estación.', 'error');
+                    }
+                }, 'Apartando...');
             });
         }
 
-        // Interceptar form-solicitar-software con AJAX reactivo y toast
+        // Interceptar form-solicitar-software con AJAX reactivo, bloqueo anti-doble clic y toast
         const solSwForm = $('form-solicitar-software');
         if (solSwForm) {
-            solSwForm.addEventListener('submit', async function (e) {
+            solSwForm.dataset.ajaxBound = '1';
+            solSwForm.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const formData = new FormData(this);
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: formData,
-                        headers: {
-                            'X-CSRF-TOKEN': getCsrfToken(formData),
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
+                LabTIUI.withSubmitLock(this, async () => {
+                    const formData = new FormData(this);
+                    try {
+                        const res = await fetch(this.action, {
+                            method: 'POST',
+                            body: formData,
+                            headers: {
+                                'X-CSRF-TOKEN': getCsrfToken(formData),
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
+                            }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data && data.success) {
+                            this.reset();
+                            LabTIUI.closeModal('modal-solicitar-software');
+                            LabTIUI.toast(data.message || 'Solicitud enviada correctamente.', 'ok');
+                        } else {
+                            LabTIUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
                         }
-                    });
-                    const data = await res.json();
-                    if (data && data.success) {
-                        this.reset();
-                        MetalNetUI.closeModal('modal-solicitar-software');
-                        MetalNetUI.toast(data.message || 'Solicitud enviada correctamente.', 'ok');
-                    } else {
-                        MetalNetUI.toast((data && data.message) || 'No fue posible enviar la solicitud.', 'error');
+                    } catch (err) {
+                        LabTIUI.toast('Error al enviar la solicitud de recurso.', 'error');
                     }
-                } catch (err) {
-                    MetalNetUI.toast('Error al enviar la solicitud de recurso.', 'error');
-                }
+                }, 'Enviando...');
             });
         }
 
@@ -1631,13 +1981,9 @@
                         }
                     });
 
-                    MetalNetUI.closeModal('pc-detail-modal');
-                    MetalNetUI.toast(data.message || ('Estación ' + uiPcId + ' liberada y disponible al instante.'), 'ok');
-                } else {
-                    MetalNetUI.toast((data && data.message) || 'No fue posible liberar la estación.', 'error');
+                    LabTIUI.closeModal('pc-detail-modal');
                 }
             } catch (err) {
-                MetalNetUI.toast('Error de red al intentar liberar la computadora.', 'error');
             } finally {
                 if (btnEl) btnEl.disabled = false;
             }
@@ -1645,7 +1991,8 @@
 
         function renderGridInto(containerEl, labId) {
             if (!containerEl || containerEl.dataset.rendered === '1') return;
-            const l = LABS.find(x => String(x.id) === String(labId) || x.codigo === labId);
+            ensurePcsMap();
+            const l = getLabs().find(x => String(x.id) === String(labId) || x.codigo === labId);
             if (!l) return;
             containerEl.dataset.rendered = '1';
             const pcsHtml = (l.pcs || []).map(pc => {
@@ -1661,7 +2008,8 @@
         }
 
         async function abrirFichaProyector(labIdentifier) {
-            const l = LABS.find(x => String(x.id) === String(labIdentifier) || x.codigo === labIdentifier || x.etiqueta === labIdentifier) || LABS[0];
+            const labsArr = getLabs();
+            const l = labsArr.find(x => String(x.id) === String(labIdentifier) || x.codigo === labIdentifier || x.etiqueta === labIdentifier) || labsArr[0];
             if (!l) return;
 
             function paintProjectorModal(info) {
@@ -1722,15 +2070,22 @@
             const btnReport = $('proj-modal-btn-report');
             if (btnReport) {
                 btnReport.onclick = () => {
-                    MetalNetUI.closeModal('projector-detail-modal');
+                    LabTIUI.closeModal('projector-detail-modal');
+                    if (!window.BM_DATA.loggedIn) {
+                        if ($('login-forzoso-pc')) $('login-forzoso-pc').textContent = l.codigo + ' · CAÑÓN-4K';
+                        const link = $('lf-ir-login');
+                        if (link) link.href = window.BM_DATA.urls.login + '?motivo=reservar';
+                        LabTIUI.openModal('modal-login-forzoso');
+                        return;
+                    }
                     if ($('incidencia-pc-nombre')) $('incidencia-pc-nombre').textContent = l.codigo + ' · CAÑÓN-4K';
                     if ($('inc-sala-input')) $('inc-sala-input').value = l.codigo;
                     if ($('inc-pc-input')) $('inc-pc-input').value = 'CAÑÓN-01';
-                    MetalNetUI.openModal('modal-incidencia-rapida');
+                    LabTIUI.openModal('modal-incidencia-rapida');
                 };
             }
 
-            MetalNetUI.openModal('projector-detail-modal');
+            LabTIUI.openModal('projector-detail-modal');
 
             try {
                 const projData = await fetchProyectorDetalle(l.id);
@@ -1753,11 +2108,12 @@
             }
         }
 
-        return { abrirFicha, abrirFichaProyector, abrirMapa, renderGridInto, filtrar, LABS, PCS, LABEL, actualizarVisualPc, fetchPcDetalle, fetchProyectorDetalle };
+        return { abrirFicha, abrirFichaProyector, abrirMapa, renderGridInto, filtrar, LABS, get PCS() { return ensurePcsMap(); }, LABEL, actualizarVisualPc, fetchPcDetalle, fetchProyectorDetalle };
     })();
 
-    // Navegación Instantánea con Prefetch en Memoria (evita recargar Tailwind CDN al cambiar de página)
-    window.MetalNetNav = (function () {
+@unless($isPrivateDashboard)
+    // Navegación Instantánea con Prefetch en Memoria (exclusiva del portal público)
+    window.LabTINav = (function () {
         const cache = new Map();
         const TTL = 20000;
         let navController = null;
@@ -1770,7 +2126,7 @@
             try {
                 const u = new URL(a.href, window.location.origin);
                 if (u.origin !== window.location.origin) return false;
-                if (u.pathname === '/logout' || u.pathname === '/login' || u.pathname === '/register') return false;
+                if (u.pathname === '/logout' || u.pathname === '/login' || u.pathname === '/register' || u.pathname.startsWith('/panel')) return false;
                 if (u.pathname === window.location.pathname && u.search === window.location.search && u.hash) return false;
                 return true;
             } catch (e) {
@@ -1784,7 +2140,7 @@
             const promise = fetch(url, {
                 method: 'GET',
                 credentials: 'same-origin',
-                headers: { 'X-MetalNet-Prefetch': '1' }
+                headers: { 'X-LabTI-Prefetch': '1' }
             }).then(r => {
                 if (!r.ok || r.redirected) {
                     cache.delete(url);
@@ -1834,15 +2190,20 @@
                 }
 
                 // Detener y limpiar el motor 3D WebGL antes de cambiar de vista para no consumir CPU/GPU en segundo plano
-                if (window.MetalNet3D && typeof window.MetalNet3D.destroy === 'function') {
-                    window.MetalNet3D.destroy();
+                if (window.LabTI3D && typeof window.LabTI3D.destroy === 'function') {
+                    window.LabTI3D.destroy();
                 }
 
-                while (window.MetalNetUI && window.MetalNetUI.closeTop && window.MetalNetUI.closeTop()) {}
+                while (window.LabTIUI && window.LabTIUI.closeTop && window.LabTIUI.closeTop()) {}
                 document.title = doc.title || document.title;
 
                 if (newHeader && curHeader) {
                     curHeader.replaceWith(newHeader);
+                    if (typeof window.syncThemeToggleLabels === 'function') window.syncThemeToggleLabels();
+                    if (typeof window.applyDesktopViewportMode === 'function') {
+                        window.applyDesktopViewportMode(document.documentElement.getAttribute('data-desktop-view') === '1');
+                    }
+                    if (typeof window.syncNavDropdownTriggers === 'function') window.syncNavDropdownTriggers();
                 }
                 curMain.replaceWith(newMain);
 
@@ -1855,7 +2216,7 @@
                 });
 
                 if (push) {
-                    window.history.pushState({ metalnet: true }, '', url);
+                    window.history.pushState({ labti: true }, '', url);
                     window.scrollTo({ top: 0, behavior: 'instant' });
                 }
             } catch (err) {
@@ -1881,8 +2242,9 @@
             navigateTo(window.location.href, false);
         });
 
-        window.addEventListener('metalnet:pc-updated', () => cache.clear());
+        window.addEventListener('labti:pc-updated', () => cache.clear());
 
         return { prefetch, navigateTo, clearCache: () => cache.clear() };
     })();
+@endunless
 </script>

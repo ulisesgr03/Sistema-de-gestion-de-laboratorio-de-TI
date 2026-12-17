@@ -24,7 +24,7 @@ return new class extends Migration
                 $table->string('materia', 180)->nullable()->after('docente_nombre');
             }
             if (!Schema::hasColumn('horarios', 'grupo')) {
-                $table->string('grupo', 50)->nullable()->default('MN-TI-801')->after('materia');
+                $table->string('grupo', 50)->nullable()->default('SGLTI-TI-801')->after('materia');
             }
             if (!Schema::hasColumn('horarios', 'modalidad')) {
                 $table->string('modalidad', 40)->default('Clase Fija')->after('grupo');

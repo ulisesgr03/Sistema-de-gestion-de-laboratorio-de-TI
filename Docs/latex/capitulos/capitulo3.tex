@@ -1,105 +1,259 @@
-\chapter{Desarrollo e Implementación del Sistema}
+\chapter{Desarrollo e Implementaci\'{o}n}
 
-En este capítulo se describe el proceso de ingeniería, arquitectura e implementación llevado a cabo por el equipo de trabajo para construir y perfeccionar el \textbf{Sistema de Gestión de Laboratorios de TI}, detallando tanto el desarrollo modular como las modificaciones estructurales aplicadas en el Mapa Arquitectónico 3D, el módulo de Horarios Semanales y la optimización profunda de rendimiento.
+\section{Actores, requisitos y reglas de negocio}
 
-\section{Metodología de Desarrollo SCRUM}
+\subsection{Actores del sistema}
+El SGLTI distingue un perfil p\'{u}blico de consulta abierta y cuatro roles institucionales autenticados mediante las tablas \texttt{roles} y \texttt{role\_user}, cuyas cuentas semilla iniciales se configuran en \texttt{config/sglti.php}:
+\begin{itemize}
+    \item \textbf{Visitante p\'{u}blico:} Consulta el portal inicial con mapa 3D, disponibilidad de salas, horarios vigentes, cat\'{a}logo de software, contacto, aviso de privacidad y reporte de aver\'{i}as.
+    \item \textbf{Administrador (\texttt{admin}):} Aprueba o rechaza solicitudes de cuenta, resuelve solicitudes de horarios fijos docentes, crea laboratorios, aplica bajas l\'{o}gicas (\texttt{SoftDeletes}) y reactivaciones, libera estaciones, audita la bit\'{a}cora, importa CSV y exporta reportes CSV/PDF.
+    \item \textbf{Encargado de Laboratorio (\texttt{encargado}):} Administra el estado operativo de PCs y ca\~{n}ones proyectores, inventario de hardware, cat\'{a}logo de software, licencias, instalaciones, incidencias t\'{e}cnicas, mantenimientos y liberaci\'{o}n de reservas.
+    \item \textbf{Docente (\texttt{docente}):} Solicita bloques de horario fijo por cuatrimestre o d\'{i}as elegidos, reserva salas completas, registra pr\'{a}cticas acad\'{e}micas y solicita instalaci\'{o}n o actualizaci\'{o}n de software.
+    \item \textbf{Alumno (\texttt{alumno}):} Consulta disponibilidad semanal por estaci\'{o}n, aparta computadoras individuales (\texttt{PC-01} a \texttt{PC-20}), da seguimiento a sus pr\'{a}cticas y reporta incidencias.
+\end{itemize}
 
-Para organizar el trabajo colaborativo del equipo se adoptó el marco ágil \textbf{SCRUM} \cite{schwaber2020scrum}, dividiendo la construcción del proyecto en iteraciones cortas (\textit{Sprints}) enfocadas en entregables funcionales verificables. Este enfoque permitió construir progresivamente la base de datos relacional, los paneles por rol, el motor tridimensional y las optimizaciones de velocidad.
+\subsection{Requisitos funcionales y no funcionales}
+Las Tablas~\ref{tab:req_funcionales} y \ref{tab:req_no_funcionales} sintetizan los requisitos derivados directamente de la arquitectura implementada en el repositorio.
 
-\begin{table}[htbp]
-\centering
-\caption{Distribución de Sprints ejecutados durante el proyecto}
-\label{tab:sprints}
-\renewcommand{\arraystretch}{1.2}
-\begin{tabularx}{\textwidth}{|c|p{4.4cm}|X|}
-\hline
-\rowcolor[HTML]{E5F2ED}
-\textbf{Sprint} & \textbf{Fase / Módulo} & \textbf{Entregable implementado} \\ \hline
-1 & Análisis y arquitectura & Definición de requerimientos, roles fijos e infraestructura de 10 salas (200 PCs). \\ \hline
-2 & Base de datos relacional & Migraciones y \textit{seeders} para laboratorios, estaciones, equipos, horarios y bitácoras. \\ \hline
-3 & Autenticación y roles & Control de acceso mediante \texttt{CheckRole} para Administrador, Encargado, Docente y Alumno. \\ \hline
-4 & Mapa Arquitectónico 3D & Motor WebGL exterior (Nivel 1), plantas 3D (Nivel 2) e interior interactivo (Nivel 3). \\ \hline
-5 & Horarios Semanales & Cuadrícula de Lunes a Viernes (07:00--20:00 h) con Clases Fijas, reservas y estados de PCs. \\ \hline
-6 & Software y licencias & Catálogo institucional de software técnico, control de licencias y solicitudes en línea. \\ \hline
-7 & Incidencias y soporte & Reporte de fallas en estaciones/proyectores, trazabilidad técnica y liberación en un clic. \\ \hline
-8 & Ajustes visuales 3D & Proporciones 3D reales, techos diferenciados, \textit{tooltip} en puntero, loseta, sillas y cañón 3D. \\ \hline
-9 & Optimización y pruebas & Aislamiento WebGL, geometría instanciada a 60 FPS, AJAX bajo demanda y paginación. \\ \hline
-\end{tabularx}
+\begin{table}[H]
+    \centering
+    \caption{Requisitos funcionales del SGLTI.}
+    \label{tab:req_funcionales}
+    \small
+    \begin{tabular}{p{1.6cm} p{4.2cm} p{9.0cm}}
+        \toprule
+        \textbf{Clave} & \textbf{Nombre} & \textbf{Descripci\'{o}n verificada en c\'{o}digo} \\
+        \midrule
+        RF-01 & Autenticaci\'{o}n y registro & Inicio de sesi\'{o}n por correo o matr\'{i}cula, registro institucional con estado \texttt{pendiente} y recuperaci\'{o}n de contrase\~{n}a (\texttt{AuthController}). \\
+        RF-02 & Control por 4 roles & Enrutamiento autom\'{a}tico y paneles privados independientes para \texttt{admin}, \texttt{encargado}, \texttt{docente} y \texttt{alumno}. \\
+        RF-03 & Portal y mapa 3D & Visualizaci\'{o}n de 10 salas (\texttt{LAB 1}--\texttt{LAB 10}) y 200 PCs con consulta bajo demanda v\'{i}a \texttt{fetch()} (\texttt{PublicController}). \\
+        RF-04 & Flujo de horarios fijos & Solicitud multi-bloque por docente y aprobaci\'{o}n/rechazo por lote o ID desde administrador (\texttt{solicitarHorarioFijoDocente}, \texttt{resolverHorarioFijoAdmin}). \\
+        RF-05 & Reserva transaccional & Apartado de estaci\'{o}n (\texttt{reservarPc}) y reserva de sala (\texttt{reservarSala}, \texttt{reservarHorario}) con prevenci\'{o}n de colisiones. \\
+        RF-06 & Inventario y pr\'{e}stamos & Alta/movimiento de equipos (\texttt{InventarioService}) y pr\'{e}stamos/devoluciones con registro de da\~{n}os (\texttt{PrestamoService}). \\
+        RF-07 & Software y licencias & Cat\'{a}logo de software, control de claves/vigencia de licencias e instalaci\'{o}n por equipo o laboratorio (\texttt{AdminReportesController}). \\
+        RF-08 & Incidencias y mantenimiento & Reporte p\'{u}blico/privado de aver\'{i}as, seguimiento por prioridad/estado y registro de mantenimientos preventivos o correctivos. \\
+        RF-09 & Auditor\'{i}a y bajas l\'{o}gicas & Registro autom\'{a}tico en \texttt{bitacoras} y desactivaci\'{o}n/reactivaci\'{o}n con \texttt{SoftDeletes}. \\
+        RF-10 & Reportes y carga CSV & Generaci\'{o}n de indicadores, exportaci\'{o}n CSV (UTF-8 BOM) y PDF nativo (\texttt{SimplePdfGenerator}), e importaci\'{o}n masiva CSV. \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\section{Estructura de Datos e Infraestructura Modelada}
+\begin{table}[H]
+    \centering
+    \caption{Requisitos no funcionales del SGLTI.}
+    \label{tab:req_no_funcionales}
+    \small
+    \begin{tabular}{p{1.6cm} p{3.6cm} p{9.6cm}}
+        \toprule
+        \textbf{Clave} & \textbf{Atributo} & \textbf{Especificaci\'{o}n t\'{e}cnica} \\
+        \midrule
+        RNF-01 & Seguridad & Contrase\~{n}as con Bcrypt, protecci\'{o}n CSRF, limitaci\'{o}n de 5 intentos/minuto en \texttt{login} y recuperaci\'{o}n, y validaci\'{o}n estricta en servidor. \\
+        RNF-02 & Concurrencia & Uso de \texttt{DB::transaction()} y \texttt{lockForUpdate()} en reservas para evitar condiciones de carrera. \\
+        RNF-03 & Rendimiento & Carga perezosa (\textit{lazy data}) por \texttt{fetch()} en \texttt{/api/pc-detalle}, paginaci\'{o}n (10--15 registros) y cach\'{e} de cat\'{a}logo (\texttt{CatalogoLaboratorios}). \\
+        RNF-04 & Portabilidad & Despliegue reproducible mediante \texttt{Dockerfile} (\texttt{php:8.4-apache}) y \texttt{docker-compose.yml} (\texttt{mariadb:11}). \\
+        RNF-05 & Mantenibilidad & Separaci\'{o}n MVC con capa de servicios (\texttt{app/Services/}) y migraciones versionadas. \\
+        RNF-06 & Usabilidad y errores & Interfaz responsiva con Tailwind CSS 4 y vistas personalizadas en espa\~{n}ol para errores HTTP \texttt{403}, \texttt{404}, \texttt{419}, \texttt{422} y \texttt{500} (\texttt{resources/views/errors/}). \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
-El sistema modela fielmente la infraestructura física del edificio de laboratorios de Ingeniería en Sistemas a través de migraciones de Laravel compatibles con \textbf{MariaDB} y \textbf{SQLite}:
+\subsection{Reglas de negocio}
+Del an\'{a}lisis del c\'{o}digo fuente en controladores y servicios se documentan las siguientes reglas de negocio vigentes:
+\begin{enumerate}
+    \item \textbf{RN-01 (Jornada institucional):} Los laboratorios operan exclusivamente de lunes a s\'{a}bado (d\'{i}as ISO 1 a 6) entre las \texttt{07:00} y las \texttt{21:00} horas; los domingos se bloquean autom\'{a}ticamente.
+    \item \textbf{RN-02 (Bloqueo temporal):} No se permiten reservas ni apartados en fechas u horas pasadas o en bloques ya iniciados el d\'{i}a en curso.
+    \item \textbf{RN-03 (Prevalencia de horarios fijos y aprobaci\'{o}n):} Solo los docentes solicitan horarios fijos (agrupando bloques contiguos en un lote \texttt{SGLTI-HF-...}) y quedan en estado \texttt{pendiente} (\texttt{activo=false}) hasta su aprobaci\'{o}n por el Administrador. Ninguna reserva eventual o apartado individual de alumno puede empalmarse con un horario fijo aprobado ni con una reserva de sala vigente.
+    \item \textbf{RN-04 (Bloqueo por mantenimiento o falla cr\'{i}tica):} Si una estaci\'{o}n est\'{a} en estado \texttt{mantenimiento}, o tiene una incidencia abierta con prioridad \texttt{alta} o \texttt{critica}, queda impedida para reservarse hasta su resoluci\'{o}n.
+    \item \textbf{RN-05 (Reglas de servicios de reserva y pr\'{e}stamo):} En \texttt{ReservaService}, las reservas requieren 24 horas de anticipaci\'{o}n (salvo excepci\'{o}n de administrador) y m\'{a}ximo 4 horas para usuarios no docentes/admin. En \texttt{PrestamoService}, cada usuario est\'{a} limitado a 1 pr\'{e}stamo individual activo simult\'{a}neo sin autorizaci\'{o}n especial, y la devoluci\'{o}n con da\~{n}os genera autom\'{a}ticamente una incidencia con prioridad \texttt{alta}.
+    \item \textbf{RN-06 (Inmutabilidad de rol y estado de cuenta):} El rol asignado al usuario es fijo; solo cuentas con \texttt{estado = 'aprobado'} y \texttt{activo = true} pueden iniciar sesi\'{o}n.
+\end{enumerate}
 
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Laboratorios (\texttt{laboratorios}):} 10 salas especializadas distribuidas en \textbf{Planta Baja} (\texttt{LAB 1} a \texttt{LAB 5}: Redes Cisco, Sistemas Operativos, Ingeniería de Software, Inteligencia Artificial e IoT/Embebidos) y \textbf{Planta Alta} (\texttt{LAB 6} a \texttt{LAB 10}: Simulación, Ciberseguridad SOC, Bases de Datos/Cloud, Multimedia/VR y Robótica Industrial).
-    \item \textbf{Estaciones y Equipos (\texttt{estaciones}, \texttt{equipos}):} 200 estaciones de cómputo (\texttt{PC-01} a \texttt{PC-20} por sala) con seguimiento en vivo de sus tres estados operativos: \textit{Disponible} (verde), \textit{Ocupado} (ámbar) y \textit{Mantenimiento / Avería} (rojo).
-    \item \textbf{Horarios y Reservas (\texttt{horarios}, \texttt{reservas\_laboratorio}):} Almacenamiento de las \textbf{Clases Fijas} semanales asignadas a docentes titulares y de las reservas eventuales o prácticas extraordinarias sin traslapes de horario.
-    \item \textbf{Soporte, Procesos y Auditoría (\texttt{incidencias}, \texttt{mantenimientos}, \texttt{procesos}, \texttt{bitacoras}):} Historial técnico de fallas de PCs y proyectores, solicitudes de instalación de software y registro cronológico de seguridad con usuario, módulo, acción y dirección IP.
+\subsection{Casos de uso y matriz de trazabilidad}
+La Tabla~\ref{tab:casos_uso_trazabilidad} vincula los casos de uso principales con sus actores, requisitos y componentes reales en Laravel.
+
+\begin{table}[H]
+    \centering
+    \caption{Casos de uso principales y matriz de trazabilidad del SGLTI.}
+    \label{tab:casos_uso_trazabilidad}
+    \small
+    \begin{tabular}{p{1.1cm} p{3.5cm} p{2.2cm} p{1.6cm} p{5.4cm}}
+        \toprule
+        \textbf{ID} & \textbf{Caso de uso} & \textbf{Actor(es)} & \textbf{Req.} & \textbf{Controlador / Servicio / Ruta} \\
+        \midrule
+        CU-01 & Autenticar y aprobar cuentas & Todos / Admin & RF-01, RF-02 & \texttt{AuthController}, \texttt{PanelOperativoController::resolverCuentaUsuario} \\
+        CU-02 & Consultar mapa 3D y PCs JSON & P\'{u}blico / Todos & RF-03 & \texttt{PublicController::index}, \texttt{pcDetalle}, \texttt{pcDisponibilidadSemanal} \\
+        CU-03 & Solicitar y aprobar horario fijo & Docente, Admin & RF-04 & \texttt{solicitarHorarioFijoDocente}, \texttt{resolverHorarioFijoAdmin} \\
+        CU-04 & Reservar sala completa & Docente, Admin & RF-05 & \texttt{PanelOperativoController::reservarSala}, \texttt{PublicController::reservarHorario} \\
+        CU-05 & Apartar estaci\'{o}n (PC) & Alumno, Docente, Enc., Admin & RF-05 & \texttt{PanelOperativoController::reservarPc} (\texttt{ReservaEstacion}) \\
+        CU-06 & Gestionar inventario, software e incidencias & Encargado, Admin & RF-06, RF-07, RF-08 & \texttt{InventarioService}, \texttt{PrestamoService}, \texttt{AdminReportesController} \\
+        CU-07 & Auditar, exportar CSV/PDF e importar CSV & Admin & RF-09, RF-10 & \texttt{AdminReportesController::exportarCsv}, \texttt{exportarPdf}, \texttt{importarCsv} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Matriz de roles, flujo principal y transiciones de estado}
+
+\subsection{Matriz de roles y permisos}
+La Tabla~\ref{tab:matriz_roles} resume los permisos operativos verificados en \texttt{routes/web.php} y en los controladores privados.
+
+\begin{table}[H]
+    \centering
+    \caption{Matriz de roles y permisos por m\'{o}dulo del SGLTI.}
+    \label{tab:matriz_roles}
+    \small
+    \begin{tabular}{p{4.8cm} c c c c}
+        \toprule
+        \textbf{M\'{o}dulo / Operaci\'{o}n} & \textbf{Admin} & \textbf{Encargado} & \textbf{Docente} & \textbf{Alumno} \\
+        \midrule
+        Portal p\'{u}blico, salas, horarios, software y aver\'{i}as & \checkmark & \checkmark & \checkmark & \checkmark \\
+        Gesti\'{o}n de cuentas, altas de labs y \texttt{SoftDeletes} & \checkmark & --- & --- & --- \\
+        Aprobaci\'{o}n/eliminaci\'{o}n de horarios fijos & \checkmark & --- & Solicita & --- \\
+        Reserva de sala completa (\texttt{reservarSala}) & \checkmark & --- & \checkmark & --- \\
+        Apartado de estaci\'{o}n individual (\texttt{reservarPc}) & \checkmark & \checkmark & \checkmark & \checkmark \\
+        Solicitud de software y registro de pr\'{a}cticas & \checkmark (pr\'{a}ct.) & --- & \checkmark & --- \\
+        Cambio estado PC/ca\~{n}\'{o}n, software, licencias, incidencias & \checkmark & \checkmark & --- & Reporta \\
+        Exportaci\'{o}n CSV/PDF, importaci\'{o}n CSV y bit\'{a}cora & \checkmark & --- & --- & --- \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Flujo principal y tabla de transiciones de estado}
+El flujo central del sistema sigue la secuencia: \textit{Autenticaci\'{o}n y validaci\'{o}n de rol} $\rightarrow$ \textit{Consulta de disponibilidad en tiempo real (\texttt{fetch})} $\rightarrow$ \textit{Validaci\'{o}n de reglas temporales y bloqueos} $\rightarrow$ \textit{Transacci\'{o}n at\'{o}mica con \texttt{lockForUpdate()}} $\rightarrow$ \textit{Persistencia de reserva/proceso} $\rightarrow$ \textit{Limpieza de cach\'{e} y registro en \texttt{bitacoras}}. La Tabla~\ref{tab:transiciones_estado} detalla los estados y transiciones de las entidades operativas.
+
+\begin{table}[H]
+    \centering
+    \caption{Estados y transiciones verificadas en el c\'{o}digo fuente.}
+    \label{tab:transiciones_estado}
+    \small
+    \begin{tabular}{p{2.9cm} p{2.7cm} p{2.8cm} p{5.4cm}}
+        \toprule
+        \textbf{Entidad} & \textbf{Estado inicial} & \textbf{Estados destino} & \textbf{Evento disparador} \\
+        \midrule
+        \texttt{users} & \texttt{pendiente} & \texttt{aprobado}, \texttt{rechazado} & Resoluci\'{o}n del Administrador (\texttt{resolverCuentaUsuario}). \\
+        \texttt{horarios} (fijo) & \texttt{pendiente} (\texttt{activo=0}) & \texttt{aprobado} (\texttt{activo=1}), \texttt{rechazado} & Aprobaci\'{o}n/rechazo en \texttt{resolverHorarioFijoAdmin}. \\
+        \texttt{reservas\_laboratorio} & \texttt{pendiente} / \texttt{confirmada} & \texttt{aprobada}, \texttt{en\_curso}, \texttt{completada}, \texttt{rechazada}, \texttt{cancelada} & Aprobaci\'{o}n, cierre de sesi\'{o}n, cancelaci\'{o}n o liberaci\'{o}n en \texttt{ReservaService} / panel. \\
+        \texttt{estaciones} / \texttt{equipos} & \texttt{disponible} & \texttt{ocupado}, \texttt{mantenimiento}, \texttt{prestado}, \texttt{baja} & Apartado de PC, pr\'{e}stamo, incidencia, liberaci\'{o}n o baja l\'{o}gica. \\
+        \texttt{incidencias} & \texttt{abierta} & \texttt{en\_revision}, \texttt{resuelta} & Atenci\'{o}n t\'{e}cnica o cambio de PC a \texttt{disponible}. \\
+        \texttt{mantenimientos} & \texttt{programado} & \texttt{en\_proceso}, \texttt{completado}, \texttt{cancelado} & Ejecuci\'{o}n y cierre por el Encargado. \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Arquitectura, modelo de datos y diagramas de dise\~{n}o}
+
+\subsection{Arquitectura y diagramas del sistema}
+El proyecto sigue una arquitectura en tres capas l\'{o}gicas dentro de Laravel 13: \textbf{Presentaci\'{o}n} (vistas Blade en \texttt{resources/views/public}, \texttt{private}, \texttt{auth} y \texttt{partials}, m\'{a}s JS/WebGL/CSS3D), \textbf{Aplicaci\'{o}n y Negocio} (middleware, controladores y 14 servicios en \texttt{app/Services/}) y \textbf{Persistencia} (22 modelos Eloquent sobre MariaDB 11 / SQLite 3).
+
+\begin{itemize}
+    \item \texttt{[DIAGRAMA PENDIENTE: Diagrama de contexto (actores externos y SGLTI)]}
+    \item \texttt{[DIAGRAMA PENDIENTE: Diagrama de casos de uso UML por los 4 roles]}
+    \item \texttt{[DIAGRAMA PENDIENTE: Diagrama de m\'{a}quina de estados de reservas, horarios e incidencias]}
+    \item \texttt{[DIAGRAMA PENDIENTE: Diagrama de actividades del flujo central de reservaci\'{o}n con bloqueo pesimista]}
+    \item \texttt{[DIAGRAMA PENDIENTE: Diagrama de arquitectura MVC + Capa de Servicios + Fetch JSON]}
+    \item \texttt{[DIAGRAMA PENDIENTE: Diagrama de despliegue en Docker (server + db MariaDB + phpmyadmin)]}
 \end{itemize}
 
-\section{Modificaciones e Implementación del Mapa Arquitectónico 3D}
-
-En los componentes \texttt{estructura-bm-3d.blade.php} y \texttt{bm-interactivo.blade.php} se diseñó y refinó un entorno tridimensional de tres niveles preservando en todo momento los paneles laterales fijos del portal principal (Directorio de Laboratorios a la izquierda y Sesiones del Día / Equipamiento en Revisión a la derecha):
-
-\begin{enumerate}
-    \item \textbf{Eliminación de barras laterales deslizables intrusivas (\textit{drawer}):}
-    Se suprimió por completo el panel blanco deslizable lateral que cubría el lienzo al seleccionar un laboratorio. Toda consulta puntual sobre una computadora o sobre el proyector se despliega exclusivamente en un \textbf{modal compacto y centrado}, manteniendo despejada la vista arquitectónica y los paneles laterales fijos.
-
-    \item \textbf{Proporciones volumétricas 3D reales y cubiertas por nivel (Nivel 2):}
-    Se corrigió la geometría tridimensional de los diez laboratorios dotándolos de altura de muros, fachadas con ventanas laterales/puerta y profundidad real de salón, eliminando cualquier ventana dibujada sobre los techos. Para diferenciar arquitectónicamente ambos niveles:
-    \begin{itemize}
-        \item \textbf{Planta Baja (\texttt{LAB 1} a \texttt{LAB 5}):} Se aplicó una losa de techo lisa de concreto gris claro de entrepiso, limpia, sin ventanas superiores y sin textura de loseta.
-        \item \textbf{Planta Alta (\texttt{LAB 6} a \texttt{LAB 10}):} Se integró la misma cubierta en tono terracota institucional del edificio principal del Nivel 1, sin ventanas en la azotea.
-    \end{itemize}
-
-    \item \textbf{Posicionamiento preciso del \textit{tooltip} en el puntero (Nivel 2):}
-    La tarjeta informativa flotante conserva el resumen completo del laboratorio (clave, planta, estado del cañón, materia/docente en sesión, capacidad, conteo de PCs disponibles/ocupadas/en revisión y software principal), calculando su posición directamente a partir de \texttt{clientX} y \texttt{clientY} dentro del contenedor \texttt{\#bm-3d-viewport} con detección automática de bordes para evitar recortes en la parte inferior o lateral de la pantalla.
-
-    \item \textbf{Equipamiento interior interactivo del laboratorio (Nivel 3):}
-    Al adentrarse en cualquiera de los 10 salones se despliega su interior tridimensional compuesto por:
-    \begin{itemize}
-        \item \textbf{Piso con loseta:} Cuadrícula limpia de loseta aplicada únicamente al piso interior de cada laboratorio (excluyendo pasillos, escaleras, sanitarios y cubiertas).
-        \item \textbf{Pizarrón frontal:} Pizarrón acrílico con bandeja de marcadores montado sobre el muro frontal interior.
-        \item \textbf{20 estaciones de cómputo con sillas:} Escritorios con monitor iluminado según su estado en tiempo real (verde, ámbar o rojo), teclado, gabinete y una silla ergonómica colocada frente a cada estación; al hacer clic en cualquier PC se abre su modal centrado de Hardware y Software.
-        \item \textbf{Proyector / Cañón 3D interactivo:} Modelo tridimensional suspendido frente al pizarrón con indicador LED y haz de proyección que, al hacer clic, abre su propio modal técnico con estado activo/inactivo, modelo láser, resolución, horas acumuladas de uso, conectividad de red, reportes activos y botón directo para reportar falla.
-    \end{itemize}
-\end{enumerate}
-
-\section{Restauración y Sincronización del Módulo de Horarios Semanales}
-
-En el controlador \texttt{PublicController}, el servicio \texttt{CatalogoLaboratorios} y las vistas de horarios (\texttt{public/horarios.blade.php}, \texttt{private/admin.blade.php}, \texttt{private/docente.blade.php} y \texttt{private/alumno.blade.php}) se corrigió la sincronización de datos con la base de datos:
-
-\begin{itemize}[leftmargin=*]
-    \item \textbf{Blindaje de Clases Fijas y Reservas Eventuales:} Se corrigió una condición lógica en JavaScript donde un arreglo vacío preexistente en \texttt{window.BM\_DATA.horariosFijos} (\texttt{[]}) evaluaba como verdadero durante la navegación rápida entre vistas y ocultaba los horarios provenientes del servidor. Ahora la cuadrícula inicializa directamente los registros reales de la tabla \texttt{horarios} y sincroniza \texttt{window.BM\_DATA}, garantizando que las \textbf{Clases Fijas} de los docentes se representen siempre en sus bloques ámbar (\texttt{\#FFFBEB} / borde \texttt{\#FDE68A}).
-    \item \textbf{Conteos reales de PCs desde la base de datos en cada bloque:} Se eliminó la etiqueta estática \texttt{``20 PCs Libres''} y la caché intermedia de 60 segundos, integrando en la cabecera del laboratorio y dentro de \textbf{cada bloque horario} (Clase Fija, Reserva Eventual y Hora Disponible) los indicadores en vivo de estaciones \textbf{disponibles}, \textbf{ocupadas} y \textbf{en revisión/mantenimiento} leídos directamente desde la tabla \texttt{estaciones}.
+\subsection{Modelo Entidad-Relaci\'{o}n y diccionario de datos}
+El esquema relacional se compone de 22 modelos Eloquent (\texttt{Rol}, \texttt{User}, \texttt{UsuarioLaboratorio}, \texttt{Laboratorio}, \texttt{Estacion}, \texttt{CategoriaEquipo}, \texttt{Equipo}, \texttt{AsignacionEquipo}, \texttt{MovimientoEquipo}, \texttt{Movimiento}, \texttt{Disponibilidad}, \texttt{Horario}, \texttt{Practica}, \texttt{Proceso}, \texttt{ReservaLaboratorio}, \texttt{ReservaEstacion}, \texttt{Incidencia}, \texttt{Mantenimiento}, \texttt{Software}, \texttt{Licencia}, \texttt{InstalacionSoftware} y \texttt{Bitacora}). Sus relaciones principales son:
+\begin{itemize}
+    \item \textbf{N:M} entre \texttt{users} y \texttt{roles} (\texttt{role\_user}), y entre \texttt{users} y \texttt{laboratorios} (\texttt{usuario\_laboratorio} con atributo \texttt{tipo\_acceso}).
+    \item \textbf{1:N} de \texttt{laboratorios} hacia \texttt{estaciones}, \texttt{horarios}, \texttt{practicas}, \texttt{reservas\_laboratorio} e \texttt{incidencias}.
+    \item \textbf{1:N} de \texttt{estaciones} hacia \texttt{equipos} y \texttt{reservas\_estacion}; y de \texttt{categoria\_equipos} hacia \texttt{equipos}.
+    \item \textbf{1:N} de \texttt{software} hacia \texttt{licencias} y relaci\'{o}n de instalaci\'{o}n (\texttt{instalacion\_software}) vinculando \texttt{equipos}, \texttt{software}, \texttt{licencias} y \texttt{users}.
 \end{itemize}
 
-\section{Paneles Privados Diferenciados por Rol Fijo}
+\noindent\texttt{[DIAGRAMA PENDIENTE: Diagrama Entidad-Relaci\'{o}n (MER) completo del esquema SGLTI]}
 
-El sistema implementa cuatro entornos operativos aislados según el rol inmutable asignado a cada cuenta institucional:
+La Tabla~\ref{tab:diccionario_datos} presenta el diccionario de datos resumido de las tablas principales definidas en \texttt{database/migrations/}.
 
-\begin{enumerate}
-    \item \textbf{Panel del Administrador (\texttt{/panel/admin}):} Aprobación o rechazo de solicitudes de acceso, activación/suspensión de cuentas, CRUD en tiempo real de Horarios Fijos de docentes, liberación anticipada de estaciones ocupadas y consulta filtrable de la Bitácora de Auditoría.
-    \item \textbf{Panel del Encargado de Laboratorio (\texttt{/panel/encargado}):} Atención en un clic de incidencias (\textit{Pendiente}, \textit{En revisión}, \textit{Resuelto}), historial de mantenimiento preventivo/correctivo, conmutación del estado de cañón activo por sala, configuración técnica de hardware/software y liberación de equipos por falla técnica.
-    \item \textbf{Panel del Docente (\texttt{/panel/docente}):} Calendario semanal y mensual con bloqueo automático de fechas/horas pasadas, validación instantánea contra choques de horario, apartado de salas completas y solicitud de software o kits previos a sesión.
-    \item \textbf{Panel del Alumno (\texttt{/panel/alumno}):} Selección visual rápida para apartar computadoras disponibles en dos clics, consulta de horarios libres para práctica individual, seguimiento de solicitudes y levantamiento de reportes de avería.
-\end{enumerate}
+\begin{longtable}{p{3.0cm} p{3.1cm} p{2.8cm} p{5.1cm}}
+    \caption{Diccionario de datos de las entidades centrales del SGLTI.}
+    \label{tab:diccionario_datos} \\
+    \toprule
+    \textbf{Tabla} & \textbf{Columna clave} & \textbf{Tipo / Restricci\'{o}n} & \textbf{Descripci\'{o}n y relaciones} \\
+    \midrule
+    \endfirsthead
+    \toprule
+    \textbf{Tabla} & \textbf{Columna clave} & \textbf{Tipo / Restricci\'{o}n} & \textbf{Descripci\'{o}n y relaciones} \\
+    \midrule
+    \endhead
+    \texttt{users} & \texttt{id}, \texttt{email}, \texttt{matricula}, \texttt{activo}, \texttt{estado} & \texttt{PK}, \texttt{UNIQUE}, \texttt{enum}, \texttt{softDeletes} & Cuentas institucionales; estado (\texttt{pendiente}, \texttt{aprobado}, \texttt{rechazado}). \\
+    \texttt{roles} / \texttt{role\_user} & \texttt{id}, \texttt{nombre}, \texttt{role\_id}, \texttt{user\_id} & \texttt{PK}, \texttt{UNIQUE}, \texttt{FK cascade} & Cat\'{a}logo de 4 roles y pivote de asignaci\'{o}n usuario-rol. \\
+    \texttt{laboratorios} & \texttt{id}, \texttt{nombre}, \texttt{capacidad}, \texttt{activo}, \texttt{canon\_estado} & \texttt{PK}, \texttt{UNIQUE}, \texttt{softDeletes} & Salas (\texttt{L-01}--\texttt{L-10}) y estado de proyector. \\
+    \texttt{estaciones} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{nombre}, \texttt{estado} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE(lab,nombre)} & Estaciones de c\'{o}mputo (\texttt{PC-01}--\texttt{PC-20}); \texttt{softDeletes}. \\
+    \texttt{equipos} & \texttt{id}, \texttt{categoria\_equipo\_id}, \texttt{estacion\_id}, \texttt{codigo\_inventario} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE}, \texttt{softDeletes} & Activos de hardware vinculados a categor\'{i}a y estaci\'{o}n. \\
+    \texttt{horarios} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{user\_id}, \texttt{dia\_semana}, \texttt{estado}, \texttt{solicitud\_lote} & \texttt{PK}, \texttt{FK}, \texttt{index}, \texttt{softDeletes} & Horarios fijos/operaci\'{o}n con rango de fechas y lote de solicitud. \\
+    \texttt{reservas\_laboratorio} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{user\_id}, \texttt{inicio}, \texttt{fin}, \texttt{estado} & \texttt{PK}, \texttt{FK restrict}, \texttt{index} & Reservas de sala completa con control de vigencia. \\
+    \texttt{reservas\_estacion} & \texttt{id}, \texttt{estacion\_id}, \texttt{user\_id}, \texttt{fecha}, \texttt{hora\_inicio}, \texttt{hora\_fin} & \texttt{PK}, \texttt{FK}, \texttt{index} & Apartados individuales por fecha y bloque horario. \\
+    \texttt{asignacion\_equipos} & \texttt{id}, \texttt{equipo\_id}, \texttt{user\_id}, \texttt{fecha\_asignacion}, \texttt{fecha\_limite} & \texttt{PK}, \texttt{FK}, \texttt{index} & Pr\'{e}stamos de equipo con estado f\'{i}sico de entrega y devoluci\'{o}n. \\
+    \texttt{software} / \texttt{licencias} & \texttt{id}, \texttt{nombre}, \texttt{software\_id}, \texttt{clave\_licencia} & \texttt{PK}, \texttt{UNIQUE}, \texttt{FK} & Cat\'{a}logo de programas, claves y vigencia de licenciamiento. \\
+    \texttt{instalacion\_software} & \texttt{equipo\_id}, \texttt{software\_id}, \texttt{licencia\_id}, \texttt{instalado\_por} & \texttt{PK}, \texttt{FK}, \texttt{UNIQUE(eq,sw)} & Trazabilidad de software instalado por estaci\'{o}n. \\
+    \texttt{incidencias} & \texttt{id}, \texttt{laboratorio\_id}, \texttt{equipo\_id}, \texttt{reportado\_por}, \texttt{prioridad}, \texttt{estado} & \texttt{PK}, \texttt{FK}, \texttt{index} & Reportes de fallas t\'{e}cnicas y asignaci\'{o}n de atenci\'{o}n. \\
+    \texttt{mantenimientos} & \texttt{id}, \texttt{equipo\_id}, \texttt{laboratorio\_id}, \texttt{user\_id}, \texttt{tipo}, \texttt{estado} & \texttt{PK}, \texttt{FK}, \texttt{index} & Historial de mantenimientos preventivos/correctivos y costo. \\
+    \texttt{bitacoras} & \texttt{id}, \texttt{user\_id}, \texttt{accion}, \texttt{modulo}, \texttt{direccion\_ip}, \texttt{fecha} & \texttt{PK}, \texttt{FK null}, \texttt{index} & Auditor\'{i}a cronol\'{o}gica de eventos del sistema. \\
+    \bottomrule
+\end{longtable}
 
-\section{Optimización Profunda de Rendimiento}
+\section{Implementaci\'{o}n por m\'{o}dulos y evidencias t\'{e}cnicas}
 
-Con el fin de eliminar cualquier latencia de renderizado, consumo innecesario de GPU/CPU y sobrecarga de red, se aplicaron cuatro estrategias de optimización de ingeniería web:
+\subsection{Entorno y estructura de Laravel 13}
+La aplicaci\'{o}n se construy\'{o} sobre \textbf{PHP 8.4} y \textbf{Laravel 13} (\texttt{composer.json}), organizando la l\'{o}gica en \texttt{app/Http/Controllers/}, \texttt{app/Http/Middleware/}, \texttt{app/Models/}, \texttt{app/Services/}, \texttt{app/Support/} (\texttt{CatalogoLaboratorios}, \texttt{SimplePdfGenerator}), \texttt{routes/web.php} y vistas Blade en \texttt{resources/views/}.
 
-\begin{enumerate}
-    \item \textbf{Aislamiento estricto del motor 3D WebGL:}
-    El motor gráfico verifica la ausencia de paneles privados antes de inicializar WebGL, agrupa eventos \texttt{pointermove} en un único \texttt{requestAnimationFrame} por cuadro y ejecuta \texttt{cancelAnimationFrame} junto con liberación explícita del contexto GPU (\texttt{WEBGL\_lose\_context}) al cambiar de ruta, ocultar la pestaña (\texttt{visibilitychange}) o ingresar a cualquier Dashboard.
+\subsection{Autenticaci\'{o}n, middleware y control de acceso}
+En \texttt{bootstrap/app.php} se registraron los alias \texttt{role} (\texttt{CheckRole}), \texttt{active} (\texttt{EnsureUserIsActive}), \texttt{bitacora} (\texttt{LogUserActivity}) y \texttt{laboratorio.access} (\texttt{CheckLaboratorioAccess}). En el listado siguiente se muestra la verificaci\'{o}n de cuenta activa y rol en \texttt{CheckRole.php}:
 
-    \item \textbf{Geometría compartida e instanciada en Nivel 3 (60 FPS):}
-    En lugar de renderizar en servidor las 200 mesas y 200 sillas de los 10 salones simultáneamente ($\approx 1,400$ nodos con \texttt{preserve-3d}), se definieron plantillas únicas compartidas (\texttt{\#bm-3d-shared-room-tpl} y \texttt{\#bm-3d-shared-workstation-tpl}) que instancian en memoria (\texttt{DocumentFragment}) únicamente las \textbf{20 sillas y 20 PCs} del laboratorio activo en Nivel 3 y las desmontan al cerrar el salón.
+\begin{lstlisting}[language=PHP, caption={Fragmento de autorizaci\'{o}n por rol en \texttt{app/Http/Middleware/CheckRole.php}.}]
+if (!$user->hasRole($roles)) {
+    if ($request->expectsJson()) {
+        return response()->json([
+            'success' => false,
+            'message' => 'Acceso denegado: no cuenta con los permisos o rol requeridos.',
+            'required_roles' => $roles,
+        ], Response::HTTP_FORBIDDEN);
+    }
+    abort(Response::HTTP_FORBIDDEN, 'Acceso denegado: no cuenta con el rol requerido.');
+}
+\end{lstlisting}
 
-    \item \textbf{Consultas rápidas en Laravel sin problemas $N+1$:}
-    Se incorporó caché en memoria por instancia para los roles del usuario autenticado en \texttt{User::hasRole()} y precarga \texttt{loadMissing('roles:id,nombre')} en el middleware \texttt{CheckRole} (eliminando 11 consultas repetidas por petición), además de restringir columnas con \texttt{select(...)}, relaciones con \texttt{with(...)} y conteos agregados con \texttt{withCount(...)} en \texttt{PublicController} y \texttt{PanelOperativoController}.
+\subsection{Flujo central transaccional y consultas JSON con \texttt{fetch}}
+Para evitar apartados simult\'{a}neos sobre una misma estaci\'{o}n o sala, \texttt{PanelOperativoController::reservarPc()} y \texttt{reservarSala()} ejecutan validaciones de integridad dentro de \texttt{DB::transaction()} con bloqueo pesimista \texttt{lockForUpdate()}:
 
-    \item \textbf{Carga bajo demanda vía AJAX (\texttt{fetch}) y paginación:}
-    Se eliminó el envío masivo duplicado de especificaciones de hardware y software de las 200 estaciones en la carga inicial mediante el resumen ligero \texttt{resumenSalasLigero()} ($\approx 3\text{ KB}$ en vez de $\approx 350\text{ KB}$), se difirió el renderizado de las pestañas ocultas de estaciones (\texttt{L-02} a \texttt{L-10}) hasta que el usuario las selecciona, se habilitaron los endpoints bajo demanda \texttt{/api/pc-detalle/\{pcId\}} y \texttt{/api/proyector-detalle/\{labId\}} con caché en cliente (\texttt{Map}), y se paginaron todas las colecciones extensas (usuarios, cuentas pendientes, bitácoras, incidencias, mantenimientos, catálogo de software, solicitudes y reservas).
-\end{enumerate}
+\begin{lstlisting}[language=PHP, caption={Bloqueo pesimista en \texttt{PanelOperativoController::reservarPc()}.}]
+$txResult = DB::transaction(function () use ($estacion, $labId, $codigoPc, $user, ...) {
+    $estLocked = Estacion::where('id', $estacion->id)->lockForUpdate()->first();
+    // Verificacion de mantenimiento, incidencias criticas, choques en reservas_estacion,
+    // reservas_laboratorio y horarios fijos con lockForUpdate() antes de crear ReservaEstacion.
+});
+\end{lstlisting}
+
+En el cliente, las vistas Blade (\texttt{bm-interactivo.blade.php}, \texttt{horarios.blade.php} y paneles privados) consumen rutas JSON mediante \texttt{fetch()} para inspeccionar PCs (\texttt{/api/pc-detalle/\{pcId\}}), disponibilidad semanal (\texttt{/api/pc-disponibilidad-semanal/\{pcId\}}), proyectores (\texttt{/api/proyector-detalle/\{labId\}}) y horarios (\texttt{/panel/horarios-data}).
+
+\subsection{Reportes CSV/PDF, importaci\'{o}n masiva y manejo de errores}
+\texttt{AdminReportesController} genera exportaciones en formato CSV (con BOM UTF-8 en flujo \textit{streamed}) y en PDF nativo mediante \texttt{SimplePdfGenerator::generate()}, adem\'{a}s de ofrecer importaci\'{o}n masiva CSV de usuarios y equipos en \texttt{importarCsv()}. Para el manejo de errores HTTP en espa\~{n}ol acordes a la interfaz institucional, se implementaron las vistas \texttt{403.blade.php}, \texttt{404.blade.php}, \texttt{419.blade.php}, \texttt{422.blade.php} y \texttt{500.blade.php} basadas en la plantilla compartida \texttt{resources/views/errors/layout.blade.php}.
+
+\subsection{Contenedorizaci\'{o}n con Docker y despliegue}
+El entorno de ejecuci\'{o}n reproducible se define mediante \texttt{Dockerfile} (imagen \texttt{php:8.4-apache}, extensiones y Composer) y \texttt{docker-compose.yml}, orquestando la aplicaci\'{o}n en el puerto \texttt{8000}, MariaDB 11 con \textit{healthcheck} y phpMyAdmin en el puerto \texttt{8081}. Actualmente se ejecuta en entorno local/Docker (\url{http://localhost:8000}), con marcador de publicaci\'{o}n productiva \texttt{[URL\_DESPLIEGUE]}.
+
+\begin{lstlisting}[caption={Definici\'{o}n principal de servicios en \texttt{docker-compose.yml}.}]
+services:
+  server:
+    build: { context: . }
+    ports: ["8000:80"]
+    depends_on:
+      db: { condition: service_healthy }
+  db:
+    image: mariadb:11
+    volumes: ["mariadb_data:/var/lib/mysql"]
+\end{lstlisting}
+
+\subsection{Apartado de evidencias visuales del sistema}
+Las capturas reales de la aplicaci\'{o}n en ejecuci\'{o}n se incorporar\'{a}n en los siguientes espacios reservados:
+\begin{itemize}
+    \item \texttt{[CAPTURA PENDIENTE: Portal p\'{u}blico inicial y Mapa Arquitect\'{o}nico 3D interactivo]}
+    \item \texttt{[CAPTURA PENDIENTE: Inicio de sesi\'{o}n institucional y registro de cuentas]}
+    \item \texttt{[CAPTURA PENDIENTE: Panel privado de Administrador (cuentas, horarios fijos y bit\'{a}cora)]}
+    \item \texttt{[CAPTURA PENDIENTE: Panel privado de Encargado (incidencias, PCs, software y licencias)]}
+    \item \texttt{[CAPTURA PENDIENTE: Panel privado de Docente (horarios fijos y reservas de sala)]}
+    \item \texttt{[CAPTURA PENDIENTE: Panel privado de Alumno (disponibilidad semanal y apartado de PC)]}
+    \item \texttt{[CAPTURA PENDIENTE: Reportes exportados en CSV y PDF desde el m\'{o}dulo de administraci\'{o}n]}
+\end{itemize}

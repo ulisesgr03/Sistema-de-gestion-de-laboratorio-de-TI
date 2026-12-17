@@ -11,43 +11,51 @@
 {{-- ── ENCABEZADO HERO CON ILUSTRACIÓN VECTORIAL SVG ── --}}
 <div class="gl-hero-banner relative overflow-hidden rounded-2xl mb-6 p-6 sm:p-7">
     {{-- Ilustración SVG decorativa sutil en la esquina derecha (capas de código y nodos tecnológicos) --}}
-    <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-80 h-56 opacity-20 text-[#A7F3D0]" viewBox="0 0 320 200" fill="none" aria-hidden="true">
-        <rect x="130" y="26" width="152" height="96" rx="12" stroke="#10B981" stroke-width="2.2" fill="#0D4A3E" fill-opacity="0.35"/>
-        <circle cx="148" cy="42" r="4" fill="#10B981"/>
-        <circle cx="162" cy="42" r="4" fill="#A7F3D0"/>
-        <circle cx="176" cy="42" r="4" fill="#DCEAE5"/>
-        <path d="M168 72 L154 84 L168 96 M212 72 L226 84 L212 96 M196 66 L184 102" stroke="#A7F3D0" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/>
-        <circle cx="72" cy="52" r="6" fill="#10B981"/>
-        <circle cx="94" cy="136" r="7" fill="#A7F3D0"/>
-        <path d="M72 52 L130 62 M94 136 L142 122" stroke="#A7F3D0" stroke-width="1.5" stroke-dasharray="4 4"/>
+    <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-80 h-56 opacity-25 text-[#4E9A8B]" viewBox="0 0 320 200" fill="none" aria-hidden="true">
+        <rect x="130" y="26" width="152" height="96" rx="12" stroke="#559E8E" stroke-width="2" fill="#FFFFFF" fill-opacity="0.45"/>
+        <circle cx="148" cy="42" r="4" fill="#4E9A8B"/>
+        <circle cx="162" cy="42" r="4" fill="#8BBFB4"/>
+        <circle cx="176" cy="42" r="4" fill="#C6E4DC"/>
+        <path d="M168 72 L154 84 L168 96 M212 72 L226 84 L212 96 M196 66 L184 102" stroke="#2C5E56" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/>
+        <circle cx="72" cy="52" r="6" fill="#559E8E"/>
+        <circle cx="94" cy="136" r="7" fill="#8BBFB4"/>
+        <path d="M72 52 L130 62 M94 136 L142 122" stroke="#559E8E" stroke-width="1.5" stroke-dasharray="4 4"/>
     </svg>
 
     <div class="relative z-10 flex flex-wrap items-center justify-between gap-5">
         <div class="max-w-2xl">
             <div class="flex flex-wrap items-center gap-2 mb-2">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-white/25 bg-white/15 text-[#A7F3D0] backdrop-blur-xs">
-                    <span class="w-2 h-2 rounded-full bg-[#34D399]"></span>
+                <span class="inline-flex items-center gap-1.5 px-3 py-1 rounded-full text-[10px] font-extrabold uppercase tracking-wider border border-[#C6E4DC] bg-white/75 text-[#2C5E56]">
+                    <span class="w-2 h-2 rounded-full bg-[#4E9A8B]"></span>
                     Homologación de Entornos Técnicos
                 </span>
-                <span class="text-[11px] font-bold uppercase tracking-wider text-[#A7F3D0]/90">
+                <span class="text-[11px] font-bold uppercase tracking-wider text-[#3E635B]">
                     {{ config('app.institution_full', 'Gestión de Laboratorios · Ingeniería en Sistemas') }}
                 </span>
             </div>
-            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-white">
+            <h1 class="text-2xl sm:text-3xl font-black tracking-tight text-[#113831]">
                 Catálogo de Software Licenciado y Open Source
             </h1>
         </div>
 
         <button type="button"
                 onclick="window.SoftwareCatalogo.abrirModalSolicitud('')"
-                class="gl-hero-kpi px-4 py-3 rounded-xl text-white font-black text-xs inline-flex items-center gap-2 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
-            <svg class="w-4 h-4 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
+                class="gl-hero-kpi px-4 py-3 rounded-xl text-[#113831] font-black text-xs inline-flex items-center gap-2 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
+            <svg class="w-4 h-4 text-[#2A9D8F]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M21 15v4a2 2 0 0 1-2 2H5a2 2 0 0 1-2-2v-4"/><polyline points="7 10 12 15 17 10"/><line x1="12" x2="12" y1="15" y2="3"/></svg>
             <span>Solicitar Software / Actualización</span>
         </button>
     </div>
 </div>
 
 <section class="pb-12">
+
+    {{-- ── INSTRUCCIONES BREVES DE USO ── --}}
+    <div class="rounded-2xl border border-[#DCEAE5] bg-white p-4 mb-5 shadow-xs flex flex-wrap items-center justify-between gap-3 text-xs text-[#526E68]">
+        <div class="flex items-start sm:items-center gap-2.5">
+            <span class="px-2.5 py-0.5 rounded-full bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] font-extrabold text-[10px] uppercase shrink-0">Instrucciones</span>
+            <span>Filtra por categoría o busca cualquier programa, haz clic en su tarjeta para consultar requisitos y versiones, o presiona las etiquetas de sala (ej. <strong>L-01</strong>) para ver sus equipos disponibles. Los <strong>Docentes</strong> pueden solicitar instalación o actualización desde el botón superior.</span>
+        </div>
+    </div>
 
     {{-- ── BARRA DE FILTROS Y BUSCADOR INSTANTÁNEO EN VIVO ──────────────────── --}}
     <div class="rounded-2xl border border-surface-container-highest p-6 mb-6 bg-surface-container-lowest shadow-sm">
@@ -57,7 +65,7 @@
                 <button type="button"
                         data-sw-cat="todos"
                         onclick="filtrarSoftwareCat('todos', true)"
-                        class="sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-primary text-white border-primary shadow-xs">
+                        class="sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-[#4E9A8B] text-white border-[#4E9A8B] shadow-xs">
                     Todos ({{ count($catalogoList) }})
                 </button>
                 @foreach($categoriasList as $cat)
@@ -109,10 +117,18 @@
     </div>
 
     {{-- ── CUADRÍCULA DE TARJETAS INTERACTIVAS DE SOFTWARE ────────────────── --}}
-    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6" id="grid-software-cards">
+    <div class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-5" id="grid-software-cards">
         @foreach($catalogoList as $idx => $sw)
             @php
                 $esActualizado = ($sw['estado_version'] ?? 'Actualizado') === 'Actualizado';
+                $accentIdx = $idx % 4;
+                $accentMap = [
+                    0 => ['left' => 'border-l-[#14B8A6]', 'icon' => 'bg-[#CCFBF1] border-[#5EEAD4]', 'dot' => '#14B8A6', 'div' => 'border-[#14B8A6]/45'],
+                    1 => ['left' => 'border-l-[#10B981]', 'icon' => 'bg-[#D1FAE5] border-[#6EE7B7]', 'dot' => '#10B981', 'div' => 'border-[#10B981]/45'],
+                    2 => ['left' => 'border-l-[#0EA5E9]', 'icon' => 'bg-[#E0F2FE] border-[#7DD3FC]', 'dot' => '#0EA5E9', 'div' => 'border-[#0EA5E9]/45'],
+                    3 => ['left' => 'border-l-[#64748B]', 'icon' => 'bg-[#DBEAFE] border-[#94A3B8]', 'dot' => '#64748B', 'div' => 'border-[#64748B]/45'],
+                ];
+                $acc = $accentMap[$accentIdx];
                 $swBlob = strtolower(implode(' ', [
                     $sw['nombre'] ?? '',
                     $sw['categoria'] ?? '',
@@ -124,60 +140,65 @@
                      data-sw-card="1"
                      data-sw-categoria="{{ strtolower($sw['categoria'] ?? '') }}"
                      data-sw-search="{{ $swBlob }}"
-                     class="group rounded-2xl border border-surface-container-highest p-6 flex flex-col justify-between gap-4 hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer hover:border-primary bg-surface-container-lowest shadow-sm hover:shadow-md">
-                <div>
-                    <div class="flex items-start justify-between gap-3 mb-4">
-                        <div class="flex items-center gap-3.5 min-w-0">
-                            <div class="w-11 h-11 rounded-xl flex items-center justify-center border border-[#A7F3D0] p-2 shrink-0 bg-[#ECFDF5]">
+                     class="group rounded-2xl border border-[#99D5C9] border-l-[4px] {{ $acc['left'] }} p-5 flex flex-col justify-between gap-4 hover:-translate-y-0.5 transition-all duration-150 cursor-pointer hover:border-[#14B8A6] bg-white shadow-sm hover:shadow-md">
+                <div class="space-y-3.5">
+                    <div class="flex items-start justify-between gap-3">
+                        <div class="flex items-center gap-3 min-w-0">
+                            <div class="w-11 h-11 rounded-2xl flex items-center justify-center border {{ $acc['icon'] }} p-2 shrink-0 shadow-2xs transition-transform group-hover:scale-105">
                                 <img src="{{ $sw['logo'] ?? asset('images/software/vscode.svg') }}"
                                      alt="{{ $sw['nombre'] }}"
                                      class="w-full h-full object-contain select-none">
                             </div>
                             <div class="min-w-0">
-                                <h2 class="text-base font-extrabold truncate text-on-surface">{{ $sw['nombre'] }}</h2>
-                                <span class="text-xs font-semibold block truncate text-outline">
+                                <div class="flex items-center gap-1.5">
+                                    <span class="w-2 h-2 rounded-full shrink-0" style="background: {{ $acc['dot'] }};"></span>
+                                    <h2 class="text-sm sm:text-base font-black truncate text-[#0C3B32] group-hover:text-[#0F766E] transition-colors">{{ $sw['nombre'] }}</h2>
+                                </div>
+                                <span class="text-[11px] font-semibold block truncate text-[#526E68] mt-0.5">
                                     {{ $sw['categoria'] }} · {{ $sw['fabricante'] }}
                                 </span>
                             </div>
                         </div>
 
                         @if($esActualizado)
-                            <span class="px-2.5 py-0.5 rounded-md border border-[#A7F3D0] text-[10px] font-extrabold shrink-0 bg-[#ECFDF5] text-[#047857]">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#6EE7B7] text-[10px] font-extrabold shrink-0 bg-[#D1FAE5] text-[#065F46]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>
                                 Actualizado
                             </span>
                         @else
-                            <span class="px-2.5 py-0.5 rounded-md border border-[#fde68a] text-[10px] font-extrabold shrink-0 bg-[#FFFBEB] text-[#B45309]">
+                            <span class="inline-flex items-center gap-1 px-2.5 py-0.5 rounded-full border border-[#7DD3FC] text-[10px] font-extrabold shrink-0 bg-[#E0F2FE] text-[#0369A1]">
+                                <span class="w-1.5 h-1.5 rounded-full bg-[#0EA5E9]"></span>
                                 Update disp.
                             </span>
                         @endif
                     </div>
 
-                    <div class="grid grid-cols-2 gap-3 p-3 rounded-xl border border-surface-container-highest text-xs bg-surface-container-low">
+                    <div class="grid grid-cols-2 gap-3 p-3 rounded-xl border border-[#99D5C9]/70 text-xs bg-[#F0FDFA]">
                         <div>
-                            <span class="text-[10px] font-bold uppercase block text-outline">En Labs</span>
-                            <span class="font-mono font-extrabold text-on-surface">v{{ $sw['version'] }}</span>
+                            <span class="text-[10px] font-bold uppercase block text-[#526E68]">En Labs</span>
+                            <span class="font-mono font-extrabold text-[#0C3B32]">v{{ $sw['version'] }}</span>
                         </div>
-                        <div>
-                            <span class="text-[10px] font-bold uppercase block text-outline">Oficial Reciente</span>
-                            <span class="font-mono font-extrabold {{ $esActualizado ? 'text-[#047857]' : 'text-status-occupied' }}">v{{ $sw['version_oficial'] ?? $sw['version'] }}</span>
+                        <div class="pl-3 border-l-2 {{ $acc['div'] }}">
+                            <span class="text-[10px] font-bold uppercase block text-[#526E68]">Oficial Reciente</span>
+                            <span class="font-mono font-extrabold {{ $esActualizado ? 'text-[#065F46]' : 'text-[#0369A1]' }}">v{{ $sw['version_oficial'] ?? $sw['version'] }}</span>
                         </div>
                     </div>
                 </div>
 
-                <div class="pt-3 border-t border-surface-container-highest flex items-center justify-between gap-2">
+                <div class="pt-3 border-t border-[#99D5C9]/60 flex items-center justify-between gap-2">
                     <div class="flex flex-wrap items-center gap-1" onclick="event.stopPropagation();">
                         @foreach($sw['labs'] as $labCode)
                             <button type="button"
                                     data-open-map="{{ $labCode }}"
-                                    class="px-2 py-0.5 rounded border border-surface-container-highest text-[10.5px] font-mono font-bold hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-surface-container bg-surface-container-low text-primary cursor-pointer">
+                                    class="px-2 py-0.5 rounded-full border border-[#5EEAD4] text-[10px] font-mono font-extrabold hover:-translate-y-0.5 transition-all duration-150 bg-[#CCFBF1] hover:bg-[#0D9488] text-[#0F766E] hover:text-white cursor-pointer">
                                 {{ $labCode }}
                             </button>
                         @endforeach
                     </div>
 
-                    <span class="text-[11px] font-bold group-hover:underline inline-flex items-center gap-1 shrink-0 text-primary">
-                        Detalles
-                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
+                    <span class="px-2.5 py-1 rounded-lg bg-[#CCFBF1] group-hover:bg-[#0D9488] text-[#0F766E] group-hover:text-white text-[11px] font-extrabold inline-flex items-center gap-1 shrink-0 transition-colors">
+                        <span>Detalles</span>
+                        <svg class="w-3.5 h-3.5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M5 12h14"/><path d="m12 5 7 7-7 7"/></svg>
                     </span>
                 </div>
             </article>
@@ -192,13 +213,10 @@ function filtrarSoftwareCat(cat, notify = false) {
     document.querySelectorAll('.sw-cat-btn').forEach(btn => {
         const active = btn.dataset.swCat === window.__swCatActual;
         btn.className = active
-            ? 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-primary text-white border-primary shadow-xs'
+            ? 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-extrabold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-[#4E9A8B] text-white border-[#4E9A8B] shadow-xs'
             : 'sw-cat-btn px-3.5 py-1.5 rounded-xl text-xs font-bold border hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer bg-surface-container-low text-on-surface-variant border-surface-container-highest hover:bg-surface-container hover:text-on-surface';
     });
-    const count = aplicarFiltrosSoftware();
-    if (notify && window.MetalNetUI && window.MetalNetUI.toast) {
-        window.MetalNetUI.toast('Filtro de software: ' + count + ' paquetes visibles.', 'ok', 2200);
-    }
+    aplicarFiltrosSoftware();
 }
 function aplicarFiltrosSoftware() {
     const cat = window.__swCatActual || 'todos';

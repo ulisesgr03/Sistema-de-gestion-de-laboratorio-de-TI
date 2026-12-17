@@ -7,7 +7,7 @@
 
 <style>
     /* ===================================================================== */
-    /* MOTOR ARQUITECTÓNICO 3D · METALNET · MATERIALES REALES DE CONSTRUCCIÓN */
+    /* MOTOR ARQUITECTÓNICO 3D · SISTEMA DE GESTIÓN DE LABORATORIO DE TI · MATERIALES REALES DE CONSTRUCCIÓN */
     /* Nivel 1: Edificio Principal WebGL                                     */
     /* Nivel 2: Estructuras 3D Exteriores con Techo Terracota + Hover Card   */
     /* Nivel 3: Interior 3D del Salón con Mesas y 20 Monitores 3D Nítidos    */
@@ -19,9 +19,22 @@
         background: linear-gradient(180deg, #B5DAF6 0%, #D6ECFA 38%, #EBF5F0 72%, #D7E8D4 100%);
         position: relative;
         overflow: hidden;
+        overflow-anchor: none;
         user-select: none;
         -webkit-user-select: none;
         -webkit-touch-callout: none;
+        touch-action: none;
+        -ms-touch-action: none;
+    }
+    #bm-3d-viewport,
+    #bm-3d-scene-container {
+        touch-action: none;
+        -ms-touch-action: none;
+        overflow-anchor: none;
+    }
+    #bm-3d-selected-lab-panel {
+        touch-action: pan-y;
+        overflow-anchor: none;
     }
     .bm-3d-stage *,
     .bm-3d-stage *::before,
@@ -265,9 +278,11 @@
         transition: opacity 0.28s ease, transform 0.28s cubic-bezier(0.22, 1, 0.36, 1);
     }
 
-    /* En Nivel 3 (interior abierto), se retira la cubierta exterior para mostrar el salón por dentro */
+    /* En Nivel 3 (interior abierto), se retira por completo la cubierta exterior para mostrar el salón por dentro sin interferencia de clics 3D */
     .bm-3d-room.is-interior-open .bm-3d-lab-ext-box {
         opacity: 0;
+        visibility: hidden;
+        display: none;
         pointer-events: none;
         transform: translateZ(116px) scale(0.96);
     }
@@ -487,12 +502,14 @@
         flex-direction: column;
         justify-content: space-between;
         transform-style: preserve-3d;
+        visibility: hidden;
         opacity: 0;
         pointer-events: none;
-        transition: opacity 0.25s ease;
         position: relative;
+        z-index: 20;
     }
     .bm-3d-room.is-interior-open .bm-3d-room-interior {
+        visibility: visible;
         opacity: 1;
         pointer-events: auto;
     }
@@ -623,13 +640,18 @@
 
     /* Plano elevado único por bloque de mesas */
     .bm-3d-desks-plane {
+        position: relative;
+        z-index: 25;
         transform: translateZ(9px);
+        transform-style: preserve-3d;
+        pointer-events: auto;
         backface-visibility: hidden;
     }
 
     /* Mobiliario compartido/instanciado: Mesas 3D con tablero laminado claro y estructura metálica antracita */
     .bm-3d-desk-unit {
         position: relative;
+        z-index: 30;
         width: 25px;
         height: 19px;
         margin: 0 auto 7px auto;
@@ -641,14 +663,20 @@
         align-items: center;
         justify-content: space-between;
         padding: 1px 2px;
-        contain: layout style;
+        cursor: pointer;
+        pointer-events: auto;
         backface-visibility: hidden;
         transition: transform 0.14s cubic-bezier(0.22, 1, 0.36, 1), border-color 0.14s ease, box-shadow 0.14s ease;
+    }
+    .bm-3d-desk-unit::after {
+        content: '';
+        position: absolute;
+        inset: -3px;
     }
     .bm-3d-desk-unit:hover,
     .bm-3d-desk-unit.is-pc-active {
         transform: translateY(-3px) scale(1.25);
-        z-index: 35;
+        z-index: 40;
         border-color: #0D4A3E;
         box-shadow: 0 6px 14px rgba(12, 59, 50, 0.45);
     }
@@ -811,6 +839,8 @@
         overflow: hidden;
         user-select: none;
         -webkit-user-select: none;
+        touch-action: none;
+        -ms-touch-action: none;
     }
 
     #bm-ext-webgl-canvas {
@@ -821,6 +851,8 @@
         user-select: none;
         -webkit-user-select: none;
         -webkit-tap-highlight-color: transparent;
+        touch-action: none;
+        -ms-touch-action: none;
     }
 
     .bm-ext-bottom-badge {
@@ -831,16 +863,19 @@
         z-index: 12;
         background: rgba(255, 255, 255, 0.94);
         color: #0C3B32;
-        padding: 7px 16px;
+        padding: 7px 14px;
         border-radius: 999px;
         border: 1.5px solid #A7F3D0;
         box-shadow: 0 10px 24px rgba(27, 28, 24, 0.14);
-        white-space: nowrap;
+        max-width: calc(100% - 24px);
+        white-space: normal;
+        text-align: center;
         pointer-events: none;
         display: inline-flex;
         align-items: center;
+        justify-content: center;
         gap: 8px;
-        font-size: 12px;
+        font-size: 11px;
         font-weight: 800;
         backdrop-filter: blur(8px);
     }
@@ -885,7 +920,7 @@
                 <div class="pointer-events-auto inline-flex flex-wrap items-center gap-1.5 p-1.5 bg-white/85 backdrop-blur-md shadow-lg rounded-full border border-[#DCEAE5]/90">
                     <button type="button"
                             id="btn-3d-exterior"
-                            onclick="window.MetalNet3D.showExterior()"
+                            onclick="window.LabTI3D.showExterior()"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 bg-[#0D4A3E] text-white shadow-xs">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M3 21h18"/><path d="M5 21V7l7-4 7 4v14"/><path d="M9 21v-4a2 2 0 0 1 2-2h2a2 2 0 0 1 2 2v4"/></svg>
                         <span id="btn-3d-exterior-label">Exterior</span>
@@ -893,7 +928,7 @@
 
                     <button type="button"
                             id="btn-3d-pb"
-                            onclick="window.MetalNet3D.setFloor('pb')"
+                            onclick="window.LabTI3D.setFloor('pb')"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 text-[#526E68] hover:text-[#0C3B32] hover:bg-white/70">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 17l10 5 10-5"/></svg>
                         <span>Planta Baja</span>
@@ -901,7 +936,7 @@
 
                     <button type="button"
                             id="btn-3d-pa"
-                            onclick="window.MetalNet3D.setFloor('pa')"
+                            onclick="window.LabTI3D.setFloor('pa')"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 text-[#526E68] hover:text-[#0C3B32] hover:bg-white/70">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><path d="M12 2L2 7l10 5 10-5-10-5z"/><path d="M2 12l10 5 10-5"/><path d="M2 17l10 5 10-5"/></svg>
                         <span>Planta Alta</span>
@@ -911,7 +946,7 @@
 
                     <button type="button"
                             id="btn-3d-center"
-                            onclick="window.MetalNet3D.centerCamera()"
+                            onclick="window.LabTI3D.centerCamera()"
                             title="Centrar cámara"
                             class="px-3.5 py-1.5 rounded-full text-xs font-extrabold transition cursor-pointer inline-flex items-center gap-1.5 text-[#0D4A3E] hover:bg-white/80">
                         <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><circle cx="12" cy="12" r="3"/><path d="M12 2v3m0 14v3M2 12h3m14 0h3"/></svg>
@@ -923,22 +958,23 @@
                 <div class="flex flex-wrap items-center gap-2">
                     <button type="button"
                             id="btn-floating-back-level2"
-                            onclick="window.MetalNet3D.closeLabCard()"
+                            onclick="window.LabTI3D.closeLabCard()"
                             class="hidden pointer-events-auto px-4 py-1.5 rounded-full border border-[#A7F3D0] bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold shadow-lg transition cursor-pointer inline-flex items-center gap-1.5">
                         <svg class="w-3.5 h-3.5 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4"><path d="M19 12H5M12 19l-7-7 7-7"/></svg>
                         <span>Volver a laboratorios</span>
                     </button>
 
                     <div class="pointer-events-auto inline-flex items-center gap-3 px-3.5 py-1.5 bg-white/85 backdrop-blur-md shadow-lg rounded-full border border-[#DCEAE5]/90 text-[11px] font-extrabold text-[#0C3B32]">
-                        <span class="inline-flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1.5" title="Equipos disponibles">
                             <span class="w-2 h-2 rounded-full bg-[#10B981]"></span>
+                            <span class="text-[#047857] hidden sm:inline">Equipos disponibles:</span>
                             <span class="font-mono text-[#047857]" data-total-count="disponible">{{ $totales3d['disponible'] ?? 88 }}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1.5" title="Equipos ocupados">
                             <span class="w-2 h-2 rounded-full bg-[#F59E0B]"></span>
                             <span class="font-mono text-[#B45309]" data-total-count="ocupado">{{ $totales3d['ocupado'] ?? 96 }}</span>
                         </span>
-                        <span class="inline-flex items-center gap-1.5">
+                        <span class="inline-flex items-center gap-1.5" title="Equipos en revisión">
                             <span class="w-2 h-2 rounded-full bg-[#EF4444]"></span>
                             <span class="font-mono text-[#BE123C]" data-total-count="mantenimiento">{{ $totales3d['mantenimiento'] ?? 16 }}</span>
                         </span>
@@ -969,7 +1005,7 @@
                 <div class="p-2.5 rounded-xl bg-[#F8FBFA] border border-[#DCEAE5] mb-2.5 space-y-0.5 text-[11px]">
                     <div class="flex items-center justify-between gap-2">
                         <span id="bm-hov-session-badge" class="text-[9.5px] font-extrabold uppercase tracking-wider text-[#0D4A3E]">Sesión Actual</span>
-                        <span id="bm-hov-grupo" class="font-mono text-[10.5px] font-extrabold text-[#B45309]">MN-RED-401</span>
+                        <span id="bm-hov-grupo" class="font-mono text-[10.5px] font-extrabold text-[#B45309]">SGLTI-RED-401</span>
                     </div>
                     <p id="bm-hov-materia" class="font-extrabold text-[#0C3B32] truncate">Conmutación y Enrutamiento</p>
                     <p id="bm-hov-docente" class="text-[10.5px] font-semibold text-[#526E68] truncate">Dr. Fernando Morales</p>
@@ -983,7 +1019,7 @@
                     </div>
                     <div class="p-1.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5]">
                         <span id="bm-hov-free" class="font-mono text-sm font-black block leading-none text-[#047857]">18</span>
-                        <span class="text-[8.5px] font-extrabold uppercase text-[#047857] mt-1 block">Disp.</span>
+                        <span class="text-[8px] font-extrabold uppercase text-[#047857] mt-1 block">Equipos disp.</span>
                     </div>
                     <div class="p-1.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB]">
                         <span id="bm-hov-busy" class="font-mono text-sm font-black block leading-none text-[#B45309]">2</span>
@@ -1020,7 +1056,7 @@
             </div>
 
             {{-- ── NIVEL 2 (ESTRUCTURAS 3D CON TECHO) Y NIVEL 3 (INTERIOR 3D DEL SALÓN CON MESAS Y 20 PCs) ── --}}
-            <div id="bm-3d-scene-container" class="hidden space-y-16 bm-ext-transition">
+            <div id="bm-3d-scene-container" class="hidden space-y-16 bm-ext-transition" style="transform-style: preserve-3d;">
                 @foreach([
                     ['key' => 'pb', 'titulo' => 'PLANTA BAJA', 'labs' => $plantaBajaLabs, 'util' => 'C.E / S.E'],
                     ['key' => 'pa', 'titulo' => 'PLANTA ALTA', 'labs' => $plantaAltaLabs, 'util' => 'SITE IDF'],
@@ -1084,8 +1120,8 @@
                                         <div class="bm-3d-lab-ext-roof {{ $roofVariantCls }}">
                                             <div class="w-full flex items-center justify-between px-1">
                                                 <span class="w-2.5 h-2.5 rounded-full" style="background: {{ $dotRoom }}; box-shadow: 0 0 8px {{ $dotRoom }};"></span>
-                                                <span class="px-2 py-0.5 rounded bg-[#1F2937]/85 text-[#F8FAFC] font-mono text-[9.5px] font-extrabold border border-[#9CA3AF]/60">
-                                                    {{ $libresRoom }}/{{ $totalRoom }} LIBRES
+                                                <span class="px-2 py-0.5 rounded bg-[#1F2937]/85 text-[#F8FAFC] font-mono text-[9px] font-extrabold border border-[#9CA3AF]/60">
+                                                    {{ $libresRoom }}/{{ $totalRoom }} EQUIPOS DISP.
                                                 </span>
                                             </div>
 
@@ -1166,6 +1202,94 @@
                 @endforeach
             </div>
         </div>
+
+        {{-- ── FICHA DESPLEGABLE DEL LABORATORIO SELECCIONADO EN EL MODELO 3D (NIVEL 3) ── --}}
+        <div id="bm-3d-selected-lab-panel" class="hidden border-t border-[#DCEAE5] bg-white p-4 sm:p-6 space-y-4">
+            <div class="flex flex-col lg:flex-row lg:items-center justify-between gap-4 pb-3.5 border-b border-[#DCEAE5]">
+                <div class="min-w-0">
+                    <div class="flex flex-wrap items-center gap-2">
+                        <span id="bm-sel-code" class="px-3 py-1 rounded-lg bg-[#0D4A3E] text-white font-mono text-xs font-black">LAB 1 · L-01</span>
+                        <span id="bm-sel-floor" class="px-2.5 py-0.5 rounded-md bg-[#F8FBFA] text-[#526E68] border border-[#DCEAE5] text-[11px] font-extrabold">Planta Baja</span>
+                        <button type="button" id="bm-sel-canon-btn" class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-[11px] font-extrabold cursor-pointer hover:opacity-90 transition">
+                            Cañón 4K Activo
+                        </button>
+                        <span id="bm-sel-session-badge" class="px-2.5 py-0.5 rounded-md bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0] text-[11px] font-extrabold">
+                            Práctica Libre Abierta
+                        </span>
+                    </div>
+                    <h3 id="bm-sel-name" class="text-base sm:text-lg font-black text-[#0C3B32] mt-1.5">Redes Cisco y Telecomunicaciones</h3>
+                    <p class="text-xs text-[#526E68] mt-0.5">
+                        <strong class="text-[#0D4A3E]">Interacción 3D activa:</strong> Haz clic sobre cualquiera de las <strong class="text-[#0C3B32]">20 computadoras (PC-01 a PC-20)</strong> o en el <strong class="text-[#0C3B32]">cañón</strong> dentro del salón 3D superior para abrir su ficha técnica.
+                    </p>
+                </div>
+
+                <div class="flex flex-wrap items-center gap-2 shrink-0">
+                    <a id="bm-sel-request-link"
+                       href="{{ url('/salas/L-01/peticiones') }}"
+                       class="px-4 py-2 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-black inline-flex items-center gap-1.5 transition shadow-xs">
+                        <svg class="w-3.5 h-3.5 text-[#6EE7B7]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                        <span>Solicitar laboratorio</span>
+                    </a>
+                    <button type="button"
+                            id="bm-sel-open-grid-btn"
+                            class="px-3.5 py-2 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] hover:bg-[#EFF7F4] text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
+                        <svg class="w-3.5 h-3.5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="3" width="7" height="7"/><rect x="14" y="3" width="7" height="7"/><rect x="14" y="14" width="7" height="7"/><rect x="3" y="14" width="7" height="7"/></svg>
+                        <span>Ver 20 equipos en cuadrícula</span>
+                    </button>
+                    <a id="bm-sel-detail-link"
+                       href="{{ url('/salas/L-01') }}"
+                       class="px-3.5 py-2 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#F8FBFA] text-[#526E68] hover:text-[#0C3B32] text-xs font-bold inline-flex items-center gap-1 transition">
+                        <span>Ficha de sala</span>
+                        <span>&rarr;</span>
+                    </a>
+                    <button type="button"
+                            onclick="window.LabTI3D.closeLabCard()"
+                            class="px-3 py-2 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#FFF1F2] text-[#526E68] hover:text-[#BE123C] text-xs font-extrabold cursor-pointer transition"
+                            title="Cerrar vista interior del laboratorio">
+                        &times; Cerrar
+                    </button>
+                </div>
+            </div>
+
+            <div class="grid grid-cols-1 md:grid-cols-12 gap-4 text-xs">
+                {{-- Contadores de Equipos --}}
+                <div class="md:col-span-5 grid grid-cols-2 sm:grid-cols-4 gap-2">
+                    <div class="p-2.5 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-center">
+                        <span id="bm-sel-free" class="font-mono text-base font-black text-[#047857] block leading-none">18</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#047857] mt-1 block">Equipos disponibles</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[#FDE68A] bg-[#FFFBEB] text-center">
+                        <span id="bm-sel-busy" class="font-mono text-base font-black text-[#B45309] block leading-none">2</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#B45309] mt-1 block">Ocupados</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[#FECDD3] bg-[#FFF1F2] text-center">
+                        <span id="bm-sel-down" class="font-mono text-base font-black text-[#BE123C] block leading-none">0</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#BE123C] mt-1 block">En revisión</span>
+                    </div>
+                    <div class="p-2.5 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] text-center">
+                        <span id="bm-sel-cap" class="font-mono text-base font-black text-[#0C3B32] block leading-none">20</span>
+                        <span class="text-[9.5px] font-extrabold uppercase text-[#526E68] mt-1 block">Total equipos</span>
+                    </div>
+                </div>
+
+                {{-- Sesión Actual y Docente --}}
+                <div class="md:col-span-3 p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-1">
+                    <div class="flex items-center justify-between gap-2">
+                        <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E]">Sesión Actual</span>
+                        <span id="bm-sel-grupo" class="font-mono text-[10.5px] font-extrabold text-[#B45309]">SGLTI-RED-401</span>
+                    </div>
+                    <p id="bm-sel-materia" class="font-extrabold text-[#0C3B32] truncate">Conmutación y Enrutamiento</p>
+                    <p id="bm-sel-docente" class="text-[11px] font-semibold text-[#526E68] truncate">Docente: Coordinación de Sistemas</p>
+                </div>
+
+                {{-- Equipamiento y Software Principal --}}
+                <div class="md:col-span-4 p-3 rounded-xl border border-[#DCEAE5] bg-[#F8FBFA] space-y-1.5">
+                    <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Equipamiento y Software Instalado</span>
+                    <p id="bm-sel-hardware" class="text-[11px] font-semibold text-[#0C3B32] line-clamp-2"></p>
+                    <div id="bm-sel-software" class="flex flex-wrap gap-1 pt-0.5"></div>
+                </div>
+            </div>
+        </div>
     </div>
 </section>
 
@@ -1200,8 +1324,8 @@
 {{-- Motor de Cámara 3D Aislado + Renderizador WebGL Sólido del Campus Universitario --}}
 <script>
     (function () {
-        if (window.MetalNet3D && typeof window.MetalNet3D.destroy === 'function') {
-            window.MetalNet3D.destroy();
+        if (window.LabTI3D && typeof window.LabTI3D.destroy === 'function') {
+            window.LabTI3D.destroy();
         }
         // Aislar estrictamente el motor 3D: NUNCA inicializar en ningún Dashboard privado ni fuera de la vista del Mapa 3D
         if (document.querySelector('meta[name="shell-type"][content="private_dashboard"]')) {
@@ -1218,6 +1342,7 @@
 
         const cursorTooltip = document.getElementById('bm-ext-cursor-tooltip');
         const hoverCard = document.getElementById('bm-3d-lab-hover-card');
+        const selectedLabPanel = document.getElementById('bm-3d-selected-lab-panel');
         const floatingBackLevel2Btn = document.getElementById('btn-floating-back-level2');
         const extBtn = document.getElementById('btn-3d-exterior');
         const sceneContainer = document.getElementById('bm-3d-scene-container');
@@ -1226,9 +1351,20 @@
         const roomTpl = document.getElementById('bm-3d-shared-room-tpl');
         const workstationTpl = document.getElementById('bm-3d-shared-workstation-tpl');
 
+        const LOCAL_3D_LABS = @json(array_values($labs3d ?? []));
+        if (!window.BM_DATA) window.BM_DATA = {};
+        if (!Array.isArray(window.BM_DATA.labs) || !window.BM_DATA.labs.length) {
+            window.BM_DATA.labs = LOCAL_3D_LABS;
+        }
+        function getLabsData() {
+            return (window.BM_DATA && Array.isArray(window.BM_DATA.labs) && window.BM_DATA.labs.length)
+                ? window.BM_DATA.labs
+                : LOCAL_3D_LABS;
+        }
+
         // Geometría prototipo única compartida en memoria para instanciar las 20 PCs y 20 sillas sin recalcular DOM pesado
         const sharedWorkstationProto = workstationTpl && workstationTpl.content ? workstationTpl.content.firstElementChild : null;
-        window.MetalNet3DSharedGeometry = {
+        window.LabTI3DSharedGeometry = {
             instancesPerRoom: 20,
             deskDimensions: [25, 19, 9],
             chairDimensions: [12, 5.5, 4],
@@ -1240,6 +1376,19 @@
         let hoveredLabId = null;
         let cur = { rotX: 54, rotZ: -18, scale: 0.95, panX: 0 };
         let tgt = { rotX: 54, rotZ: -18, scale: 0.95, panX: 0 };
+        const orbitControls = {
+            enableDamping: true,
+            dampingFactor: 0.08,
+            rotateSpeed: 1.65,
+            touchRotateMultiplier: 1.35,
+            zoomSpeed: 1.45,
+            minPolarDeg: 8,
+            maxPolarDeg: 82,
+            minAzimuthDeg: -Infinity,
+            maxAzimuthDeg: Infinity,
+            minScale: 0.55,
+            maxScale: 2.1
+        };
         let animId = null;
         let moveRafId = null;
         let pendingPointerEvt = null;
@@ -1248,8 +1397,14 @@
         let dragMoved = false;
         let dragDist = 0;
         let downTime = 0;
+        let downTarget = null;
+        let downTargetTime = 0;
+        let lastHandledClickAt = 0;
         let startX = 0;
         let startY = 0;
+        const activePointers = new Map();
+        let pinchStartDist = 0;
+        let pinchStartScale = 0.95;
 
         // =====================================================================
         // MOTOR WEBGL 3D SÓLIDO (NIVEL 1: EDIFICIO PRINCIPAL Y CAMPUS)
@@ -1804,10 +1959,10 @@
             gl.clearColor(skyCol[0], skyCol[1], skyCol[2], 1.0);
             gl.clear(gl.COLOR_BUFFER_BIT | gl.DEPTH_BUFFER_BIT);
 
-            const elevDeg = Math.max(14, Math.min(78, 90 - cur.rotX));
+            const elevDeg = Math.max(orbitControls.minPolarDeg, Math.min(orbitControls.maxPolarDeg, 90 - cur.rotX));
             const elevRad = (elevDeg * Math.PI) / 180;
             const azimRad = (-cur.rotZ * Math.PI) / 180;
-            const dist = Math.max(25, Math.min(75, 45 / Math.max(0.65, cur.scale)));
+            const dist = Math.max(20, Math.min(82, 45 / Math.max(orbitControls.minScale, cur.scale)));
 
             const target = [-cur.panX * 0.05, 3.0, -1.0];
             const camX = target[0] + dist * Math.cos(elevRad) * Math.sin(azimRad);
@@ -1864,7 +2019,7 @@
             const dp = tgt.panX - cur.panX;
             const dh = (hoverBuilding ? 1.0 : 0.0) - hoverAnim;
 
-            if (Math.abs(dx) < 0.04 && Math.abs(dz) < 0.04 && Math.abs(ds) < 0.001 && Math.abs(dp) < 0.2 && Math.abs(dh) < 0.01) {
+            if (!orbitControls.enableDamping || (Math.abs(dx) < 0.03 && Math.abs(dz) < 0.03 && Math.abs(ds) < 0.001 && Math.abs(dp) < 0.15 && Math.abs(dh) < 0.01)) {
                 cur.rotX = tgt.rotX;
                 cur.rotZ = tgt.rotZ;
                 cur.scale = tgt.scale;
@@ -1875,10 +2030,11 @@
                 return;
             }
 
-            cur.rotX += dx * 0.22;
-            cur.rotZ += dz * 0.22;
-            cur.scale += ds * 0.22;
-            cur.panX += dp * 0.20;
+            const damp = orbitControls.dampingFactor;
+            cur.rotX += dx * damp;
+            cur.rotZ += dz * damp;
+            cur.scale += ds * (damp * 1.35);
+            cur.panX += dp * (damp * 1.25);
             renderRig();
             animId = requestAnimationFrame(tick);
         }
@@ -1895,7 +2051,7 @@
 
         function populateLabHoverCard(labId) {
             if (!hoverCard) return false;
-            const labsData = (window.BM_DATA && window.BM_DATA.labs) || [];
+            const labsData = getLabsData();
             const lab = labsData.find(l => String(l.id) === String(labId) || String(l.codigo) === String(labId));
             if (!lab) return false;
 
@@ -1991,6 +2147,99 @@
             if (hoverCard) hoverCard.classList.remove('is-visible');
         }
 
+        function hideSelectedLabPanel() {
+            if (selectedLabPanel) {
+                selectedLabPanel.classList.add('hidden');
+            }
+        }
+
+        function populateSelectedLabPanel(lab) {
+            if (!selectedLabPanel || !lab) return;
+            const pcsArr = Array.isArray(lab.pcs) ? lab.pcs : [];
+            const totalCap = pcsArr.length || 20;
+            const freeCnt = pcsArr.length
+                ? pcsArr.filter(p => p.estado === 'disponible' || p.estado === 'libre').length
+                : (lab.conteo ? lab.conteo.disponible : (lab.libres ?? 0));
+            const downCnt = pcsArr.length
+                ? pcsArr.filter(p => p.estado === 'mantenimiento').length
+                : (lab.conteo ? lab.conteo.mantenimiento : (lab.mantenimiento ?? 0));
+            const busyCnt = pcsArr.length
+                ? Math.max(0, totalCap - freeCnt - downCnt)
+                : (lab.conteo ? lab.conteo.ocupado : (lab.ocupadas ?? 0));
+
+            const setTxt = (id, val) => {
+                const el = document.getElementById(id);
+                if (el) el.textContent = val;
+            };
+
+            setTxt('bm-sel-code', `${lab.etiqueta || lab.etiqueta_mapa || ('LAB ' + lab.id)} · ${lab.codigo}`);
+            setTxt('bm-sel-floor', lab.planta || 'Planta Baja');
+            setTxt('bm-sel-name', lab.nombre || lab.corto || ('Laboratorio ' + lab.codigo));
+            setTxt('bm-sel-free', freeCnt);
+            setTxt('bm-sel-busy', busyCnt);
+            setTxt('bm-sel-down', downCnt);
+            setTxt('bm-sel-cap', totalCap);
+            setTxt('bm-sel-grupo', lab.grupo || 'Abierto');
+            setTxt('bm-sel-materia', lab.asignatura || 'Práctica Abierta de Ingeniería');
+            setTxt('bm-sel-docente', 'Docente: ' + (lab.docente || 'Coordinación de Sistemas'));
+
+            const canonBtn = document.getElementById('bm-sel-canon-btn');
+            if (canonBtn) {
+                canonBtn.textContent = lab.canon ? (lab.canon_estado || 'Cañón 4K Activo') : 'Sin Cañón';
+                canonBtn.className = 'px-2.5 py-0.5 rounded-md border text-[11px] font-extrabold cursor-pointer hover:opacity-90 transition ' +
+                    (lab.canon
+                        ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
+                        : 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]');
+                canonBtn.onclick = () => inspectProjector(lab.id);
+            }
+
+            const sesBadge = document.getElementById('bm-sel-session-badge');
+            if (sesBadge) {
+                sesBadge.textContent = lab.en_sesion_docente ? (lab.badge || 'En Clase / Sesión Activa') : 'Práctica Libre Abierta';
+                sesBadge.className = 'px-2.5 py-0.5 rounded-md border text-[11px] font-extrabold ' +
+                    (lab.en_sesion_docente
+                        ? 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]'
+                        : 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]');
+            }
+
+            const hwEl = document.getElementById('bm-sel-hardware');
+            if (hwEl) {
+                const hwList = Array.isArray(lab.hardware_lista) && lab.hardware_lista.length
+                    ? lab.hardware_lista
+                    : (Array.isArray(lab.hardware) ? lab.hardware : []);
+                hwEl.textContent = lab.descripcion_equipo || hwList.join(' · ') || '20 estaciones de trabajo institucionales configuradas en red.';
+            }
+
+            const swWrap = document.getElementById('bm-sel-software');
+            if (swWrap) {
+                const swArr = Array.isArray(lab.software)
+                    ? lab.software
+                    : (Array.isArray(lab.software_lista) ? lab.software_lista : []);
+                swWrap.innerHTML = swArr.slice(0, 6).map(s =>
+                    `<span class="px-2 py-0.5 rounded-md bg-white border border-[#DCEAE5] text-[10px] font-bold text-[#0C3B32]">${escHtml(s)}</span>`
+                ).join('');
+            }
+
+            const reqLink = document.getElementById('bm-sel-request-link');
+            if (reqLink) {
+                reqLink.href = `/salas/${encodeURIComponent(lab.codigo)}/peticiones`;
+            }
+            const detLink = document.getElementById('bm-sel-detail-link');
+            if (detLink) {
+                detLink.href = `/salas/${encodeURIComponent(lab.codigo)}`;
+            }
+            const gridBtn = document.getElementById('bm-sel-open-grid-btn');
+            if (gridBtn) {
+                gridBtn.onclick = () => {
+                    if (window.LabTIPC && typeof window.LabTIPC.abrirMapa === 'function') {
+                        window.LabTIPC.abrirMapa(lab.id);
+                    }
+                };
+            }
+
+            selectedLabPanel.classList.remove('hidden');
+        }
+
         // Instanciador ligero bajo demanda para Nivel 3: mantiene como máximo 20 sillas y 20 PCs en escena (60 FPS)
         function unmountRoomInteriors(keepLabId = null) {
             document.querySelectorAll('.bm-3d-room-interior[data-interior-lab]').forEach(container => {
@@ -2029,14 +2278,35 @@
 
             for (let i = 0; i < pcs.length && i < 20; i++) {
                 const pc = pcs[i];
+                const numPad = String(parseInt(pc.numero, 10) || (i + 1)).padStart(2, '0');
+                const canonicalPcId = pc.id || `LAB${lab.id}-PC${numPad}`;
+                const pcCode = pc.codigo || `PC-${numPad}`;
                 const instance = sharedWorkstationProto.cloneNode(true);
-                instance.setAttribute('data-pc-id', pc.id);
+                instance.setAttribute('data-pc-id', canonicalPcId);
                 instance.setAttribute('data-lab-id', String(lab.id));
-                instance.title = `${pc.codigo} (${pc.estado})`;
+                instance.setAttribute('role', 'button');
+                instance.setAttribute('tabindex', '0');
+                instance.setAttribute('aria-label', `${lab.codigo || ('L-' + String(lab.id).padStart(2, '0'))} ${pcCode} (${pc.estado || 'disponible'})`);
+                instance.title = `${pcCode} (${pc.estado || 'disponible'}) · Clic para ver hardware y software`;
+                instance.addEventListener('click', (evt) => {
+                    evt.preventDefault();
+                    evt.stopPropagation();
+                    const now = performance.now();
+                    if (now - lastHandledClickAt < 140) return;
+                    lastHandledClickAt = now;
+                    inspectPc(canonicalPcId, String(lab.id));
+                });
+                instance.addEventListener('keydown', (evt) => {
+                    if (evt.key === 'Enter' || evt.key === ' ') {
+                        evt.preventDefault();
+                        evt.stopPropagation();
+                        inspectPc(canonicalPcId, String(lab.id));
+                    }
+                });
                 const mon = instance.querySelector('.bm-3d-monitor');
                 if (mon) {
                     mon.className = `bm-3d-monitor is-${pc.estado || 'disponible'}`;
-                    mon.textContent = pc.numero;
+                    mon.textContent = pc.numero || numPad;
                 }
                 if (i < 10) {
                     topFrag.appendChild(instance);
@@ -2054,7 +2324,7 @@
                 const busyCnt = lab.conteo ? lab.conteo.ocupado : (lab.ocupadas ?? 0);
                 footer.innerHTML = lab.en_sesion_docente
                     ? `<span class="font-bold text-status-occupied truncate">En Clase</span><span class="font-bold text-status-occupied shrink-0">${busyCnt} Ocup</span>`
-                    : `<span class="font-bold text-status-available">${freeCnt} Libres</span><span class="text-status-occupied font-bold">${busyCnt} Ocup</span>`;
+                    : `<span class="font-bold text-status-available">${freeCnt} Equipos disp.</span><span class="text-status-occupied font-bold">${busyCnt} Ocup</span>`;
             }
 
             container.textContent = '';
@@ -2103,9 +2373,87 @@
             }
         }
 
+        function handleSceneActivation(primaryTarget, fallbackTarget = null, clientX = null, clientY = null) {
+            const now = performance.now();
+            if (now - lastHandledClickAt < 140) return true;
+
+            const activeFallback = (fallbackTarget && (now - downTargetTime < 900)) ? fallbackTarget : null;
+            const pointEls = (typeof clientX === 'number' && typeof clientY === 'number' && typeof document.elementsFromPoint === 'function')
+                ? document.elementsFromPoint(clientX, clientY)
+                : [];
+
+            const resolveClosest = (selector) => {
+                if (primaryTarget && typeof primaryTarget.closest === 'function') {
+                    const found = primaryTarget.closest(selector);
+                    if (found) return found;
+                }
+                if (activeFallback && typeof activeFallback.closest === 'function') {
+                    const found = activeFallback.closest(selector);
+                    if (found) return found;
+                }
+                for (let i = 0; i < pointEls.length; i++) {
+                    const el = pointEls[i];
+                    if (el && typeof el.closest === 'function') {
+                        const found = el.closest(selector);
+                        if (found) return found;
+                    }
+                }
+                return null;
+            };
+
+            const projEl = resolveClosest('.bm-3d-projector[data-projector-lab-id]');
+            if (projEl) {
+                lastHandledClickAt = now;
+                downTarget = null;
+                inspectProjector(projEl.getAttribute('data-projector-lab-id'));
+                return true;
+            }
+
+            const deskEl = resolveClosest('.bm-3d-desk-unit[data-pc-id]');
+            if (deskEl) {
+                lastHandledClickAt = now;
+                downTarget = null;
+                inspectPc(deskEl.getAttribute('data-pc-id'), deskEl.getAttribute('data-lab-id'));
+                return true;
+            }
+
+            const roomEl = resolveClosest('.bm-3d-room[data-3d-lab-id]');
+            if (roomEl) {
+                lastHandledClickAt = now;
+                downTarget = null;
+                openLabCard(roomEl.getAttribute('data-3d-lab-id'));
+                return true;
+            }
+
+            return false;
+        }
+
+        let downClientX = 0;
+        let downClientY = 0;
+
         if (viewport) {
             viewport.addEventListener('pointerdown', (e) => {
-                if (e.target.closest('button, a, .bm-3d-projector')) return;
+                downTarget = e.target;
+                downTargetTime = performance.now();
+                downClientX = e.clientX;
+                downClientY = e.clientY;
+                if (e.target.closest('button, a, #bm-3d-selected-lab-panel, .bm-3d-projector, .bm-3d-desk-unit')) {
+                    dragging = false;
+                    dragMoved = false;
+                    return;
+                }
+                activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    pinchStartDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y) || 1;
+                    pinchStartScale = tgt.scale;
+                    dragging = true;
+                    dragMoved = true;
+                    viewport.classList.add('is-dragging');
+                    hideLabHoverCard();
+                    if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
+                    return;
+                }
                 dragging = true;
                 dragMoved = false;
                 dragDist = 0;
@@ -2115,8 +2463,34 @@
                 hideLabHoverCard();
             }, { passive: true, signal: sig });
 
+            viewport.addEventListener('touchmove', (e) => {
+                if (e.target && e.target.closest('#bm-3d-selected-lab-panel')) return;
+                if (dragging || activePointers.size > 0) {
+                    e.preventDefault();
+                }
+            }, { passive: false, signal: sig });
+
             window.addEventListener('pointermove', (e) => {
                 if (isDestroyed) return;
+                if (activePointers.has(e.pointerId)) {
+                    activePointers.set(e.pointerId, { x: e.clientX, y: e.clientY, type: e.pointerType });
+                }
+
+                if (activePointers.size === 2) {
+                    const pts = Array.from(activePointers.values());
+                    const curDist = Math.hypot(pts[1].x - pts[0].x, pts[1].y - pts[0].y);
+                    if (pinchStartDist > 0 && curDist > 0) {
+                        const ratio = curDist / pinchStartDist;
+                        const scaledDelta = (ratio - 1) * orbitControls.zoomSpeed;
+                        tgt.scale = Math.max(
+                            orbitControls.minScale,
+                            Math.min(orbitControls.maxScale, pinchStartScale * (1 + scaledDelta))
+                        );
+                        startLerp();
+                    }
+                    return;
+                }
+
                 if (!dragging) {
                     pendingPointerEvt = { clientX: e.clientX, clientY: e.clientY, target: e.target };
                     if (!moveRafId) {
@@ -2128,31 +2502,66 @@
                 const dx = e.clientX - startX;
                 const dy = e.clientY - startY;
                 dragDist += Math.hypot(dx, dy);
+                startX = e.clientX;
+                startY = e.clientY;
 
-                if (!dragMoved && dragDist > 5) {
+                // No rotar el rig 3D antes de confirmar arrastre real (> 5px), evitando que los clics/taps fallen
+                if (!dragMoved) {
+                    if (dragDist <= 5) {
+                        return;
+                    }
                     dragMoved = true;
                     viewport.classList.add('is-dragging');
                     if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
                     hideLabHoverCard();
                 }
-                startX = e.clientX;
-                startY = e.clientY;
 
-                const maxZ = isExteriorMode ? 165 : 55;
-                tgt.rotZ = Math.max(-maxZ, Math.min(maxZ, tgt.rotZ + dx * 0.34));
-                tgt.rotX = Math.max(18, Math.min(74, tgt.rotX - dy * 0.26));
+                const isTouch = e.pointerType === 'touch' || e.pointerType === 'pen';
+                const speedFactor = orbitControls.rotateSpeed * (isTouch ? orbitControls.touchRotateMultiplier : 1);
+                const nextRotZ = tgt.rotZ + dx * (0.34 * speedFactor);
+                const nextRotX = tgt.rotX - dy * (0.26 * speedFactor);
+
+                tgt.rotZ = Math.max(orbitControls.minAzimuthDeg, Math.min(orbitControls.maxAzimuthDeg, nextRotZ));
+                tgt.rotX = Math.max(orbitControls.minPolarDeg, Math.min(orbitControls.maxPolarDeg, nextRotX));
                 startLerp();
             }, { passive: true, signal: sig });
 
             const stopDrag = (e) => {
-                if (!dragging) return;
+                if (e && typeof e.pointerId === 'number') {
+                    activePointers.delete(e.pointerId);
+                } else {
+                    activePointers.clear();
+                }
+
+                if (activePointers.size === 1) {
+                    const remaining = Array.from(activePointers.values())[0];
+                    startX = remaining.x;
+                    startY = remaining.y;
+                    pinchStartDist = 0;
+                    return;
+                }
+                pinchStartDist = 0;
+
+                const savedDownTarget = downTarget;
+                const moveDelta = e ? Math.hypot((e.clientX || 0) - downClientX, (e.clientY || 0) - downClientY) : 0;
+
+                if (!dragging) {
+                    if (!isExteriorMode && savedDownTarget && moveDelta <= 12) {
+                        const hitInteractive = (savedDownTarget.closest && savedDownTarget.closest('.bm-3d-desk-unit[data-pc-id], .bm-3d-projector[data-projector-lab-id]'))
+                            || (e && e.target && e.target.closest && e.target.closest('.bm-3d-desk-unit[data-pc-id], .bm-3d-projector[data-projector-lab-id]'));
+                        if (hitInteractive) {
+                            handleSceneActivation(e && e.target, savedDownTarget, e ? e.clientX : null, e ? e.clientY : null);
+                        }
+                    }
+                    return;
+                }
                 dragging = false;
                 viewport.classList.remove('is-dragging');
 
                 const elapsed = performance.now() - downTime;
-                const wasCleanClick = !dragMoved && dragDist <= 5 && elapsed < 500;
+                const wasCleanClick = !dragMoved && dragDist <= 6 && elapsed < 650;
 
-                if (wasCleanClick && isExteriorMode && e && e.target === extCanvas) {
+                if (wasCleanClick && isExteriorMode && e && (e.target === extCanvas || savedDownTarget === extCanvas)) {
                     const hit = raycastBuilding(e.clientX, e.clientY);
                     if (hit) {
                         if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
@@ -2163,8 +2572,12 @@
                     }
                 }
 
+                if (wasCleanClick && !isExteriorMode) {
+                    handleSceneActivation(e && e.target, savedDownTarget, e ? e.clientX : null, e ? e.clientY : null);
+                }
+
                 if (dragMoved) {
-                    setTimeout(() => { dragMoved = false; }, 50);
+                    setTimeout(() => { dragMoved = false; }, 60);
                 }
             };
             window.addEventListener('pointerup', stopDrag, { passive: true, signal: sig });
@@ -2184,7 +2597,11 @@
 
             viewport.addEventListener('wheel', (e) => {
                 e.preventDefault();
-                tgt.scale = Math.max(0.65, Math.min(1.65, tgt.scale + (e.deltaY < 0 ? 0.06 : -0.06)));
+                const step = 0.085 * orbitControls.zoomSpeed;
+                tgt.scale = Math.max(
+                    orbitControls.minScale,
+                    Math.min(orbitControls.maxScale, tgt.scale + (e.deltaY < 0 ? step : -step))
+                );
                 startLerp();
             }, { passive: false, signal: sig });
         }
@@ -2196,28 +2613,21 @@
             if (isExteriorMode) renderExteriorWebGL();
         }, { signal: sig });
 
+        window.addEventListener('labti:pc-updated', () => {
+            if (activeInteriorLabId) {
+                const activeLab = getLabsData().find(l => String(l.id) === String(activeInteriorLabId));
+                if (activeLab) populateSelectedLabPanel(activeLab);
+            }
+        }, { signal: sig });
+
         if (sceneContainer) {
             sceneContainer.addEventListener('click', (e) => {
                 if (dragMoved) {
                     e.stopPropagation();
                     return;
                 }
-                const projEl = e.target.closest('.bm-3d-projector[data-projector-lab-id]');
-                if (projEl) {
+                if (handleSceneActivation(e.target, downTarget, e.clientX, e.clientY)) {
                     e.stopPropagation();
-                    inspectProjector(projEl.getAttribute('data-projector-lab-id'));
-                    return;
-                }
-                const deskEl = e.target.closest('.bm-3d-desk-unit[data-pc-id]');
-                if (deskEl) {
-                    e.stopPropagation();
-                    inspectPc(deskEl.getAttribute('data-pc-id'), deskEl.getAttribute('data-lab-id'));
-                    return;
-                }
-                const roomEl = e.target.closest('.bm-3d-room[data-3d-lab-id]');
-                if (roomEl) {
-                    e.stopPropagation();
-                    openLabCard(roomEl.getAttribute('data-3d-lab-id'));
                 }
             }, { signal: sig });
         }
@@ -2268,6 +2678,7 @@
 
         function showExterior() {
             hideLabHoverCard();
+            hideSelectedLabPanel();
             if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
             hoverBuilding = false;
             activeInteriorLabId = null;
@@ -2290,96 +2701,117 @@
             startLerp();
         }
 
-        function setFloor(mode) {
-            if (!pbEl || !paEl) return;
-            hideLabHoverCard();
-            if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
-            hoverBuilding = false;
-            activeInteriorLabId = null;
-            unmountRoomInteriors();
-
-            document.querySelectorAll('.bm-3d-room').forEach(r => {
-                r.classList.remove('is-selected', 'is-interior-open');
-            });
-            document.querySelectorAll('[data-dir-lab-row]').forEach(el => el.classList.remove('is-dir-active'));
-
-            if (isExteriorMode) {
-                isExteriorMode = false;
-                if (exteriorContainer) exteriorContainer.classList.add('hidden');
-                if (sceneContainer) sceneContainer.classList.remove('hidden');
+        function lockScrollDuringSceneChange(fn) {
+            const sx = window.scrollX;
+            const sy = window.scrollY;
+            fn();
+            if (window.scrollX !== sx || window.scrollY !== sy) {
+                window.scrollTo({ left: sx, top: sy, behavior: 'instant' });
             }
-
-            tgt.panX = 0;
-            tgt.rotX = 50;
-            tgt.rotZ = -14;
-            tgt.scale = 1.02;
-
-            pbEl.classList.toggle('hidden', mode === 'pa');
-            paEl.classList.toggle('hidden', mode === 'pb');
-            updateNavButtons(mode);
-            renderRig();
-            startLerp();
+            requestAnimationFrame(() => {
+                if (window.scrollX !== sx || window.scrollY !== sy) {
+                    window.scrollTo({ left: sx, top: sy, behavior: 'instant' });
+                }
+            });
         }
 
-        // NIVEL 3: Enfoca el salón seleccionado en 3D e instancia sus 20 sillas y 20 PCs (SIN abrir ningún drawer lateral)
+        function setFloor(mode) {
+            if (!pbEl || !paEl) return;
+            lockScrollDuringSceneChange(() => {
+                hideLabHoverCard();
+                hideSelectedLabPanel();
+                if (cursorTooltip) cursorTooltip.classList.remove('is-visible');
+                hoverBuilding = false;
+                activeInteriorLabId = null;
+                unmountRoomInteriors();
+
+                document.querySelectorAll('.bm-3d-room').forEach(r => {
+                    r.classList.remove('is-selected', 'is-interior-open');
+                });
+                document.querySelectorAll('[data-dir-lab-row]').forEach(el => el.classList.remove('is-dir-active'));
+
+                if (isExteriorMode) {
+                    isExteriorMode = false;
+                    if (exteriorContainer) exteriorContainer.classList.add('hidden');
+                    if (sceneContainer) sceneContainer.classList.remove('hidden');
+                }
+
+                tgt.panX = 0;
+                tgt.rotX = 50;
+                tgt.rotZ = -14;
+                tgt.scale = 1.02;
+
+                pbEl.classList.toggle('hidden', mode === 'pa');
+                paEl.classList.toggle('hidden', mode === 'pb');
+                updateNavButtons(mode);
+                renderRig();
+                startLerp();
+            });
+        }
+
+        // NIVEL 3: Enfoca el salón seleccionado en 3D, instancia sus 20 sillas y 20 PCs y despliega su ficha informativa sin auto-scroll
         function openLabCard(labId) {
-            const labsData = (window.BM_DATA && window.BM_DATA.labs) || [];
+            const labsData = getLabsData();
             const lab = labsData.find(l => String(l.id) === String(labId) || String(l.codigo) === String(labId));
             if (!lab) return;
 
-            hideLabHoverCard();
+            lockScrollDuringSceneChange(() => {
+                hideLabHoverCard();
 
-            const targetFloorMode = lab.planta === 'Planta Alta' ? 'pa' : 'pb';
-            if (isExteriorMode) {
-                setFloor(targetFloorMode);
-            } else if (lab.planta === 'Planta Alta' && paEl && paEl.classList.contains('hidden')) {
-                setFloor('pa');
-            } else if (lab.planta === 'Planta Baja' && pbEl && pbEl.classList.contains('hidden')) {
-                setFloor('pb');
-            }
+                const targetFloorMode = lab.planta === 'Planta Alta' ? 'pa' : 'pb';
+                if (isExteriorMode) {
+                    setFloor(targetFloorMode);
+                } else if (lab.planta === 'Planta Alta' && paEl && paEl.classList.contains('hidden')) {
+                    setFloor('pa');
+                } else if (lab.planta === 'Planta Baja' && pbEl && pbEl.classList.contains('hidden')) {
+                    setFloor('pb');
+                }
 
-            mountRoomInterior(lab);
+                mountRoomInterior(lab);
+                populateSelectedLabPanel(lab);
 
-            activeInteriorLabId = lab.id;
-            let roomIdx = 0;
-            document.querySelectorAll('.bm-3d-room').forEach(r => {
-                const match = String(r.getAttribute('data-3d-lab-id')) === String(lab.id);
-                r.classList.toggle('is-selected', match);
-                r.classList.toggle('is-interior-open', match);
-                if (match) roomIdx = parseInt(r.getAttribute('data-3d-lab-idx') || '0', 10);
+                activeInteriorLabId = lab.id;
+                let roomIdx = 0;
+                document.querySelectorAll('.bm-3d-room').forEach(r => {
+                    const match = String(r.getAttribute('data-3d-lab-id')) === String(lab.id);
+                    r.classList.toggle('is-selected', match);
+                    r.classList.toggle('is-interior-open', match);
+                    if (match) roomIdx = parseInt(r.getAttribute('data-3d-lab-idx') || '0', 10);
+                });
+                document.querySelectorAll('[data-dir-lab-row]').forEach(row => {
+                    const match = String(row.getAttribute('data-dir-lab-row')) === String(lab.id);
+                    row.classList.toggle('is-dir-active', match);
+                });
+
+                const localX = ROOM_LOCAL_OFFSETS[roomIdx] !== undefined ? ROOM_LOCAL_OFFSETS[roomIdx] : 0;
+                tgt.scale = 1.36;
+                tgt.panX = Math.round(localX * tgt.scale * 0.994);
+                tgt.rotX = 46;
+                tgt.rotZ = -6;
+                updateNavButtons(targetFloorMode);
+                startLerp();
             });
-            document.querySelectorAll('[data-dir-lab-row]').forEach(row => {
-                const match = String(row.getAttribute('data-dir-lab-row')) === String(lab.id);
-                row.classList.toggle('is-dir-active', match);
-            });
-
-            const localX = ROOM_LOCAL_OFFSETS[roomIdx] !== undefined ? ROOM_LOCAL_OFFSETS[roomIdx] : 0;
-            tgt.scale = 1.36;
-            tgt.panX = Math.round(localX * tgt.scale * 0.994);
-            tgt.rotX = 46;
-            tgt.rotZ = -6;
-            updateNavButtons(targetFloorMode);
-            startLerp();
         }
 
-        function inspectPc(pcId) {
+        function inspectPc(pcId, labId = null) {
             document.querySelectorAll('.bm-3d-desk-unit.is-pc-active').forEach(el => el.classList.remove('is-pc-active'));
             document.querySelectorAll(`.bm-3d-desk-unit[data-pc-id="${pcId}"]`).forEach(el => el.classList.add('is-pc-active'));
-            if (window.MetalNetPC && typeof window.MetalNetPC.abrirFicha === 'function') {
-                window.MetalNetPC.abrirFicha(pcId);
+            if (window.LabTIPC && typeof window.LabTIPC.abrirFicha === 'function') {
+                window.LabTIPC.abrirFicha(pcId, labId || activeInteriorLabId);
             } else if (window.BM && window.BM.openPcById) {
                 window.BM.openPcById(pcId);
             }
         }
 
         function inspectProjector(labId) {
-            if (window.MetalNetPC && typeof window.MetalNetPC.abrirFichaProyector === 'function') {
-                window.MetalNetPC.abrirFichaProyector(labId);
+            if (window.LabTIPC && typeof window.LabTIPC.abrirFichaProyector === 'function') {
+                window.LabTIPC.abrirFichaProyector(labId);
             }
         }
 
         function closeLabCard() {
             hideLabHoverCard();
+            hideSelectedLabPanel();
             activeInteriorLabId = null;
             unmountRoomInteriors();
             document.querySelectorAll('.bm-3d-room').forEach(r => {
@@ -2471,12 +2903,12 @@
             desk: { color: 0xE5E7EB, roughness: 0.4, metalness: 0.05 },
             servers: { color: 0x1F2937, roughness: 0.4, metalness: 0.4 }
         };
-        window.MetalNet3DMaterials = threeMaterials;
+        window.LabTI3DMaterials = threeMaterials;
 
         initExteriorWebGL();
         renderExteriorWebGL();
 
-        window.MetalNet3D = {
+        window.LabTI3D = {
             showExterior,
             setFloor,
             centerCamera,
@@ -2486,6 +2918,7 @@
             inspectProjector,
             destroy,
             materials: threeMaterials,
+            controls: orbitControls,
             setPreset(rx, rz, sc, px = 0) {
                 tgt.rotX = rx;
                 tgt.rotZ = rz;
@@ -2494,7 +2927,7 @@
                 startLerp();
             },
             zoom(delta) {
-                tgt.scale = Math.max(0.65, Math.min(1.45, tgt.scale + delta));
+                tgt.scale = Math.max(orbitControls.minScale, Math.min(orbitControls.maxScale, tgt.scale + delta * orbitControls.zoomSpeed));
                 startLerp();
             }
         };

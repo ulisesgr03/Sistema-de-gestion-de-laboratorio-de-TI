@@ -5,9 +5,12 @@ namespace App\Models;
 use Illuminate\Database\Eloquent\Builder;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Database\Eloquent\Relations\BelongsTo;
+use Illuminate\Database\Eloquent\SoftDeletes;
+use Illuminate\Support\Facades\Schema;
 
 class Horario extends Model
 {
+    use SoftDeletes;
     public const DIAS_SEMANA = [
         1 => 'Lunes',
         2 => 'Martes',
@@ -29,6 +32,11 @@ class Horario extends Model
         'hora_inicio',
         'hora_fin',
         'activo',
+        'estado',
+        'fecha_inicio',
+        'fecha_fin',
+        'alcance_periodo',
+        'solicitud_lote',
     ];
 
     protected function casts(): array
@@ -36,6 +44,8 @@ class Horario extends Model
         return [
             'dia_semana' => 'integer',
             'activo' => 'boolean',
+            'fecha_inicio' => 'date',
+            'fecha_fin' => 'date',
         ];
     }
 
@@ -50,13 +60,39 @@ class Horario extends Model
     }
 
     /**
-     * Filtra únicamente los horarios fijos de clases asignados a docentes.
+     * Filtra únicamente los horarios fijos aprobados y activos visibles en el horario oficial.
      */
     public function scopeFijos(Builder $query): Builder
     {
-        return $query->where('activo', true)
+        $query->where('activo', true)
             ->whereNotNull('materia')
             ->where('materia', '!=', '');
+
+        if (Schema::hasColumn('horarios', 'estado')) {
+            $query->where(function (Builder $q) {
+                $q->where('estado', 'aprobado')
+                  ->orWhereNull('estado');
+            });
+        }
+
+        return $query;
+    }
+
+    /**
+     * Filtra las solicitudes de horarios fijos creadas por docentes que esperan aprobación del Administrador.
+     */
+    public function scopePendientesAprobacion(Builder $query): Builder
+    {
+        $query->whereNotNull('materia')
+            ->where('materia', '!=', '');
+
+        if (Schema::hasColumn('horarios', 'estado')) {
+            $query->where('estado', 'pendiente');
+        } else {
+            $query->where('activo', false);
+        }
+
+        return $query;
     }
 
     public function getDiaNombreAttribute(): string

@@ -25,68 +25,102 @@ class DatabaseSeeder extends Seeder
     use WithoutModelEvents;
 
     /**
-     * Seed the application's database for MetalNet · Laboratorios de Ingeniería en Sistemas.
+     * Seed the application's database for Sistema de Gestión de Laboratorio de TI · Laboratorios de Ingeniería en Sistemas.
      */
     public function run(): void
     {
         $this->call(RoleSeeder::class);
 
         // 1. Crear o actualizar los 4 usuarios semilla oficiales (Admin, Encargado, Docente, Alumno)
-        $adminUser = User::updateOrCreate(
-            ['email' => env('ADMIN_EMAIL', 'admin@metalnet.edu')],
-            [
-                'name' => 'Dr. Alejandro Vance · Admin TI',
-                'matricula' => 'MN-ADM-001',
-                'password' => Hash::make(env('ADMIN_PASSWORD', 'AdminMN2026!')),
-                'activo' => true,
-                'estado' => 'aprobado',
-                'telefono' => '55-8000-0001',
-            ]
-        );
-        $adminUser->roles()->detach();
-        $adminUser->assignRole('admin');
+        // Usa valores de .env (via config/sglti.php) con fallback seguro para producción.
+        $adminEmail = trim((string) (config('sglti.seed_users.admin.email') ?: env('ADMIN_EMAIL') ?: 'admin@sglti.edu.mx'));
+        $adminPassword = (string) (config('sglti.seed_users.admin.password') ?: env('ADMIN_PASSWORD') ?: 'AdminSGLTI2026!');
 
-        $managerUser = User::updateOrCreate(
-            ['email' => env('LAB_MANAGER_EMAIL', 'encargado@metalnet.edu')],
-            [
-                'name' => 'Ing. Carlos Mendoza · Encargado de Laboratorio',
-                'matricula' => 'MN-ENC-001',
-                'password' => Hash::make(env('LAB_MANAGER_PASSWORD', 'ManagerMN2026!')),
-                'activo' => true,
-                'estado' => 'aprobado',
-                'telefono' => '55-8000-0002',
-            ]
-        );
-        $managerUser->roles()->detach();
-        $managerUser->assignRole('encargado');
+        // Limpiar matrículas antiguas con prefijo MN- si existían previamente en la base de datos
+        User::withTrashed()->where('matricula', 'like', 'MN-%')->get()->each(function (User $legacyUser) {
+            $nuevoCodigo = 'SGLTI-' . substr((string) $legacyUser->matricula, 3);
+            if (!User::withTrashed()->where('matricula', $nuevoCodigo)->where('id', '!=', $legacyUser->id)->exists()) {
+                $legacyUser->update(['matricula' => $nuevoCodigo]);
+            }
+        });
 
-        $teacherUser = User::updateOrCreate(
-            ['email' => env('TEACHER_EMAIL', 'docente@metalnet.edu')],
-            [
-                'name' => 'Dr. Fernando Morales · Docente Titular',
-                'matricula' => 'MN-DOC-001',
-                'password' => Hash::make(env('TEACHER_PASSWORD', 'TeacherMN2026!')),
-                'activo' => true,
-                'estado' => 'aprobado',
-                'telefono' => '55-8000-0003',
-            ]
-        );
-        $teacherUser->roles()->detach();
-        $teacherUser->assignRole('docente');
+        $upsertSeedUser = function (
+            string $email,
+            string $password,
+            string $name,
+            ?string $matricula,
+            string $role
+        ): User {
+            $normalizedEmail = strtolower(trim($email));
+            $query = User::withTrashed()->where('email', $normalizedEmail);
+            if ($matricula !== null && $matricula !== '') {
+                $query->orWhere('matricula', $matricula);
+            }
+            $existing = $query->first();
 
-        $studentUser = User::updateOrCreate(
-            ['email' => env('STUDENT_EMAIL', 'alumno@metalnet.edu')],
-            [
-                'name' => 'Daniel Freeman · Alumno Ingeniería',
-                'matricula' => 'MN-ALU-2026',
-                'password' => Hash::make(env('STUDENT_PASSWORD', 'StudentMN2026!')),
+            $payload = [
+                'email' => $normalizedEmail,
+                'name' => $name,
+                'matricula' => $matricula,
+                'password' => Hash::make($password),
                 'activo' => true,
                 'estado' => 'aprobado',
-                'telefono' => '55-8000-0004',
-            ]
+                'telefono' => null,
+            ];
+
+            if ($existing) {
+                if (method_exists($existing, 'trashed') && $existing->trashed()) {
+                    $existing->restore();
+                }
+                $existing->update($payload);
+                $user = $existing;
+            } else {
+                $user = User::updateOrCreate(['email' => $normalizedEmail], $payload);
+            }
+
+            $user->roles()->detach();
+            $user->assignRole($role);
+
+            return $user;
+        };
+
+        $adminUser = $upsertSeedUser(
+            $adminEmail,
+            $adminPassword,
+            'Dr. Alejandro Vance · Admin TI',
+            'SGLTI-ADM-001',
+            'admin'
         );
-        $studentUser->roles()->detach();
-        $studentUser->assignRole('alumno');
+
+        $managerEmail = trim((string) (config('sglti.seed_users.encargado.email') ?: env('LAB_MANAGER_EMAIL') ?: 'encargado@sglti.edu.mx'));
+        $managerPassword = (string) (config('sglti.seed_users.encargado.password') ?: env('LAB_MANAGER_PASSWORD') ?: 'ManagerSGLTI2026!');
+        $managerUser = $upsertSeedUser(
+            $managerEmail,
+            $managerPassword,
+            'Ing. Carlos Mendoza · Encargado de Laboratorio',
+            'SGLTI-ENC-001',
+            'encargado'
+        );
+
+        $teacherEmail = trim((string) (config('sglti.seed_users.docente.email') ?: env('TEACHER_EMAIL') ?: 'docente@sglti.edu.mx'));
+        $teacherPassword = (string) (config('sglti.seed_users.docente.password') ?: env('TEACHER_PASSWORD') ?: 'TeacherSGLTI2026!');
+        $teacherUser = $upsertSeedUser(
+            $teacherEmail,
+            $teacherPassword,
+            'Dr. Fernando Morales · Docente Titular',
+            null,
+            'docente'
+        );
+
+        $studentEmail = trim((string) (config('sglti.seed_users.alumno.email') ?: env('STUDENT_EMAIL') ?: 'alumno@sglti.edu.mx'));
+        $studentPassword = (string) (config('sglti.seed_users.alumno.password') ?: env('STUDENT_PASSWORD') ?: 'StudentSGLTI2026!');
+        $studentUser = $upsertSeedUser(
+            $studentEmail,
+            $studentPassword,
+            'Daniel Freeman · Alumno Ingeniería',
+            'SGLTI-ALU-2026',
+            'alumno'
+        );
 
         // 2. Poblar los 10 Laboratorios y sus 20 Estaciones por Laboratorio (200 PCs)
         CatalogoLaboratorios::clearCache();
@@ -128,7 +162,22 @@ class DatabaseSeeder extends Seeder
                 );
             }
 
-            // 20 Estaciones (PC-01 a PC-20) con sus equipos e inventario
+            // 20 Estaciones (PC-01 a PC-20) con sus equipos, inventario y especificaciones completas
+            $specsLab = $labData['specs_detalladas'] ?? [];
+            $swTexto = is_array($labData['software'] ?? null)
+                ? implode(', ', $labData['software'])
+                : (string) ($labData['software'] ?? '');
+            $obsCompleta = sprintf(
+                'CPU: %s | RAM: %s | Almacenamiento: %s | GPU: %s | Monitor: %s | SO: %s | Software: %s',
+                $specsLab['cpu'] ?? 'Intel Core i7-13700',
+                $specsLab['ram'] ?? '32 GB DDR5',
+                $specsLab['almacenamiento'] ?? '1 TB SSD NVMe PCIe 4.0',
+                $specsLab['gpu'] ?? 'Gráficos Integrados / Dedicados',
+                $specsLab['monitor'] ?? 'Monitor 24" IPS FHD',
+                $specsLab['os'] ?? 'Dual Boot Ubuntu 24.04 / Windows 11 Pro',
+                $swTexto
+            );
+
             foreach ($labData['pcs'] as $pcData) {
                 $estacion = Estacion::updateOrCreate(
                     [
@@ -149,19 +198,39 @@ class DatabaseSeeder extends Seeder
                         'categoria_equipo_id' => $catPc->id,
                         'estacion_id' => $estacion->id,
                         'nombre' => "{$labData['codigo']} · {$pcData['codigo']}",
-                        'marca' => 'MetalNet Custom Workstation',
-                        'modelo' => $labData['hardware_corto'],
+                        'marca' => 'Sistema de Gestión de Laboratorio de TI · Workstation',
+                        'modelo' => $labData['hardware_corto'] ?: ($specsLab['cpu'] ?? 'Workstation TI'),
                         'numero_serie' => 'SN-' . $pcData['inventario'],
                         'fecha_adquisicion' => '2026-01-15',
                         'estado' => $pcData['estado'],
-                        'observaciones' => $labData['hardware'],
+                        'observaciones' => $obsCompleta,
                     ]
                 );
             }
         }
 
-        // 2.5. Poblar Horarios Fijos de Docentes en la tabla horarios
+        // 2.5. Poblar Horarios Fijos de Docentes en la tabla horarios (Lunes a Sábado)
         CatalogoLaboratorios::asegurarSemillaHorariosFijos();
+        foreach (CatalogoLaboratorios::horariosFijosSemilla() as $seedFixed) {
+            $esTitular = str_contains(strtolower($seedFixed['docente_nombre']), 'fernando morales');
+            Horario::updateOrCreate(
+                [
+                    'laboratorio_id' => $seedFixed['laboratorio_id'],
+                    'dia_semana' => $seedFixed['dia_semana'],
+                    'hora_inicio' => $seedFixed['hora_inicio'] . ':00',
+                    'tipo' => 'horario_fijo',
+                ],
+                [
+                    'user_id' => $esTitular ? $teacherUser->id : null,
+                    'docente_nombre' => $esTitular ? $teacherUser->name : $seedFixed['docente_nombre'],
+                    'materia' => $seedFixed['materia'],
+                    'grupo' => $seedFixed['grupo'],
+                    'modalidad' => $seedFixed['modalidad'],
+                    'hora_fin' => $seedFixed['hora_fin'] . ':00',
+                    'activo' => true,
+                ]
+            );
+        }
 
         // 3. Poblar Catálogo de Software Oficial y Licencias
         foreach (CatalogoLaboratorios::softwareBase() as $swData) {
@@ -182,7 +251,7 @@ class DatabaseSeeder extends Seeder
                 ['software_id' => $swModel->id],
                 [
                     'tipo' => $swData['licencia'],
-                    'clave_licencia' => 'MN-LIC-' . strtoupper(substr(md5($swData['nombre']), 0, 8)),
+                    'clave_licencia' => 'SGLTI-LIC-' . strtoupper(substr(md5($swData['nombre']), 0, 8)),
                     'cantidad_licencias' => 200,
                     'fecha_inicio' => '2026-01-01',
                     'fecha_vencimiento' => '2027-12-31',
@@ -199,7 +268,7 @@ class DatabaseSeeder extends Seeder
                 'tipo' => 'Actualización Software · PyTorch 2.5 + CUDA',
             ],
             [
-                'descripcion' => 'Actualización de contenedores JupyterLab y librería PyTorch para práctica de Visión Artificial (Grupo MN-IA-902).',
+                'descripcion' => 'Actualización de contenedores JupyterLab y librería PyTorch para práctica de Visión Artificial (Grupo SGLTI-IA-902).',
                 'estado' => 'pendiente',
             ]
         );
@@ -226,7 +295,7 @@ class DatabaseSeeder extends Seeder
             [
                 'fin' => now()->setTime(11, 0),
                 'estado' => 'aprobada',
-                'motivo' => '[PRÁCTICA] Ruteo WAN y BGP Avanzado · Grupo MN-RED-801 (20 Estaciones)',
+                'motivo' => '[PRÁCTICA] Ruteo WAN y BGP Avanzado · Grupo SGLTI-RED-801 (20 Estaciones)',
             ]
         );
 
@@ -250,7 +319,7 @@ class DatabaseSeeder extends Seeder
                 'titulo' => '[HARDWARE] Fallo de enlace VLAN en PC-10',
             ],
             [
-                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-01-010')->value('id'),
+                'equipo_id' => Equipo::where('codigo_inventario', 'SGLTI-INV-01-010')->value('id'),
                 'reportado_por' => $teacherUser->id,
                 'asignado_a' => $managerUser->id,
                 'descripcion' => 'Estación L-01 · PC-10 no detecta enlace troncal en segunda interfaz Gigabit Intel I225-V.',
@@ -265,7 +334,7 @@ class DatabaseSeeder extends Seeder
                 'titulo' => '[SOFTWARE] Driver NVIDIA CUDA requiere reinicio de demonio en PC-03',
             ],
             [
-                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-04-003')->value('id'),
+                'equipo_id' => Equipo::where('codigo_inventario', 'SGLTI-INV-04-003')->value('id'),
                 'reportado_por' => $studentUser->id,
                 'asignado_a' => $managerUser->id,
                 'descripcion' => 'Al ejecutar entrenamiento distribuido en L-04 · PC-03 aparece mismatch de versión NVML.',
@@ -280,7 +349,7 @@ class DatabaseSeeder extends Seeder
                 'descripcion' => 'Restauración de arranque UEFI y verificación de hipervisor en L-02 · PC-05',
             ],
             [
-                'equipo_id' => Equipo::where('codigo_inventario', 'MN-INV-02-005')->value('id') ?? 1,
+                'equipo_id' => Equipo::where('codigo_inventario', 'SGLTI-INV-02-005')->value('id') ?? 1,
                 'user_id' => $managerUser->id,
                 'tipo' => 'correctivo',
                 'actividades_realizadas' => 'Reconstrucción de partición EFI, validación de módulo VT-x/EPT en BIOS y pruebas de red.',
@@ -299,7 +368,7 @@ class DatabaseSeeder extends Seeder
             ],
             [
                 'user_id' => $adminUser->id,
-                'detalle' => 'Se verificaron los bloques académicos fijos de Lunes a Viernes (07:00 a 20:00) en MariaDB.',
+                'detalle' => 'Se verificaron los bloques académicos fijos de Lunes a Sábado (07:00 a 20:00) en la base de datos.',
                 'direccion_ip' => '192.168.10.1',
                 'fecha' => now()->subMinutes(45),
             ]

@@ -4,66 +4,111 @@
 
 @section('content')
 @php
+    $seccion = $seccion ?? 'resumen';
     $labsList = $laboratorios ?? $bmLabs ?? [];
     $misReservasList = $misReservas ?? collect();
     $misSolicitudesList = $misSolicitudes ?? collect();
     $misIncidenciasList = $misIncidencias ?? collect();
-    $fijos = $horariosFijos ?? $bmHorariosFijosJs ?? [];
-    $eventuales = $reservasEventuales ?? $bmReservasEventualesJs ?? [];
-    $horas = $bloquesHora ?? ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00','20:00'];
-    $diasMap = $diasEscolares ?? [1 => 'Lunes', 2 => 'Martes', 3 => 'Miércoles', 4 => 'Jueves', 5 => 'Viernes'];
+    $solTotal = method_exists($misSolicitudesList, 'total') ? $misSolicitudesList->total() : $misSolicitudesList->count();
+    $incTotal = method_exists($misIncidenciasList, 'total') ? $misIncidenciasList->total() : $misIncidenciasList->count();
+    $fijos = $fijos ?? $horariosFijos ?? [];
+    $eventuales = $eventuales ?? $reservasEventuales ?? [];
+    $horas = $horas ?? $bloquesHora ?? ['07:00', '08:00', '09:00', '10:00', '11:00', '12:00', '13:00', '14:00', '15:00', '16:00', '17:00', '18:00', '19:00'];
+    $fijosList = $fijosList ?? $fijos;
+    $eventualesList = $eventualesList ?? $eventuales;
+    $titulosSeccion = [
+        'resumen' => 'Resumen del Alumno',
+        'equipos' => 'Apartar Computadora',
+        'practicas' => 'Mis Prácticas y Reportes',
+    ];
 @endphp
 
-<div class="space-y-8">
-    {{-- ── ENCABEZADO Y ACCIONES RÁPIDAS DEL ALUMNO CON ILUSTRACIÓN VECTORIAL SVG ── --}}
-    <div class="relative overflow-hidden p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-6 bg-white shadow-xs">
-        <svg class="pointer-events-none select-none absolute -right-4 -top-6 w-72 h-52 opacity-20 text-[#10B981]" viewBox="0 0 280 200" fill="none" aria-hidden="true">
-            <rect x="132" y="30" width="118" height="78" rx="10" stroke="#0D4A3E" stroke-width="2.4" fill="#A7F3D0" fill-opacity="0.35"/>
-            <circle cx="80" cy="64" r="6" fill="#10B981"/>
-            <circle cx="96" cy="134" r="5" fill="#0D4A3E"/>
-            <path d="M80 64 L132 68 M96 134 L148 108" stroke="#10B981" stroke-width="1.5" stroke-dasharray="4 4"/>
-        </svg>
-
-        <div class="relative z-10 flex items-center gap-4">
-            <div class="w-14 h-14 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
-                <svg class="w-7 h-7" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
+<div class="space-y-6">
+    {{-- ── CABECERA LIMPIA DEL ALUMNO ── --}}
+    <div class="p-5 sm:p-6 rounded-2xl border border-[#DCEAE5] flex flex-wrap items-center justify-between gap-4 bg-white shadow-xs">
+        <div class="flex items-center gap-4 min-w-0">
+            <div class="w-12 h-12 rounded-2xl border border-[#A7F3D0] flex items-center justify-center bg-[#ECFDF5] text-[#0D4A3E] shrink-0">
+                <svg class="w-6 h-6" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M22 10v6M2 10l10-5 10 5-10 5z"/><path d="M6 12v5c3 3 9 3 12 0v-5"/></svg>
             </div>
-            <div>
-                <div class="flex flex-wrap items-center gap-2.5">
-                    <span class="px-3 py-1 rounded-lg border border-[#A7F3D0] text-[10.5px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
-                        Rol Fijo: Alumno
+            <div class="min-w-0">
+                <div class="flex flex-wrap items-center gap-2">
+                    <span class="px-2.5 py-0.5 rounded-lg border border-[#A7F3D0] text-[10px] font-extrabold uppercase bg-[#ECFDF5] text-[#047857]">
+                        Alumno
                     </span>
-                    <span class="text-xs font-mono font-bold text-[#526E68]">{{ $usuario->matricula ?? $usuario->email }}</span>
+                    <span class="text-xs font-mono font-bold text-[#526E68] truncate">{{ $usuario->matricula ?? $usuario->email }}</span>
                 </div>
-                <h1 class="text-xl sm:text-2xl font-black mt-1 text-[#0C3B32]">
-                    Estación de Prácticas Libres y Horarios · {{ $usuario->name }}
+                <h1 class="text-lg sm:text-2xl font-black mt-1 text-[#0C3B32] leading-tight">
+                    {{ $titulosSeccion[$seccion] ?? 'Resumen del Alumno' }}
                 </h1>
             </div>
         </div>
 
-        <div class="relative z-10 flex flex-wrap items-center gap-3">
+        <div class="flex flex-wrap items-center gap-2.5">
             <button type="button"
-                    onclick="window.MetalNetUI && window.MetalNetUI.abrirSolicitudSoftware('')"
-                    class="px-4 py-2.5 rounded-xl text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#EFF7F4] border border-[#DCEAE5] bg-[#F8FBFA] text-[#0C3B32]">
-                <svg class="w-4 h-4 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><polyline points="4 17 10 11 4 5"/><line x1="12" x2="20" y1="19" y2="19"/></svg>
-                <span>Solicitar Software / Kit</span>
-            </button>
-            <button type="button"
-                    onclick="window.MetalNetUI && window.MetalNetUI.openModal('modal-incidencia-rapida')"
-                    class="px-4 py-2.5 rounded-xl border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer hover:-translate-y-0.5 active:scale-95 transition-all duration-150 hover:bg-[#FFE4E6] bg-[#FFF1F2] text-[#BE123C]">
+                    onclick="window.LabTIUI && window.LabTIUI.openModal('modal-incidencia-rapida')"
+                    class="px-4 py-2 rounded-xl border border-[#FECDD3] text-xs font-extrabold inline-flex items-center gap-2 cursor-pointer transition hover:bg-[#FFE4E6] bg-[#FFF1F2] text-[#BE123C]">
                 <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="m21.73 18-8-14a2 2 0 0 0-3.48 0l-8 14A2 2 0 0 0 4 21h16a2 2 0 0 0 1.73-3Z"/><line x1="12" x2="12" y1="9" y2="13"/><line x1="12" x2="12.01" y1="17" y2="17"/></svg>
                 <span>Reportar Falla en PC</span>
             </button>
         </div>
     </div>
 
+    @if($seccion === 'resumen')
+        {{-- TARJETAS DE ACCESO RÁPIDO (SIN DUPLICAR HORARIOS PÚBLICOS) --}}
+        <section class="grid grid-cols-1 md:grid-cols-3 gap-5">
+            <a href="{{ route('panel.alumno.equipos') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#ECFDF5] text-[#047857] border border-[#A7F3D0]">
+                        {{ $totales['disponible'] ?? 88 }} disponibles
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Apartar Computadora</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Selecciona un laboratorio (L-01 a L-10) y reserva una estación disponible para tu práctica libre.</p>
+                </div>
+            </a>
+
+            <a href="{{ route('panel.alumno.practicas') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14 2H6a2 2 0 0 0-2 2v16a2 2 0 0 0 2 2h12a2 2 0 0 0 2-2V8z"/><polyline points="14 2 14 8 20 8"/><line x1="16" y1="13" x2="8" y2="13"/><line x1="16" y1="17" x2="8" y2="17"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#FFFBEB] text-[#B45309] border border-[#FDE68A]">
+                        {{ $solTotal }} solicitudes · {{ $incTotal }} fallas
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Mis Prácticas y Reportes</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Consulta el estado de tus equipos apartados, préstamos activos y reportes de avería.</p>
+                </div>
+            </a>
+
+            <a href="{{ url('/') }}" class="group p-6 rounded-2xl border border-[#DCEAE5] bg-white hover:border-[#0D4A3E] shadow-xs transition flex flex-col justify-between gap-4">
+                <div class="flex items-start justify-between gap-3">
+                    <span class="w-11 h-11 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7] flex items-center justify-center shrink-0">
+                        <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
+                    </span>
+                    <span class="px-2.5 py-1 rounded-full font-mono text-xs font-extrabold bg-[#F0F9FF] text-[#0284C7] border border-[#BAE6FD]">
+                        Mapa 3D
+                    </span>
+                </div>
+                <div>
+                    <h2 class="text-base font-black text-[#0C3B32] group-hover:text-[#0D4A3E]">Portal de Laboratorios</h2>
+                    <p class="text-xs text-[#526E68] mt-1">Explora el Mapa 3D, las salas disponibles y el software instalado en cada laboratorio.</p>
+                </div>
+            </a>
+        </section>
+    @endif
+
+    @if($seccion === 'equipos')
     {{-- ======================================================================= --}}
-    {{-- MÓDULO 1: APARTAR COMPUTADORA INDIVIDUAL Y SOLICITUDES EN TIEMPO REAL   --}}
+    {{-- MÓDULO: APARTAR COMPUTADORA INDIVIDUAL                                  --}}
     {{-- ======================================================================= --}}
-    <div id="mod-alumno-mapa" class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-        {{-- Columna Izquierda (7 cols): Mapa Visual de Selección de Computadora --}}
-        <div class="lg:col-span-7 space-y-6">
-            <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
+    <div id="mod-alumno-mapa" class="space-y-6">
+        <div class="p-6 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-5">
                 <div class="flex flex-wrap items-center justify-between gap-3 pb-4 border-b border-[#DCEAE5]">
                     <div>
                         <span class="text-[10.5px] font-extrabold uppercase tracking-wider block text-[#0D4A3E]">Selección Visual Interactiva</span>
@@ -72,15 +117,15 @@
                     <div class="mn-legend-capsule">
                         <span class="mn-legend-item">
                             <span class="mn-legend-dot mn-legend-dot--free"></span>
-                            Disponible
+                            Equipos disponibles
                         </span>
                         <span class="mn-legend-item">
                             <span class="mn-legend-dot mn-legend-dot--busy"></span>
-                            Ocupado
+                            Ocupados
                         </span>
                         <span class="mn-legend-item">
                             <span class="mn-legend-dot mn-legend-dot--down"></span>
-                            No disponible
+                            No disponibles
                         </span>
                     </div>
                 </div>
@@ -89,12 +134,79 @@
                 <div class="flex items-center gap-2 overflow-x-auto pb-2">
                     @foreach($labsList as $i => $labItem)
                         <button type="button"
-                                onclick="window.switchAluTab('alu-lab-{{ $labItem['id'] }}', this)"
+                                onclick="window.switchAluTab('alu-lab-{{ $labItem['id'] }}', this); if (window.AlumnoCalendar) window.AlumnoCalendar.selectLab({{ $labItem['id'] }});"
                                 class="alu-tab-btn px-3.5 py-2 rounded-xl border text-xs font-bold flex items-center gap-1.5 shrink-0 cursor-pointer transition {{ $i === 0 ? 'bg-[#0D4A3E] text-white border-[#0D4A3E]' : 'bg-[#F8FBFA] text-[#526E68] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:text-[#0C3B32]' }}">
                             <span class="font-mono font-extrabold">{{ $labItem['codigo'] }}</span>
-                            <span class="text-[10px] font-mono {{ $i === 0 ? 'text-[#A7F3D0]' : 'text-[#047857]' }}">{{ $labItem['conteo']['disponible'] }}L</span>
+                            <span class="text-[10px] font-mono {{ $i === 0 ? 'text-[#A7F3D0]' : 'text-[#047857]' }}" title="Equipos disponibles">{{ $labItem['conteo']['disponible'] }} eq.</span>
                         </button>
                     @endforeach
+                </div>
+
+                {{-- Calendario Visual de Disponibilidad para Alumnos (Tope estricto de 1 mes / 4 semanas) --}}
+                <div class="rounded-2xl border border-[#DCEAE5] bg-[#F8FBFA] p-3.5 sm:p-5 space-y-3">
+                    <div class="flex flex-col sm:flex-row sm:items-center justify-between gap-2.5">
+                        <div>
+                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#047857] block">Calendario de Disponibilidad · Máximo 1 Mes (4 Semanas)</span>
+                            <h3 class="text-sm sm:text-base font-black text-[#0C3B32]">Selecciona fecha y hora para apartar tu PC</h3>
+                        </div>
+                        <div id="alu-cal-selected-pill" class="inline-flex items-center gap-2 px-3 py-1.5 rounded-xl bg-white border border-[#A7F3D0] text-xs font-extrabold text-[#047857]">
+                            <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" y1="2" x2="16" y2="6"/><line x1="8" y1="2" x2="8" y2="6"/><line x1="3" y1="10" x2="21" y2="10"/></svg>
+                            <span id="alu-cal-selected-label">Toca un horario disponible</span>
+                        </div>
+                    </div>
+
+                    <div class="rounded-xl border border-[#DCEAE5] overflow-hidden bg-white">
+                        <div class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-[#0D4A3E] text-white border-b border-[#09352C]">
+                            <div class="bg-[#EFF7F4] border-r border-[#DCEAE5] py-2 px-0.5 flex items-center justify-center text-center">
+                                <span class="text-[9px] sm:text-[10px] font-mono font-extrabold text-[#0D4A3E]">HORA</span>
+                            </div>
+                            @foreach([1 => ['Lun', 'Lunes'], 2 => ['Mar', 'Martes'], 3 => ['Mié', 'Miércoles'], 4 => ['Jue', 'Jueves'], 5 => ['Vie', 'Viernes'], 6 => ['Sáb', 'Sábado']] as $dNum => $dNames)
+                                <div class="{{ $dNum === 6 ? 'hidden md:flex' : 'flex' }} flex-col items-center justify-center py-2 px-0.5 text-center border-r border-white/15 last:border-r-0">
+                                    <span class="text-[10px] sm:text-xs font-black leading-none md:hidden">{{ $dNames[0] }}</span>
+                                    <span class="hidden md:block text-xs font-black leading-none">{{ $dNames[1] }}</span>
+                                    <span class="font-mono text-[8.5px] sm:text-[10px] text-[#A7F3D0] mt-0.5 leading-none" data-alu-day-date="{{ $dNum }}">--/--</span>
+                                </div>
+                            @endforeach
+                        </div>
+                        <div id="alu-cal-grid-body" class="grid grid-cols-[40px_repeat(5,minmax(0,1fr))] md:grid-cols-[64px_repeat(6,minmax(0,1fr))] bg-white"></div>
+                    </div>
+
+                    <div class="flex flex-wrap items-center justify-between gap-2 pt-1">
+                        <div class="flex items-center justify-between w-full sm:w-auto gap-2">
+                            <button type="button"
+                                    id="alu-week-prev"
+                                    onclick="window.AlumnoCalendar && window.AlumnoCalendar.shiftWeek(-1)"
+                                    aria-label="Semana anterior"
+                                    class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="15 18 9 12 15 6"/></svg>
+                                <span class="hidden sm:inline">Semana anterior</span>
+                                <span class="sm:hidden">Anterior</span>
+                            </button>
+                            <button type="button"
+                                    onclick="window.AlumnoCalendar && window.AlumnoCalendar.resetWeek()"
+                                    class="px-3 py-1 rounded-xl border border-[#A7F3D0] bg-[#ECFDF5] text-[#047857] text-center cursor-pointer transition">
+                                <span id="alu-week-counter" class="block text-[11px] font-black leading-tight">Semana 1 de 4</span>
+                                <span id="alu-week-range" class="block font-mono text-[10px] font-bold text-[#047857]/85 leading-tight">--/-- – --/--</span>
+                            </button>
+                            <button type="button"
+                                    id="alu-week-next"
+                                    onclick="window.AlumnoCalendar && window.AlumnoCalendar.shiftWeek(1)"
+                                    aria-label="Semana siguiente"
+                                    class="h-9 px-3 rounded-xl border border-[#DCEAE5] bg-white hover:bg-[#EFF7F4] disabled:opacity-45 disabled:cursor-not-allowed text-[#0C3B32] text-xs font-extrabold inline-flex items-center gap-1.5 cursor-pointer transition">
+                                <span class="hidden sm:inline">Semana siguiente</span>
+                                <span class="sm:hidden">Siguiente</span>
+                                <svg class="w-4 h-4 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><polyline points="9 18 15 12 9 6"/></svg>
+                            </button>
+                        </div>
+
+                        <button type="button"
+                                id="alu-cal-book-btn"
+                                onclick="window.AlumnoCalendar && window.AlumnoCalendar.bookSelectedSlot()"
+                                class="w-full sm:w-auto h-9 px-4 rounded-xl bg-[#0D4A3E] hover:bg-[#09352C] text-white text-xs font-extrabold inline-flex items-center justify-center gap-2 cursor-pointer transition shadow-xs">
+                            <svg class="w-4 h-4 text-[#6EE7B7] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.2"><rect x="2" y="3" width="20" height="14" rx="2"/><path d="M8 21h8"/><path d="M12 17v4"/></svg>
+                            <span>Apartar PC en horario elegido</span>
+                        </button>
+                    </div>
                 </div>
 
                 {{-- Planos de Estaciones por Sala --}}
@@ -123,50 +235,13 @@
                 </div>
             </div>
         </div>
+    @endif
 
-        {{-- Columna Derecha (5 cols): Estado en Tiempo Real de Mis Reservas, Solicitudes y Reportes --}}
-        <div id="mod-alumno-estado" class="lg:col-span-5 space-y-7">
-            <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
-                <h3 class="text-base font-black text-[#0C3B32] flex items-center gap-2 pb-3 border-b border-[#DCEAE5]">
-                    <svg class="w-5 h-5 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M21 16V8a2 2 0 0 0-1-1.73l-7-4a2 2 0 0 0-2 0l-7 4A2 2 0 0 0 3 8v8a2 2 0 0 0 1 1.73l7 4a2 2 0 0 0 2 0l7-4A2 2 0 0 0 21 16z"/></svg>
-                    <span>Solicitar Software, Hardware o Mesa de Trabajo</span>
-                </h3>
-                <form id="form-alumno-recurso" method="POST" action="{{ route('panel.solicitar-recurso') }}" class="space-y-3.5">
-                    @csrf
-                    <div class="grid grid-cols-2 gap-3">
-                        <div>
-                            <label class="block text-[10.5px] font-extrabold uppercase mb-1 text-[#526E68]">Categoría</label>
-                            <select name="tipo"
-                                    class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                                <option value="Software">Instalación / Update Software</option>
-                                <option value="Hardware">Préstamo Kit Hardware</option>
-                                <option value="Mesa">Asignación Mesa Trabajo</option>
-                            </select>
-                        </div>
-                        <div>
-                            <label class="block text-[10.5px] font-extrabold uppercase mb-1 text-[#526E68]">Sala</label>
-                            <select name="sala"
-                                    class="w-full h-10 px-3 rounded-xl border border-[#DCEAE5] text-xs font-bold focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                                @foreach($labsList as $l)
-                                    <option value="{{ $l['codigo'] }}">{{ $l['codigo'] }} · {{ $l['nombre_corto'] }}</option>
-                                @endforeach
-                            </select>
-                        </div>
-                    </div>
-                    <div>
-                        <input type="text" name="recurso" required placeholder="Ej. Kit Arduino Mega + Analizador Lógico o PyTorch 2.6"
-                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                    </div>
-                    <div>
-                        <input type="text" name="descripcion" required placeholder="Detalle o justificación académica..."
-                               class="w-full h-10 px-3.5 rounded-xl border border-[#DCEAE5] text-xs focus:outline-none focus:border-[#0D4A3E] bg-[#F8FBFA] text-[#0C3B32]">
-                    </div>
-                    <button type="submit"
-                            class="w-full py-2.5 rounded-xl text-xs font-black cursor-pointer transition hover:bg-[#09352C] shadow-xs bg-[#0D4A3E] text-white">
-                        Enviar Solicitud en Tiempo Real
-                    </button>
-                </form>
-            </div>
+    @if($seccion === 'practicas')
+    {{-- ======================================================================= --}}
+    {{-- MÓDULO: MIS PRÁCTICAS, SOLICITUDES Y REPORTES DE FALLA                  --}}
+    {{-- ======================================================================= --}}
+    <div id="mod-alumno-estado" class="grid grid-cols-1 lg:grid-cols-2 gap-6 items-start">
 
             {{-- Estado en Tiempo Real de Mis Solicitudes y Reservas --}}
             <div class="p-6 sm:p-7 rounded-2xl border border-[#DCEAE5] bg-white shadow-xs space-y-4">
@@ -180,18 +255,25 @@
                     @forelse($misSolicitudesList as $sol)
                         @php
                             $est = strtolower($sol->estado ?? 'pendiente');
-                            $badgeClass = ($est === 'aprobado' || $est === 'completado')
-                                ? 'bg-[#ECFDF5] text-[#047857] border-[#A7F3D0]'
-                                : ($est === 'rechazado'
-                                    ? 'bg-[#FFF1F2] text-[#BE123C] border-[#FECDD3]'
-                                    : 'bg-[#FFFBEB] text-[#B45309] border-[#FDE68A]');
+                            $isOk = ($est === 'aprobado' || $est === 'completado');
+                            $isRej = ($est === 'rechazado');
+                            $badgeClass = $isOk
+                                ? 'bg-[#D1FAE5] text-[#065F46] border-[#6EE7B7]'
+                                : ($isRej
+                                    ? 'bg-[#DBEAFE] text-[#334155] border-[#64748B]'
+                                    : 'bg-[#CCFBF1] text-[#0F766E] border-[#5EEAD4]');
+                            $leftAccent = $isOk ? 'border-l-[#10B981]' : ($isRej ? 'border-l-[#64748B]' : 'border-l-[#14B8A6]');
+                            $dotColor = $isOk ? '#10B981' : ($isRej ? '#64748B' : '#14B8A6');
                         @endphp
-                        <div class="p-3.5 rounded-xl border border-[#DCEAE5] flex items-start justify-between gap-3 text-xs bg-[#F8FBFA]">
-                            <div class="min-w-0">
-                                <span class="font-mono text-[10.5px] font-extrabold text-[#0D4A3E]">#PROC-{{ sprintf('%04d', $sol->id) }}</span>
-                                <p class="font-bold text-[#0C3B32] mt-0.5 leading-snug">{{ $sol->descripcion }}</p>
+                        <div class="p-3.5 rounded-xl border border-[#99D5C9] border-l-[4px] {{ $leftAccent }} flex items-start justify-between gap-3 text-xs bg-white shadow-2xs">
+                            <div class="min-w-0 flex items-start gap-2.5">
+                                <span class="w-2 h-2 rounded-full mt-1.5 shrink-0" style="background: {{ $dotColor }};"></span>
+                                <div class="min-w-0">
+                                    <span class="px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#5EEAD4] font-mono text-[10px] font-extrabold inline-block">#PROC-{{ sprintf('%04d', $sol->id) }}</span>
+                                    <p class="font-bold text-[#0C3B32] mt-1 pl-2 border-l-2 border-[#14B8A6]/40 leading-snug">{{ $sol->descripcion }}</p>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-lg border text-[10px] font-extrabold uppercase shrink-0 {{ $badgeClass }}">
+                            <span class="px-2.5 py-0.5 rounded-full border text-[10px] font-extrabold uppercase shrink-0 {{ $badgeClass }}">
                                 {{ $sol->estado }}
                             </span>
                         </div>
@@ -204,11 +286,6 @@
                                 <line x1="44" y1="88" x2="76" y2="88" stroke="#0D4A3E" stroke-width="3" stroke-linecap="round"/>
                             </svg>
                             <p class="text-xs font-extrabold text-[#0C3B32]">Sin solicitudes pendientes</p>
-                            <button type="button"
-                                    onclick="window.MetalNetUI && window.MetalNetUI.abrirSolicitudSoftware('')"
-                                    class="px-3.5 py-1.5 rounded-full bg-[#0D4A3E] text-white text-[11px] font-extrabold hover:bg-[#09352C] hover:-translate-y-0.5 active:scale-95 transition-all duration-150 cursor-pointer">
-                                Nueva solicitud
-                            </button>
                         </div>
                     @endforelse
                 </div>
@@ -224,12 +301,17 @@
                 <h3 class="text-base font-black text-[#BE123C] pb-3 border-b border-[#DCEAE5]">Reportes de Falla en Seguimiento</h3>
                 <div class="space-y-2.5 max-h-52 overflow-y-auto pr-1">
                     @forelse($misIncidenciasList as $inc)
-                        <div class="p-3.5 rounded-xl border border-[#FECDD3] flex items-center justify-between gap-3 text-xs bg-[#FFF1F2]">
-                            <div class="min-w-0">
-                                <span class="font-mono font-extrabold text-[#BE123C]">L-{{ sprintf('%02d', $inc->laboratorio_id ?? 1) }}</span>
-                                <p class="font-bold truncate text-[#0C3B32] mt-0.5">{{ $inc->titulo }}</p>
+                        <div class="p-3.5 rounded-xl border border-[#99D5C9] border-l-[4px] border-l-[#64748B] flex items-center justify-between gap-3 text-xs bg-white shadow-2xs">
+                            <div class="min-w-0 flex items-center gap-2.5">
+                                <span class="w-8 h-8 rounded-xl bg-[#DBEAFE] border border-[#94A3B8] text-[#334155] flex items-center justify-center shrink-0">
+                                    <svg class="w-4 h-4" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><path d="M14.7 6.3a1 1 0 0 0 0 1.4l1.6 1.6a1 1 0 0 0 1.4 0l3.77-3.77a6 6 0 0 1-7.94 7.94l-6.91 6.91a2.12 2.12 0 0 1-3-3l6.91-6.91a6 6 0 0 1 7.94-7.94l-3.76 3.76z"/></svg>
+                                </span>
+                                <div class="min-w-0">
+                                    <span class="px-2 py-0.5 rounded-full bg-[#CCFBF1] text-[#0F766E] border border-[#5EEAD4] font-mono text-[10px] font-extrabold inline-block">L-{{ sprintf('%02d', $inc->laboratorio_id ?? 1) }}</span>
+                                    <p class="font-bold truncate text-[#0C3B32] mt-1">{{ $inc->titulo }}</p>
+                                </div>
                             </div>
-                            <span class="px-2.5 py-0.5 rounded-lg border border-[#FECDD3] text-[10px] font-extrabold uppercase bg-white text-[#BE123C]">
+                            <span class="px-2.5 py-0.5 rounded-full border border-[#64748B] text-[10px] font-extrabold uppercase bg-[#DBEAFE] text-[#334155] shrink-0">
                                 {{ $inc->estado }}
                             </span>
                         </div>
@@ -244,80 +326,11 @@
                 @endif
             </div>
         </div>
-    </div>
-
-    {{-- ======================================================================= --}}
-    {{-- MÓDULO 2: HORARIOS SEMANALES INTERACTIVOS EN BLOQUES REDONDEADOS        --}}
-    {{-- ======================================================================= --}}
-    <section id="mod-alumno-horarios" class="rounded-2xl border border-[#DCEAE5] bg-white p-6 sm:p-7 shadow-xs space-y-6">
-        <div class="flex flex-col xl:flex-row xl:items-center justify-between gap-4 pb-4 border-b border-[#DCEAE5]">
-            <div>
-                <span class="text-[10.5px] font-extrabold uppercase tracking-wider text-[#0D4A3E] block">Consulta en Tiempo Real</span>
-                <h2 class="text-lg sm:text-xl font-black text-[#0C3B32]">
-                    Horarios Semanales de Laboratorios (Lunes a Viernes · 07:00 a 20:00)
-                </h2>
-                <p class="text-xs text-[#526E68] mt-0.5">
-                    Verifica en qué horas cada laboratorio está libre de clases fijas para acudir a realizar tus prácticas individuales.
-                </p>
-            </div>
-            <div class="flex flex-wrap items-center gap-2.5 text-xs font-extrabold">
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#ECFDF5] border border-[#A7F3D0] text-[#047857]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#10B981]"></span>
-                    Hora Disponible para Práctica Libre
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#FFFBEB] border border-[#FDE68A] text-[#B45309]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#F59E0B]"></span>
-                    Clase Fija de Docente
-                </span>
-                <span class="inline-flex items-center gap-1.5 px-3 py-1.5 rounded-xl bg-[#F0F9FF] border border-[#BAE6FD] text-[#0284C7]">
-                    <span class="w-2.5 h-2.5 rounded-full bg-[#0284C7]"></span>
-                    Reserva Eventual
-                </span>
-            </div>
-        </div>
-
-        {{-- Selector Rápido L-01 a L-10 --}}
-        <div class="flex flex-wrap items-center gap-2" id="alu-sched-lab-tabs">
-            <span class="text-[11px] font-extrabold uppercase tracking-wider text-[#0D4A3E] mr-1">Sala:</span>
-            @foreach($labsList as $idx => $l)
-                <button type="button"
-                        data-alu-sched-lab="{{ $l['id'] }}"
-                        onclick="window.AlumnoHorariosGrid.selectLab({{ $l['id'] }})"
-                        class="px-3.5 py-2 rounded-xl text-xs font-mono font-extrabold border transition-all cursor-pointer flex items-center gap-1.5 {{ $idx === 0 ? 'bg-[#0D4A3E] text-white border-[#0D4A3E] shadow-xs' : 'bg-[#F8FBFA] text-[#0C3B32] border-[#DCEAE5] hover:bg-[#EFF7F4] hover:border-[#A7F3D0]' }}">
-                    <span>{{ $l['codigo'] }}</span>
-                    <span class="text-[10px] font-sans font-bold opacity-80 hidden md:inline">· {{ Str::limit($l['nombre_corto'], 15) }}</span>
-                </button>
-            @endforeach
-        </div>
-
-        {{-- Cuadrícula Escolar Redondeada --}}
-        <div class="overflow-x-auto pb-2">
-            <div class="min-w-[1020px] space-y-4">
-                <div class="grid grid-cols-6 gap-4 items-stretch">
-                    <div class="rounded-2xl bg-[#EFF7F4] border border-[#DCEAE5] px-4 py-3.5 flex items-center justify-center gap-2 text-center">
-                        <svg class="w-4 h-4 shrink-0 text-[#0D4A3E]" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="10"/><polyline points="12 6 12 12 16 14"/></svg>
-                        <div class="text-left">
-                            <span class="text-[10px] font-extrabold uppercase tracking-wider text-[#526E68] block leading-none">HORA</span>
-                            <span class="text-xs font-black font-mono text-[#0D4A3E] mt-0.5 block leading-none">07–20h</span>
-                        </div>
-                    </div>
-                    @foreach($diasMap as $diaNum => $diaNombre)
-                        <div class="rounded-2xl bg-[#0D4A3E] text-white px-4 py-3.5 flex items-center justify-between shadow-2xs">
-                            <div class="min-w-0">
-                                <span class="text-[10px] font-extrabold uppercase tracking-widest text-[#A7F3D0] block">DÍA {{ $diaNum }}</span>
-                                <span class="text-sm font-black truncate block">{{ $diaNombre }}</span>
-                            </div>
-                            <span class="px-2 py-0.5 rounded-lg bg-white/15 text-[#ECFDF5] font-mono text-[10.5px] font-bold shrink-0">L–V</span>
-                        </div>
-                    @endforeach
-                </div>
-
-                <div id="alu-schedule-grid-body" class="space-y-4"></div>
-            </div>
-        </div>
-    </section>
+    @endif
 </div>
+@endsection
 
+@push('scripts')
 <script>
 window.switchAluTab = function(panelKey, btnEl) {
     const container = document.getElementById('alumno-lab-tabs');
@@ -327,8 +340,8 @@ window.switchAluTab = function(panelKey, btnEl) {
         p.classList.toggle('hidden', !isMatch);
         if (isMatch) {
             const lazyHolder = p.querySelector('[data-lazy-pc-grid]');
-            if (lazyHolder && window.MetalNetPC && typeof window.MetalNetPC.renderGridInto === 'function') {
-                window.MetalNetPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
+            if (lazyHolder && window.LabTIPC && typeof window.LabTIPC.renderGridInto === 'function') {
+                window.LabTIPC.renderGridInto(lazyHolder, lazyHolder.getAttribute('data-lazy-pc-grid'));
             }
         }
     });
@@ -355,7 +368,8 @@ window.AlumnoHorariosGrid = (function () {
         { num: 2, nombre: 'Martes' },
         { num: 3, nombre: 'Miércoles' },
         { num: 4, nombre: 'Jueves' },
-        { num: 5, nombre: 'Viernes' }
+        { num: 5, nombre: 'Viernes' },
+        { num: 6, nombre: 'Sábado' }
     ];
     let activeLabId = 1;
 
@@ -395,7 +409,9 @@ window.AlumnoHorariosGrid = (function () {
 
         const body = document.getElementById('alu-schedule-grid-body');
         if (!body) return;
-        body.innerHTML = '';
+        const frag = document.createDocumentFragment();
+        const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId));
+        const labEventuales = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId));
 
         const cleanDocente = s => String(s ?? '').replace(/^[¿?\uFFFD\s·•\-]+/g, '').replace(/¿+/g, '').trim() || 'Docente Titular';
         const dispPcs = Number((lab.conteo && lab.conteo.disponible) ?? lab.libres ?? 0);
@@ -403,7 +419,7 @@ window.AlumnoHorariosGrid = (function () {
         const mantPcs = Number((lab.conteo && lab.conteo.mantenimiento) ?? lab.mantenimiento ?? 0);
         const pcCountsBadgesHtml = `
             <div class="flex items-center justify-between gap-1 px-2 py-1 rounded-lg bg-white/80 border border-black/5 font-mono text-[9.5px] font-extrabold leading-none">
-                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} disp</span>
+                <span class="inline-flex items-center gap-1 text-[#047857]"><span class="w-1.5 h-1.5 rounded-full bg-[#10B981]"></span>${dispPcs} eq. disp.</span>
                 <span class="inline-flex items-center gap-1 text-[#B45309]"><span class="w-1.5 h-1.5 rounded-full bg-[#F59E0B]"></span>${ocupPcs} ocup</span>
                 <span class="inline-flex items-center gap-1 text-[#BE123C]"><span class="w-1.5 h-1.5 rounded-full bg-[#F43F5E]"></span>${mantPcs} rev</span>
             </div>
@@ -413,7 +429,7 @@ window.AlumnoHorariosGrid = (function () {
         HORAS.forEach(horaStr => {
             const finStr = nextHourLabel(horaStr);
             const row = document.createElement('div');
-            row.className = 'grid grid-cols-6 gap-4 items-stretch';
+            row.className = 'grid grid-cols-7 gap-3.5 items-stretch';
 
             const timePill = document.createElement('div');
             timePill.className = `${BASE_CARD_CLASSES} bg-[#F2F8F6] border border-[#DCEAE5] text-center shadow-2xs`;
@@ -433,8 +449,9 @@ window.AlumnoHorariosGrid = (function () {
             row.appendChild(timePill);
 
             DIAS.forEach(dia => {
-                const fijo = findFixed(activeLabId, dia.num, horaStr);
-                const eventual = !fijo ? findEventual(activeLabId, dia.num, horaStr) : null;
+                const s = timeToMinutes(horaStr), e = s + 60;
+                const fijo = labFijos.find(h => Number(h.dia_semana) === Number(dia.num) && timeToMinutes(h.hora_inicio) < e && timeToMinutes(h.hora_fin) > s);
+                const eventual = !fijo ? labEventuales.find(r => Number(r.dia_semana) === Number(dia.num) && timeToMinutes(r.hora_inicio) < e && timeToMinutes(r.hora_fin) > s) : null;
                 const cell = document.createElement('div');
 
                 if (fijo) {
@@ -461,7 +478,7 @@ window.AlumnoHorariosGrid = (function () {
                             <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#B45309] shrink-0">${esc(fijo.grupo)}</span>
                         </div>
                     `;
-                    cell.onclick = () => window.MetalNetUI && window.MetalNetUI.openClassDrawer && window.MetalNetUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
+                    cell.onclick = () => window.LabTIUI && window.LabTIUI.openClassDrawer && window.LabTIUI.openClassDrawer({ ...fijo, docente_nombre: docenteLimpio, tipo: 'fijo' });
                 } else if (eventual) {
                     const docenteLimpio = cleanDocente(eventual.docente_nombre);
                     const rangoTxt = eventual.rango || `${horaStr} - ${finStr}`;
@@ -486,7 +503,7 @@ window.AlumnoHorariosGrid = (function () {
                             <span class="font-mono text-[10px] font-extrabold px-1.5 py-0.5 rounded bg-white/75 text-[#0284C7] shrink-0">${esc(eventual.grupo)}</span>
                         </div>
                     `;
-                    cell.onclick = () => window.MetalNetUI && window.MetalNetUI.openClassDrawer && window.MetalNetUI.openClassDrawer({ ...eventual, docente_nombre: docenteLimpio, tipo: 'eventual' });
+                    cell.onclick = () => window.LabTIUI && window.LabTIUI.openClassDrawer && window.LabTIUI.openClassDrawer({ ...eventual, docente_nombre: docenteLimpio, tipo: 'eventual' });
                 } else {
                     cell.className = `group ${BASE_CARD_CLASSES} bg-[#ECFDF5] border border-[#A7F3D0] hover:bg-[#D1FAE5] hover:-translate-y-1 hover:shadow-md hover:border-emerald-400 cursor-pointer`;
                     cell.innerHTML = `
@@ -499,7 +516,7 @@ window.AlumnoHorariosGrid = (function () {
                         </div>
                         ${pcCountsBadgesHtml}
                         <div class="pt-1.5 border-t border-[#A7F3D0]/80 flex items-center justify-between gap-1.5 min-w-0">
-                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} Libres</span>
+                            <span class="font-mono text-[10px] font-bold text-[#047857] truncate">${esc(lab.codigo)} · ${dispPcs} equipos disp.</span>
                             <span class="inline-flex items-center gap-1 text-[11px] font-extrabold text-[#0D4A3E] group-hover:text-[#047857] shrink-0">
                                 <svg class="w-3.5 h-3.5 shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="3" y="4" width="18" height="18" rx="2"/><line x1="16" x2="16" y1="2" y2="6"/><line x1="8" x2="8" y1="2" y2="6"/><line x1="3" x2="21" y1="10" y2="10"/><line x1="12" x2="12" y1="13" y2="19"/><line x1="9" x2="15" y1="16" y2="16"/></svg>
                                 <span class="group-hover:underline">Reservar &rarr;</span>
@@ -509,17 +526,18 @@ window.AlumnoHorariosGrid = (function () {
                     cell.onclick = () => {
                         const bmLab = (window.BM_DATA && Array.isArray(window.BM_DATA.labs)) ? window.BM_DATA.labs.find(x => Number(x.id) === Number(lab.id)) : null;
                         const freePc = ((bmLab && bmLab.pcs) || lab.pcs || []).find(p => p.estado === 'disponible' || p.estado === 'libre');
-                        if (freePc && window.MetalNetPC && window.MetalNetPC.abrirFicha) {
-                            window.MetalNetPC.abrirFicha(freePc.id);
-                        } else if (window.MetalNetPC && window.MetalNetPC.abrirMapa) {
-                            window.MetalNetPC.abrirMapa(lab.id);
+                        if (freePc && window.LabTIPC && window.LabTIPC.abrirFicha) {
+                            window.LabTIPC.abrirFicha(freePc.id);
+                        } else if (window.LabTIPC && window.LabTIPC.abrirMapa) {
+                            window.LabTIPC.abrirMapa(lab.id);
                         }
                     };
                 }
                 row.appendChild(cell);
             });
-            body.appendChild(row);
+            frag.appendChild(row);
         });
+        body.replaceChildren(frag);
     }
 
     function selectLab(labId) {
@@ -532,44 +550,51 @@ window.AlumnoHorariosGrid = (function () {
         const formRec = document.getElementById('form-alumno-recurso');
         if (formRec && formRec.dataset.ajaxBound !== '1') {
             formRec.dataset.ajaxBound = '1';
-            formRec.addEventListener('submit', async function (e) {
+            formRec.addEventListener('submit', function (e) {
                 e.preventDefault();
-                const fd = new FormData(this);
-                const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
-                try {
-                    const res = await fetch(this.action, {
-                        method: 'POST',
-                        body: fd,
-                        headers: {
-                            'X-CSRF-TOKEN': token,
-                            'X-Requested-With': 'XMLHttpRequest',
-                            'Accept': 'application/json'
-                        }
-                    });
-                    const data = await res.json();
-                    if (res.ok && data.success) {
-                        this.reset();
-                        if (data.proceso) {
-                            const list = document.getElementById('alu-solicitudes-list');
-                            if (list) {
-                                const card = document.createElement('div');
-                                card.className = 'p-3.5 rounded-xl border border-[#FDE68A] flex items-start justify-between gap-3 text-xs bg-[#FFFBEB] bm-reveal';
-                                card.innerHTML = `
-                                    <div class="min-w-0">
-                                        <span class="font-mono text-[10.5px] font-extrabold text-[#0D4A3E]">${esc(data.proceso.folio)}</span>
-                                        <p class="font-bold text-[#0C3B32] mt-0.5 leading-snug">${esc(data.proceso.descripcion)}</p>
-                                    </div>
-                                    <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">pendiente</span>
-                                `;
-                                list.prepend(card);
+                const runRec = async () => {
+                    const fd = new FormData(formRec);
+                    const token = document.querySelector('meta[name="csrf-token"]')?.getAttribute('content') || fd.get('_token') || '';
+                    try {
+                        const res = await fetch(formRec.action, {
+                            method: 'POST',
+                            body: fd,
+                            headers: {
+                                'X-CSRF-TOKEN': token,
+                                'X-Requested-With': 'XMLHttpRequest',
+                                'Accept': 'application/json'
                             }
+                        });
+                        const data = await res.json();
+                        if (res.ok && data.success) {
+                            formRec.reset();
+                            if (data.proceso) {
+                                const list = document.getElementById('alu-solicitudes-list');
+                                if (list) {
+                                    const card = document.createElement('div');
+                                    card.className = 'p-3.5 rounded-xl border border-[#FDE68A] flex items-start justify-between gap-3 text-xs bg-[#FFFBEB] bm-reveal';
+                                    card.innerHTML = `
+                                        <div class="min-w-0">
+                                            <span class="font-mono text-[10.5px] font-extrabold text-[#0D4A3E]">${esc(data.proceso.folio)}</span>
+                                            <p class="font-bold text-[#0C3B32] mt-0.5 leading-snug">${esc(data.proceso.descripcion)}</p>
+                                        </div>
+                                        <span class="px-2.5 py-0.5 rounded-lg border border-[#FDE68A] bg-[#FFFBEB] text-[#B45309] text-[10px] font-extrabold uppercase shrink-0">pendiente</span>
+                                    `;
+                                    list.prepend(card);
+                                }
+                            }
+                            if (window.LabTIUI) window.LabTIUI.toast(data.message, 'ok');
+                        } else if (window.LabTIUI) {
+                            window.LabTIUI.toast((data && data.message) || 'No fue posible registrar la solicitud.', 'error');
                         }
-                        if (window.MetalNetUI) window.MetalNetUI.toast(data.message, 'ok');
-                    } else if (window.MetalNetUI) {
-                        window.MetalNetUI.toast((data && data.message) || 'No fue posible registrar la solicitud.', 'error');
+                    } catch (err) {
+                        if (window.LabTIUI) window.LabTIUI.toast('Error de conexión al enviar la solicitud.', 'error');
                     }
-                } catch (err) {
-                    if (window.MetalNetUI) window.MetalNetUI.toast('Error de conexión al enviar la solicitud.', 'error');
+                };
+                if (window.LabTIUI && window.LabTIUI.withSubmitLock) {
+                    window.LabTIUI.withSubmitLock(formRec, runRec, 'Enviando...');
+                } else {
+                    runRec();
                 }
             });
         }
@@ -583,5 +608,261 @@ window.AlumnoHorariosGrid = (function () {
 
     return { selectLab, renderGrid };
 })();
+
+window.AlumnoCalendar = (function () {
+    const LABS = @json($labsList);
+    const HORARIOS_FIJOS = @json($fijosList ?? []);
+    const RESERVAS_EVENTUALES = @json($eventualesList ?? []);
+    const HORAS = ['07:00','08:00','09:00','10:00','11:00','12:00','13:00','14:00','15:00','16:00','17:00','18:00','19:00'];
+    const DIAS = [
+        { num: 1, nombre: 'Lunes' },
+        { num: 2, nombre: 'Martes' },
+        { num: 3, nombre: 'Miércoles' },
+        { num: 4, nombre: 'Jueves' },
+        { num: 5, nombre: 'Viernes' },
+        { num: 6, nombre: 'Sábado' }
+    ];
+    const MAX_WEEK_OFFSET = 3; // Tope estricto de 4 semanas (1 mes)
+    let activeLabId = (LABS[0] && LABS[0].id) ? Number(LABS[0].id) : 1;
+    let weekOffset = 0;
+    let selectedSlot = null; // { fecha, hora, diaNombre }
+
+    const esc = s => String(s ?? '').replace(/[&<>"']/g, c => ({ '&': '&amp;', '<': '&lt;', '>': '&gt;', '"': '&quot;', "'": '&#39;' }[c]));
+
+    function todayYmd() {
+        const d = new Date();
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function maxAllowedYmd() {
+        const d = new Date();
+        d.setHours(0, 0, 0, 0);
+        d.setDate(d.getDate() + 28);
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function getMonday(offset) {
+        const now = new Date();
+        const day = now.getDay();
+        const diffToMon = (day === 0 ? -6 : 1 - day) + (offset * 7);
+        const mon = new Date(now.getFullYear(), now.getMonth(), now.getDate() + diffToMon);
+        mon.setHours(0, 0, 0, 0);
+        return mon;
+    }
+
+    function fmtIso(d) {
+        return `${d.getFullYear()}-${String(d.getMonth() + 1).padStart(2, '0')}-${String(d.getDate()).padStart(2, '0')}`;
+    }
+
+    function fmtShort(d) {
+        return `${String(d.getDate()).padStart(2, '0')}/${String(d.getMonth() + 1).padStart(2, '0')}`;
+    }
+
+    function toMin(hhmm) {
+        const p = String(hhmm || '00:00').split(':');
+        return (parseInt(p[0], 10) || 0) * 60 + (parseInt(p[1], 10) || 0);
+    }
+
+    function nextHour(hhmm) {
+        const h = Math.min(20, (parseInt(String(hhmm).split(':')[0], 10) || 7) + 1);
+        return String(h).padStart(2, '0') + ':00';
+    }
+
+    function syncModalDateInputs() {
+        if (!selectedSlot) return;
+        const fInput = document.getElementById('reserva-fecha');
+        const hInput = document.getElementById('reserva-hora-inicio');
+        if (fInput) fInput.value = selectedSlot.fecha;
+        if (hInput) hInput.value = selectedSlot.hora;
+    }
+
+    function updateSelectedLabel() {
+        const el = document.getElementById('alu-cal-selected-label');
+        if (!el) return;
+        if (!selectedSlot) {
+            el.textContent = 'Toca un horario disponible';
+            return;
+        }
+        const p = selectedSlot.fecha.split('-');
+        el.textContent = `${selectedSlot.diaNombre} ${p[2]}/${p[1]}/${p[0]} · ${selectedSlot.hora}`;
+    }
+
+    function render() {
+        const body = document.getElementById('alu-cal-grid-body');
+        if (!body) return;
+
+        const mon = getMonday(weekOffset);
+        const sat = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + 5);
+        const minYmd = todayYmd();
+        const maxYmd = maxAllowedYmd();
+
+        const counterEl = document.getElementById('alu-week-counter');
+        const rangeEl = document.getElementById('alu-week-range');
+        if (counterEl) counterEl.textContent = `Semana ${weekOffset + 1} de ${MAX_WEEK_OFFSET + 1}`;
+        if (rangeEl) rangeEl.textContent = `${fmtShort(mon)} – ${fmtShort(sat)}/${mon.getFullYear()}`;
+
+        const prevBtn = document.getElementById('alu-week-prev');
+        const nextBtn = document.getElementById('alu-week-next');
+        if (prevBtn) prevBtn.disabled = weekOffset <= 0;
+        if (nextBtn) nextBtn.disabled = weekOffset >= MAX_WEEK_OFFSET;
+
+        const dayDates = {};
+        DIAS.forEach(d => {
+            const dt = new Date(mon.getFullYear(), mon.getMonth(), mon.getDate() + (d.num - 1));
+            dayDates[d.num] = fmtIso(dt);
+            const lbl = document.querySelector(`[data-alu-day-date="${d.num}"]`);
+            if (lbl) lbl.textContent = fmtShort(dt);
+        });
+
+        const labFijos = HORARIOS_FIJOS.filter(h => Number(h.laboratorio_id) === Number(activeLabId));
+        const labRes = RESERVAS_EVENTUALES.filter(r => Number(r.laboratorio_id) === Number(activeLabId));
+
+        body.innerHTML = '';
+        body.style.gridTemplateRows = `repeat(${HORAS.length}, minmax(36px, auto))`;
+
+        HORAS.forEach((hStr, rIdx) => {
+            const tc = document.createElement('div');
+            tc.style.gridColumn = '1';
+            tc.style.gridRow = String(rIdx + 1);
+            tc.className = 'min-h-[36px] sm:min-h-[42px] bg-[#F8FBFA] border-b border-r border-[#DCEAE5] flex items-center justify-center px-0.5 text-center select-none';
+            tc.innerHTML = `<span class="font-mono text-[9.5px] sm:text-[10.5px] font-black text-[#0D4A3E]">${esc(hStr)}</span>`;
+            body.appendChild(tc);
+        });
+
+        DIAS.forEach(dia => {
+            const colIdx = dia.num + 1;
+            const dateIso = dayDates[dia.num];
+            const hideSat = dia.num === 6 ? 'hidden md:flex' : 'flex';
+            const outOfRange = dateIso < minYmd || dateIso > maxYmd;
+
+            const states = HORAS.map(hStr => {
+                if (outOfRange) return { kind: 'bloqueado', key: 'out' };
+                const tMin = toMin(hStr);
+                const fijo = labFijos.find(h => {
+                    if (Number(h.dia_semana) !== Number(dia.num)) return false;
+                    if (h.fecha_inicio && dateIso < String(h.fecha_inicio).slice(0, 10)) return false;
+                    if (h.fecha_fin && dateIso > String(h.fecha_fin).slice(0, 10)) return false;
+                    return tMin >= toMin(h.hora_inicio) && tMin < toMin(h.hora_fin);
+                });
+                if (fijo) {
+                    return { kind: 'fijo', key: `f-${fijo.id || fijo.materia}`, data: fijo };
+                }
+                const ev = labRes.find(r => {
+                    if (r.fecha) {
+                        if (String(r.fecha).slice(0, 10) !== dateIso) return false;
+                    } else if (Number(r.dia_semana) !== Number(dia.num)) {
+                        return false;
+                    }
+                    return tMin >= toMin(r.hora_inicio) && tMin < toMin(r.hora_fin);
+                });
+                if (ev) {
+                    return { kind: 'eventual', key: `e-${ev.id || ev.materia}`, data: ev };
+                }
+                return { kind: 'libre', key: null };
+            });
+
+            let r = 0;
+            while (r < HORAS.length) {
+                const st = states[r];
+                if (st.kind === 'bloqueado') {
+                    const cell = document.createElement('div');
+                    cell.style.gridColumn = String(colIdx);
+                    cell.style.gridRow = String(r + 1);
+                    cell.className = `${hideSat} min-h-[36px] sm:min-h-[42px] bg-[#F8FAFC] border-b border-r border-[#E6F0EC] cursor-not-allowed`;
+                    body.appendChild(cell);
+                    r++;
+                    continue;
+                }
+                if (st.kind === 'libre') {
+                    const hStr = HORAS[r];
+                    const isSel = selectedSlot && selectedSlot.fecha === dateIso && selectedSlot.hora === hStr;
+                    const btn = document.createElement('button');
+                    btn.type = 'button';
+                    btn.style.gridColumn = String(colIdx);
+                    btn.style.gridRow = String(r + 1);
+                    btn.className = `${hideSat} min-h-[38px] sm:min-h-[44px] w-full h-full border-b border-r border-[#99D5C9] items-center justify-center gap-1 px-0.5 cursor-pointer transition-colors ${isSel ? 'bg-[#0D9488] text-white ring-inset ring-2 ring-[#065F46]' : 'bg-[#ECFDF5] hover:bg-[#D1FAE5]'}`;
+                    btn.title = `Disponible · ${dia.nombre} ${dateIso} ${hStr} - ${nextHour(hStr)}`;
+                    if (isSel) {
+                        btn.innerHTML = `<svg class="w-3.5 h-3.5 text-white shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><polyline points="20 6 9 17 4 12"/></svg><span class="hidden sm:inline text-[10px] font-extrabold text-white">Elegido</span>`;
+                    } else {
+                        btn.innerHTML = `<svg class="w-3 h-3 text-[#10B981] shrink-0" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.5"><polyline points="20 6 9 17 4 12"/></svg><span class="sm:hidden text-[9px] font-bold text-[#065F46]/80">Libre</span><span class="hidden sm:inline text-[10px] font-bold text-[#065F46]/80">Disponible</span>`;
+                    }
+                    btn.onclick = () => {
+                        selectedSlot = { fecha: dateIso, hora: hStr, diaNombre: dia.nombre };
+                        syncModalDateInputs();
+                        updateSelectedLabel();
+                        render();
+                    };
+                    body.appendChild(btn);
+                    r++;
+                    continue;
+                }
+
+                let span = 1;
+                while (r + span < HORAS.length && states[r + span].kind === st.kind && states[r + span].key === st.key) {
+                    span++;
+                }
+
+                const wrap = document.createElement('div');
+                wrap.style.gridColumn = String(colIdx);
+                wrap.style.gridRow = `${r + 1} / span ${span}`;
+                wrap.className = `${hideSat} p-[2px] border-b border-r border-[#E6F0EC] bg-white`;
+                const pill = document.createElement('div');
+                pill.className = st.kind === 'fijo'
+                    ? 'w-full h-full rounded-md px-1 py-0.5 bg-[#059669] text-white flex flex-col justify-center overflow-hidden'
+                    : 'w-full h-full rounded-md px-1 py-0.5 bg-[#0284C7] text-white flex flex-col justify-center overflow-hidden';
+                pill.innerHTML = `<span class="text-[9px] sm:text-[10px] font-extrabold truncate">${esc((st.data && st.data.materia) || 'Ocupado')}</span>`;
+                wrap.appendChild(pill);
+                body.appendChild(wrap);
+                r += span;
+            }
+        });
+    }
+
+    function selectLab(labId) {
+        activeLabId = Number(labId) || 1;
+        render();
+    }
+
+    function shiftWeek(delta) {
+        const next = Math.max(0, Math.min(MAX_WEEK_OFFSET, weekOffset + Number(delta || 0)));
+        if (next === weekOffset) return;
+        weekOffset = next;
+        render();
+    }
+
+    function resetWeek() {
+        weekOffset = 0;
+        render();
+    }
+
+    function bookSelectedSlot() {
+        if (!selectedSlot) {
+            if (window.LabTIUI) window.LabTIUI.toast('Selecciona primero un horario disponible en el calendario.', 'warning');
+            return;
+        }
+        syncModalDateInputs();
+        const bmLab = (window.BM_DATA && Array.isArray(window.BM_DATA.labs))
+            ? window.BM_DATA.labs.find(x => Number(x.id) === Number(activeLabId))
+            : LABS.find(x => Number(x.id) === Number(activeLabId));
+        const freePc = ((bmLab && bmLab.pcs) || []).find(p => p.estado === 'disponible' || p.estado === 'libre');
+        if (freePc && window.LabTIPC && typeof window.LabTIPC.abrirReserva === 'function') {
+            window.LabTIPC.abrirReserva(freePc.id);
+            setTimeout(syncModalDateInputs, 40);
+        } else if (freePc && window.LabTIPC && typeof window.LabTIPC.abrirFicha === 'function') {
+            window.LabTIPC.abrirFicha(freePc.id);
+        } else if (window.LabTIUI) {
+            window.LabTIUI.toast('Selecciona una PC verde del plano inferior para confirmar tu horario.', 'ok');
+        }
+    }
+
+    if (document.readyState === 'loading') {
+        document.addEventListener('DOMContentLoaded', render, { once: true });
+    } else {
+        render();
+    }
+
+    return { selectLab, shiftWeek, resetWeek, bookSelectedSlot, render };
+})();
 </script>
-@endsection
+@endpush

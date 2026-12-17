@@ -29,17 +29,21 @@
             </a>
         </div>
 
+        @auth
         <form method="POST" action="{{ route('public.averia.store') }}" class="mt-5 space-y-4">
             @csrf
-            <div class="grid grid-cols-1 sm:grid-cols-2 gap-4">
+            @php $esDocenteAv = Auth::user()->primaryRoleSlug() === 'docente'; @endphp
+            <div class="grid grid-cols-1 {{ $esDocenteAv ? '' : 'sm:grid-cols-2' }} gap-4">
+                @if(!$esDocenteAv)
                 <div>
                     <label class="block text-xs font-bold uppercase mb-1 text-outline">Matrícula / Identificador *</label>
-                    <input type="text" name="matricula" required value="{{ Auth::check() ? (Auth::user()->matricula ?? Auth::user()->email) : '' }}" placeholder="MN-ALU-2026"
+                    <input type="text" name="matricula" required value="{{ Auth::user()->matricula ?? Auth::user()->email }}" placeholder="Ej. 252789"
                            class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface-container-low text-xs font-mono text-on-surface focus:outline-none focus:border-primary">
                 </div>
+                @endif
                 <div>
                     <label class="block text-xs font-bold uppercase mb-1 text-outline">Nombre Completo *</label>
-                    <input type="text" name="nombre" required value="{{ Auth::check() ? Auth::user()->name : '' }}" placeholder="Nombre del reportante"
+                    <input type="text" name="nombre" required value="{{ Auth::user()->name }}" placeholder="Nombre del reportante"
                            class="w-full h-10 px-3 rounded-xl border border-outline-variant bg-surface-container-low text-xs text-on-surface focus:outline-none focus:border-primary">
                 </div>
             </div>
@@ -88,6 +92,23 @@
                 </button>
             </div>
         </form>
+        @else
+        <div class="mt-5 p-6 rounded-xl border border-[#C6E4DC] bg-[#EDF7F4] space-y-4">
+            <div class="flex items-start gap-3">
+                <span class="w-10 h-10 rounded-xl bg-white border border-[#C6E4DC] text-[#113831] flex items-center justify-center shrink-0">
+                    <svg class="w-5 h-5" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="11" width="18" height="11" rx="2"/><path d="M7 11V7a5 5 0 0 1 10 0v4"/></svg>
+                </span>
+                <div>
+                    <h2 class="text-sm font-extrabold text-[#113831]">Inicia sesión para apartar una estación o solicitar un laboratorio</h2>
+                    <p class="text-xs text-[#3E635B] mt-1">Para levantar un reporte técnico de avería en una estación debes iniciar sesión con tu cuenta institucional.</p>
+                </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-2.5">
+                <a href="{{ route('login', ['motivo' => 'reservar']) }}" class="px-5 py-2.5 rounded-xl bg-[#4E9A8B] hover:bg-[#3F8275] text-white text-xs font-extrabold transition">Iniciar sesión</a>
+                <a href="{{ route('register') }}" class="px-5 py-2.5 rounded-xl bg-white hover:bg-[#F8FBFA] text-[#113831] border border-[#C6E4DC] text-xs font-extrabold transition">Registrarse</a>
+            </div>
+        </div>
+        @endauth
     </div>
 </section>
 @endsection

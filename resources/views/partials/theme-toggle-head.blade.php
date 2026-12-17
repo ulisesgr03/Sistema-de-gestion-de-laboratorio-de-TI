@@ -6,9 +6,73 @@
             document.documentElement.setAttribute('data-theme', mode);
             document.documentElement.classList.toggle('dark', mode === 'dark');
         } catch (e) {}
+
+        window.applyDesktopViewportMode = function (enabled) {
+            var html = document.documentElement;
+            html.setAttribute('data-desktop-view', enabled ? '1' : '0');
+            var meta = document.querySelector('meta[name="viewport"]');
+            if (!meta) {
+                meta = document.createElement('meta');
+                meta.setAttribute('name', 'viewport');
+                document.head.appendChild(meta);
+            }
+            meta.setAttribute('content', enabled ? 'width=1280, user-scalable=yes' : 'width=device-width, initial-scale=1.0');
+            document.querySelectorAll('.js-desktop-view-label').forEach(function (el) {
+                el.textContent = enabled ? 'Vista móvil' : 'Vista de escritorio';
+            });
+            document.querySelectorAll('.js-desktop-view-btn').forEach(function (btn) {
+                btn.setAttribute('aria-pressed', enabled ? 'true' : 'false');
+                btn.classList.toggle('is-desktop-active', !!enabled);
+            });
+        };
+
+        window.toggleDesktopViewMode = function () {
+            var current = document.documentElement.getAttribute('data-desktop-view') === '1';
+            var next = !current;
+            try {
+                localStorage.setItem('sglti_desktop_view', next ? '1' : '0');
+            } catch (e) {}
+            window.applyDesktopViewportMode(next);
+        };
+
+        try {
+            if (localStorage.getItem('sglti_desktop_view') === '1') {
+                window.applyDesktopViewportMode(true);
+            }
+        } catch (e) {}
+
+        document.addEventListener('DOMContentLoaded', function () {
+            var isDesktopForced = document.documentElement.getAttribute('data-desktop-view') === '1';
+            window.applyDesktopViewportMode(isDesktopForced);
+        });
     })();
 </script>
 <style>
+    html[data-desktop-view="1"] body {
+        min-width: 1280px !important;
+        overflow-x: auto;
+    }
+    .js-desktop-view-btn.is-desktop-active {
+        background-color: #0D4A3E !important;
+        border-color: #0D4A3E !important;
+        color: #FFFFFF !important;
+    }
+    .js-desktop-view-btn.is-desktop-active svg {
+        color: #6EE7B7 !important;
+    }
+    html[data-theme="dark"] .js-desktop-view-btn:not(.is-desktop-active) {
+        background-color: #152923 !important;
+        border-color: #234239 !important;
+        color: #E8F5F1 !important;
+    }
+    html[data-theme="dark"] .js-desktop-view-btn:not(.is-desktop-active) svg {
+        color: #6EE7B7 !important;
+    }
+    html[data-theme="dark"] .js-desktop-view-btn.is-desktop-active {
+        background-color: #147A64 !important;
+        border-color: #10B981 !important;
+        color: #FFFFFF !important;
+    }
     /* ===================================================================== */
     /* PATRÓN DE PUNTOS SUTIL Y BARRA DE NAVEGACIÓN SUPERIOR (TOP NAVBAR)    */
     /* ===================================================================== */
@@ -47,10 +111,10 @@
 
     .mn-pill-link.is-active {
         color: #FFFFFF;
-        background: #0D4A3E;
-        border-color: #0D4A3E;
+        background: #4E9A8B;
+        border-color: #4E9A8B;
         font-weight: 800;
-        box-shadow: 0 3px 8px -1px rgba(13, 74, 62, 0.25);
+        box-shadow: 0 3px 8px -1px rgba(78, 154, 139, 0.25);
     }
 
     /* Menús desplegables (Notificaciones, Perfil y Menú Móvil) */
@@ -60,12 +124,12 @@
         box-shadow: 0 14px 32px -8px rgba(12, 59, 50, 0.16), 0 4px 12px -2px rgba(12, 59, 50, 0.06);
     }
 
-    /* Encabezado Hero con Degradado Verde Institucional (#0D4A3E a #146354) */
+    /* Encabezado Hero Pastel Suave (#EDF7F4 a #DCF0EA con borde #C6E4DC) */
     .gl-hero-banner {
-        background: linear-gradient(135deg, #0D4A3E 0%, #105547 50%, #146354 100%);
-        border: 1px solid rgba(167, 243, 208, 0.28);
-        box-shadow: 0 12px 28px -8px rgba(13, 74, 62, 0.28);
-        color: #FFFFFF;
+        background: linear-gradient(135deg, #EDF7F4 0%, #DCF0EA 100%);
+        border: 1px solid #C6E4DC;
+        box-shadow: 0 8px 20px -10px rgba(17, 56, 49, 0.08);
+        color: #113831;
         position: relative;
         overflow: hidden;
     }
@@ -76,20 +140,20 @@
         right: -10%;
         width: 380px;
         height: 380px;
-        background: radial-gradient(circle, rgba(110, 231, 183, 0.16) 0%, transparent 70%);
+        background: radial-gradient(circle, rgba(78, 154, 139, 0.09) 0%, transparent 70%);
         pointer-events: none;
     }
     .gl-hero-kpi {
-        background: rgba(255, 255, 255, 0.11);
-        border: 1px solid rgba(255, 255, 255, 0.22);
-        backdrop-filter: blur(10px);
-        -webkit-backdrop-filter: blur(10px);
+        background: rgba(255, 255, 255, 0.7);
+        border: 1px solid #CFE7E0;
+        backdrop-filter: blur(8px);
+        -webkit-backdrop-filter: blur(8px);
         transition: transform 0.18s ease, background-color 0.18s ease, border-color 0.18s ease;
     }
     .gl-hero-kpi:hover {
         transform: translateY(-2px);
-        background: rgba(255, 255, 255, 0.17);
-        border-color: rgba(167, 243, 208, 0.45);
+        background: rgba(255, 255, 255, 0.92);
+        border-color: #B4DBD0;
     }
 
     /* Micro-animaciones y sombras elevadas para tarjetas de laboratorio */
@@ -286,6 +350,50 @@
         color: #7DD3FC !important;
     }
 
+    /* Paleta Unificada en Modo Oscuro: Turquesa Pastel, Azul Cielo y Azul Acero */
+    html[data-theme="dark"] .bg-\[\#CCFBF1\] {
+        background-color: rgba(15, 118, 110, 0.42) !important;
+        border-color: rgba(45, 212, 191, 0.45) !important;
+        color: #99F6E4 !important;
+    }
+    html[data-theme="dark"] .border-\[\#99F6E4\],
+    html[data-theme="dark"] .border-\[\#5EEAD4\],
+    html[data-theme="dark"] .border-\[\#99D5C9\] {
+        border-color: rgba(45, 212, 191, 0.38) !important;
+    }
+    html[data-theme="dark"] .text-\[\#0F766E\],
+    html[data-theme="dark"] .text-\[\#065F46\] {
+        color: #5EEAD4 !important;
+    }
+    html[data-theme="dark"] .bg-\[\#E0F2FE\] {
+        background-color: rgba(3, 105, 161, 0.42) !important;
+        border-color: rgba(56, 189, 248, 0.45) !important;
+        color: #BAE6FD !important;
+    }
+    html[data-theme="dark"] .text-\[\#0369A1\] {
+        color: #7DD3FC !important;
+    }
+    html[data-theme="dark"] .bg-\[\#DBEAFE\],
+    html[data-theme="dark"] .bg-\[\#E2E8F0\] {
+        background-color: rgba(51, 65, 85, 0.58) !important;
+        border-color: rgba(148, 163, 184, 0.45) !important;
+        color: #E2E8F0 !important;
+    }
+    html[data-theme="dark"] .border-\[\#64748B\],
+    html[data-theme="dark"] .border-\[\#94A3B8\] {
+        border-color: rgba(148, 163, 184, 0.5) !important;
+    }
+    html[data-theme="dark"] .text-\[\#334155\] {
+        color: #CBD5E1 !important;
+    }
+    html[data-theme="dark"] .bg-\[\#D1FAE5\] {
+        background-color: rgba(6, 95, 70, 0.52) !important;
+        color: #A7F3D0 !important;
+    }
+    html[data-theme="dark"] .bg-\[\#E5EFEA\] {
+        background-color: #234239 !important;
+    }
+
     /* Botones de navegación, filtros y chips en modo oscuro */
     html[data-theme="dark"] .mn-pill-link:not(.is-active) {
         color: #9AB8B0 !important;
@@ -299,9 +407,41 @@
     html[data-theme="dark"] .filtro-btn.active,
     html[data-theme="dark"] .bm-tab.is-active,
     html[data-theme="dark"] .bm-chip.is-active {
-        background-color: #147A64 !important;
-        border-color: #10B981 !important;
+        background-color: #3D8072 !important;
+        border-color: #559E8E !important;
         color: #FFFFFF !important;
+    }
+
+    /* Banner Hero suave en modo oscuro */
+    html[data-theme="dark"] .gl-hero-banner {
+        background: linear-gradient(135deg, #122621 0%, #17322B 100%) !important;
+        border-color: #264A40 !important;
+        color: #E8F5F1 !important;
+        box-shadow: 0 10px 24px -10px rgba(0, 0, 0, 0.45) !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#113831\] {
+        color: #E8F5F1 !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#3E635B\],
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#5F7A76\] {
+        color: #A7C7BE !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#2C5E56\] {
+        color: #9EE2D2 !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#2A9D8F\] {
+        color: #6EE7B7 !important;
+    }
+    html[data-theme="dark"] .gl-hero-banner .text-\[\#456973\] {
+        color: #93C5FD !important;
+    }
+    html[data-theme="dark"] .gl-hero-kpi {
+        background: rgba(17, 34, 29, 0.75) !important;
+        border-color: #2A5046 !important;
+    }
+    html[data-theme="dark"] .gl-hero-kpi:hover {
+        background: rgba(21, 41, 35, 0.92) !important;
+        border-color: #3D7366 !important;
     }
     html[data-theme="dark"] .filtro-btn:not(.active),
     html[data-theme="dark"] .bm-tab:not(.is-active),
@@ -339,6 +479,16 @@
     html:not([data-theme="dark"]) .theme-icon-sun { display: none !important; }
 </style>
 <script>
+    window.syncThemeToggleLabels = function () {
+        var isDark = document.documentElement.getAttribute('data-theme') === 'dark';
+        document.querySelectorAll('.js-theme-toggle-label').forEach(function (el) {
+            el.textContent = isDark ? 'Modo claro' : 'Modo oscuro';
+        });
+        document.querySelectorAll('.js-theme-toggle-btn').forEach(function (btn) {
+            btn.setAttribute('aria-pressed', isDark ? 'true' : 'false');
+        });
+    };
+
     window.toggleThemeMode = function () {
         var current = document.documentElement.getAttribute('data-theme') === 'dark' ? 'dark' : 'light';
         var next = current === 'dark' ? 'light' : 'dark';
@@ -347,14 +497,34 @@
         try {
             localStorage.setItem('gl_theme_mode', next);
         } catch (e) {}
-        document.querySelectorAll('.js-theme-toggle-label').forEach(function (el) {
-            el.textContent = next === 'dark' ? 'Claro' : 'Oscuro';
-        });
+        window.syncThemeToggleLabels();
         window.dispatchEvent(new CustomEvent('gl:theme-changed', { detail: { mode: next } }));
+    };
+
+    window.syncNavDropdownTriggers = function () {
+        document.querySelectorAll('[data-nav-dropdown-trigger]').forEach(function (trigger) {
+            var ctrlId = trigger.getAttribute('aria-controls');
+            if (!ctrlId) return;
+            var panel = document.getElementById(ctrlId);
+            var isOpen = !!(panel && !panel.classList.contains('hidden'));
+            trigger.setAttribute('aria-expanded', isOpen ? 'true' : 'false');
+            var openIcon = trigger.querySelector('.js-menu-icon-open');
+            var closeIcon = trigger.querySelector('.js-menu-icon-close');
+            if (openIcon) openIcon.classList.toggle('hidden', isOpen);
+            if (closeIcon) closeIcon.classList.toggle('hidden', !isOpen);
+        });
+    };
+
+    window.closeAllNavDropdowns = function () {
+        document.querySelectorAll('[data-nav-dropdown]').forEach(function (el) {
+            el.classList.add('hidden');
+        });
+        window.syncNavDropdownTriggers();
     };
 
     window.toggleNavDropdown = function (dropdownId, event) {
         if (event) {
+            event.preventDefault();
             event.stopPropagation();
         }
         var target = document.getElementById(dropdownId);
@@ -366,13 +536,29 @@
         if (target) {
             target.classList.toggle('hidden');
         }
+        window.syncNavDropdownTriggers();
     };
+
+    document.addEventListener('DOMContentLoaded', function () {
+        window.syncThemeToggleLabels();
+        window.syncNavDropdownTriggers();
+    });
+
+    document.addEventListener('pointerdown', function (e) {
+        if (!e.target.closest('[data-nav-dropdown]') && !e.target.closest('[data-nav-dropdown-trigger]')) {
+            window.closeAllNavDropdowns();
+        }
+    });
 
     document.addEventListener('click', function (e) {
         if (!e.target.closest('[data-nav-dropdown]') && !e.target.closest('[data-nav-dropdown-trigger]')) {
-            document.querySelectorAll('[data-nav-dropdown]').forEach(function (el) {
-                el.classList.add('hidden');
-            });
+            window.closeAllNavDropdowns();
+        }
+    });
+
+    document.addEventListener('keydown', function (e) {
+        if (e.key === 'Escape') {
+            window.closeAllNavDropdowns();
         }
     });
 </script>
