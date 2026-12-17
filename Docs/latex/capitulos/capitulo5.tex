@@ -1,0 +1,106 @@
+\chapter{Conclusiones y Anexos}
+
+\section{Conclusiones}
+El desarrollo del \textbf{Sistema de Gesti\'{o}n de Laboratorios de TI (SGLTI)} con PHP 8.4, Laravel 13, MariaDB/SQLite y Docker permiti\'{o} establecer una arquitectura web modular orientada a resolver la gesti\'{o}n integral de diez laboratorios de c\'{o}mputo (\texttt{LAB 1}--\texttt{LAB 10}) y 200 estaciones de trabajo (\texttt{PC-01}--\texttt{PC-20}). En congruencia con los objetivos planteados en el Cap\'{i}tulo~1, se concluye lo siguiente:
+
+\begin{itemize}
+    \item \textbf{Arquitectura y segregaci\'{o}n de acceso:} La adopci\'{o}n del patr\'{o}n MVC complementado con capa de servicios (\texttt{app/Services/}) y cuatro roles institucionales (\textit{Administrador}, \textit{Encargado}, \textit{Docente} y \textit{Alumno}) delimita adecuadamente las responsabilidades operativas y administrativas dentro de paneles privados independientes.
+    \item \textbf{Integridad transaccional en el proceso central:} La implementaci\'{o}n de \texttt{DB::transaction()} y bloqueos pesimistas \texttt{lockForUpdate()} en el apartado de estaciones y reservaci\'{o}n de salas evita condiciones de carrera y colisiones contra horarios fijos aprobados, resguardando la consistencia de la agenda acad\'{e}mica.
+    \item \textbf{Interoperabilidad y visibilidad operativa:} El mapa arquitect\'{o}nico 3D (WebGL/CSS3D), los endpoints JSON consumidos mediante \texttt{fetch()}, la bit\'{a}cora de auditor\'{i}a, el borrado l\'{o}gico reversible (\texttt{SoftDeletes}) y la exportaci\'{o}n nativa en CSV/PDF dotan a la instituci\'{o}n de trazabilidad y reporter\'{i}a directa sin dependencias externas pesadas.
+    \item \textbf{Portabilidad y cierre t\'{e}cnico:} La definici\'{o}n de contenedores en \texttt{Dockerfile} y \texttt{docker-compose.yml} asegura la reproducibilidad del entorno local (\url{http://localhost:8000}). No obstante, la auditor\'{i}a del c\'{o}digo evidenci\'{o} elementos pendientes indispensables antes de la liberaci\'{o}n definitiva: vistas personalizadas de error HTTP (\texttt{403}, \texttt{404}, \texttt{419}, \texttt{422}, \texttt{500}), normalizaci\'{o}n estricta de columnas heredadas, enlace oficial en GitHub y despliegue en servidor productivo.
+\end{itemize}
+
+\section{Limitaciones}
+\begin{itemize}
+    \item \textbf{Despliegue actual:} El sistema se encuentra verificado en entorno local y contenedores Docker, restando su publicaci\'{o}n bajo HTTPS en infraestructura institucional (\texttt{[URL\_DESPLIEGUE]}).
+    \item \textbf{Integraci\'{o}n institucional:} La gesti\'{o}n de usuarios y matr\'{i}culas opera con base de datos propia y aprobaci\'{o}n manual por el Administrador, sin conexi\'{o}n a servicios externos de autenticaci\'{o}n (\textit{Single Sign-On} / LDAP).
+    \item \textbf{Validaci\'{o}n emp\'{i}rica pendiente:} Al cierre de este documento no se incluyen resultados de pruebas de usabilidad con usuarios finales ni reportes de ejecuci\'{o}n formal en entorno productivo.
+\end{itemize}
+
+\section{Trabajo futuro}
+Para dar continuidad evolutiva al SGLTI en etapas posteriores se proponen las siguientes l\'{i}neas de mejora:
+\begin{enumerate}
+    \item Completar las vistas personalizadas de error HTTP (\texttt{403/404/419/422/500}), consolidar la l\'{o}gica de negocio dispersa en \texttt{PanelOperativoController} hacia los servicios dedicados y depurar las columnas desnormalizadas hacia una 3FN estricta.
+    \item Automatizar la compilaci\'{o}n de activos Vite y ejecuci\'{o}n de pruebas con PHPUnit en un flujo de integraci\'{o}n continua (GitHub Actions) previo al despliegue en servidor.
+    \item Incorporar notificaciones por correo electr\'{o}nico o mensajer\'{i}a en tiempo real ante aprobaci\'{o}n de horarios fijos, vencimiento de licencias y resoluci\'{o}n de incidencias cr\'{i}ticas.
+    \item Ampliar el m\'{o}dulo de indicadores con series hist\'{o}ricas por cuatrimestre para proyectar demanda de software y mantenimiento preventivo.
+\end{enumerate}
+
+\section{Anexos}
+
+\subsection*{Anexo A. Manual t\'{e}cnico de instalaci\'{o}n y ejecuci\'{o}n}
+\begin{itemize}
+    \item \textbf{Requisitos:} PHP 8.4+, Composer 2.x, MariaDB 10/11 o SQLite 3, Node.js 20+ y Docker Compose.
+    \item \textbf{Ejecuci\'{o}n con Docker:} \texttt{docker compose up --build -d} (aplicaci\'{o}n en \url{http://localhost:8000} y phpMyAdmin en \url{http://localhost:8081}).
+    \item \textbf{Ejecuci\'{o}n local:} \texttt{composer install}, configuraci\'{o}n de \texttt{.env}, \texttt{php artisan key:generate}, \texttt{php artisan migrate --seed}, \texttt{npm install \&\& npm run build} y \texttt{php artisan serve}.
+    \item \texttt{[ANEXO PENDIENTE: Capturas paso a paso de la instalaci\'{o}n y verificaci\'{o}n de migraciones]}
+\end{itemize}
+
+\subsection*{Anexo B. Manual de usuario por rol}
+
+\subsubsection*{B.1 Acceso p\'{u}blico y Mapa Arquitect\'{o}nico 3D}
+\begin{enumerate}
+    \item Ingresar a la p\'{a}gina principal (\texttt{/}) para visualizar el directorio por planta (\textit{Planta Baja} y \textit{Planta Alta}) y el porcentaje global de ocupaci\'{o}n.
+    \item Seleccionar un laboratorio en el edificio interactivo 3D para desplegar su interior (\texttt{PC-01} a \texttt{PC-20} y ca\~{n}\'{o}n proyector) y hacer clic sobre cualquier equipo para consultar hardware, software y disponibilidad semanal sin recargar la p\'{a}gina.
+    \item Navegar por los apartados abiertos: \textit{Laboratorios} (\texttt{/salas} y ficha \texttt{/salas/\{lab\}}), \textit{Horarios} (\texttt{/horarios}, cuadr\'{i}cula lunes a s\'{a}bado), \textit{Software} (\texttt{/software}) y \textit{Levantar Reporte de Fallo} (\texttt{/reportar-averia}).
+\end{enumerate}
+\noindent\texttt{[CAPTURA PENDIENTE: Portal p\'{u}blico con Mapa 3D, ficha de PC y cuadr\'{i}cula de horarios]}
+
+\subsubsection*{B.2 Inicio, registro y recuperaci\'{o}n de sesi\'{o}n}
+\begin{enumerate}
+    \item En \texttt{/register}, capturar nombre, correo institucional, matr\'{i}cula, rol (\textit{Alumno}, \textit{Docente} o \textit{Encargado}) y contrase\~{n}a; la cuenta queda en estado \texttt{pendiente} hasta su aprobaci\'{o}n por el Administrador.
+    \item En \texttt{/login}, ingresar correo institucional o matr\'{i}cula y contrase\~{n}a para ser redirigido autom\'{a}ticamente al panel privado del rol asignado (l\'{i}mite de 5 intentos por minuto).
+    \item En caso de extrav\'{i}o de clave, utilizar \textit{Recuperar Contrase\~{n}a} (\texttt{/forgot-password}) para generar el enlace de restablecimiento (\texttt{/reset-password/\{token\}}).
+\end{enumerate}
+\noindent\texttt{[CAPTURA PENDIENTE: Formularios de inicio de sesi\'{o}n, registro y recuperaci\'{o}n de contrase\~{n}a]}
+
+\subsubsection*{B.3 Panel del Administrador (\texttt{/panel/admin})}
+\begin{enumerate}
+    \item \textbf{Resumen:} Consultar el panorama de capacidad (\texttt{L-01} a \texttt{L-10}) y acceder a las cuatro secciones operativas.
+    \item \textbf{Cuentas y Accesos (\texttt{/panel/admin/accesos}):} Aprobar o rechazar cuentas pendientes, buscar cuentas aprobadas, activar/desactivar acceso o aplicar baja l\'{o}gica y reactivaci\'{o}n (\texttt{SoftDeletes}).
+    \item \textbf{Horarios y Reservas (\texttt{/panel/admin/horarios}):} Aprobar o rechazar solicitudes de horarios fijos enviadas por docentes y eliminar registros obsoletos.
+    \item \textbf{Laboratorios y Equipos (\texttt{/panel/admin/equipos}):} Dar de alta nuevos laboratorios con sus estaciones, liberar estaciones ocupadas y realizar importaci\'{o}n masiva CSV de usuarios o equipos.
+    \item \textbf{Indicadores y Bit\'{a}cora (\texttt{/panel/admin/indicadores}):} Filtrar la bit\'{a}cora de auditor\'{i}a y exportar reportes tabulares en formato \textbf{CSV} o \textbf{PDF}.
+\end{enumerate}
+\noindent\texttt{[CAPTURA PENDIENTE: Panel de Administrador (cuentas, horarios fijos, indicadores y exportaci\'{o}n)]}
+
+\subsubsection*{B.4 Panel del Encargado de Laboratorio (\texttt{/panel/encargado})}
+\begin{enumerate}
+    \item \textbf{Incidencias y Mantenimiento (\texttt{/panel/encargado/incidencias}):} Filtrar reportes t\'{e}cnicos y actualizar su estado (\texttt{abierta}, \texttt{en\_revision}, \texttt{resuelta}) junto con mantenimientos preventivos o correctivos.
+    \item \textbf{Laboratorios y Equipos (\texttt{/panel/encargado/equipos}):} Cambiar el estado de cada PC (\textit{Disponible}, \textit{Ocupada}, \textit{Mantenimiento}), gestionar el estado del ca\~{n}\'{o}n y actualizar especificaciones de hardware.
+    \item \textbf{Software y Licencias (\texttt{/panel/encargado/software}):} Registrar o eliminar software en el cat\'{a}logo, administrar claves/vigencias de licencias y registrar instalaciones por equipo o sala.
+    \item \textbf{Horarios y Reservas (\texttt{/panel/encargado/reservas}):} Supervisar reservaciones activas y liberar estaciones o reservas ante fallas t\'{e}cnicas.
+\end{enumerate}
+\noindent\texttt{[CAPTURA PENDIENTE: Panel de Encargado (mesa de incidencias, control de PCs y licencias)]}
+
+\subsubsection*{B.5 Panel del Docente (\texttt{/panel/docente})}
+\begin{enumerate}
+    \item \textbf{Horarios y Reservas (\texttt{/panel/docente/horarios}):} Seleccionar laboratorio, materia, grupo, rango de fechas y bloques en la cuadr\'{i}cula para solicitar horarios fijos (sujetos a aprobaci\'{o}n administrativa), o reservar una sala completa por fecha y hora sin empalmes.
+    \item \textbf{Pr\'{a}cticas y Clases (\texttt{/panel/docente/practicas}):} Registrar pr\'{a}cticas acad\'{e}micas con laboratorio y recursos asignados, y consultar el historial de reservas propias.
+    \item \textbf{Software y Requerimientos (\texttt{/panel/docente/software}):} Enviar solicitudes de instalaci\'{o}n o actualizaci\'{o}n de software para sus sesiones de laboratorio.
+\end{enumerate}
+\noindent\texttt{[CAPTURA PENDIENTE: Panel de Docente (solicitud de horario fijo, reserva de sala y pr\'{a}cticas)]}
+
+\subsubsection*{B.6 Panel del Alumno (\texttt{/panel/alumno})}
+\begin{enumerate}
+    \item \textbf{Resumen (\texttt{/panel/alumno}):} Acceder r\'{a}pidamente al apartado de equipos, pr\'{a}cticas y consulta del portal p\'{u}blico.
+    \item \textbf{Apartar Computadora (\texttt{/panel/alumno/equipos}):} Elegir laboratorio y estaci\'{o}n (\texttt{PC-01} a \texttt{PC-20}), consultar bloques libres en su disponibilidad semanal y confirmar el apartado indicando duraci\'{o}n y actividad.
+    \item \textbf{Mis Pr\'{a}cticas y Reportes (\texttt{/panel/alumno/practicas}):} Revisar sus apartados registrados y el seguimiento de las incidencias o aver\'{i}as reportadas.
+\end{enumerate}
+\noindent\texttt{[CAPTURA PENDIENTE: Panel de Alumno (disponibilidad semanal y apartado de PC-01 a PC-20)]}
+
+\subsection*{Anexo C. Matriz de trazabilidad y cat\'{a}logo de rutas}
+La trazabilidad completa entre requisitos (\texttt{RF-01}--\texttt{RF-10}), casos de uso (\texttt{CU-01}--\texttt{CU-07}) y controladores/servicios se documenta en la Tabla~\ref{tab:casos_uso_trazabilidad} del Cap\'{i}tulo~3, tomando como referencia directa el archivo \texttt{routes/web.php}.
+\begin{itemize}
+    \item \texttt{[ANEXO PENDIENTE: Listado completo exportado con php artisan route:list]}
+\end{itemize}
+
+\subsection*{Anexo D. Enlaces del repositorio y despliegue}
+\begin{itemize}
+    \item \textbf{Repositorio GitHub:} \texttt{[Pendiente de enlazar]}
+    \item \textbf{Entorno local/Docker:} \url{http://localhost:8000}
+    \item \textbf{URL p\'{u}blica de despliegue:} \texttt{[URL\_DESPLIEGUE]}
+\end{itemize}
+
+\subsection*{Anexo E. Declaraci\'{o}n de uso de Inteligencia Artificial}
+En apego a las buenas pr\'{a}cticas acad\'{e}micas, el equipo de desarrollo declara que utiliz\'{o} asistencia de herramientas de inteligencia artificial como apoyo en la estructuraci\'{o}n de la documentaci\'{o}n en \LaTeX{}, revisi\'{o}n de redacci\'{o}n t\'{e}cnica y auditor\'{i}a de consistencia. Todo el c\'{o}digo fuente del sistema, las decisiones arquitect\'{o}nicas, las consultas a base de datos y los contenidos aqu\'{i} presentados fueron revisados, comprendidos y validados por los autores.

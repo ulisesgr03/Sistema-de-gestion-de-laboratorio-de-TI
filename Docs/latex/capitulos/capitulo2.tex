@@ -1,299 +1,109 @@
+\chapter{Estado del Arte y Marco Te\'{o}rico}
 
-\chapter{Marco Teórico}
-
-El desarrollo de un sistema de gestión de laboratorios de Tecnologías de la Información (TI) requiere comprender diferentes conceptos relacionados con los sistemas de información, la administración de recursos tecnológicos, la gestión de usuarios, la seguridad informática y el desarrollo de aplicaciones web. Estos fundamentos permiten establecer las bases necesarias para diseñar e implementar una herramienta que facilite la organización, administración y control de los laboratorios de cómputo de una institución educativa.
-
-En este capítulo se presentan los principales conceptos y fundamentos tecnológicos que respaldan el desarrollo del Sistema de Gestión de Laboratorios de TI. Asimismo, se describen las herramientas y tecnologías que se utilizaron para su construcción, considerando aspectos relacionados con la administración de usuarios, el inventario de equipos, la gestión de horarios, el control de software, las incidencias y el mantenimiento de los recursos tecnológicos.
-
-\section{Sistemas de Información}
-
-Un sistema de información es un conjunto de componentes relacionados entre sí que permiten recopilar, procesar, almacenar y distribuir información para facilitar las actividades y la toma de decisiones dentro de una organización.
-
-Estos sistemas integran recursos humanos, tecnológicos y procedimientos que trabajan de manera conjunta para transformar datos en información útil. Su utilización permite mejorar la organización de las actividades, reducir errores en el manejo de información y facilitar el acceso a los datos necesarios para realizar diferentes tareas.
-
-En el ámbito educativo, los sistemas de información pueden utilizarse para administrar estudiantes, docentes, recursos académicos, instalaciones y equipos tecnológicos. En el caso de los laboratorios de TI, permiten centralizar la información relacionada con los espacios de trabajo, equipos disponibles, usuarios y actividades realizadas.
-
-\section{Sistemas de Gestión}
-
-Un sistema de gestión es una herramienta que permite organizar, controlar y administrar los recursos, procesos y actividades de una organización mediante procedimientos establecidos.
-
-Su principal finalidad es facilitar la administración de la información, optimizar los procesos internos y mantener un control adecuado sobre los recursos disponibles.
-
-Dentro de una institución educativa, un sistema de gestión puede utilizarse para administrar diferentes áreas, como laboratorios, bibliotecas, aulas y recursos tecnológicos.
-
-Para el presente proyecto, el sistema de gestión centraliza las operaciones relacionadas con los laboratorios de TI y proporciona módulos que facilitan el registro, consulta, actualización y seguimiento de la información.
-
-\section{Gestión de Laboratorios de TI}
-
-La gestión de laboratorios de Tecnologías de la Información comprende el conjunto de actividades destinadas a organizar, administrar y supervisar los espacios tecnológicos utilizados para realizar prácticas académicas y actividades relacionadas con la informática.
-
-Estos espacios cuentan con diferentes recursos, como computadoras, servidores, dispositivos de red, periféricos y programas especializados, los cuales deben mantenerse organizados y disponibles para los usuarios.
-
-Una administración adecuada permite identificar los recursos existentes, conocer su estado, controlar su utilización y establecer mecanismos para organizar las actividades que se desarrollan dentro de los laboratorios.
-
-En este proyecto, la gestión de laboratorios se realiza mediante un sistema centralizado que permite registrar los espacios disponibles, sus características, los equipos que contienen y las actividades relacionadas con su utilización.
-
-\section{Administración de Usuarios y Roles}
-
-La administración de usuarios consiste en controlar las cuentas que tienen acceso a un sistema informático, permitiendo identificar a cada persona y establecer las funciones que puede realizar dentro de la aplicación.
-
-Los roles representan un conjunto de permisos asignados a los usuarios de acuerdo con sus responsabilidades. Este mecanismo facilita la organización del acceso a las diferentes funcionalidades de un sistema.
-
-En el Sistema de Gestión de Laboratorios de TI se consideran los siguientes roles:
+\section{Estado del arte y comparativa de sistemas semejantes}
+En el \'{a}mbito de la gesti\'{o}n de infraestructura de tecnolog\'{i}as de la informaci\'{o}n y reserva de espacios acad\'{e}micos existen plataformas consolidadas de c\'{o}digo abierto que atienden subconjuntos espec\'{i}ficos del problema operativo:
 
 \begin{itemize}
-
-    \item \textbf{Administrador:} Cuenta con permisos para aprobar y administrar usuarios, gestionar los horarios fijos, liberar estaciones y supervisar la bitácora de auditoría.
-
-    \item \textbf{Encargado de laboratorio:} Puede administrar los laboratorios, registrar equipos, actualizar inventarios, gestionar incidencias y supervisar el estado de los recursos tecnológicos.
-
-    \item \textbf{Docente:} Puede consultar la disponibilidad de los laboratorios, realizar solicitudes de reserva y gestionar las prácticas académicas relacionadas con sus grupos.
-
-    \item \textbf{Alumno:} Puede consultar la información y la disponibilidad de los recursos, apartar estaciones de cómputo disponibles, dar seguimiento a sus solicitudes y reportar averías.
-
+    \item \textbf{GLPI:} Soluci\'{o}n orientada a la gesti\'{o}n de activos de TI (ITAM) y mesa de servicio (ITSM), enfocada en inventario, tickets de soporte y ciclos de mantenimiento \cite{glpi2026}. Sin embargo, no incorpora de forma nativa la gesti\'{o}n de horarios acad\'{e}micos escolares ni un mapa interactivo en 3D por estaci\'{o}n de laboratorio.
+    \item \textbf{Snipe-IT:} Sistema especializado en el control de inventario de hardware, licencias de software, asignaciones y pr\'{e}stamos \cite{snipeit2026}. Aunque ofrece trazabilidad patrimonial robusta, carece de calendario escolar por bloques horarios y reservaci\'{o}n de salas de c\'{o}mputo con validaci\'{o}n contra clases fijas.
+    \item \textbf{LibreBooking:} Plataforma derivada de \textit{Booked Scheduler} enfocada en la reservaci\'{o}n de salas y recursos compartidos mediante calendarios \cite{librebooking2026}. Su dise\~{n}o cubre la agenda de espacios, pero no integra mesa de incidencias t\'{e}cnicas por estaci\'{o}n, control de licencias de software instalado ni mapa arquitect\'{o}nico 3D.
 \end{itemize}
 
-La implementación de roles y permisos permite establecer un control organizado sobre las operaciones disponibles para cada usuario, evitando accesos no autorizados a funciones administrativas.
-
-\section{Gestión de Inventarios Tecnológicos}
-
-Un inventario tecnológico es un registro organizado de los recursos informáticos que pertenecen a una institución. Su finalidad es mantener información actualizada sobre los equipos disponibles, sus características y su estado operativo.
-
-Dentro de un laboratorio de TI, el inventario puede incluir computadoras, monitores, teclados, ratones, servidores, impresoras y dispositivos de red.
-
-Para llevar un control adecuado, es importante registrar información como:
-
-\begin{itemize}
-
-    \item Identificador o número de inventario.
-    \item Nombre y descripción del equipo.
-    \item Marca y modelo.
-    \item Características técnicas.
-    \item Laboratorio al que pertenece.
-    \item Estado y disponibilidad.
-    \item Fecha de registro.
-
-\end{itemize}
-
-El control del inventario permite identificar los recursos existentes, conocer su ubicación y facilitar la actualización de sus características cuando se realizan modificaciones o sustituciones.
-
-En el proyecto, este módulo permite administrar los laboratorios, las estaciones de trabajo y los equipos tecnológicos registrados en cada espacio.
-
-\section{Gestión de Horarios y Reservas}
-
-La gestión de horarios y reservas consiste en organizar la utilización de espacios y recursos durante determinados periodos de tiempo, estableciendo fechas y horarios para su disponibilidad.
-
-En las instituciones educativas, este proceso es importante para evitar conflictos entre grupos, docentes y actividades académicas que requieren utilizar los mismos espacios.
-
-Un sistema de reservas debe considerar diferentes elementos, como:
-
-\begin{itemize}
-
-    \item Laboratorio o espacio solicitado.
-    \item Usuario responsable de la reserva.
-    \item Fecha de utilización.
-    \item Hora de inicio y finalización.
-    \item Motivo o actividad programada.
-    \item Estado de la solicitud.
-
-\end{itemize}
-
-La disponibilidad de los espacios debe verificarse antes de registrar una reserva, evitando que dos usuarios soliciten el mismo laboratorio durante un periodo coincidente.
-
-En el Sistema de Gestión de Laboratorios de TI, este módulo permite consultar los horarios disponibles y administrar las solicitudes de reserva (exclusivamente para usuarios autenticados), lo que facilita la organización de las actividades académicas.
-
-\section{Administración de Software y Licencias}
-
-El software comprende los programas y aplicaciones utilizados por los equipos informáticos para realizar diferentes actividades. En los laboratorios educativos pueden encontrarse herramientas de programación, sistemas gestores de bases de datos, aplicaciones de diseño, programas de administración de redes y sistemas operativos.
-
-Por otra parte, las licencias de software representan las condiciones legales que establecen los derechos y restricciones para utilizar un determinado programa.
-
-La administración de software y licencias permite conocer qué aplicaciones se encuentran instaladas en los equipos, identificar las versiones disponibles y mantener un registro de las licencias correspondientes.
-
-Entre los datos que pueden registrarse se encuentran:
-
-\begin{itemize}
-
-    \item Nombre del programa.
-    \item Versión del software.
-    \item Equipo en el que se encuentra instalado.
-    \item Tipo de licencia.
-    \item Fecha de adquisición o activación.
-    \item Fecha de vencimiento, cuando corresponda.
-
-\end{itemize}
-
-Este control facilita la administración de los programas disponibles en los laboratorios y contribuye a mantener organizada la información relacionada con su utilización.
-
-\section{Gestión de Prácticas y Asignaciones de Equipo}
-
-Las prácticas académicas son actividades que permiten a los estudiantes aplicar los conocimientos adquiridos durante su formación mediante la utilización de recursos tecnológicos.
-
-En los laboratorios de TI, estas actividades pueden incluir ejercicios de programación, configuración de redes, administración de servidores, desarrollo de bases de datos y pruebas de aplicaciones.
-
-La asignación de equipos consiste en relacionar los recursos tecnológicos con los usuarios o actividades que los requieren durante un periodo determinado.
-
-Para mantener un seguimiento adecuado, es necesario registrar información como:
-
-\begin{itemize}
-
-    \item Nombre o descripción de la práctica.
-    \item Docente responsable.
-    \item Grupo o participantes.
-    \item Laboratorio asignado.
-    \item Equipos y recursos utilizados.
-    \item Fecha de realización.
-
-\end{itemize}
-
-La incorporación de este módulo permite mantener un registro de las actividades realizadas y de los recursos tecnológicos utilizados durante las prácticas académicas.
-
-\section{Gestión de Incidencias y Mantenimiento}
-
-Una incidencia es cualquier problema o falla que afecta el funcionamiento normal de un equipo, programa o recurso tecnológico.
-
-En los laboratorios de TI pueden presentarse diferentes incidencias, como fallas de hardware, problemas de conexión a la red, errores de software y dificultades relacionadas con el funcionamiento de los equipos.
-
-El mantenimiento informático comprende las actividades realizadas para conservar o recuperar el funcionamiento adecuado de los recursos tecnológicos.
-
-Generalmente, se identifican dos tipos principales:
-
-\begin{itemize}
-
-    \item \textbf{Mantenimiento preventivo:} Consiste en realizar revisiones y actividades periódicas para reducir la posibilidad de fallas y conservar los equipos en condiciones adecuadas de funcionamiento.
-
-    \item \textbf{Mantenimiento correctivo:} Comprende las acciones realizadas para solucionar problemas o fallas que ya se han presentado en un equipo o recurso tecnológico.
-
-\end{itemize}
-
-La gestión de incidencias permite registrar los problemas detectados, identificar a los responsables de atenderlos y mantener un historial de los servicios realizados.
-
-Dentro del proyecto, este módulo facilita el registro de reportes, el seguimiento de las reparaciones y la actualización del estado de disponibilidad de los equipos.
-
-\section{Seguridad Informática y Control de Acceso}
-
-La seguridad informática comprende las medidas y mecanismos utilizados para proteger los sistemas, la información y los recursos tecnológicos frente a accesos no autorizados, modificaciones indebidas y otras amenazas.
-
-Uno de los principios fundamentales de la seguridad de la información es la protección de tres características:
-
-\begin{itemize}
-
-    \item \textbf{Confidencialidad:} Garantiza que la información solamente pueda ser consultada por usuarios autorizados.
-
-    \item \textbf{Integridad:} Busca asegurar que los datos se mantengan correctos y que no sean modificados de manera no autorizada.
-
-    \item \textbf{Disponibilidad:} Permite que la información y los servicios estén accesibles cuando los usuarios autorizados los necesiten.
-
-\end{itemize}
-
-El control de acceso es un mecanismo que permite determinar qué usuarios pueden ingresar al sistema y qué operaciones pueden realizar según sus permisos.
-
-Para el Sistema de Gestión de Laboratorios de TI, se establecieron mecanismos de autenticación y autorización que diferencian las funciones de administradores, encargados de laboratorio, docentes y alumnos.
-
-De esta manera, se busca proteger la información y evitar que los usuarios realicen operaciones que no correspondan con sus responsabilidades.
-
-\section{Bitácoras y Auditoría del Sistema}
-
-Una bitácora es un registro cronológico de los eventos y operaciones que se realizan dentro de un sistema informático.
-
-Su finalidad es mantener evidencia de las actividades efectuadas por los usuarios, facilitando la supervisión, el seguimiento de operaciones y la identificación de posibles irregularidades.
-
-En un sistema de gestión, las bitácoras pueden almacenar información como:
-
-\begin{itemize}
-
-    \item Usuario que realizó la operación.
-    \item Fecha y hora del evento.
-    \item Tipo de operación realizada.
-    \item Módulo o apartado utilizado.
-    \item Descripción de la actividad.
-
-\end{itemize}
-
-La auditoría consiste en revisar y analizar estos registros para verificar las actividades realizadas y comprobar que las operaciones se lleven a cabo de acuerdo con los procedimientos establecidos.
-
-En el proyecto, la bitácora implementada registra los accesos y las operaciones importantes realizadas dentro del sistema y proporciona un mecanismo de seguimiento y supervisión.
-
-\section{Programas, Lenguajes y Tecnologías Utilizados en el Sistema}
-
-Para el diseño, programación, renderizado tridimensional, almacenamiento de datos, pruebas y documentación del \textbf{Sistema de Gestión de Laboratorios de TI} se empleó un ecosistema tecnológico moderno orientado al alto rendimiento y la mantenibilidad \cite{sommerville2016software}. La Tabla~\ref{tab:programas_utilizados} resume los programas, lenguajes y herramientas empleados, junto con su versión y su uso específico dentro del sistema.
-
-\begin{table}[!htbp]
-\centering
-\setlength{\belowcaptionskip}{6pt}
-\caption{Programas, lenguajes y herramientas utilizados en el proyecto}
-\label{tab:programas_utilizados}
-\begin{singlespace}
-\footnotesize
-\setlength{\tabcolsep}{6pt}
-\renewcommand{\arraystretch}{1.25}
-\begin{tabularx}{\textwidth}{|L{3.6cm}|L{2.7cm}|Y|}
-\hline
-\rowcolor{gray!15}
-\textbf{Programa / tecnología} & \textbf{Versión / tipo} & \textbf{Uso específico dentro del sistema} \\
-\hline
-PHP & 8.4 (\textit{backend}) & Procesamiento en servidor, autenticación, reglas de negocio y respuestas JSON. \\
-\hline
-Laravel Framework & 13.x (MVC) & Enrutamiento, Eloquent ORM, Blade, migraciones, \textit{seeders}, protección CSRF y \textit{middlewares} de rol. \\
-\hline
-Composer & 2.x (gestor) & Administración de paquetes PHP y autocarga de clases \texttt{PSR-4}. \\
-\hline
-MariaDB / SQLite & 10.x / 3.x (BD) & Almacenamiento relacional de 10 salas, 200 estaciones, horarios, reservas, incidencias y bitácoras. \\
-\hline
-Node.js, npm y Vite & Vite 7 (\textit{build}) & Compilación, empaquetado y minificación de CSS y JavaScript (\texttt{npm run build}). \\
-\hline
-Tailwind CSS & 4.0 (estilos) & Diseño responsivo, tarjetas semánticas, paneles fijos y modales. \\
-\hline
-WebGL 1.0 y CSS3D & API gráfica HTML5 & Edificio exterior con \textit{shaders} GLSL (Nivel 1), plantas 3D (Nivel 2) e interior de los salones (Nivel 3). \\
-\hline
-JavaScript ES6+, Fetch y Axios & Estándar web & Carga bajo demanda de PCs y proyectores, cuadrícula interactiva de horarios y modales. \\
-\hline
-Visual Studio Code y Git & IDE / VCS & Edición de código fuente, depuración y control de versiones. \\
-\hline
-PHPUnit y Laravel Pint & 12.x / 1.x & Pruebas automatizadas y formateo estandarizado del código PHP. \\
-\hline
-MiKTeX (\texttt{pdflatex}, \texttt{biber}) & \TeX{} / \LaTeX{} & Composición tipográfica de la memoria técnica y de la bibliografía en formato IEEE. \\
-\hline
-\end{tabularx}
-\end{singlespace}
+Frente a estas alternativas que requieren integrar m\'{u}ltiples herramientas independientes, el \textbf{SGLTI} unifica en una sola aplicaci\'{o}n los flujos acad\'{e}micos, operativos y de auditor\'{i}a propios de diez laboratorios de c\'{o}mputo universitarios. La Tabla~\ref{tab:comparativa_sistemas} resume las capacidades funcionales observadas.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparativa cualitativa entre sistemas de referencia y el SGLTI.}
+    \label{tab:comparativa_sistemas}
+    \small
+    \begin{tabular}{p{2.7cm} p{2.5cm} p{2.5cm} p{2.5cm} p{2.8cm}}
+        \toprule
+        \textbf{Criterio} & \textbf{GLPI \cite{glpi2026}} & \textbf{Snipe-IT \cite{snipeit2026}} & \textbf{LibreBooking \cite{librebooking2026}} & \textbf{SGLTI (Propuesta)} \\
+        \midrule
+        Enfoque principal & ITSM e inventario & Activos y licencias & Reserva de espacios & Gesti\'{o}n integral de labs TI \\
+        Horarios fijos + aprobaci\'{o}n & No nativo & No & Limitado a cuotas & S\'{i} (Docente $\rightarrow$ Admin) \\
+        Reserva PC / sala con bloqueo & No nativo & Solo pr\'{e}stamo activo & S\'{i} (agenda) & S\'{i} (\texttt{lockForUpdate}) \\
+        Mapa espacial 3D & No & No & No & S\'{i} (WebGL / CSS3D) \\
+        Incidencias y mantenimiento & S\'{i} & B\'{a}sico & No & S\'{i} (integrado a PCs) \\
+        Reportes CSV / PDF & S\'{i} & S\'{i} (CSV) & Limitado & S\'{i} (CSV BOM y PDF) \\
+        \bottomrule
+    \end{tabular}
 \end{table}
 
-\subsection{PHP 8.4 y Composer}
+\section{Arquitectura cliente-servidor y protocolo HTTP/HTTPS}
+El SGLTI opera bajo una arquitectura \textbf{cliente-servidor} sobre el protocolo de aplicaci\'{o}n \textbf{HTTP/HTTPS}, cuya sem\'{a}ntica est\'{a} definida en el est\'{a}ndar \textbf{RFC 9110} \cite{rfc9110}. En este modelo, el navegador web act\'{u}a como cliente que env\'{i}a peticiones sobre conexiones seguras (TLS en producci\'{o}n) hacia el servidor de aplicaciones Apache/PHP, el cual procesa la l\'{o}gica de negocio, consulta la base de datos y devuelve una representaci\'{o}n HTML o una respuesta estructurada en JSON.
 
-\textbf{PHP 8.4} \cite{php2026manual} se utilizó como lenguaje de programación principal del lado del servidor para ejecutar la lógica de negocio, validaciones de seguridad, control de sesiones, serialización ligera de catálogos y endpoints JSON asíncronos. Para la gestión de dependencias de servidor y autocarga de clases bajo el estándar \texttt{PSR-4} se empleó \textbf{Composer 2}.
+Dado que HTTP es un protocolo sin estado (\textit{stateless}) \cite{rfc9110}, la continuidad de la sesi\'{o}n autenticada y el rol institucional del usuario se mantienen mediante cookies de sesi\'{o}n firmadas en el servidor. Adicionalmente, la aplicaci\'{o}n aprovecha los c\'{o}digos de estado sem\'{a}nticos de HTTP para comunicar resultados: \texttt{200 OK} en consultas exitosas, \texttt{401 Unauthorized} ante falta de autenticaci\'{o}n, \texttt{403 Forbidden} por insuficiencia de privilegios, \texttt{404 Not Found} para recursos inexistentes, \texttt{409 Conflict} ante colisiones concurrentes de reserva, \texttt{419} por expiraci\'{o}n de token CSRF, \texttt{422 Unprocessable Content} en errores de validaci\'{o}n y \texttt{500 Internal Server Error} ante fallas no controladas.
 
-\subsection{Framework Laravel 13 y Motor Blade}
+En el proyecto real, esta interacci\'{o}n se materializa en \texttt{routes/web.php} mediante rutas s\'{i}ncronas de vistas Blade y endpoints JSON consumidos de forma as\'{i}ncrona con la API \texttt{fetch()} de JavaScript, tales como \texttt{/api/pc-detalle/\{pcId\}}, \texttt{/api/pc-disponibilidad-semanal/\{pcId\}}, \texttt{/api/proyector-detalle/\{labId\}} y \texttt{/panel/horarios-data}.
 
-\textbf{Laravel 13.x} \cite{laravel2026docs} fungió como el framework principal de la aplicación web. Se aprovecharon sus subsistemas de enrutamiento protegido (\texttt{routes/web.php}), \textit{middlewares} personalizados (\texttt{CheckRole}, \texttt{EnsureUserIsActive}, \texttt{CheckLaboratorioAccess} y \texttt{LogUserActivity}), migraciones y \textit{seeders} de estructura relacional, acceso optimizado mediante \textbf{Eloquent ORM} (con carga ansiosa selectiva \texttt{with}, conteos agregados \texttt{withCount} y proyecciones \texttt{select}), y el motor de plantillas \textbf{Blade} para estructurar vistas públicas, paneles privados y componentes modulares.
-
-\subsection{Patrón Modelo-Vista-Controlador (MVC)}
-
-La arquitectura del proyecto se estructuró bajo el patrón \textbf{Modelo-Vista-Controlador (MVC)}:
+\section{Comparaci\'{o}n de tecnolog\'{i}as web y justificaci\'{o}n del stack}
+Para seleccionar la plataforma de desarrollo del SGLTI se evaluaron arquitecturas modernas tanto desacopladas como monol\'{i}ticas orientadas a servidor (resumidas en la Tabla~\ref{tab:comparativa_stacks}):
 
 \begin{itemize}
-    \item \textbf{Modelos (\texttt{app/Models}):} Representan las entidades persistentes del dominio (\texttt{User}, \texttt{Rol}, \texttt{Laboratorio}, \texttt{Usuario\allowbreak Laboratorio}, \texttt{Estacion}, \texttt{Categoria\allowbreak Equipo}, \texttt{Equipo}, \texttt{Asignacion\allowbreak Equipo}, \texttt{Movimiento\allowbreak Equipo}, \texttt{Disponibilidad}, \texttt{Horario}, \texttt{Practica}, \texttt{Reserva\allowbreak Laboratorio}, \texttt{Software}, \texttt{Licencia}, \texttt{Instalacion\allowbreak Software}, \texttt{Proceso}, \texttt{Incidencia}, \texttt{Mantenimiento} y \texttt{Bitacora}).
-    \item \textbf{Vistas (\texttt{resources/views}):} Interfaces responsivas construidas con Blade, Tailwind CSS, WebGL y CSS3D para el portal público (\texttt{inicio}, \texttt{salas}, \texttt{horarios}, \texttt{software}) y los cuatro paneles privados (\texttt{admin}, \texttt{encargado}, \texttt{docente}, \texttt{alumno}).
-    \item \textbf{Controladores (\texttt{app/\allowbreak Http/\allowbreak Controllers}):} Coordinan las peticiones HTTP y respuestas AJAX en tiempo real (\texttt{Public\allowbreak Controller}, \texttt{Auth\allowbreak Controller}, \texttt{Panel\allowbreak Operativo\allowbreak Controller}, \texttt{Laboratorio\allowbreak Controller}, \texttt{Horario\allowbreak Controller}, \texttt{Software\allowbreak Controller} e \texttt{Incidencia\allowbreak Controller}), apoyados por la clase de soporte \texttt{Catalogo\allowbreak Laboratorios} y por la capa de servicios de \texttt{app/Services}.
+    \item \textbf{React \cite{react2026} y Angular \cite{angular2026}:} Bibliotecas y marcos orientados a aplicaciones de una sola p\'{a}gina (SPA) en el cliente. Ofrecen alta interactividad en interfaz, pero obligan a mantener un proyecto separado para la API REST, duplicar reglas de validaci\'{o}n y gestionar sincronizaci\'{o}n de estado, enrutamiento y autenticaci\'{o}n entre dos repositorios o capas independientes.
+    \item \textbf{Next.js \cite{nextjs2026}:} Marco \textit{full-stack} sobre React con renderizado en servidor (SSR). Resulta potente en aplicaciones orientadas a ecosistemas JavaScript, aunque su capa de acceso a datos, ORM, autenticaci\'{o}n y autorizaci\'{o}n requiere integrar m\'{u}ltiples paquetes de terceros en lugar de contar con una suite cohesiva de serie.
+    \item \textbf{Astro \cite{astro2026}:} Enfocado en sitios orientados a contenido est\'{a}tico y arquitectura de islas con m\'{i}nimo JavaScript. No est\'{a} optimizado como marco transaccional empresarial con m\'{u}ltiples paneles administrativos, ORM relacional complejo y flujos RBAC profundos.
+    \item \textbf{Express \cite{expressjs2026}:} Micromarco minimalista para Node.js que brinda flexibilidad para construir APIs, pero delega al equipo de desarrollo la selecci\'{o}n e integraci\'{o}n manual de ORM, motor de plantillas, migraciones, sesiones, protecci\'{o}n CSRF y limitaci\'{o}n de peticiones.
+    \item \textbf{PHP 8.4 + Laravel 13 (MVC + Blade) \cite{php84,laravel13}:} Combina el tipado moderno y rendimiento de PHP 8.4 con un marco empresarial completo que integra de forma nativa enrutamiento, middleware, Eloquent ORM, migraciones versionadas, motor de plantillas Blade, protecci\'{o}n CSRF, sesiones y transacciones de base de datos.
 \end{itemize}
 
-\subsection{Motores de Base de Datos Relacionales: MariaDB y SQLite}
+\begin{table}[H]
+    \centering
+    \caption{Comparativa conceptual de stacks tecnol\'{o}gicos frente a los requerimientos del SGLTI.}
+    \label{tab:comparativa_stacks}
+    \small
+    \begin{tabular}{p{2.7cm} p{2.5cm} p{2.6cm} p{2.5cm} p{2.7cm}}
+        \toprule
+        \textbf{Tecnolog\'{i}a} & \textbf{Modelo} & \textbf{ORM / Migraciones} & \textbf{Seguridad base} & \textbf{Adecuaci\'{o}n al SGLTI} \\
+        \midrule
+        React / Angular \cite{react2026,angular2026} & SPA cliente & Externo (API aparte) & Requiere API propia & Mayor complejidad de despliegue \\
+        Next.js \cite{nextjs2026} & SSR / Full-stack JS & Externo (Prisma/otros) & Requiere librer\'{i}as & Curva adicional de integraci\'{o}n \\
+        Astro \cite{astro2026} & Contenido / Islas & Externo & Limitado para ERP & No ideal para paneles RBAC \\
+        Express \cite{expressjs2026} & Micromarco Node.js & Externo & Manual por middleware & Alto c\'{o}digo repetitivo inicial \\
+        PHP 8.4 + Laravel 13 \cite{php84,laravel13} & MVC + Blade + \texttt{fetch} & Eloquent integrado & CSRF, Auth, RateLimit & \textbf{Elegido (cohesivo y r\'{a}pido)} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
 
-Para la persistencia transaccional y relacional se empleó \textbf{MariaDB} \cite{mariadb2026docs} como sistema gestor de bases de datos principal en producción/red institucional y \textbf{SQLite 3} \cite{sqlite2026docs} para ejecución ágil local y pruebas automatizadas, manteniendo compatibilidad total mediante consultas SQL estándar a través de Eloquent ORM.
+\subsection{Patr\'{o}n MVC y capa de servicios en el proyecto}
+Laravel implementa el patr\'{o}n \textbf{Modelo-Vista-Controlador (MVC)} \cite{laravel13}, el cual separa el sistema en tres responsabilidades:
+\begin{enumerate}
+    \item \textbf{Modelo (\texttt{app/Models/}):} Representa las entidades del dominio (\texttt{Laboratorio}, \texttt{Estacion}, \texttt{Equipo}, \texttt{Horario}, \texttt{ReservaLaboratorio}, \texttt{ReservaEstacion}, \texttt{Incidencia}, \texttt{Bitacora}, entre otras) y sus relaciones Eloquent.
+    \item \textbf{Vista (\texttt{resources/views/}):} Plantillas Blade compiladas en servidor con Tailwind CSS 4 y Vite 7, enriquecidas puntualmente con JavaScript (\texttt{fetch()} y WebGL/CSS3D) para evitar recargas completas en consultas bajo demanda.
+    \item \textbf{Controlador (\texttt{app/Http/Controllers/}) y Servicios (\texttt{app/Services/}):} Los controladores reciben la petici\'{o}n HTTP, validan los datos de entrada y retornan vistas o respuestas JSON, apoy\'{a}ndose en servicios especializados (\texttt{ReservaService}, \texttt{PrestamoService}, \texttt{InventarioService}, \texttt{ReporteService}, \texttt{BitacoraService}) para encapsular reglas de negocio reutilizables.
+\end{enumerate}
 
-\subsection{Node.js, npm, Vite 7 y Tailwind CSS 4}
+\section{Bases de datos relacionales, normalizaci\'{o}n (3FN) y motores}
+El modelo de persistencia del SGLTI se fundamenta en el \textbf{modelo relacional} propuesto por E.~F.~Codd \cite{codd1970}, donde los datos se organizan en tablas con llaves primarias, restricciones de unicidad e integridad referencial mediante llaves for\'{a}neas.
 
-En el entorno de construcción \textit{frontend} se utilizaron \textbf{Node.js} y \textbf{npm} junto con el empaquetador de última generación \textbf{Vite 7.3} (\texttt{laravel-vite-plugin 2.0}) \cite{vite2026docs} para generar paquetes minificados de producción (\texttt{npm run build}). El diseño visual institucional (paleta verde esmeralda \texttt{\#0D4A3E}, superficies menta suaves e indicadores semánticos verde/ámbar/rojo) se implementó con \textbf{Tailwind CSS 4.0} \cite{tailwind2026docs}, tipografías técnicas (\textit{Alegreya Sans} y \textit{JetBrains Mono}) e iconografía vectorial \textbf{SVG}.
+\subsection{Tercera Forma Normal (3FN)}
+Para evitar anomal\'{i}as de inserci\'{o}n, actualizaci\'{o}n y borrado, el esquema relacional busca satisfacer hasta la \textbf{Tercera Forma Normal (3FN)}:
+\begin{itemize}
+    \item \textbf{1FN:} Cada atributo almacena valores at\'{o}micos y no existen grupos repetitivos.
+    \item \textbf{2FN:} Todo atributo no clave depende funcionalmente de la llave primaria completa.
+    \item \textbf{3FN:} No existen dependencias transitivas entre atributos no clave.
+\end{itemize}
 
-\subsection{WebGL (Shaders GLSL), CSS3D y JavaScript Asíncrono (ES6+ / Fetch API)}
+En las migraciones del SGLTI (\texttt{database/migrations/}), la normalizaci\'{o}n se refleja en entidades independientes y tablas asociativas como \texttt{role\_user}, \texttt{usuario\_laboratorio} e \texttt{instalacion\_software}. No obstante, la auditor\'{i}a t\'{e}cnica del esquema identific\'{o} columnas desnormalizadas heredadas que deben considerarse en el refinamiento del modelo: \texttt{docente\_nombre} en \texttt{horarios} (dependiente de \texttt{user\_id}) y campos textuales de resumen en \texttt{software} (\texttt{laboratorios\_asignados}) y \texttt{laboratorios} (\texttt{hardware\_especificaciones}, \texttt{software\_instalado}).
 
-Para el \textbf{Mapa Arquitectónico 3D} y la interactividad sin recargas de página se integraron:
+\subsection{Transacciones ACID y bloqueo pesimista}
+En procesos cr\'{i}ticos como el apartado de estaciones (\texttt{PanelOperativoController::reservarPc}) y la reservaci\'{o}n de salas (\texttt{reservarSala} y \texttt{PublicController::reservarHorario}), dos solicitudes concurrentes pueden evaluar simult\'{a}neamente que un espacio est\'{a} libre. Para garantizar las propiedades \textbf{ACID} (Atomicidad, Consistencia, Aislamiento y Durabilidad), el proyecto envuelve estas operaciones en \texttt{DB::transaction()} junto con bloqueos pesimistas a nivel de fila mediante \texttt{lockForUpdate()}, forzando a que la segunda petici\'{o}n espere hasta confirmar o revertir la primera antes de verificar empalmes.
+
+\subsection{Elecci\'{o}n de MariaDB 11 y SQLite 3}
+El sistema soporta dos motores relacionales: \textbf{MariaDB 11} para despliegue multiusuario en contenedores \cite{mariadb2026} y \textbf{SQLite 3} para ejecuci\'{o}n local ligera y pruebas automatizadas \cite{sqlite2026}. Mientras SQLite opera embebido en un archivo sin demonio de red, MariaDB ofrece un servidor cliente-servidor robusto con soporte nativo de bloqueos por fila en motor InnoDB, indispensable para que \texttt{lockForUpdate()} opere con aislamiento estricto bajo concurrencia real.
+
+\section{Seguridad web aplicada al proyecto}
+De acuerdo con las categor\'{i}as de riesgo documentadas en el \textbf{OWASP Top 10} \cite{owasp2021}, tales como \textit{Broken Access Control} (A01) e \textit{Identification and Authentication Failures} (A07), el SGLTI incorpora controles defensivos en m\'{u}ltiples capas:
 
 \begin{itemize}
-    \item \textbf{WebGL 1.0 y GLSL} \cite{webgl2026khronos}: Renderizado sólido con \textit{Z-Buffer}, iluminación ambiental/direccional y detección geométrica de clics (\textit{raycasting AABB}) sobre el edificio exterior del campus en el Nivel 1.
-    \item \textbf{Motor CSS3D Acelerado por GPU e Instanciación con \texttt{<template>}:} Representación volumétrica de los salones en Planta Baja y Planta Alta (Nivel 2) e instanciación ligera bajo demanda de pizarrón, proyector, 20 sillas y 20 computadoras por salón a 60 FPS constantes (Nivel 3).
-    \item \textbf{JavaScript ES6+, Fetch API y Axios:} Peticiones AJAX asíncronas para consultar fichas de hardware/software bajo demanda, reservar estaciones o bloques horarios en tiempo real, liberar equipos en un clic y gestionar navegación rápida con cancelación segura de ciclos gráficos (\texttt{AbortController} y \texttt{cancelAnimationFrame}).
+    \item \textbf{Control de acceso basado en roles (RBAC):} Se implementan cuatro roles fijos (\texttt{admin}, \texttt{encargado}, \texttt{docente}, \texttt{alumno}) validados en rutas y controladores mediante el middleware \texttt{CheckRole}, adem\'{a}s de \texttt{CheckLaboratorioAccess} y \texttt{EnsureUserIsActive}.
+    \item \textbf{Protecci\'{o}n de autenticaci\'{o}n y contrase\~{n}as:} Las contrase\~{n}as se almacenan con hash \textit{Bcrypt}, el inicio de sesi\'{o}n regenera el identificador de sesi\'{o}n para mitigar fijaci\'{o}n de sesi\'{o}n y \texttt{AuthController::login()} aplica \texttt{RateLimiter} (m\'{a}ximo 5 intentos por minuto por cuenta e IP).
+    \item \textbf{Protecci\'{o}n CSRF y validaci\'{o}n de entrada:} Todos los formularios web y peticiones mutadoras \texttt{fetch()} env\'{i}an el token \texttt{\_token}/\texttt{X-CSRF-TOKEN} validado por Laravel, complementado con reglas \texttt{Validator} en servidor y consultas parametrizadas con Eloquent para prevenir inyecci\'{o}n SQL.
+    \item \textbf{Trazabilidad y auditor\'{i}a:} Las acciones sensibles de usuarios, horarios, reservas, licencias y exportaciones quedan registradas en la tabla \texttt{bitacoras} con marca temporal, usuario e IP, junto con borrado l\'{o}gico reversible (\texttt{SoftDeletes}).
 \end{itemize}
 
-\subsection{Herramientas de Desarrollo, Calidad y Documentación}
+\section{Control de versiones (Git/GitHub) y contenedorizaci\'{o}n (Docker)}
+El desarrollo colaborativo de software requiere control de versiones distribuido mediante \textbf{Git} \cite{chacon2014} y alojamiento remoto en \textbf{GitHub} para mantener historial de cambios, revisi\'{o}n por ramas e integraci\'{o}n ordenada entre los tres integrantes del equipo (repositorio oficial marcado como \texttt{[Pendiente de enlazar]}).
 
-El flujo de ingeniería de software se complementó con \textbf{Visual Studio Code} como entorno integrado de desarrollo (IDE), \textbf{Git} para el control de versiones distribuido, \textbf{PHPUnit 12} para pruebas automatizadas, \textbf{Laravel Pint} para estandarización de código PHP, \textbf{Concurrently} para orquestar servicios de desarrollo y \textbf{MiKTeX (LaTeX / \texttt{pdflatex} / \texttt{biber})} para la composición tipográfica de la presente memoria técnica.
+Por su parte, la contenedorizaci\'{o}n con \textbf{Docker} y \textbf{Docker Compose} \cite{dockercompose2026} elimina inconsistencias entre los equipos de desarrollo y el entorno de ejecuci\'{o}n. En el proyecto, el archivo \texttt{Dockerfile} construye la imagen de aplicaci\'{o}n sobre \texttt{php:8.4-apache} con las extensiones requeridas (\texttt{pdo}, \texttt{pdo\_mysql}, \texttt{mbstring}, \texttt{zip}, \texttt{exif}, \texttt{pcntl}, \texttt{bcmath}, \texttt{gd}), habilita \texttt{mod\_rewrite} apuntando a \texttt{/public} e instala dependencias con Composer; mientras que \texttt{docker-compose.yml} orquesta los servicios \texttt{server} (puerto \texttt{8000}), \texttt{db} (\texttt{mariadb:11} con \textit{healthcheck} y volumen persistente \texttt{mariadb\_data}) y \texttt{phpmyadmin} (puerto \texttt{8081}) conectados en la red privada \texttt{laboratorio\_ti\_network}.

@@ -1,0 +1,53 @@
+\chapter{Resultados}
+
+\section{Estado real de implementaci\'{o}n por m\'{o}dulo}
+Con base en la revisi\'{o}n directa del c\'{o}digo fuente del repositorio, la Tabla~\ref{tab:resultados_modulos} documenta el nivel de cumplimiento alcanzado en cada componente respecto a los objetivos planteados en el Cap\'{i}tulo~1 y a los requerimientos de 6\textdegree{} cuatrimestre.
+
+\begin{table}[H]
+    \centering
+    \caption{Estado verificado de cumplimiento por m\'{o}dulo del SGLTI.}
+    \label{tab:resultados_modulos}
+    \small
+    \begin{tabular}{p{3.8cm} p{2.5cm} p{8.5cm}}
+        \toprule
+        \textbf{Componente / Requisito} & \textbf{Estado actual} & \textbf{Evidencia real en c\'{o}digo} \\
+        \midrule
+        Arquitectura MVC + Servicios & Cumplido & 22 modelos Eloquent, 9 controladores, 14 servicios en \texttt{app/Services/} y vistas Blade por perfil. \\
+        Control de 4 roles (RBAC) & Cumplido & Roles \texttt{admin}, \texttt{encargado}, \texttt{docente} y \texttt{alumno} con \texttt{CheckRole} en todas las rutas privadas (incluido \texttt{/panel/alumno*}) y sin middlewares duplicados en \texttt{routes/web.php}. \\
+        Proceso central transaccional & Cumplido (en controladores) & \texttt{DB::transaction()} + \texttt{lockForUpdate()} en \texttt{reservarPc}, \texttt{reservarSala}, \texttt{reservarHorario} e \texttt{InventarioService}. \\
+        Base de datos en 3FN & Parcial & Tablas relacionales con FKs e \'{i}ndices; existen columnas desnormalizadas heredadas (\texttt{docente\_nombre}, \texttt{laboratorios\_asignados}). \\
+        Consultas JSON + \texttt{fetch()} & Cumplido & Endpoints \texttt{/api/pc-detalle}, \texttt{/api/pc-disponibilidad-semanal}, \texttt{/api/proyector-detalle} y \texttt{/panel/horarios-data}. \\
+        Reportes CSV / PDF e importaci\'{o}n & Cumplido & \texttt{AdminReportesController} (\texttt{exportarCsv} UTF-8 BOM, \texttt{exportarPdf} con \texttt{SimplePdfGenerator}, \texttt{importarCsv}). \\
+        Auditor\'{i}a y \texttt{SoftDeletes} & Cumplido & Registro de eventos en \texttt{bitacoras} y baja l\'{o}gica/reactivaci\'{o}n en entidades clave. \\
+        Vistas de error HTTP & Cumplido & Plantillas en espa\~{n}ol para \texttt{403}, \texttt{404}, \texttt{419}, \texttt{422} y \texttt{500} en \texttt{resources/views/errors/} con plantilla compartida \texttt{layout.blade.php}. \\
+        Docker (\texttt{Dockerfile}/Compose) & Cumplido (local) & Entorno reproducible con \texttt{php:8.4-apache}, \texttt{mariadb:11} y \texttt{phpmyadmin} en \texttt{docker-compose.yml}. \\
+        GitHub y despliegue p\'{u}blico & Pendiente & Sin carpeta \texttt{.git} en esta copia (\texttt{[Pendiente de enlazar]}); ejecuci\'{o}n local en \texttt{http://localhost:8000} (\texttt{[URL\_DESPLIEGUE]}). \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Resultados en transaccionalidad, consultas \texttt{fetch} y reportes}
+En el flujo central de operaci\'{o}n, la combinaci\'{o}n de validaciones temporales (lunes a s\'{a}bado, bloqueo de fechas pasadas e impedimento por mantenimiento o incidencia cr\'{i}tica) con transacciones \texttt{DB::transaction()} y bloqueos de fila \texttt{lockForUpdate()} resuelve de forma determinista el riesgo de doble asignaci\'{o}n sobre una misma sala o estaci\'{o}n. Asimismo, el mecanismo de solicitud de horarios fijos por docentes y aprobaci\'{o}n administrativa por lotes (\texttt{SGLTI-HF-...}) garantiza que ninguna reserva eventual se empalme con clases oficiales aprobadas.
+
+En la capa de interfaz, la separaci\'{o}n entre vistas Blade y consultas as\'{i}ncronas JSON mediante \texttt{fetch()} permite inspeccionar bajo demanda las especificaciones de hardware/software de cada PC, su disponibilidad horaria semanal y el estado del proyector sin recargar la p\'{a}gina completa. En el m\'{o}dulo administrativo, \texttt{AdminReportesController} consolida indicadores por laboratorio y permite descargar archivos CSV (compatibles con Excel mediante BOM UTF-8) y reportes PDF nativos sin librer\'{i}as externas adicionales.
+
+\section{Resultados de contenedorizaci\'{o}n en Docker}
+La definici\'{o}n de infraestructura en \texttt{Dockerfile} y \texttt{docker-compose.yml} integra el servidor web Apache con PHP 8.4 (\texttt{server} en el puerto \texttt{8000}), el motor relacional \texttt{mariadb:11} con verificaci\'{o}n de salud (\textit{healthcheck}) y persistencia en volumen (\texttt{mariadb\_data}), y el gestor \texttt{phpmyadmin} en el puerto \texttt{8081}. Como mejora pendiente de empaquetado, resta automatizar la compilaci\'{o}n de recursos est\'{a}ticos con Vite (\texttt{npm run build}) y la ejecuci\'{o}n controlada de migraciones dentro del arranque del contenedor.
+
+\section{Brechas t\'{e}cnicas y pendientes reales de cierre}
+De la auditor\'{i}a t\'{e}cnica realizada sobre el estado actual del proyecto se identifican los siguientes puntos abiertos previos a la evaluaci\'{o}n final:
+\begin{enumerate}
+    \item \textbf{Endurecimiento de servicios:} Trasladar la l\'{o}gica de negocio restante desde \texttt{PanelOperativoController} hacia \texttt{ReservaService} y \texttt{PrestamoService}, y envolver sus operaciones m\'{u}ltiples en \texttt{DB::transaction()}. (El middleware \texttt{role:alumno} y la limpieza de duplicados en \texttt{routes/web.php} ya quedaron resueltos).
+    \item \textbf{Depuraci\'{o}n estricta a 3FN:} Evaluar la eliminaci\'{o}n o sincronizaci\'{o}n normalizada de columnas heredadas (\texttt{horarios.docente\_nombre}, \texttt{software.laboratorios\_asignados}, \texttt{laboratorios.hardware\_especificaciones} y \texttt{software\_instalado}).
+    \item \textbf{Publicaci\'{o}n y pruebas documentadas:} Enlazar el repositorio oficial en GitHub (\texttt{[Pendiente de enlazar]}), publicar el entorno productivo (\texttt{[URL\_DESPLIEGUE]}) y ejecutar la bater\'{i}a formal de pruebas funcionales y de concurrencia sin omitir casos.
+\end{enumerate}
+
+\section{Evidencias visuales y de validaci\'{o}n pendientes}
+Al no haberse ejecutado a\'{u}n pruebas de aceptaci\'{o}n ni compilado capturas finales de producci\'{o}n, las evidencias comprobatorias quedar\'{a}n integradas en los siguientes marcadores:
+\begin{itemize}
+    \item \texttt{[CAPTURA PENDIENTE: Ejecuci\'{o}n de docker compose up y acceso en http://localhost:8000]}
+    \item \texttt{[CAPTURA PENDIENTE: Validaci\'{o}n de rechazo de empalmes y bloqueo de horarios pasados]}
+    \item \texttt{[CAPTURA PENDIENTE: Descarga de reportes CSV y PDF desde el panel de Administrador]}
+    \item \texttt{[CAPTURA PENDIENTE: Despliegue de vistas personalizadas de error 403, 404, 419, 422 y 500]}
+    \item \texttt{[EVIDENCIA PENDIENTE: Registro de ejecuci\'{o}n de pruebas automatizadas PHPUnit / Artisan test]}
+\end{itemize}

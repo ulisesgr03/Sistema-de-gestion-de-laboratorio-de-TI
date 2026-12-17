@@ -1,0 +1,187 @@
+\documentclass[12pt, oneside, openright]{report}
+\usepackage[utf8]{inputenc}
+\usepackage[T1]{fontenc}
+\usepackage[spanish, es-tabla]{babel}
+\usepackage{ragged2e}
+
+\usepackage{setspace}
+\usepackage{graphicx}
+\usepackage{float}
+\usepackage{booktabs}
+\usepackage{longtable}
+\usepackage{array}
+\usepackage{multirow}
+\usepackage[left=2.54cm, right=2.54cm, top=2.54cm, bottom=2.54cm]{geometry}
+\usepackage[table]{xcolor}
+
+\usepackage{fancyhdr}
+\usepackage{listings}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{textcomp}
+\usepackage{dirtytalk}
+\usepackage{csquotes}
+
+\usepackage[colorlinks=true, linkcolor=black, citecolor=blue, urlcolor=blue]{hyperref}
+\usepackage[backend=biber, style=ieee, sorting=none]{biblatex}
+\addbibresource{referencias.bib}
+
+\lstdefinestyle{mystyle}{
+  keywordstyle=\color{blue},
+  basicstyle=\ttfamily\footnotesize,
+  breakatwhitespace=false,
+  breaklines=true,
+  captionpos=b,
+  keepspaces=true,
+  showspaces=false,
+  showstringspaces=false,
+  showtabs=false,
+  tabsize=2
+}
+\lstset{style=mystyle}
+
+\renewcommand{\lstlistingname}{C\'{o}digo}
+\renewcommand{\lstlistlistingname}{\'{I}ndice de c\'{o}digos}
+\renewcommand{\listtablename}{\'{I}ndice de tablas}
+\renewcommand{\tablename}{Tabla}
+
+\newenvironment{dedicatoria}[1]{%
+  \newpage
+  \thispagestyle{plain}
+  \vspace*{\stretch{1}}
+  \begin{flushright}
+    \begin{minipage}{0.9\textwidth}
+      \em \textbf{Dedicatoria.}
+      \par\vspace{0.8cm}
+      #1
+    \end{minipage}
+  \end{flushright}
+  \vspace*{\stretch{2}}
+  \newpage
+}{}
+
+\newenvironment{agradecimientos}{%
+  \cleardoublepage
+  \thispagestyle{plain}
+  \vspace*{\stretch{1}}
+  \begin{center}
+    \bfseries\itshape\fontsize{16pt}{18pt}\selectfont Agradecimientos.
+  \end{center}
+  \vspace{0.5cm}
+}{\vspace*{\stretch{2}}}
+
+\newenvironment{resumen}{%
+  \cleardoublepage
+  \thispagestyle{plain}
+  \vspace*{\stretch{1}}
+  \begin{center}
+    \bfseries\Large Resumen
+  \end{center}
+  \vspace{0.5cm}
+}{\vspace*{\stretch{2}}}
+
+\newenvironment{abstracteng}{%
+  \cleardoublepage
+  \thispagestyle{plain}
+  \vspace*{\stretch{1}}
+  \begin{center}
+    \bfseries\Large Abstract
+  \end{center}
+  \vspace{0.5cm}
+}{\vspace*{\stretch{2}}}
+
+\begin{document}
+
+% ==============================================================================
+% PORTADA INSTITUCIONAL
+% ==============================================================================
+\begin{titlepage}
+  \noindent
+  \begin{minipage}[c]{3.8cm}
+    \IfFileExists{imagenes/Imagen_front_UPTex.jpg}{%
+      \includegraphics[width=3.6cm, height=22.0cm, keepaspectratio]{imagenes/Imagen_front_UPTex.jpg}%
+    }{%
+      \IfFileExists{../Tesis/imagenes/Imagen_front_UPTex.jpg}{%
+        \includegraphics[width=3.6cm, height=22.0cm, keepaspectratio]{../Tesis/imagenes/Imagen_front_UPTex.jpg}%
+      }{%
+        \fbox{\parbox[c][18cm][c]{3.4cm}{\centering\small [IMAGEN INSTITUCIONAL\\UPTex]}}%
+      }%
+    }%
+  \end{minipage}
+  \hfill
+  \begin{minipage}[c]{12.2cm}
+    \begin{center}
+      {\LARGE\textbf{UNIVERSIDAD POLIT\'{E}CNICA}}\\[0.3cm]
+      {\LARGE\textbf{DE TEXCOCO}}\\[1.3cm]
+
+      {\large\textbf{Sistema de Gesti\'{o}n de Laboratorios de TI (SGLTI)}}\\[0.5cm]
+      {\large\textbf{M E M O R I A}}\\[0.4cm]
+      \textbf{Requisito parcial para acreditar el proyecto de 6\textdegree{} cuatrimestre / obtener el grado de:}\\[0.2cm]
+      \textbf{[PENDIENTE: Elegir Ingenier\'{i}a en Sistemas Computacionales / T\'{e}cnico Superior Universitario]}\\[0.9cm]
+
+      \textbf{P R E S E N T A N:}\\[0.3cm]
+      \textbf{Erick Mart\'{i}nez Hern\'{a}ndez} --- Matr\'{i}cula: \textbf{[PENDIENTE]}\\
+      \textbf{Diego David P\'{e}rez Delgado} --- Matr\'{i}cula: \textbf{[PENDIENTE]}\\
+      \textbf{Ulises Garc\'{i}a Rodr\'{i}guez} --- Matr\'{i}cula: \textbf{[PENDIENTE]}\\[0.9cm]
+
+      \textbf{DIRECTOR(A) DE MEMORIA:}\\
+      \textbf{[PENDIENTE: Nombre completo y grado acad\'{e}mico]}\\[0.5cm]
+
+      \textbf{ASESOR(A) T\'{E}CNICO / EMPRESARIAL:}\\
+      \textbf{[No aplica / PENDIENTE]}\\[1.1cm]
+
+      \textbf{TEXCOCO, EDO. M\'{E}X. \hspace{1.8cm} DICIEMBRE 2026}
+    \end{center}
+  \end{minipage}
+\end{titlepage}
+
+% ==============================================================================
+% PRELIMINARES
+% ==============================================================================
+\justifying
+\spacing{1.5}
+\pagenumbering{Roman}
+\setcounter{page}{2}
+
+\input{capitulos/_autorizacion}
+\newpage
+
+\input{capitulos/_agradecimientos}
+\newpage
+
+\input{capitulos/_dedicatoria}
+\newpage
+
+\input{capitulos/_resumen}
+\addcontentsline{toc}{chapter}{Resumen}
+\newpage
+
+\input{capitulos/_resumen2}
+\addcontentsline{toc}{chapter}{Abstract}
+\newpage
+
+% ==============================================================================
+% ÍNDICES
+% ==============================================================================
+\tableofcontents
+\newpage
+\listoffigures
+\newpage
+\listoftables
+\newpage
+
+% ==============================================================================
+% CONTENIDO PRINCIPAL
+% ==============================================================================
+\pagenumbering{arabic}
+\setcounter{page}{1}
+
+\include{capitulos/capitulo1}
+\include{capitulos/capitulo2}
+\include{capitulos/capitulo3}
+\include{capitulos/capitulo4}
+\include{capitulos/capitulo5}
+
+\printbibliography[title={Referencias}]
+
+\end{document}

@@ -1,0 +1,205 @@
+erDiagram
+    users {
+        bigint id PK
+        string name
+        string email UK
+        string matricula UK
+        boolean activo
+        enum estado
+        timestamp deleted_at
+    }
+    roles {
+        bigint id PK
+        string nombre UK
+    }
+    role_user {
+        bigint id PK
+        bigint role_id FK
+        bigint user_id FK
+    }
+    laboratorios {
+        bigint id PK
+        string nombre UK
+        string ubicacion
+        int capacidad
+        boolean activo
+        boolean canon_activo
+        string canon_estado
+        timestamp deleted_at
+    }
+    usuario_laboratorio {
+        bigint id PK
+        bigint user_id FK
+        bigint laboratorio_id FK
+        string tipo_acceso
+    }
+    estaciones {
+        bigint id PK
+        bigint laboratorio_id FK
+        string nombre
+        string estado
+        timestamp deleted_at
+    }
+    categoria_equipos {
+        bigint id PK
+        string nombre UK
+    }
+    equipos {
+        bigint id PK
+        bigint categoria_equipo_id FK
+        bigint estacion_id FK
+        string codigo_inventario UK
+        string numero_serie UK
+        string estado
+        timestamp deleted_at
+    }
+    horarios {
+        bigint id PK
+        bigint laboratorio_id FK
+        bigint user_id FK
+        tinyint dia_semana
+        time hora_inicio
+        time hora_fin
+        string estado
+        date fecha_inicio
+        date fecha_fin
+        string solicitud_lote
+        timestamp deleted_at
+    }
+    practicas {
+        bigint id PK
+        bigint laboratorio_id FK
+        bigint user_id FK
+        string nombre
+        string estado
+    }
+    reservas_laboratorio {
+        bigint id PK
+        bigint laboratorio_id FK
+        bigint user_id FK
+        bigint practica_id FK
+        datetime inicio
+        datetime fin
+        string estado
+    }
+    reservas_estacion {
+        bigint id PK
+        bigint estacion_id FK
+        bigint user_id FK
+        date fecha
+        time hora_inicio
+        time hora_fin
+        string estado
+    }
+    asignacion_equipos {
+        bigint id PK
+        bigint equipo_id FK
+        bigint user_id FK
+        bigint laboratorio_id FK
+        bigint asignado_por FK
+        datetime fecha_asignacion
+        datetime fecha_limite
+        datetime fecha_devolucion
+        string estado
+    }
+    movimiento_equipos {
+        bigint id PK
+        bigint equipo_id FK
+        bigint laboratorio_origen_id FK
+        bigint laboratorio_destino_id FK
+        bigint realizado_por FK
+        datetime fecha_movimiento
+    }
+    procesos {
+        bigint id PK
+        bigint user_id FK
+        bigint laboratorio_id FK
+        string tipo
+        string estado
+    }
+    incidencias {
+        bigint id PK
+        bigint equipo_id FK
+        bigint laboratorio_id FK
+        bigint reportado_por FK
+        bigint asignado_a FK
+        string titulo
+        string prioridad
+        string estado
+    }
+    mantenimientos {
+        bigint id PK
+        bigint equipo_id FK
+        bigint laboratorio_id FK
+        bigint user_id FK
+        bigint incidencia_id FK
+        string tipo
+        string estado
+        decimal costo
+    }
+    software {
+        bigint id PK
+        string nombre UK
+        string version
+        string categoria
+    }
+    licencias {
+        bigint id PK
+        bigint software_id FK
+        string clave_licencia UK
+        int cantidad_licencias
+        date fecha_vencimiento
+        string estado
+    }
+    instalacion_software {
+        bigint id PK
+        bigint equipo_id FK
+        bigint software_id FK
+        bigint licencia_id FK
+        bigint instalado_por FK
+        datetime fecha_instalacion
+        string estado
+    }
+    bitacoras {
+        bigint id PK
+        bigint user_id FK
+        string accion
+        string modulo
+        string direccion_ip
+        datetime fecha
+    }
+
+    roles ||--o{ role_user : "asigna"
+    users ||--o{ role_user : "tiene"
+    users ||--o{ usuario_laboratorio : "accede"
+    laboratorios ||--o{ usuario_laboratorio : "autoriza"
+    laboratorios ||--o{ estaciones : "contiene"
+    categoria_equipos ||--o{ equipos : "clasifica"
+    estaciones ||--o{ equipos : "aloja"
+    estaciones ||--o{ reservas_estacion : "reserva"
+    users ||--o{ reservas_estacion : "solicita"
+    laboratorios ||--o{ horarios : "programa"
+    users ||--o{ horarios : "imparte"
+    laboratorios ||--o{ practicas : "desarrolla"
+    users ||--o{ practicas : "dirige"
+    laboratorios ||--o{ reservas_laboratorio : "reserva"
+    users ||--o{ reservas_laboratorio : "solicita"
+    practicas ||--o{ reservas_laboratorio : "asocia"
+    equipos ||--o{ asignacion_equipos : "presta"
+    users ||--o{ asignacion_equipos : "recibe"
+    laboratorios ||--o{ asignacion_equipos : "ubica"
+    equipos ||--o{ movimiento_equipos : "traslada"
+    users ||--o{ procesos : "registra"
+    laboratorios ||--o{ procesos : "contextualiza"
+    laboratorios ||--o{ incidencias : "reporta"
+    equipos ||--o{ incidencias : "afecta"
+    users ||--o{ incidencias : "reporta_atiende"
+    equipos ||--o{ mantenimientos : "recibe"
+    laboratorios ||--o{ mantenimientos : "pertenece"
+    incidencias ||--o{ mantenimientos : "origina"
+    software ||--o{ licencias : "posee"
+    equipos ||--o{ instalacion_software : "instala"
+    software ||--o{ instalacion_software : "despliega"
+    licencias ||--o{ instalacion_software : "cubre"
+    users ||--o{ instalacion_software : "ejecuta"
+    users ||--o{ bitacoras : "audita"

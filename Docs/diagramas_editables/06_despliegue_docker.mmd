@@ -1,0 +1,15 @@
+flowchart LR
+    USR["Navegador del Usuario"]
+
+    subgraph DockerHost["Docker Compose (docker-compose.yml)"]
+        subgraph Net["Red: laboratorio_ti_network (bridge)"]
+            APP["Servicio: server\nImagen: Dockerfile (php:8.4-apache)\nComposer + mod_rewrite (/public)\nVolumen: .:/var/www/html"]
+            DB["Servicio: db\nImagen: mariadb:11\nHealthcheck: healthcheck.sh\nVolumen: mariadb_data:/var/lib/mysql"]
+            PMA["Servicio: phpmyadmin\nImagen: phpmyadmin:latest\nPMA_HOST: db:3306"]
+        end
+    end
+
+    USR -->|"HTTP :8000 -> :80"| APP
+    USR -->|"HTTP :8081 -> :80"| PMA
+    APP -->|"PDO MySQL :3306 (depends_on: healthy)"| DB
+    PMA -->|"TCP :3306 (depends_on: healthy)"| DB

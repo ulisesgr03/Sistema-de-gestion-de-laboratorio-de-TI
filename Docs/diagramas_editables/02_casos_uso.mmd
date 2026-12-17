@@ -1,0 +1,68 @@
+flowchart LR
+    VP(["Visitante Publico"])
+    AL(["Alumno"])
+    DO(["Docente"])
+    EN(["Encargado"])
+    AD(["Administrador"])
+
+    subgraph Portal_Publico["Portal Publico (routes/web.php)"]
+        UC1["Consultar Mapa 3D y Salas (/salas)"]
+        UC2["Consultar Horarios y Software"]
+        UC3["Consultar Detalle PC/Proyector (API fetch)"]
+        UC4["Reportar Averia (/reportar-averia)"]
+    end
+
+    subgraph Auth["Autenticacion (AuthController)"]
+        UC5["Iniciar Sesion / Registrar / Recuperar Clave"]
+    end
+
+    subgraph Operacion_Usuario["Operacion Academica"]
+        UC6["Apartar Estacion PC (/panel/reservar-pc)"]
+        UC7["Solicitar Horario Fijo (/panel/docente/horarios-fijos/solicitar)"]
+        UC8["Reservar Sala Completa (/panel/reservar-sala)"]
+        UC9["Registrar Practica y Solicitar Software"]
+    end
+
+    subgraph Operacion_Tecnica["Operacion Tecnica (Encargado / Admin)"]
+        UC10["Cambiar Estado PC y Canon"]
+        UC11["Gestionar Software, Licencias e Instalaciones"]
+        UC12["Atender Incidencias y Mantenimientos"]
+        UC13["Liberar Estacion o Reserva Activa"]
+    end
+
+    subgraph Administracion["Administracion e Informes (Admin)"]
+        UC14["Aprobar / Rechazar Cuentas y SoftDeletes"]
+        UC15["Aprobar / Rechazar / Eliminar Horarios Fijos"]
+        UC16["Crear Laboratorios y Auditar Bitacora"]
+        UC17["Exportar CSV/PDF e Importar CSV"]
+    end
+
+    VP --> UC1
+    VP --> UC2
+    VP --> UC3
+    VP --> UC4
+
+    AL --> UC5
+    DO --> UC5
+    EN --> UC5
+    AD --> UC5
+
+    AL --> UC6
+    DO --> UC6
+    DO --> UC7
+    DO --> UC8
+    DO --> UC9
+
+    EN --> UC10
+    EN --> UC11
+    EN --> UC12
+    EN --> UC13
+
+    AD --> UC10
+    AD --> UC11
+    AD --> UC12
+    AD --> UC13
+    AD --> UC14
+    AD --> UC15
+    AD --> UC16
+    AD --> UC17

@@ -1,0 +1,37 @@
+flowchart TB
+    subgraph Cliente["Capa de Presentacion (resources/views + Vite 7 / Tailwind 4)"]
+        V1["Vistas Publicas (inicio, salas, horarios, software, reportar-averia)"]
+        V2["Vistas Auth (login, register, forgot-password, reset-password)"]
+        V3["Vistas Privadas (admin, encargado, docente, alumno)"]
+        V4["Vistas de Error (403, 404, 419, 422, 500)"]
+        JS["Mapa 3D (WebGL/CSS3D) + Peticiones fetch() JSON"]
+    end
+
+    subgraph Seguridad["Enrutamiento y Middleware (routes/web.php)"]
+        MW["auth, guest, throttle, CheckRole, EnsureUserIsActive, CheckLaboratorioAccess, LogUserActivity"]
+    end
+
+    subgraph Controladores["Capa de Controladores (app/Http/Controllers/)"]
+        C1["PublicController / AuthController"]
+        C2["PanelOperativoController / AdminReportesController"]
+        C3["HorarioController / IncidenciaController / LaboratorioController / SoftwareController"]
+    end
+
+    subgraph Servicios["Capa de Servicios y Soporte (app/Services + app/Support)"]
+        S1["ReservaService / PrestamoService / InventarioService"]
+        S2["ReporteService / BitacoraService / DisponibilidadService"]
+        S3["CatalogoLaboratorios / SimplePdfGenerator"]
+    end
+
+    subgraph Datos["Capa de Datos (app/Models + database/migrations)"]
+        M["22 Modelos Eloquent (User, Laboratorio, Estacion, Equipo, Horario, Reserva*, Incidencia, Bitacora...)"]
+        DB[("MariaDB 11 / SQLite 3")]
+    end
+
+    V1 & V2 & V3 & V4 --> MW
+    JS -->|"AJAX JSON"| MW
+    MW --> C1 & C2 & C3
+    C1 & C2 & C3 --> S1 & S2 & S3
+    C1 & C2 & C3 --> M
+    S1 & S2 & S3 --> M
+    M <--> DB
