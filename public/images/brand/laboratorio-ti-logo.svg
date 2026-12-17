@@ -1,0 +1,11 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 40 40" fill="none">
+  <rect width="40" height="40" rx="10" fill="#0D4A3E"/>
+  <!-- Top Master Node -->
+  <rect x="15.5" y="7.5" width="9" height="6.5" rx="1.8" stroke="#A7F3D0" stroke-width="2" fill="#0D4A3E"/>
+  <!-- Connection Lines -->
+  <path d="M20 14V20.5M10 20.5H30M10 20.5V24.5M20 20.5V24.5M30 20.5V24.5" stroke="#6EE7B7" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"/>
+  <!-- Three Bottom Lab Nodes -->
+  <rect x="6.5" y="24.5" width="7" height="6" rx="1.5" stroke="#ECFDF5" stroke-width="1.8" fill="#0D4A3E"/>
+  <rect x="16.5" y="24.5" width="7" height="6" rx="1.5" stroke="#ECFDF5" stroke-width="1.8" fill="#0D4A3E"/>
+  <rect x="26.5" y="24.5" width="7" height="6" rx="1.5" stroke="#ECFDF5" stroke-width="1.8" fill="#0D4A3E"/>
+</svg>

@@ -1,0 +1,8 @@
+\begin{resumen}
+La administraci\'{o}n operativa de los laboratorios de c\'{o}mputo en instituciones de educaci\'{o}n superior requiere mecanismos confiables para controlar horarios, disponibilidad de equipos, licenciamiento de software, incidencias t\'{e}cnicas y trazabilidad de usuarios. Este trabajo presenta el dise\~{n}o e implementaci\'{o}n del \textbf{Sistema de Gesti\'{o}n de Laboratorios de TI (SGLTI)}, una plataforma web desarrollada con \textbf{PHP 8.4} y \textbf{Laravel 13} bajo el patr\'{o}n arquitect\'{o}nico Modelo-Vista-Controlador (MVC) complementado con una capa de servicios, respaldada por \textbf{MariaDB/SQLite} y contenedorizada mediante \textbf{Docker}.
+
+El sistema administra de forma centralizada diez laboratorios de c\'{o}mputo (\texttt{LAB 1} a \texttt{LAB 10}) y 200 estaciones de trabajo (\texttt{PC-01} a \texttt{PC-20} por sala), integrando un mapa arquitect\'{o}nico interactivo en 3D con \textbf{WebGL} y \textbf{CSS3D}, consultas as\'{i}ncronas JSON mediante \texttt{fetch}, y control de acceso basado en cuatro roles institucionales: \textit{Administrador}, \textit{Encargado de Laboratorio}, \textit{Docente} y \textit{Alumno}. Entre sus procesos principales destacan la gesti\'{o}n de horarios fijos con flujo de aprobaci\'{o}n, las reservas de salas y estaciones individuales protegidas mediante transacciones (\texttt{DB::transaction}) y bloqueos pesimistas (\texttt{lockForUpdate}), el control de inventario, pr\'{e}stamos, software e incidencias, la bit\'{a}cora de auditor\'{i}a y la exportaci\'{o}n de reportes en formatos \textbf{CSV} y \textbf{PDF}.
+
+\vspace{0.5cm}
+\noindent\textbf{Palabras clave:} Gesti\'{o}n de laboratorios, Laravel 13, PHP 8.4, MVC, Control de acceso por roles, Transacciones, Docker.
+\end{resumen}

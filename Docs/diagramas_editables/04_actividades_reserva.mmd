@@ -1,0 +1,18 @@
+flowchart TD
+    A(["Inicio: POST /panel/reservar-pc o /panel/reservar-sala"]) --> B["Middleware auth + CheckRole"]
+    B --> C["Validar laboratorio_id, fecha >= hoy, Lunes-Sabado y hora valida"]
+    C --> D{"Datos validos?"}
+    D -- "No" --> E["Retornar error HTTP 422"]
+    D -- "Si" --> F["Iniciar DB::transaction()"]
+    F --> G["Bloqueo pesimista lockForUpdate() en Estacion / Laboratorio"]
+    G --> H{"En mantenimiento o incidencia alta/critica abierta?"}
+    H -- "Si" --> I["Rollback y retornar HTTP 422"]
+    H -- "No" --> J{"Empalme con Horario Fijo aprobado?"}
+    J -- "Si" --> I
+    J -- "No" --> K{"Empalme con ReservaLaboratorio o ReservaEstacion?"}
+    K -- "Si" --> L["Rollback y retornar HTTP 409 / 422"]
+    K -- "No" --> M["Crear ReservaEstacion / ReservaLaboratorio y Proceso"]
+    M --> N["Actualizar estado de Estacion/Equipo si aplica a hoy"]
+    N --> O["Commit de transaccion"]
+    O --> P["CatalogoLaboratorios::clearCache() y registrar Bitacora"]
+    P --> Q(["Respuesta JSON 200 o Redirect con estado"])

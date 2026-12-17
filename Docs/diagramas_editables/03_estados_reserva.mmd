@@ -1,0 +1,18 @@
+stateDiagram-v2
+    [*] --> pendiente : Solicitud de reserva (ReservaService docente)
+    [*] --> confirmada : Reserva directa (reservarSala / reservarPc / reservarHorario)
+    [*] --> aprobada : Solicitud directa por Admin (ReservaService)
+
+    pendiente --> aprobada : aprobar() sin empalmes
+    pendiente --> rechazada : rechazar(motivo)
+    pendiente --> cancelada : cancelar() / inasistencia
+
+    aprobada --> en_curso : Inicio del bloque horario
+    aprobada --> cancelada : cancelar() / liberacion anticipada
+    confirmada --> cancelada : liberarReservaActiva() / cancelar
+    confirmada --> completada : Fin de sesion
+    en_curso --> completada : completar()
+
+    rechazada --> [*]
+    cancelada --> [*]
+    completada --> [*]

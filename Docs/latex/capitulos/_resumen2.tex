@@ -1,0 +1,8 @@
+\begin{abstracteng}
+The operational administration of computer laboratories in higher education institutions requires reliable mechanisms to manage schedules, equipment availability, software licensing, technical incidents, and user traceability. This work presents the design and implementation of the \textbf{IT Laboratory Management System (SGLTI)}, a web platform developed with \textbf{PHP 8.4} and \textbf{Laravel 13} following the Model-View-Controller (MVC) architectural pattern complemented by a service layer, backed by \textbf{MariaDB/SQLite} and containerized using \textbf{Docker}.
+
+The system centrally manages ten computer laboratories (\texttt{LAB 1} through \texttt{LAB 10}) and 200 workstations (\texttt{PC-01} through \texttt{PC-20} per room), integrating an interactive 3D architectural map built with \textbf{WebGL} and \textbf{CSS3D}, asynchronous JSON queries via \texttt{fetch}, and role-based access control across four institutional roles: \textit{Administrator}, \textit{Laboratory Manager}, \textit{Professor}, and \textit{Student}. Core processes include fixed schedule management with an approval workflow, room and individual workstation reservations protected by database transactions (\texttt{DB::transaction}) and pessimistic row locking (\texttt{lockForUpdate}), inventory, equipment loan, software, and incident tracking, an institutional audit log, and tabular report export in \textbf{CSV} and \textbf{PDF} formats.
+
+\vspace{0.5cm}
+\noindent\textbf{Keywords:} Laboratory management, Laravel 13, PHP 8.4, MVC, Role-Based Access Control, Transactions, Docker.
+\end{abstracteng}

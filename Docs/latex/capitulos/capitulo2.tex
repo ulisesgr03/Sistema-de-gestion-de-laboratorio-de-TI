@@ -1,0 +1,109 @@
+\chapter{Estado del Arte y Marco Te\'{o}rico}
+
+\section{Estado del arte y comparativa de sistemas semejantes}
+En el \'{a}mbito de la gesti\'{o}n de infraestructura de tecnolog\'{i}as de la informaci\'{o}n y reserva de espacios acad\'{e}micos existen plataformas consolidadas de c\'{o}digo abierto que atienden subconjuntos espec\'{i}ficos del problema operativo:
+
+\begin{itemize}
+    \item \textbf{GLPI:} Soluci\'{o}n orientada a la gesti\'{o}n de activos de TI (ITAM) y mesa de servicio (ITSM), enfocada en inventario, tickets de soporte y ciclos de mantenimiento \cite{glpi2026}. Sin embargo, no incorpora de forma nativa la gesti\'{o}n de horarios acad\'{e}micos escolares ni un mapa interactivo en 3D por estaci\'{o}n de laboratorio.
+    \item \textbf{Snipe-IT:} Sistema especializado en el control de inventario de hardware, licencias de software, asignaciones y pr\'{e}stamos \cite{snipeit2026}. Aunque ofrece trazabilidad patrimonial robusta, carece de calendario escolar por bloques horarios y reservaci\'{o}n de salas de c\'{o}mputo con validaci\'{o}n contra clases fijas.
+    \item \textbf{LibreBooking:} Plataforma derivada de \textit{Booked Scheduler} enfocada en la reservaci\'{o}n de salas y recursos compartidos mediante calendarios \cite{librebooking2026}. Su dise\~{n}o cubre la agenda de espacios, pero no integra mesa de incidencias t\'{e}cnicas por estaci\'{o}n, control de licencias de software instalado ni mapa arquitect\'{o}nico 3D.
+\end{itemize}
+
+Frente a estas alternativas que requieren integrar m\'{u}ltiples herramientas independientes, el \textbf{SGLTI} unifica en una sola aplicaci\'{o}n los flujos acad\'{e}micos, operativos y de auditor\'{i}a propios de diez laboratorios de c\'{o}mputo universitarios. La Tabla~\ref{tab:comparativa_sistemas} resume las capacidades funcionales observadas.
+
+\begin{table}[H]
+    \centering
+    \caption{Comparativa cualitativa entre sistemas de referencia y el SGLTI.}
+    \label{tab:comparativa_sistemas}
+    \small
+    \begin{tabular}{p{2.7cm} p{2.5cm} p{2.5cm} p{2.5cm} p{2.8cm}}
+        \toprule
+        \textbf{Criterio} & \textbf{GLPI \cite{glpi2026}} & \textbf{Snipe-IT \cite{snipeit2026}} & \textbf{LibreBooking \cite{librebooking2026}} & \textbf{SGLTI (Propuesta)} \\
+        \midrule
+        Enfoque principal & ITSM e inventario & Activos y licencias & Reserva de espacios & Gesti\'{o}n integral de labs TI \\
+        Horarios fijos + aprobaci\'{o}n & No nativo & No & Limitado a cuotas & S\'{i} (Docente $\rightarrow$ Admin) \\
+        Reserva PC / sala con bloqueo & No nativo & Solo pr\'{e}stamo activo & S\'{i} (agenda) & S\'{i} (\texttt{lockForUpdate}) \\
+        Mapa espacial 3D & No & No & No & S\'{i} (WebGL / CSS3D) \\
+        Incidencias y mantenimiento & S\'{i} & B\'{a}sico & No & S\'{i} (integrado a PCs) \\
+        Reportes CSV / PDF & S\'{i} & S\'{i} (CSV) & Limitado & S\'{i} (CSV BOM y PDF) \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\section{Arquitectura cliente-servidor y protocolo HTTP/HTTPS}
+El SGLTI opera bajo una arquitectura \textbf{cliente-servidor} sobre el protocolo de aplicaci\'{o}n \textbf{HTTP/HTTPS}, cuya sem\'{a}ntica est\'{a} definida en el est\'{a}ndar \textbf{RFC 9110} \cite{rfc9110}. En este modelo, el navegador web act\'{u}a como cliente que env\'{i}a peticiones sobre conexiones seguras (TLS en producci\'{o}n) hacia el servidor de aplicaciones Apache/PHP, el cual procesa la l\'{o}gica de negocio, consulta la base de datos y devuelve una representaci\'{o}n HTML o una respuesta estructurada en JSON.
+
+Dado que HTTP es un protocolo sin estado (\textit{stateless}) \cite{rfc9110}, la continuidad de la sesi\'{o}n autenticada y el rol institucional del usuario se mantienen mediante cookies de sesi\'{o}n firmadas en el servidor. Adicionalmente, la aplicaci\'{o}n aprovecha los c\'{o}digos de estado sem\'{a}nticos de HTTP para comunicar resultados: \texttt{200 OK} en consultas exitosas, \texttt{401 Unauthorized} ante falta de autenticaci\'{o}n, \texttt{403 Forbidden} por insuficiencia de privilegios, \texttt{404 Not Found} para recursos inexistentes, \texttt{409 Conflict} ante colisiones concurrentes de reserva, \texttt{419} por expiraci\'{o}n de token CSRF, \texttt{422 Unprocessable Content} en errores de validaci\'{o}n y \texttt{500 Internal Server Error} ante fallas no controladas.
+
+En el proyecto real, esta interacci\'{o}n se materializa en \texttt{routes/web.php} mediante rutas s\'{i}ncronas de vistas Blade y endpoints JSON consumidos de forma as\'{i}ncrona con la API \texttt{fetch()} de JavaScript, tales como \texttt{/api/pc-detalle/\{pcId\}}, \texttt{/api/pc-disponibilidad-semanal/\{pcId\}}, \texttt{/api/proyector-detalle/\{labId\}} y \texttt{/panel/horarios-data}.
+
+\section{Comparaci\'{o}n de tecnolog\'{i}as web y justificaci\'{o}n del stack}
+Para seleccionar la plataforma de desarrollo del SGLTI se evaluaron arquitecturas modernas tanto desacopladas como monol\'{i}ticas orientadas a servidor (resumidas en la Tabla~\ref{tab:comparativa_stacks}):
+
+\begin{itemize}
+    \item \textbf{React \cite{react2026} y Angular \cite{angular2026}:} Bibliotecas y marcos orientados a aplicaciones de una sola p\'{a}gina (SPA) en el cliente. Ofrecen alta interactividad en interfaz, pero obligan a mantener un proyecto separado para la API REST, duplicar reglas de validaci\'{o}n y gestionar sincronizaci\'{o}n de estado, enrutamiento y autenticaci\'{o}n entre dos repositorios o capas independientes.
+    \item \textbf{Next.js \cite{nextjs2026}:} Marco \textit{full-stack} sobre React con renderizado en servidor (SSR). Resulta potente en aplicaciones orientadas a ecosistemas JavaScript, aunque su capa de acceso a datos, ORM, autenticaci\'{o}n y autorizaci\'{o}n requiere integrar m\'{u}ltiples paquetes de terceros en lugar de contar con una suite cohesiva de serie.
+    \item \textbf{Astro \cite{astro2026}:} Enfocado en sitios orientados a contenido est\'{a}tico y arquitectura de islas con m\'{i}nimo JavaScript. No est\'{a} optimizado como marco transaccional empresarial con m\'{u}ltiples paneles administrativos, ORM relacional complejo y flujos RBAC profundos.
+    \item \textbf{Express \cite{expressjs2026}:} Micromarco minimalista para Node.js que brinda flexibilidad para construir APIs, pero delega al equipo de desarrollo la selecci\'{o}n e integraci\'{o}n manual de ORM, motor de plantillas, migraciones, sesiones, protecci\'{o}n CSRF y limitaci\'{o}n de peticiones.
+    \item \textbf{PHP 8.4 + Laravel 13 (MVC + Blade) \cite{php84,laravel13}:} Combina el tipado moderno y rendimiento de PHP 8.4 con un marco empresarial completo que integra de forma nativa enrutamiento, middleware, Eloquent ORM, migraciones versionadas, motor de plantillas Blade, protecci\'{o}n CSRF, sesiones y transacciones de base de datos.
+\end{itemize}
+
+\begin{table}[H]
+    \centering
+    \caption{Comparativa conceptual de stacks tecnol\'{o}gicos frente a los requerimientos del SGLTI.}
+    \label{tab:comparativa_stacks}
+    \small
+    \begin{tabular}{p{2.7cm} p{2.5cm} p{2.6cm} p{2.5cm} p{2.7cm}}
+        \toprule
+        \textbf{Tecnolog\'{i}a} & \textbf{Modelo} & \textbf{ORM / Migraciones} & \textbf{Seguridad base} & \textbf{Adecuaci\'{o}n al SGLTI} \\
+        \midrule
+        React / Angular \cite{react2026,angular2026} & SPA cliente & Externo (API aparte) & Requiere API propia & Mayor complejidad de despliegue \\
+        Next.js \cite{nextjs2026} & SSR / Full-stack JS & Externo (Prisma/otros) & Requiere librer\'{i}as & Curva adicional de integraci\'{o}n \\
+        Astro \cite{astro2026} & Contenido / Islas & Externo & Limitado para ERP & No ideal para paneles RBAC \\
+        Express \cite{expressjs2026} & Micromarco Node.js & Externo & Manual por middleware & Alto c\'{o}digo repetitivo inicial \\
+        PHP 8.4 + Laravel 13 \cite{php84,laravel13} & MVC + Blade + \texttt{fetch} & Eloquent integrado & CSRF, Auth, RateLimit & \textbf{Elegido (cohesivo y r\'{a}pido)} \\
+        \bottomrule
+    \end{tabular}
+\end{table}
+
+\subsection{Patr\'{o}n MVC y capa de servicios en el proyecto}
+Laravel implementa el patr\'{o}n \textbf{Modelo-Vista-Controlador (MVC)} \cite{laravel13}, el cual separa el sistema en tres responsabilidades:
+\begin{enumerate}
+    \item \textbf{Modelo (\texttt{app/Models/}):} Representa las entidades del dominio (\texttt{Laboratorio}, \texttt{Estacion}, \texttt{Equipo}, \texttt{Horario}, \texttt{ReservaLaboratorio}, \texttt{ReservaEstacion}, \texttt{Incidencia}, \texttt{Bitacora}, entre otras) y sus relaciones Eloquent.
+    \item \textbf{Vista (\texttt{resources/views/}):} Plantillas Blade compiladas en servidor con Tailwind CSS 4 y Vite 7, enriquecidas puntualmente con JavaScript (\texttt{fetch()} y WebGL/CSS3D) para evitar recargas completas en consultas bajo demanda.
+    \item \textbf{Controlador (\texttt{app/Http/Controllers/}) y Servicios (\texttt{app/Services/}):} Los controladores reciben la petici\'{o}n HTTP, validan los datos de entrada y retornan vistas o respuestas JSON, apoy\'{a}ndose en servicios especializados (\texttt{ReservaService}, \texttt{PrestamoService}, \texttt{InventarioService}, \texttt{ReporteService}, \texttt{BitacoraService}) para encapsular reglas de negocio reutilizables.
+\end{enumerate}
+
+\section{Bases de datos relacionales, normalizaci\'{o}n (3FN) y motores}
+El modelo de persistencia del SGLTI se fundamenta en el \textbf{modelo relacional} propuesto por E.~F.~Codd \cite{codd1970}, donde los datos se organizan en tablas con llaves primarias, restricciones de unicidad e integridad referencial mediante llaves for\'{a}neas.
+
+\subsection{Tercera Forma Normal (3FN)}
+Para evitar anomal\'{i}as de inserci\'{o}n, actualizaci\'{o}n y borrado, el esquema relacional busca satisfacer hasta la \textbf{Tercera Forma Normal (3FN)}:
+\begin{itemize}
+    \item \textbf{1FN:} Cada atributo almacena valores at\'{o}micos y no existen grupos repetitivos.
+    \item \textbf{2FN:} Todo atributo no clave depende funcionalmente de la llave primaria completa.
+    \item \textbf{3FN:} No existen dependencias transitivas entre atributos no clave.
+\end{itemize}
+
+En las migraciones del SGLTI (\texttt{database/migrations/}), la normalizaci\'{o}n se refleja en entidades independientes y tablas asociativas como \texttt{role\_user}, \texttt{usuario\_laboratorio} e \texttt{instalacion\_software}. No obstante, la auditor\'{i}a t\'{e}cnica del esquema identific\'{o} columnas desnormalizadas heredadas que deben considerarse en el refinamiento del modelo: \texttt{docente\_nombre} en \texttt{horarios} (dependiente de \texttt{user\_id}) y campos textuales de resumen en \texttt{software} (\texttt{laboratorios\_asignados}) y \texttt{laboratorios} (\texttt{hardware\_especificaciones}, \texttt{software\_instalado}).
+
+\subsection{Transacciones ACID y bloqueo pesimista}
+En procesos cr\'{i}ticos como el apartado de estaciones (\texttt{PanelOperativoController::reservarPc}) y la reservaci\'{o}n de salas (\texttt{reservarSala} y \texttt{PublicController::reservarHorario}), dos solicitudes concurrentes pueden evaluar simult\'{a}neamente que un espacio est\'{a} libre. Para garantizar las propiedades \textbf{ACID} (Atomicidad, Consistencia, Aislamiento y Durabilidad), el proyecto envuelve estas operaciones en \texttt{DB::transaction()} junto con bloqueos pesimistas a nivel de fila mediante \texttt{lockForUpdate()}, forzando a que la segunda petici\'{o}n espere hasta confirmar o revertir la primera antes de verificar empalmes.
+
+\subsection{Elecci\'{o}n de MariaDB 11 y SQLite 3}
+El sistema soporta dos motores relacionales: \textbf{MariaDB 11} para despliegue multiusuario en contenedores \cite{mariadb2026} y \textbf{SQLite 3} para ejecuci\'{o}n local ligera y pruebas automatizadas \cite{sqlite2026}. Mientras SQLite opera embebido en un archivo sin demonio de red, MariaDB ofrece un servidor cliente-servidor robusto con soporte nativo de bloqueos por fila en motor InnoDB, indispensable para que \texttt{lockForUpdate()} opere con aislamiento estricto bajo concurrencia real.
+
+\section{Seguridad web aplicada al proyecto}
+De acuerdo con las categor\'{i}as de riesgo documentadas en el \textbf{OWASP Top 10} \cite{owasp2021}, tales como \textit{Broken Access Control} (A01) e \textit{Identification and Authentication Failures} (A07), el SGLTI incorpora controles defensivos en m\'{u}ltiples capas:
+
+\begin{itemize}
+    \item \textbf{Control de acceso basado en roles (RBAC):} Se implementan cuatro roles fijos (\texttt{admin}, \texttt{encargado}, \texttt{docente}, \texttt{alumno}) validados en rutas y controladores mediante el middleware \texttt{CheckRole}, adem\'{a}s de \texttt{CheckLaboratorioAccess} y \texttt{EnsureUserIsActive}.
+    \item \textbf{Protecci\'{o}n de autenticaci\'{o}n y contrase\~{n}as:} Las contrase\~{n}as se almacenan con hash \textit{Bcrypt}, el inicio de sesi\'{o}n regenera el identificador de sesi\'{o}n para mitigar fijaci\'{o}n de sesi\'{o}n y \texttt{AuthController::login()} aplica \texttt{RateLimiter} (m\'{a}ximo 5 intentos por minuto por cuenta e IP).
+    \item \textbf{Protecci\'{o}n CSRF y validaci\'{o}n de entrada:} Todos los formularios web y peticiones mutadoras \texttt{fetch()} env\'{i}an el token \texttt{\_token}/\texttt{X-CSRF-TOKEN} validado por Laravel, complementado con reglas \texttt{Validator} en servidor y consultas parametrizadas con Eloquent para prevenir inyecci\'{o}n SQL.
+    \item \textbf{Trazabilidad y auditor\'{i}a:} Las acciones sensibles de usuarios, horarios, reservas, licencias y exportaciones quedan registradas en la tabla \texttt{bitacoras} con marca temporal, usuario e IP, junto con borrado l\'{o}gico reversible (\texttt{SoftDeletes}).
+\end{itemize}
+
+\section{Control de versiones (Git/GitHub) y contenedorizaci\'{o}n (Docker)}
+El desarrollo colaborativo de software requiere control de versiones distribuido mediante \textbf{Git} \cite{chacon2014} y alojamiento remoto en \textbf{GitHub} para mantener historial de cambios, revisi\'{o}n por ramas e integraci\'{o}n ordenada entre los tres integrantes del equipo (repositorio oficial marcado como \texttt{[Pendiente de enlazar]}).
+
+Por su parte, la contenedorizaci\'{o}n con \textbf{Docker} y \textbf{Docker Compose} \cite{dockercompose2026} elimina inconsistencias entre los equipos de desarrollo y el entorno de ejecuci\'{o}n. En el proyecto, el archivo \texttt{Dockerfile} construye la imagen de aplicaci\'{o}n sobre \texttt{php:8.4-apache} con las extensiones requeridas (\texttt{pdo}, \texttt{pdo\_mysql}, \texttt{mbstring}, \texttt{zip}, \texttt{exif}, \texttt{pcntl}, \texttt{bcmath}, \texttt{gd}), habilita \texttt{mod\_rewrite} apuntando a \texttt{/public} e instala dependencias con Composer; mientras que \texttt{docker-compose.yml} orquesta los servicios \texttt{server} (puerto \texttt{8000}), \texttt{db} (\texttt{mariadb:11} con \textit{healthcheck} y volumen persistente \texttt{mariadb\_data}) y \texttt{phpmyadmin} (puerto \texttt{8081}) conectados en la red privada \texttt{laboratorio\_ti\_network}.
